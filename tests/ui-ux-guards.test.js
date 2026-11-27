@@ -77,7 +77,12 @@ test('PrepMatTool expone hasActiveExam y abandonActiveExam para proteger exámen
 });
 
 test('CSS y App garantizan transparencia reducida, menú inicial colapsable, flechas scroll y guardias de navegación/salida', () => {
-  const appCode = fs.readFileSync(path.join(__dirname, '..', 'js', 'app.js'), 'utf8');
+  const viewsDir = path.join(__dirname, '..', 'js', 'views');
+  const viewsCode = fs.readdirSync(viewsDir)
+    .filter((f) => f.endsWith('.js'))
+    .map((f) => fs.readFileSync(path.join(viewsDir, f), 'utf8'))
+    .join('\n');
+  const appCode = fs.readFileSync(path.join(__dirname, '..', 'js', 'app.js'), 'utf8') + '\n' + viewsCode;
   const varsCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'variables.css'), 'utf8');
   const layoutCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'layout.css'), 'utf8');
   const toolsCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'tools.css'), 'utf8');

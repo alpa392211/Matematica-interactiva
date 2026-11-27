@@ -169,6 +169,11 @@ window.MatInteractiva = window.MatInteractiva || {};
       .replace(/⁴/g, '^4')
       .replace(/⁵/g, '^5');
 
+    // Multiplicación implícita previa a traducción de funciones en español (evita que x^3sen(x) pierda el límite de palabra)
+    s = s.replace(/(\d+(\.\d+)?)\s*(?=[a-zA-Z(])/g, '$1*');
+    s = s.replace(/\)\s*(?=[a-zA-Z0-9(])/g, ')*');
+    s = s.replace(/°\s*(?=[a-zA-Z0-9(])/g, '°*');
+
     // Convertir raíces con índice raiz(n, x) o root(n, x)
     s = convertNthRootCalls(s);
 
@@ -180,16 +185,15 @@ window.MatInteractiva = window.MatInteractiva || {};
       .replace(/\barctan\b/gi, 'atan')
       .replace(/\bsen\b/gi, 'sin')
       .replace(/\btg\b/gi, 'tan')
+      .replace(/\bctg\b/gi, 'cot')
       .replace(/\braiz\b/gi, 'sqrt')
       .replace(/\bln\b/gi, 'ln');
 
-    // Multiplicación implícita:
-    // 1) Número seguido de variable, función o paréntesis: 2x -> 2*x, 3(x+1) -> 3*(x+1)
+    // Multiplicación implícita restante:
+    // 1) Número o cierre de paréntesis tras conversiones de raíz n-ésima
     s = s.replace(/(\d+(\.\d+)?)\s*(?=[a-zA-Z(])/g, '$1*');
-    // 2) Cierre de paréntesis o símbolo de grados seguido de número, variable, función o paréntesis
     s = s.replace(/\)\s*(?=[a-zA-Z0-9(])/g, ')*');
-    s = s.replace(/°\s*(?=[a-zA-Z0-9(])/g, '°*');
-    // 3) Variable simple (x, y, t, a, b, pi, e) seguida de paréntesis o de otra variable simple
+    // 2) Variable simple (x, y, t, a, b, pi, e) seguida de paréntesis o de otra variable simple
     s = s.replace(/\b(x|y|t|a|b|pi|e)\s*\(/g, '$1*(');
     s = s.replace(/\b(pi)\s*(?=[xytab])/gi, '$1*');
     s = s.replace(/\b(a|b)\s*(?=[xy])/g, '$1*');

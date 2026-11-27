@@ -1,0 +1,567 @@
+/* ==========================================================================
+   MATETIC - Estilos del Flujo por Métodos, Preparación y Acordeones Perezosos
+   Archivo: css/study-flow.css
+   Usa exclusivamente tokens semánticos de css/variables.css (claro y oscuro),
+   sin backdrop-filter sobre tarjetas repetidas y respetando reduced-motion.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Pantalla / Panel de Preparación del Tema
+   -------------------------------------------------------------------------- */
+.study-prep-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+
+.study-prep-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.2rem;
+  cursor: pointer;
+  user-select: none;
+  background: var(--bg-surface-alt);
+  border-bottom: 1px solid transparent;
+  transition: background-color 0.18s ease;
+}
+
+.study-prep-summary::-webkit-details-marker {
+  display: none;
+}
+
+.study-prep-card[open] .study-prep-summary {
+  border-bottom-color: var(--border-light);
+}
+
+.study-prep-summary:hover {
+  background: var(--bg-surface-hover);
+}
+
+.study-prep-summary-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.study-prep-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.24rem 0.7rem;
+  border-radius: var(--radius-full);
+  background: var(--primary-600);
+  color: var(--text-inverse);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.study-prep-status {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.study-prep-toggle-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--primary-600);
+  white-space: nowrap;
+}
+
+html[data-theme="dark"] .study-prep-toggle-label {
+  color: var(--primary-700);
+}
+
+.study-prep-body {
+  padding: 1.1rem 1.25rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.study-prep-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.study-prep-q {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.study-prep-hint {
+  font-weight: 400;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.study-prep-goals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.prep-goal-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: left;
+  padding: 0.68rem 0.85rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface-alt);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+}
+
+.prep-goal-btn:hover {
+  border-color: var(--primary-400);
+  background: var(--bg-surface-hover);
+}
+
+.prep-goal-btn.is-active {
+  border-color: var(--primary-600);
+  background: var(--primary-50);
+  box-shadow: 0 0 0 1px var(--primary-500);
+}
+
+html[data-theme="dark"] .prep-goal-btn.is-active {
+  background: rgba(99, 102, 241, 0.20);
+  border-color: var(--primary-400);
+}
+
+.prep-goal-icon {
+  font-size: 1.2rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.prep-goal-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.prep-goal-text strong {
+  font-size: 0.88rem;
+  color: var(--text-main);
+}
+
+.prep-goal-text small {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.study-prep-footer-row {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--border-light);
+}
+
+.study-prep-level-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+/* --------------------------------------------------------------------------
+   2. Chips de Métodos de Resolución (Barra reutilizable)
+   -------------------------------------------------------------------------- */
+.method-chips-bar,
+.method-chips-row,
+.solver-category-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.48rem;
+  align-items: center;
+}
+
+.solver-category-pills {
+  margin-top: 0.85rem;
+}
+
+.method-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.44rem 0.82rem;
+  min-height: 36px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface-alt);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.method-chip:hover {
+  border-color: var(--primary-400);
+  color: var(--text-main);
+  background: var(--bg-surface-hover);
+}
+
+.method-chip.is-active {
+  background: var(--primary-600);
+  border-color: var(--primary-600);
+  color: var(--text-inverse);
+  box-shadow: var(--shadow-blue);
+}
+
+.method-chip-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.3rem;
+  height: 1.3rem;
+  padding: 0 0.34rem;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(15, 23, 42, 0.10);
+  color: inherit;
+}
+
+.method-chip.is-active .method-chip-count {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.method-chip-solver-dot {
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+.method-inline-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.62rem;
+  border-radius: var(--radius-full);
+  font-size: 0.76rem;
+  font-weight: 600;
+  background: var(--primary-50);
+  color: var(--primary-700);
+  border: 1px solid var(--primary-200);
+}
+
+html[data-theme="dark"] .method-inline-tag {
+  background: rgba(99, 102, 241, 0.22);
+  color: var(--primary-700);
+  border-color: rgba(129, 140, 248, 0.36);
+}
+
+.method-match-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.56rem;
+  border-radius: var(--radius-full);
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--success-100);
+  color: var(--success-700);
+}
+
+html[data-theme="dark"] .method-match-pill {
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+}
+
+.alt-method-card.is-method-highlighted {
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 1px var(--primary-400);
+}
+
+.method-filter-notice {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.exercise-method-filter-card {
+  padding: 0.9rem 1.15rem;
+  margin-bottom: 1rem;
+}
+
+.hints-method-caption {
+  font-size: 0.82rem;
+  color: var(--primary-700);
+  margin-bottom: 0.4rem;
+}
+
+html[data-theme="dark"] .hints-method-caption {
+  color: var(--primary-700);
+}
+
+/* --------------------------------------------------------------------------
+   3. Acordeones Perezosos (Teoría Profunda, Gráficas, Errores, Métodos)
+   -------------------------------------------------------------------------- */
+.study-accordion {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+
+.study-accordion.is-nested-accordion {
+  margin-top: 0.9rem;
+  margin-bottom: 0;
+  background: var(--bg-surface-alt);
+  box-shadow: none;
+}
+
+.study-accordion-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.95rem 1.2rem;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.16s ease;
+}
+
+.study-accordion-summary::-webkit-details-marker {
+  display: none;
+}
+
+.study-accordion-summary:hover {
+  background: var(--bg-surface-hover);
+}
+
+.study-accordion[open] > .study-accordion-summary {
+  border-bottom: 1px solid var(--border-light);
+  background: var(--bg-surface-alt);
+}
+
+.study-accordion-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.72rem;
+  min-width: 0;
+}
+
+.study-accordion-icon {
+  font-size: 1.25rem;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.study-accordion-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.study-accordion-title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.study-accordion-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.55rem;
+  border-radius: var(--radius-full);
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--primary-100);
+  color: var(--primary-700);
+}
+
+html[data-theme="dark"] .study-accordion-badge {
+  background: rgba(99, 102, 241, 0.24);
+  color: var(--primary-700);
+}
+
+.study-accordion-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.study-accordion-subtitle {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+
+.study-accordion-chevron {
+  font-size: 1rem;
+  color: var(--text-muted);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.study-accordion[open] > .study-accordion-summary .study-accordion-chevron {
+  transform: rotate(180deg);
+}
+
+.study-accordion-body {
+  padding: 1.15rem 1.25rem;
+}
+
+.methods-stage {
+  margin-top: 1rem;
+}
+
+.methods-compact-accordion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.method-item-accordion {
+  margin-bottom: 0;
+}
+
+.method-item-accordion .study-accordion-body {
+  padding: 0.85rem;
+}
+
+.approach-head-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.method-open-solver-btn {
+  white-space: nowrap;
+}
+
+.step-procedure-badges-row,
+.quiz-question-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.step-procedure-badges-row {
+  justify-content: flex-start;
+  margin-bottom: 0.35rem;
+}
+
+.dash-secondary-accordion {
+  margin-top: 0.85rem;
+}
+
+/* --------------------------------------------------------------------------
+   4. Solucionador Guiado por Métodos (MethodRegistry)
+   -------------------------------------------------------------------------- */
+.solver-mode-pill-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.12rem 0.45rem;
+  border-radius: var(--radius-full);
+  background: rgba(99, 102, 241, 0.14);
+  color: var(--primary-700);
+}
+
+.topic-selector-btn.active .solver-mode-pill-tag {
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--text-inverse);
+}
+
+html[data-theme="dark"] .solver-mode-pill-tag {
+  color: var(--primary-700);
+}
+
+.solver-submethod-box {
+  margin-bottom: 0.95rem;
+  padding: 0.8rem 0.95rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.solver-submethod-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.solver-submethod-hint {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.solver-cols-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.solver-select-input {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   5. Adaptación Móvil y Accesibilidad (Reduced Motion)
+   -------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  .study-prep-goals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .study-prep-body,
+  .study-accordion-body {
+    padding: 0.9rem 0.95rem;
+  }
+
+  .study-prep-summary,
+  .study-accordion-summary {
+    padding: 0.82rem 0.95rem;
+  }
+
+  .method-chip {
+    min-height: 40px;
+    font-size: 0.82rem;
+    padding: 0.42rem 0.72rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study-prep-summary,
+  .prep-goal-btn,
+  .method-chip,
+  .study-accordion-summary,
+  .study-accordion-chevron {
+    transition: none !important;
+  }
+}

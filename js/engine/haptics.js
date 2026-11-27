@@ -22,12 +22,15 @@ window.MatInteractiva = window.MatInteractiva || {};
     lightBgPreset: 'cristal',
     darkBgPreset: 'cosmos',
     fontFamily: 'moderna',
-    welcomeTourCompleted: false
+    welcomeTourCompleted: false,
+    methodByTopic: {},
+    levelByTopic: {}
   };
 
   const VALID_LIGHT_BGS = new Set(['cristal', 'esmeralda', 'aurora']);
   const VALID_DARK_BGS = new Set(['cosmos', 'abismo', 'nebulosa']);
   const VALID_FONTS = new Set(['moderna', 'academica', 'tecnica', 'lectura']);
+  const VALID_LEVELS = new Set(['todos', 'basico', 'intermedio', 'avanzado']);
 
   /**
    * Patrones hápticos diferenciados (en milisegundos).
@@ -45,10 +48,23 @@ window.MatInteractiva = window.MatInteractiva || {};
     achievement: [18, 40, 18, 40, 60]
   };
 
-  let memoryPrefs = { ...DEFAULT_PREFS };
+  let memoryPrefs = { ...DEFAULT_PREFS, methodByTopic: {}, levelByTopic: {} };
+
+  function normalizeStringMap(rawMap, allowedSet = null) {
+    const out = {};
+    if (!rawMap || typeof rawMap !== 'object' || Array.isArray(rawMap)) return out;
+    for (const [k, v] of Object.entries(rawMap)) {
+      if (typeof k !== 'string' || !k.trim() || typeof v !== 'string') continue;
+      const val = v.trim();
+      if (!val) continue;
+      if (allowedSet && !allowedSet.has(val)) continue;
+      out[k.trim()] = val;
+    }
+    return out;
+  }
 
   function normalizePrefs(raw) {
-    if (!raw || typeof raw !== 'object') return { ...DEFAULT_PREFS };
+    if (!raw || typeof raw !== 'object') return { ...DEFAULT_PREFS, methodByTopic: {}, levelByTopic: {} };
     return {
       hapticsEnabled: raw.hapticsEnabled !== false,
       ambientBgEnabled: raw.ambientBgEnabled !== false,
@@ -58,7 +74,9 @@ window.MatInteractiva = window.MatInteractiva || {};
       lightBgPreset: VALID_LIGHT_BGS.has(raw.lightBgPreset) ? raw.lightBgPreset : 'cristal',
       darkBgPreset: VALID_DARK_BGS.has(raw.darkBgPreset) ? raw.darkBgPreset : 'cosmos',
       fontFamily: VALID_FONTS.has(raw.fontFamily) ? raw.fontFamily : 'moderna',
-      welcomeTourCompleted: Boolean(raw.welcomeTourCompleted)
+      welcomeTourCompleted: Boolean(raw.welcomeTourCompleted),
+      methodByTopic: normalizeStringMap(raw.methodByTopic),
+      levelByTopic: normalizeStringMap(raw.levelByTopic, VALID_LEVELS)
     };
   }
 
@@ -68,13 +86,21 @@ window.MatInteractiva = window.MatInteractiva || {};
         const stored = window.localStorage.getItem(PREFS_STORAGE_KEY);
         if (stored) {
           memoryPrefs = normalizePrefs(JSON.parse(stored));
-          return { ...memoryPrefs };
+          return {
+            ...memoryPrefs,
+            methodByTopic: { ...memoryPrefs.methodByTopic },
+            levelByTopic: { ...memoryPrefs.levelByTopic }
+          };
         }
       }
     } catch (_) {
       // Modo privado o almacenamiento no disponible: usar respaldo en memoria
     }
-    return { ...memoryPrefs };
+    return {
+      ...memoryPrefs,
+      methodByTopic: { ...memoryPrefs.methodByTopic },
+      levelByTopic: { ...memoryPrefs.levelByTopic }
+    };
   }
 
   function savePreferences(nextPrefs) {
@@ -86,7 +112,11 @@ window.MatInteractiva = window.MatInteractiva || {};
     } catch (_) {
       // Ignorar fallos de escritura en localStorage
     }
-    return { ...memoryPrefs };
+    return {
+      ...memoryPrefs,
+      methodByTopic: { ...memoryPrefs.methodByTopic },
+      levelByTopic: { ...memoryPrefs.levelByTopic }
+    };
   }
 
   function setPreference(key, value) {
@@ -107,6 +137,44 @@ window.MatInteractiva = window.MatInteractiva || {};
       current.darkBgPreset = VALID_DARK_BGS.has(value) ? value : 'cosmos';
     } else if (key === 'fontFamily') {
       current.fontFamily = VALID_FONTS.has(value) ? value : 'moderna';
+    } else if (key === 'methodByTopic') {
+      current.methodByTopic = normalizeStringMap(value);
+    } else if (key === 'levelByTopic') {
+      current.levelByTopic = normalizeStringMap(value, VALID_LEVELS);
+    }
+    return savePreferences(current);
+  }
+
+  function getTopicMethod(topicId) {
+    if (!topicId) return 'todos';
+    const prefs = loadPreferences();
+    return prefs.methodByTopic[topicId] || 'todos';
+  }
+
+  function setTopicMethod(topicId, methodId) {
+    if (!topicId) return loadPreferences();
+    const current = loadPreferences();
+    if (!methodId || methodId === 'todos') {
+      delete current.methodByTopic[topicId];
+    } else {
+      current.methodByTopic[topicId] = String(methodId).trim();
+    }
+    return savePreferences(current);
+  }
+
+  function getTopicLevel(topicId) {
+    if (!topicId) return 'todos';
+    const prefs = loadPreferences();
+    return prefs.levelByTopic[topicId] || 'todos';
+  }
+
+  function setTopicLevel(topicId, level) {
+    if (!topicId) return loadPreferences();
+    const current = loadPreferences();
+    if (!level || level === 'todos' || !VALID_LEVELS.has(level)) {
+      delete current.levelByTopic[topicId];
+    } else {
+      current.levelByTopic[topicId] = level;
     }
     return savePreferences(current);
   }
@@ -114,6 +182,8 @@ window.MatInteractiva = window.MatInteractiva || {};
   function resetPreferences(opts = {}) {
     const current = loadPreferences();
     const next = Object.assign({}, DEFAULT_PREFS, {
+      methodByTopic: {},
+      levelByTopic: {},
       lastSeenVersion: opts.includeUpdateNotice ? '' : current.lastSeenVersion,
       welcomeTourCompleted: opts.includeWelcomeTour ? false : current.welcomeTourCompleted
     });
@@ -160,6 +230,13 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   function trigger(patternName) {
     if (!canVibrate()) return false;
+    if (
+      typeof navigator !== 'undefined' &&
+      navigator.userActivation &&
+      !navigator.userActivation.hasBeenActive
+    ) {
+      return false;
+    }
     const pattern = HAPTIC_PATTERNS[patternName];
     if (pattern === undefined) return false;
     try {
@@ -186,6 +263,10 @@ window.MatInteractiva = window.MatInteractiva || {};
     DEFAULT_PREFS,
     getPreferences: loadPreferences,
     setPreference,
+    getTopicMethod,
+    setTopicMethod,
+    getTopicLevel,
+    setTopicLevel,
     resetPreferences
   };
 

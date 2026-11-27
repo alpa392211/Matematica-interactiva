@@ -492,7 +492,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   /**
-   * 7. Derivada, límite, recta tangente e integral definida de f(x) en x0 y [a, b]
+   * 7. Derivada, límite, recta tangente, recta normal e integral definida de f(x) en x0 y [a, b]
    */
   function solveCalculusFunction(exprStr, x0, intA, intB) {
     const fn = ns.MathParser.compileFunction(exprStr, 'RAD');
@@ -501,8 +501,20 @@ window.MatInteractiva = window.MatInteractiva || {};
     const b = parseNumericValue(intB, 'b');
 
     const fx0 = fn(xVal);
-    const dfx0 = ns.MathParser.numericalDerivative(fn, xVal);
+    let dfx0 = ns.MathParser.numericalDerivative(fn, xVal);
     const integralVal = ns.MathParser.numericalIntegral(fn, a, b);
+
+    let symDerivTex = '';
+    if (ns.SymbolicDiff && typeof ns.SymbolicDiff.differentiateWithSteps === 'function') {
+      try {
+        const sym = ns.SymbolicDiff.differentiateWithSteps(exprStr, 'x');
+        symDerivTex = sym.derivativeLatex;
+        const symVal = ns.SymbolicDiff.evaluateAst(sym.derivativeAst, { x: xVal });
+        if (typeof symVal === 'number' && isFinite(symVal)) {
+          dfx0 = symVal;
+        }
+      } catch (_) {}
+    }
 
     const limLeft = fn(xVal - 1e-5);
     const limRight = fn(xVal + 1e-5);
@@ -519,6 +531,27 @@ window.MatInteractiva = window.MatInteractiva || {};
     const exprTex = toLatexExpr(exprStr);
     const problemMath = `f(x) = ${exprTex}, \\quad x_0 = ${xVal}, \\quad [${a},\\; ${b}]`;
 
+    let normalStep;
+    if (Math.abs(dfx0) < 1e-10) {
+      normalStep = {
+        title: `Ecuación de la recta normal en $(${xVal},\\; ${sFx0})$ (caso vertical)`,
+        math: `m_T = 0 \\implies \\text{Recta Normal: } x = ${xVal}`,
+        reason: 'Como la recta tangente es horizontal ($m_T = 0$), la recta normal perpendicular es vertical ($x = x_0$).'
+      };
+    } else {
+      const mNorm = -1 / dfx0;
+      const sMNorm = ns.MathParser.formatNumber(mNorm);
+      const bNorm = fx0 - mNorm * xVal;
+      const sBNorm = bNorm >= 0
+        ? `+ ${ns.MathParser.formatNumber(bNorm)}`
+        : `- ${ns.MathParser.formatNumber(Math.abs(bNorm))}`;
+      normalStep = {
+        title: `Ecuación de la recta normal en $(${xVal},\\; ${sFx0})$`,
+        math: `m_N = -\\frac{1}{${sDfx0}} = ${sMNorm} \\implies y - ${toSignedParen(sFx0)} = ${sMNorm}(x - ${toSignedParen(xVal)}) \\implies y = ${sMNorm}x ${sBNorm}`,
+        reason: 'La recta normal es perpendicular a la tangente en $(x_0, f(x_0))$, cumpliendo $m_N = -\\frac{1}{f\'(x_0)}$.'
+      };
+    }
+
     const steps = [
       {
         title: `Evaluación de la función y análisis de límite en $x_0 = ${xVal}$`,
@@ -526,15 +559,20 @@ window.MatInteractiva = window.MatInteractiva || {};
         reason: 'Evaluamos la imagen $f(x_0)$ y comprobamos que los límites laterales coinciden.'
       },
       {
-        title: `Cálculo de la derivada instantánea $f'(${xVal})$`,
-        math: `f'(${xVal}) = \\lim_{h \\to 0} \\frac{f(${xVal} + h) - f(${xVal} - h)}{2h} = ${sDfx0}`,
-        reason: 'La derivada representa la pendiente $m$ de la recta tangente a la curva en $x = x_0$.'
+        title: symDerivTex
+          ? `Derivada simbólica $f'(x)$ y evaluación instantánea en $x_0 = ${xVal}$`
+          : `Cálculo de la derivada instantánea $f'(${xVal})$`,
+        math: symDerivTex
+          ? `f'(x) = ${symDerivTex} \\implies f'(${xVal}) = ${sDfx0}`
+          : `f'(${xVal}) = \\lim_{h \\to 0} \\frac{f(${xVal} + h) - f(${xVal} - h)}{2h} = ${sDfx0}`,
+        reason: 'La derivada representa la pendiente $m_T$ de la recta tangente a la curva en $x = x_0$.'
       },
       {
         title: `Ecuación de la recta tangente en el punto $(${xVal},\\; ${sFx0})$`,
         math: `y - ${toSignedParen(sFx0)} = ${sDfx0}(x - ${toSignedParen(xVal)}) \\Rightarrow y = ${sDfx0}x ${sIntercept}`,
         reason: 'Aplicamos la ecuación punto-pendiente $y - f(x_0) = f\'(x_0)(x - x_0)$.'
       },
+      normalStep,
       {
         title: `Cálculo de la integral definida en el intervalo $[${a},\\; ${b}]$`,
         math: `\\int_{${a}}^{${b}} \\left(${exprTex}\\right)\\,dx = ${sInt}`,
@@ -551,12 +589,207 @@ window.MatInteractiva = window.MatInteractiva || {};
     };
   }
 
+  /**
+   * Variante de Fracciones por Método Cruzado ("la X"): a/b ± c/d = (ad ± bc)/(bd)
+   */
+  function solveFractionsCross(a, b, op, c, d) {
+    if (op !== '+' && op !== '-') return solveFractions(a, b, op, c, d);
+    a = Math.round(parseNumericValue(a, 'a'));
+    b = Math.round(parseNumericValue(b, 'b'));
+    c = Math.round(parseNumericValue(c, 'c'));
+    d = Math.round(parseNumericValue(d, 'd'));
+    if (b === 0 || d === 0) throw new Error('El denominador de una fracción no puede ser cero.');
+
+    const problemMath = `\\frac{${a}}{${b}} ${op} \\frac{${c}}{${d}}`;
+    const ad = a * d;
+    const bc = b * c;
+    let numRes = op === '+' ? ad + bc : ad - bc;
+    let denRes = b * d;
+    if (denRes < 0) { numRes = -numRes; denRes = -denRes; }
+    const g = gcd(numRes, denRes);
+    const simpNum = numRes / g;
+    const simpDen = denRes / g;
+    const finalStr = simpDen === 1 ? `${simpNum}` : `${simpNum}/${simpDen}`;
+
+    const steps = [
+      {
+        title: 'Planteamiento por método cruzado («la X»)',
+        math: problemMath,
+        reason: 'Aplicamos la regla directa $\\frac{a}{b} \\pm \\frac{c}{d} = \\frac{ad \\pm bc}{bd}$ sin calcular previamente el $\\text{MCM}$.'
+      },
+      {
+        title: 'Productos cruzados y denominador común producto $b \\cdot d$',
+        math: `\\frac{(${a})(${d}) ${op} (${b})(${c})}{(${b})(${d})} = \\frac{${ad} ${op} ${toSignedParen(bc)}}{${b * d}} = \\frac{${numRes}}{${denRes}}`,
+        reason: 'Multiplicamos en diagonal para el numerador y en línea recta para el denominador.'
+      },
+      {
+        title: 'Simplificación a fracción irreducible',
+        math: g > 1
+          ? `\\text{MCD}(${Math.abs(numRes)}, ${denRes}) = ${g} \\implies \\frac{${simpNum}}{${simpDen}}`
+          : `\\frac{${simpNum}}{${simpDen}} \\quad (\\text{ya irreducible})`,
+        reason: 'Reducimos dividiendo numerador y denominador entre su $\\text{MCD}$.'
+      }
+    ];
+
+    return {
+      problemTitle: `Fracciones por método cruzado: $${problemMath}$`,
+      problemMath,
+      steps,
+      finalAnswer: finalStr,
+      finalMath: simpDen === 1 ? `${simpNum}` : `\\frac{${simpNum}}{${simpDen}} \\approx ${(simpNum / simpDen).toFixed(4)}`
+    };
+  }
+
+  /**
+   * Ecuación cuadrática seleccionando método: 'formula' | 'completar-cuadrado' | 'factorizacion'
+   */
+  function solveQuadraticByMethod(a, b, c, method = 'formula') {
+    if (method === 'completar-cuadrado' && ns.Poly && typeof ns.Poly.completeSquare === 'function') {
+      return ns.Poly.completeSquare(parseNumericValue(a, 'a'), parseNumericValue(b, 'b'), parseNumericValue(c, 'c'));
+    }
+    if (method === 'factorizacion' && ns.Poly && typeof ns.Poly.factorPolynomial === 'function') {
+      const aN = parseNumericValue(a, 'a');
+      const bN = parseNumericValue(b, 'b');
+      const cN = parseNumericValue(c, 'c');
+      const disc = bN * bN - 4 * aN * cN;
+      const sd = disc >= 0 ? Math.sqrt(disc) : NaN;
+      if (Number.isInteger(aN) && Number.isInteger(bN) && Number.isInteger(cN) && disc >= 0 && Math.abs(sd - Math.round(sd)) < 1e-9) {
+        const expr = `${aN}*x^2 + (${bN})*x + (${cN})`;
+        const fac = ns.Poly.factorPolynomial(expr, 'x');
+        const x1 = (-bN + Math.round(sd)) / (2 * aN);
+        const x2 = (-bN - Math.round(sd)) / (2 * aN);
+        const s1 = ns.MathParser.formatNumber(x1);
+        const s2 = ns.MathParser.formatNumber(x2);
+        const eqLatex = `${aN}x^2 ${toSignedTerm(bN, 'x')} ${toSignedTerm(cN)} = 0`;
+        const steps = fac.steps.slice(0, -1);
+        steps.push({
+          title: 'Propiedad del Producto Cero ($A \\cdot B = 0$)',
+          math: `${fac.factoredLatex} = 0 \\implies x_1 = ${s1}, \\quad x_2 = ${s2}`,
+          reason: 'Igualamos cada factor lineal a $0$ y comprobamos con Vieta: $x_1 + x_2 = -\\frac{b}{a}$ y $x_1 x_2 = \\frac{c}{a}$.'
+        });
+        return {
+          problemTitle: `Ecuación cuadrática por factorización: $${eqLatex}$`,
+          problemMath: eqLatex,
+          steps,
+          finalAnswer: disc === 0 ? s1 : `${s1}, ${s2}`,
+          finalMath: disc === 0 ? `x = ${s1}` : `x_1 = ${s1}, \\quad x_2 = ${s2}`
+        };
+      }
+      // Si no tiene raíces racionales exactas, explicar por qué pasamos a fórmula general
+      const fallback = solveQuadraticEquation(aN, bN, cN);
+      fallback.steps.unshift({
+        title: 'Verificación de factorización en $\\mathbb{Q}$',
+        math: `\\Delta = ${ns.MathParser.formatNumber(disc)}`,
+        reason: 'El discriminante $\\Delta$ no es cuadrado perfecto entero; cambiamos automáticamente a la fórmula general para hallar las raíces exactas.'
+      });
+      return fallback;
+    }
+    return solveQuadraticEquation(a, b, c);
+  }
+
+  /**
+   * Sistema 2x2 seleccionando método: 'cramer' | 'sustitucion' | 'reduccion'
+   */
+  function solveSystem2x2ByMethod(a1, b1, c1, a2, b2, c2, method = 'cramer') {
+    if (method === 'cramer') return solveSystem2x2(a1, b1, c1, a2, b2, c2);
+
+    a1 = parseNumericValue(a1, 'a₁');
+    b1 = parseNumericValue(b1, 'b₁');
+    c1 = parseNumericValue(c1, 'c₁');
+    a2 = parseNumericValue(a2, 'a₂');
+    b2 = parseNumericValue(b2, 'b₂');
+    c2 = parseNumericValue(c2, 'c₂');
+
+    const det = a1 * b2 - a2 * b1;
+    if (Math.abs(det) < 1e-12) {
+      return solveSystem2x2(a1, b1, c1, a2, b2, c2);
+    }
+
+    const x = (c1 * b2 - c2 * b1) / det;
+    const y = (a1 * c2 - a2 * c1) / det;
+    const sx = ns.MathParser.formatNumber(x);
+    const sy = ns.MathParser.formatNumber(y);
+    const eq1 = `${a1}x ${toSignedTerm(b1, 'y')} = ${c1}`;
+    const eq2 = `${a2}x ${toSignedTerm(b2, 'y')} = ${c2}`;
+    const sysLatex = `\\begin{cases} ${eq1} \\\\ ${eq2} \\end{cases}`;
+
+    if (method === 'sustitucion' && Math.abs(b1) > 1e-12) {
+      const steps = [
+        {
+          title: 'Sistema original $2\\times 2$',
+          math: sysLatex,
+          reason: 'Resolveremos despejando $y$ de la primera ecuación y sustituyendo en la segunda.'
+        },
+        {
+          title: 'Despeje de $y$ en la ecuación (1)',
+          math: `y = \\frac{${c1} - ${toSignedParen(a1)}x}{${b1}}`,
+          reason: 'Aislamos la incógnita $y$ pasando el término en $x$ al miembro derecho.'
+        },
+        {
+          title: 'Sustitución en la ecuación (2) y despeje de $x$',
+          math: `${a2}x ${toSignedTerm(b2)}\\left(\\frac{${c1} - ${toSignedParen(a1)}x}{${b1}}\\right) = ${c2} \\implies x = ${sx}`,
+          reason: 'Obtenemos una ecuación lineal de una sola variable y despejamos $x$.'
+        },
+        {
+          title: 'Sustitución inversa para hallar $y$',
+          math: `y = \\frac{${c1} - (${a1})(${sx})}{${b1}} = ${sy}`,
+          reason: 'Reemplazamos $x = ' + sx + '$ en el despeje inicial para obtener el valor de $y$.'
+        }
+      ];
+      return {
+        problemTitle: 'Sistema lineal $2\\times 2$ (Sustitución)',
+        problemMath: sysLatex,
+        steps,
+        finalAnswer: `(${sx}, ${sy})`,
+        finalMath: `x = ${sx}, \\quad y = ${sy}`
+      };
+    }
+
+    // Reducción / Eliminación
+    const f1 = b2;
+    const f2 = -b1;
+    const coefX = a1 * f1 + a2 * f2;
+    const rhs = c1 * f1 + c2 * f2;
+    const steps = [
+      {
+        title: 'Sistema original $2\\times 2$',
+        math: sysLatex,
+        reason: 'Igualaremos los coeficientes de $y$ con signos opuestos para eliminarla al sumar.'
+      },
+      {
+        title: 'Multiplicación escalar de ambas ecuaciones',
+        math: `(${f1})\\cdot\\text{Ec.(1)} + (${f2})\\cdot\\text{Ec.(2)} \\implies ${ns.MathParser.formatNumber(coefX)}x = ${ns.MathParser.formatNumber(rhs)}`,
+        reason: 'Los términos en $y$ se cancelan exactamente: $' + ns.MathParser.formatNumber(b1 * f1) + 'y + (' + ns.MathParser.formatNumber(b2 * f2) + ')y = 0$.'
+      },
+      {
+        title: 'Despeje de $x$',
+        math: `x = \\frac{${ns.MathParser.formatNumber(rhs)}}{${ns.MathParser.formatNumber(coefX)}} = ${sx}`,
+        reason: 'Dividimos ambos lados entre el coeficiente resultante de $x$.'
+      },
+      {
+        title: 'Sustitución en Ec. (1) para obtener $y$',
+        math: `${a1}(${sx}) ${toSignedTerm(b1, 'y')} = ${c1} \\implies y = ${sy}`,
+        reason: 'Reemplazamos el valor de $x$ en una ecuación original para completar el par ordenado $(x, y)$.'
+      }
+    ];
+    return {
+      problemTitle: 'Sistema lineal $2\\times 2$ (Reducción / Eliminación)',
+      problemMath: sysLatex,
+      steps,
+      finalAnswer: `(${sx}, ${sy})`,
+      finalMath: `x = ${sx}, \\quad y = ${sy}`
+    };
+  }
+
   ns.StepSolver = {
     solveFractions,
+    solveFractionsCross,
     solveGcdLcm,
     solveLinearEquation,
     solveQuadraticEquation,
+    solveQuadraticByMethod,
     solveSystem2x2,
+    solveSystem2x2ByMethod,
     solveRightTriangle,
     solveCalculusFunction
   };

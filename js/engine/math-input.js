@@ -106,6 +106,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       .replace(/\\imaginaryI\b/g, 'i')
       .replace(/\\differentialD\s*([a-zA-Z])/g, 'd$1')
       .replace(/\\differentialD\b/g, 'd')
+      .replace(/([0-9a-zA-Z)])\\operatorname\s*\{([^{}]+)\}/g, '$1*$2')
       .replace(/\\operatorname\s*\{([^{}]+)\}/g, '$1')
       .replace(/\\mathrm\s*\{([^{}]+)\}/g, '$1')
       .replace(/\\text\s*\{([^{}]+)\}/g, '$1');

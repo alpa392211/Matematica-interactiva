@@ -10,12 +10,26 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '1.10.1';
-  const APP_RELEASE_DATE = '2026-11-20';
+  const APP_VERSION = '1.11.0';
+  const APP_RELEASE_DATE = '2026-11-27';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '1.11.0',
+      date: '2026-11-27',
+      items: [
+        'Pantalla de Preparación por método: Cada tema permite elegir tu objetivo (Aprender, Ejemplos, Practicar o Evaluarte), el método de resolución preferido y el nivel, recordando tu elección automáticamente.',
+        'Teoría ligera («solo abrir lo necesario»): La Idea Principal y el método elegido aparecen al frente; Prerrequisitos, Teoría profunda, Gráfica interactiva y Errores comunes cargan solo al abrirse.',
+        'Motor simbólico de Cálculo: Derivadas simbólicas paso a paso (potencia, producto, cociente, cadena, trigonométricas, logarítmicas), derivación implícita (-Fx/Fy), orden superior y Rectas Tangente y Normal (incluyendo casos horizontal y vertical).',
+        'Motores simbólicos de Álgebra y Radicales: Factorización automática (factor común, diferencia de cuadrados, TCP, cubos, método ac y Ruffini con tabla de división sintética y Teorema del Residuo), completar el cuadrado y racionalización completa (monomio, binomio, cúbica y límites 0/0).',
+        'Solucionador Guiado por Problema → Método: Selecciona área, problema y método específico (cuadráticas por fórmula, TCP o factorización; sistemas 2×2 por Cramer, sustitución o reducción; fracciones por MCM o método cruzado) con acceso directo desde cada lección.',
+        '144 formas de resolver en las 9 materias: Ampliadas de 96 a 144 (5 a 7 métodos completos con ejemplos extra en cada uno de los 24 temas), conectando ejemplos, rutas alternativas, errores frecuentes y pistas con el método activo.',
+        'Evaluaciones ampliadas a 107 preguntas: De 40 a 107 reactivos (4 a 5 preguntas por tema con etiqueta de método y justificación) y pistas progresivas adaptadas al método elegido en los 120 ejercicios interactivos.',
+        'Arquitectura modular y auditoría completa: 24 archivos de temas autónomos, 6 vistas independientes, limpieza de 23 duplicados obsoletos, corrección de funciones en español (sen, tg) con MathLive y 79 pruebas automatizadas aprobadas.'
+      ]
+    },
     {
       version: '1.10.1',
       date: '2026-11-20',

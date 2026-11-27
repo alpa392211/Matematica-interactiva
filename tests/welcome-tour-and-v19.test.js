@@ -174,7 +174,8 @@ test('Teclado virtual oscuro de MathLive recibe botón de cierre en cada barra y
 
 test('WelcomeTour cubre menú por menú con diálogos progresivos, bloqueo de scroll y diseño móvil limpio', () => {
   const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
-  const appCode = fs.readFileSync(path.join(ROOT_DIR, 'js', 'app.js'), 'utf8');
+  const appCode = fs.readFileSync(path.join(ROOT_DIR, 'js', 'app.js'), 'utf8') + '\n' +
+    fs.readFileSync(path.join(ROOT_DIR, 'js', 'views', 'dashboard.js'), 'utf8');
   const compCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'components.css'), 'utf8');
   const layoutCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'layout.css'), 'utf8');
   const tourCode = fs.readFileSync(path.join(ROOT_DIR, 'js', 'tools', 'welcome-tour.js'), 'utf8');

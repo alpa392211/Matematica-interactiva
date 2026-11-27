@@ -33,16 +33,11 @@ function loadEnrichedCurriculumAndRenderer() {
   sandbox.globalThis = sandbox;
   sandbox.window.MatInteractiva = { Curriculum: [] };
 
+  const { getCurriculumRelativeFiles } = require('./helpers/load-curriculum.js');
   const files = [
     'vendor/katex/katex.min.js',
     'js/engine/math-renderer.js',
-    'js/data/curriculum-part1.js',
-    'js/data/curriculum-part2.js',
-    'js/data/curriculum-part3.js',
-    'js/data/curriculum-enrichment-1.js',
-    'js/data/curriculum-enrichment-2.js',
-    'js/data/curriculum-enrichment-3.js',
-    'js/data/curriculum-approach-examples.js'
+    ...getCurriculumRelativeFiles()
   ];
 
   const ctx = vm.createContext(sandbox);
@@ -265,14 +260,16 @@ test('Todos los textos enriquecidos y fórmulas LaTeX renderizan en KaTeX sin er
   }
 });
 
-test('index.html y js/app.js integran la sección de Múltiples Métodos y botones de palabras sencillas', () => {
+test('index.html y las vistas integran el currículo unificado por tema, Múltiples Métodos y palabras sencillas', () => {
   const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
-  const appCode = fs.readFileSync(path.join(ROOT_DIR, 'js', 'app.js'), 'utf8');
+  const viewsDir = path.join(ROOT_DIR, 'js', 'views');
+  const appCode = fs.readFileSync(path.join(ROOT_DIR, 'js', 'app.js'), 'utf8') + '\n' +
+    fs.readdirSync(viewsDir).filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(viewsDir, f), 'utf8')).join('\n');
 
-  assert.match(html, /js\/data\/curriculum-enrichment-1\.js/);
-  assert.match(html, /js\/data\/curriculum-enrichment-2\.js/);
-  assert.match(html, /js\/data\/curriculum-enrichment-3\.js/);
-  assert.match(html, /js\/data\/curriculum-approach-examples\.js/);
+  assert.match(html, /js\/data\/curriculum-registry\.js/);
+  assert.match(html, /js\/data\/topics\/alg-1\.js/);
+  assert.match(html, /js\/data\/topics\/lim-2\.js/);
+  assert.match(html, /js\/data\/topics\/der-1\.js/);
 
   assert.match(appCode, /id="sec-metodos"/);
   assert.match(appCode, /simple-explain-btn/);

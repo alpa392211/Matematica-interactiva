@@ -28,15 +28,14 @@ global.window = global.window || { MatInteractiva: {}, localStorage: global.loca
 global.window.localStorage = global.localStorage;
 global.window.MatInteractiva.Curriculum = [];
 
+const { loadCurriculumIntoGlobal } = require('./helpers/load-curriculum.js');
+
 require(path.resolve(__dirname, '../js/engine/math-parser.js'));
 require(path.resolve(__dirname, '../js/engine/storage.js'));
-require(path.resolve(__dirname, '../js/data/curriculum-part1.js'));
-require(path.resolve(__dirname, '../js/data/curriculum-part2.js'));
-require(path.resolve(__dirname, '../js/data/curriculum-part3.js'));
+const curriculum = loadCurriculumIntoGlobal();
 
 const MP = global.window.MatInteractiva.MathParser;
 const Storage = global.window.MatInteractiva.Storage;
-const curriculum = global.window.MatInteractiva.Curriculum;
 
 function derivAt(expr, x) {
   return MP.numericalDerivative(MP.compileFunction(expr, 'RAD'), x);

@@ -4,14 +4,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 
+const { loadCurriculumIntoGlobal } = require('./helpers/load-curriculum.js');
+
 global.window = global.window || { MatInteractiva: {} };
-global.window.MatInteractiva.Curriculum = [];
-
-require(path.resolve(__dirname, '../js/data/curriculum-part1.js'));
-require(path.resolve(__dirname, '../js/data/curriculum-part2.js'));
-require(path.resolve(__dirname, '../js/data/curriculum-part3.js'));
-
-const curriculum = global.window.MatInteractiva.Curriculum;
+const curriculum = loadCurriculumIntoGlobal();
 
 test('Fase 5: El currículo completo carga las 9 materias sin errores', () => {
   assert.equal(curriculum.length, 9);

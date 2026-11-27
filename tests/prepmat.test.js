@@ -6,12 +6,11 @@ const path = require('node:path');
 function loadPrepMatContext() {
   const root = path.resolve(__dirname, '..');
   const ctx = { MatInteractiva: {} };
+  const { getCurriculumRelativeFiles } = require('./helpers/load-curriculum.js');
   const files = [
     'js/engine/math-parser.js',
     'js/engine/math-renderer.js',
-    'js/data/curriculum-part1.js',
-    'js/data/curriculum-part2.js',
-    'js/data/curriculum-part3.js',
+    ...getCurriculumRelativeFiles(),
     'js/tools/prepmat.js'
   ];
 

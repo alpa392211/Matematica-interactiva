@@ -581,6 +581,33 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
   - **Versionado ([js/version.js](../js/version.js), [docs/CAMBIOS.md](../docs/CAMBIOS.md))**: versión elevada a `1.10.1`.
 - **Verificación**: Suite completa `node --test tests/*.test.js` (`65/65` aprobadas) y verificación de posición en Chromium headless (`360×800`) confirmando ambos botones en la franja superior (`top = 12px`).
 
+---
+## v1.11.0 — Reacomodo Arquitectónico Modular, Flujo «Solo Abrir lo Necesario», Motor Simbólico Propio y 144 Formas de Resolver
+- **Qué cambió**:
+  - **Fase 0 — Limpieza y red de seguridad**: creada etiqueta Git `respaldo-pre-reacomodo` sobre `fd1b7ac` y eliminados `23` archivos duplicados obsoletos en la raíz (`app.js`, `calculator.js`, `components.css`, `curriculum-part1..3.js`, `DISENO_LIQUID_GLASS.md`, `INFORME_ANALISIS.md`, `expression-editor.js`, `formula-sheets.js`, `grapher.js`, `guided-solver.js`, `layout.css`, `lesson-graphs.js`, `math-input.js`, `math-parser.js`, `math-renderer.js`, `print.css`, `responsive.css`, `step-solver.js`, `storage.js`, `tools.css`, `variables.css`).
+  - **Fase 1 — Currículo unificado en 24 temas autónomos ([js/data/curriculum-registry.js](../js/data/curriculum-registry.js), `js/data/topics/*.js`)**:
+    - Reemplazados los `7` archivos en cascada (`curriculum-part1..3.js`, `curriculum-enrichment-1..3.js`, `curriculum-approach-examples.js`) por `curriculum-registry.js` (`registerTopic` independiente del orden) y `24` archivos autónomos en `js/data/topics/<topicId>.js`.
+    - Unificado el esquema `methods[]` (con alias de compatibilidad `solvingApproaches`), identificador estable `id`, enlace `methodId` en ejemplos, rutas alternativas, errores frecuentes, ejercicios (`hintsByMethod` conservando los `120` IDs originales) y evaluaciones.
+  - **Fases 2 y 3 — Vistas modulares, Pantalla de Preparación y Carga Perezosa Real (`js/views/*.js`, [css/study-flow.css](../css/study-flow.css), [js/app.js](../js/app.js), [js/engine/haptics.js](../js/engine/haptics.js))**:
+    - Extraídas `6` vistas modulares (`components.js`, `dashboard.js`, `subject.js`, `topic-theory.js`, `topic-practice.js`, `quiz.js`), reduciendo `js/app.js` de `4,103` a `2,183` líneas.
+    - Añadidos `methodByTopic` y `levelByTopic` (campos opcionales en `matematica_interactiva_preferencias_v1`) con persistencia automática por tema.
+    - Implementada la **Pantalla / Panel de Preparación** (`¿Qué quieres hacer? · ¿Con qué método? · ¿Con qué nivel?`), teoría ligera con carga perezosa real en `<details>` (`#sec-etapa-2`, `#sec-teoria-profunda`, `#sec-etapa-5` con montaje diferido de `<canvas>` y `#sec-etapa-7` filtrado por método), ejemplos priorizados y pistas de ejercicios adaptadas al método elegido.
+    - Creado `css/study-flow.css` con tokens semánticos claro/oscuro (WCAG AA/AAA, sin `backdrop-filter` sobre tarjetas repetidas y respeto a `prefers-reduced-motion`). *(Nota: la Fase 4 de adopción visual externa queda lista para aplicarse cuando se proporcione el diseño de referencia).*
+  - **Fases 5 y 6 — Motores simbólicos sin dependencias y Solucionador Guiado por Métodos ([js/engine/symbolic-diff.js](../js/engine/symbolic-diff.js), [js/engine/poly.js](../js/engine/poly.js), [js/engine/radicals.js](../js/engine/radicals.js), [js/engine/step-solver.js](../js/engine/step-solver.js), [js/engine/method-registry.js](../js/engine/method-registry.js), [js/tools/guided-solver.js](../js/tools/guided-solver.js))**:
+    - `SymbolicDiff`: AST simbólico, simplificador algebraico, derivación con pasos didácticos (potencia, producto, cociente, cadena, trigonométricas, inversas, exponenciales y logaritmos), derivación logarítmica, derivación implícita (`-Fx/Fy`), orden superior (`nthDerivative`) y **Recta Tangente + Recta Normal** (incluyendo casos horizontal y vertical).
+    - `Poly`: factorización automática paso a paso (factor común, diferencia de cuadrados, TCP, cubos, método `ac` y raíces racionales + Ruffini), división sintética con tabla LaTeX y Teorema del Residuo, completar cuadrados y expansión.
+    - `Radicals`: simplificación de radicales y racionalización completa (monomio, binomio con conjugado, cúbica y numerador para límites `0/0`).
+    - `StepSolver` y `MethodRegistry`: agregados `solveFractionsCross`, `solveQuadraticByMethod`, `solveSystem2x2ByMethod`, **Recta Normal** en `solveCalculusFunction` y catálogo dinámico de `12` tipos de problemas con sub-métodos y enlace profundo desde las lecciones.
+  - **Fases 7 y 8 — Expansión curricular (`96 → 144` formas de resolver y `40 → 107` preguntas de evaluación)**:
+    - Ampliadas las formas de resolver a `144` (`5–7` por cada uno de los `24` temas, todas con ejemplos adicionales verificados en KaTeX estricto).
+    - Ampliadas las evaluaciones a `107` preguntas (`4–5` por tema) vinculadas a `methodId`, con respuestas balanceadas y retroalimentación justificada.
+  - **Hallazgos corregidos durante la auditoría real en navegador**:
+    - Corregido el ida y vuelta MathLive `\operatorname{sen}(x)` / funciones en español tras números o exponentes (`x^3sen(x)`, `2tg(x)`) en `math-input.js`, `math-parser.js` y `symbolic-diff.js` con prueba de regresión dedicada.
+    - Formateados en bloques multilínea `\begin{aligned}` los pasos largos de Ruffini y Rectas Tangente/Normal para eliminar recortes visuales.
+    - Corregido el desbordamiento horizontal (`+49 px`) del Editor Visual en escritorio (`minmax(0, ...)` en `.two-col-grid` y `.editor-eval-controls-grid`) y el aviso de Chrome en `navigator.vibrate` antes de la activación del usuario (`navigator.userActivation.hasBeenActive`).
+  - **Versionado y precaché ([js/version.js](../js/version.js), [js/precache-manifest.js](../js/precache-manifest.js))**: versión elevada a `1.11.0` y manifiesto PWA actualizado (`113` recursos).
+- **Verificación**: Auditoría sintáctica (`node --check` en todos los `.js`/`.mjs`), suite completa `node --test tests/*.test.js` (`79/79` pruebas aprobadas, incluidas `symbolic-engine.test.js`, `curriculum-schema.test.js`, `study-flow-and-views.test.js`, `version-consistency.test.js`, `branding.test.js`, `no-external-requests.test.js`, `pwa-offline.test.js` y `ui-ux-guards.test.js`), y auditoría E2E + visual en Chromium real (`1280×800` y `390×844`, claro y oscuro) sobre los `24` temas, los `12` modos del Solucionador y todas las herramientas (`0` errores de consola, `0` excepciones, `0` peticiones externas, `0` errores KaTeX y `0` desbordamientos horizontales).
+
 
 
 
