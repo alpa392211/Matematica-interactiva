@@ -735,6 +735,117 @@
             "Concluye $L = e^6$."
           ]
         }
+      },
+      {
+        "id": "lim-5-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Calcula $$\\lim_{x \\to 0} \\frac{\\ln(1 + 5x)}{x}$$",
+        "answer": "5",
+        "alternatives": [
+          "5",
+          "5.0"
+        ],
+        "placeholder": "Ej: 5",
+        "whyCorrect": "Por la Regla de L'Hôpital en $\\frac{0}{0}$, $\\lim_{x \\to 0} \\frac{5/(1 + 5x)}{1} = 5$.",
+        "reviewTip": "Al derivar $\\ln(1 + 5x)$ recuerda multiplicar por la derivada interna $5$ de $(1 + 5x)$.",
+        "hints": [
+          "Sustituye $x = 0$ para verificar la indeterminación $\\frac{\\ln(1)}{0} = \\frac{0}{0}$.",
+          "Deriva numerador y denominador por separado: $(\\ln(1 + 5x))' = \\frac{5}{1 + 5x}$ y $(x)' = 1$.",
+          "Evalúa $\\lim_{x \\to 0} \\frac{5}{1 + 5x}$."
+        ],
+        "solutionSteps": [
+          "Verificamos la forma indeterminada en $x = 0$: $\\frac{\\ln(1 + 0)}{0} = \\frac{0}{0}$.",
+          "Aplicamos la Regla de L'Hôpital: $\\lim_{x \\to 0} \\frac{\\frac{5}{1 + 5x}}{1} = \\lim_{x \\to 0} \\frac{5}{1 + 5x}$.",
+          "Sustituimos $x = 0$: $\\frac{5}{1 + 0} = 5$."
+        ],
+        "methodId": "lhopital-cociente",
+        "hintsByMethod": {
+          "lhopital-cociente": [
+            "Sustituye $x = 0$ para verificar la indeterminación $\\frac{\\ln(1)}{0} = \\frac{0}{0}$.",
+            "Deriva numerador y denominador por separado: $(\\ln(1 + 5x))' = \\frac{5}{1 + 5x}$ y $(x)' = 1$.",
+            "Evalúa $\\lim_{x \\to 0} \\frac{5}{1 + 5x}$."
+          ],
+          "equivalentes-taylor-limites": [
+            "Recuerda el infinitésimo equivalente $\\ln(1 + u) \\sim u$ cuando $u \\to 0$.",
+            "Con $u = 5x$, reemplaza $\\ln(1 + 5x) \\sim 5x$ en el numerador.",
+            "Simplifica $\\lim_{x \\to 0} \\frac{5x}{x} = 5$."
+          ]
+        }
+      },
+      {
+        "id": "lim-5-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Evalúa $$\\lim_{x \\to 0} \\frac{\\operatorname{sen}(x) - x}{x^3}$$",
+        "answer": "-1/6",
+        "alternatives": [
+          "-1/6",
+          "-0.1667"
+        ],
+        "placeholder": "Ej: -1/6",
+        "whyCorrect": "Aplicando L'Hôpital tres veces (o expandiendo $\\operatorname{sen}(x) = x - \\frac{x^3}{6} + \\dots$) se obtiene $-\\frac{1}{6}$.",
+        "reviewTip": "Verifica la forma $\\frac{0}{0}$ antes de cada derivación y presta atención al signo negativo de $(\\cos x)' = -\\operatorname{sen} x$.",
+        "hints": [
+          "Primera aplicación de L'Hôpital ($\\frac{0}{0}$): $\\lim_{x \\to 0} \\frac{\\cos(x) - 1}{3x^2}$.",
+          "Segunda aplicación ($\\frac{0}{0}$): $\\lim_{x \\to 0} \\frac{-\\operatorname{sen}(x)}{6x}$.",
+          "Tercera aplicación (o límite fundamental): $\\lim_{x \\to 0} \\frac{-\\cos(x)}{6} = -\\frac{1}{6}$."
+        ],
+        "solutionSteps": [
+          "Forma $\\frac{0}{0}$. Primera aplicación de L'Hôpital: $\\lim_{x \\to 0} \\frac{\\cos(x) - 1}{3x^2}$ (persiste $\\frac{0}{0}$).",
+          "Segunda aplicación de L'Hôpital: $\\lim_{x \\to 0} \\frac{-\\operatorname{sen}(x)}{6x}$ (persiste $\\frac{0}{0}$).",
+          "Tercera aplicación de L'Hôpital: $\\lim_{x \\to 0} \\frac{-\\cos(x)}{6} = -\\frac{1}{6}$."
+        ],
+        "methodId": "lhopital-cociente",
+        "hintsByMethod": {
+          "lhopital-cociente": [
+            "Primera aplicación de L'Hôpital ($\\frac{0}{0}$): $\\lim_{x \\to 0} \\frac{\\cos(x) - 1}{3x^2}$.",
+            "Segunda aplicación ($\\frac{0}{0}$): $\\lim_{x \\to 0} \\frac{-\\operatorname{sen}(x)}{6x}$.",
+            "Tercera aplicación: $\\lim_{x \\to 0} \\frac{-\\cos(x)}{6} = -\\frac{1}{6}$."
+          ],
+          "equivalentes-taylor-limites": [
+            "Expande el desarrollo de Maclaurin: $\\operatorname{sen}(x) = x - \\frac{x^3}{6} + \\dots$.",
+            "Resta $x$ en el numerador: $\\operatorname{sen}(x) - x = -\\frac{x^3}{6} + \\dots$.",
+            "Divide entre $x^3$ y toma $x \\to 0$ para obtener $-\\frac{1}{6}$."
+          ]
+        }
+      },
+      {
+        "id": "lim-5-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Calcula $$\\lim_{x \\to \\infty} \\left(1 + \\frac{4}{x}\\right)^{x}$$",
+        "answer": "e^4",
+        "alternatives": [
+          "e^4",
+          "exp(4)"
+        ],
+        "placeholder": "Ej: e^4",
+        "whyCorrect": "Tomando logaritmo natural, $\\ln L = \\lim_{x \\to \\infty} \\frac{\\ln(1 + 4/x)}{1/x} = 4$, por lo que $L = e^4$.",
+        "reviewTip": "Al hallar $\\ln L = 4$, no olvides revertir el logaritmo aplicando la exponencial: $L = e^4$.",
+        "hints": [
+          "Reconoce la indeterminación $1^\\infty$ y aplica logaritmo: $\\ln L = \\lim_{x \\to \\infty} x\\ln\\left(1 + \\frac{4}{x}\\right)$.",
+          "Reescribe como cociente $\\frac{0}{0}$: $\\lim_{x \\to \\infty} \\frac{\\ln(1 + 4/x)}{1/x}$ y deriva con L'Hôpital.",
+          "Tras hallar $\\ln L = 4$, despeja $L = e^4$."
+        ],
+        "solutionSteps": [
+          "Planteamos $L = \\lim_{x \\to \\infty} \\left(1 + \\frac{4}{x}\\right)^x$ (forma $1^\\infty$) y tomamos logaritmo: $\\ln L = \\lim_{x \\to \\infty} \\frac{\\ln(1 + 4/x)}{1/x}$.",
+          "Aplicamos L'Hôpital ($\\frac{0}{0}$): $\\ln L = \\lim_{x \\to \\infty} \\frac{\\frac{-4/x^2}{1 + 4/x}}{-1/x^2} = \\lim_{x \\to \\infty} \\frac{4}{1 + 4/x} = 4$.",
+          "Revertimos el logaritmo natural: $L = e^4$."
+        ],
+        "methodId": "potencias-indeterminadas-log",
+        "hintsByMethod": {
+          "potencias-indeterminadas-log": [
+            "Reconoce la indeterminación $1^\\infty$ y aplica logaritmo: $\\ln L = \\lim_{x \\to \\infty} x\\ln\\left(1 + \\frac{4}{x}\\right)$.",
+            "Reescribe como cociente $\\frac{0}{0}$: $\\lim_{x \\to \\infty} \\frac{\\ln(1 + 4/x)}{1/x}$ y deriva con L'Hôpital.",
+            "Tras hallar $\\ln L = 4$, despeja $L = e^4$."
+          ],
+          "equivalentes-taylor-limites": [
+            "Aplica el atajo exponencial para $1^\\infty$: $L = \\exp\\left(\\lim_{x \\to \\infty} g(x)[f(x) - 1]\\right)$.",
+            "Multiplica el exponente $x$ por $f(x) - 1 = \\frac{4}{x}$: $x \\cdot \\frac{4}{x} = 4$.",
+            "Concluye $L = e^4$."
+          ]
+        }
       }
     ],
     "quiz": [

@@ -660,6 +660,108 @@
           "Evalúa en $t = 4$: $12(4) - 1.5(16)$."
         ]
       }
+    },
+    {
+      "id": "calc-1-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Calcula el área encerrada entre $f(x) = 6x - x^2$ y $g(x) = 0$ en $[0, 6]$: $$A = \\int_{0}^{6} (6x - x^2)\\,dx$$",
+      "answer": "36",
+      "alternatives": ["36", "36.0"],
+      "placeholder": "Ej: 36",
+      "whyCorrect": "¡Correcto! Al evaluar $\\left[3x^2 - \\frac{x^3}{3}\\right]_{0}^{6} = 108 - 72$, el área encerrada vale exactamente $36$.",
+      "reviewTip": "Comprueba la antiderivada de $6x$ ($3x^2$) y la de $-x^2$ ($-\\frac{x^3}{3}$) antes de sustituir $x = 6$.",
+      "hints": [
+        "Verifica que $6x - x^2 \\ge 0$ en $[0, 6]$ y calcula la antiderivada $F(x) = 3x^2 - \\frac{x^3}{3}$.",
+        "Evalúa en el extremo superior $x = 6$: $3(6^2) - \\frac{6^3}{3} = 108 - 72$.",
+        "Resta $F(0) = 0$ para obtener el resultado final."
+      ],
+      "solutionSteps": [
+        "Planteamos la integral vertical: $A = \\int_{0}^{6} (6x - x^2)\\,dx$.",
+        "Hallamos la antiderivada: $F(x) = 3x^2 - \\frac{x^3}{3}$.",
+        "Aplicamos la Regla de Barrow: $A = \\left(3(36) - \\frac{216}{3}\\right) - 0 = 108 - 72 = 36$."
+      ],
+      "methodId": "rebanadas-verticales",
+      "hintsByMethod": {
+        "rebanadas-verticales": [
+          "Calcula la antiderivada $F(x) = 3x^2 - \\frac{x^3}{3}$.",
+          "Evalúa $F(6) = 3(36) - \\frac{216}{3} = 108 - 72$.",
+          "Resta $F(0) = 0$ para obtener $36$."
+        ],
+        "atajo-arquimedes": [
+          "Identifica los cortes $\\alpha = 0$, $\\beta = 6$ y el coeficiente cuadrático $|a| = 1$.",
+          "Aplica la fórmula de Arquímedes $A = \\frac{|a|}{6}(\\beta - \\alpha)^3$.",
+          "Calcula $\\frac{1}{6}(6 - 0)^3 = \\frac{216}{6} = 36$."
+        ]
+      }
+    },
+    {
+      "id": "calc-1-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Calcula el área encerrada entre $x = y + 2$ y $x = y^2$: $$A = \\int_{-1}^{2} (y + 2 - y^2)\\,dy$$",
+      "answer": "9/2",
+      "alternatives": ["9/2", "4.5", "\\frac{9}{2}"],
+      "placeholder": "Ej: 9/2",
+      "whyCorrect": "¡Muy bien! Integrando horizontalmente en $y \\in [-1, 2]$ se obtiene $\\frac{10}{3} - \\left(-\\frac{7}{6}\\right) = \\frac{27}{6} = \\frac{9}{2}$.",
+      "reviewTip": "Cuida los signos al evaluar $F(-1) = \\frac{1}{2} - 2 + \\frac{1}{3} = -\\frac{7}{6}$ y restarlo de $F(2) = \\frac{10}{3}$.",
+      "hints": [
+        "Verifica los cortes en $y$: $y^2 = y + 2 \\implies (y - 2)(y + 1) = 0$, con $x_{\\text{der}} = y + 2$ y $x_{\\text{izq}} = y^2$.",
+        "Encuentra la antiderivada respecto a $y$: $F(y) = \\frac{y^2}{2} + 2y - \\frac{y^3}{3}$.",
+        "Evalúa $F(2) - F(-1) = \\left(2 + 4 - \\frac{8}{3}\\right) - \\left(\\frac{1}{2} - 2 + \\frac{1}{3}\\right)$."
+      ],
+      "solutionSteps": [
+        "Integramos término a término respecto a $y$: $F(y) = \\frac{y^2}{2} + 2y - \\frac{y^3}{3}$.",
+        "Evaluamos en los extremos: $F(2) = 2 + 4 - \\frac{8}{3} = \\frac{10}{3}$ y $F(-1) = \\frac{1}{2} - 2 + \\frac{1}{3} = -\\frac{7}{6}$.",
+        "Restamos: $A = \\frac{10}{3} - \\left(-\\frac{7}{6}\\right) = \\frac{20 + 7}{6} = \\frac{27}{6} = \\frac{9}{2}$."
+      ],
+      "methodId": "rebanadas-horizontales",
+      "hintsByMethod": {
+        "rebanadas-horizontales": [
+          "Integra $(y + 2 - y^2)$ respecto a $y$: $F(y) = \\frac{y^2}{2} + 2y - \\frac{y^3}{3}$.",
+          "Calcula $F(2) = \\frac{10}{3}$ y $F(-1) = -\\frac{7}{6}$.",
+          "Resta $F(2) - F(-1) = \\frac{20}{6} + \\frac{7}{6} = \\frac{9}{2}$."
+        ],
+        "atajo-arquimedes": [
+          "En variable $y$, los cortes de $y^2 - y - 2 = 0$ son $\\alpha = -1$ y $\\beta = 2$ con $|a| = 1$.",
+          "Aplica $A = \\frac{|a|}{6}(\\beta - \\alpha)^3 = \\frac{1}{6}(2 - (-1))^3$.",
+          "Simplifica $\\frac{27}{6} = \\frac{9}{2}$."
+        ]
+      }
+    },
+    {
+      "id": "calc-1-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Dadas $a(t) = 6t + 2$, $v(0) = 1$ y $s(0) = 3$, calcula $s(2)$.",
+      "answer": "17",
+      "alternatives": ["17", "17.0"],
+      "placeholder": "Ej: 17",
+      "whyCorrect": "¡Impecable! Al integrar dos veces con las condiciones iniciales resulta $v(t) = 3t^2 + 2t + 1$ y $s(t) = t^3 + t^2 + t + 3$, luego $s(2) = 17$.",
+      "reviewTip": "Recuerda incorporar ambas condiciones iniciales: $v(0) = 1$ al obtener $v(t)$ y $s(0) = 3$ al obtener $s(t)$.",
+      "hints": [
+        "Integra $a(t) = 6t + 2$ y usa $v(0) = 1$: $v(t) = 3t^2 + 2t + 1$.",
+        "Integra $v(t)$ y usa $s(0) = 3$: $s(t) = t^3 + t^2 + t + 3$.",
+        "Evalúa en $t = 2$: $s(2) = 2^3 + 2^2 + 2 + 3$."
+      ],
+      "solutionSteps": [
+        "Integramos $a(t)$ con $v(0) = 1$: $v(t) = \\int (6t + 2)\\,dt = 3t^2 + 2t + C_1 \\implies v(t) = 3t^2 + 2t + 1$.",
+        "Integramos $v(t)$ con $s(0) = 3$: $s(t) = \\int (3t^2 + 2t + 1)\\,dt = t^3 + t^2 + t + C_2 \\implies s(t) = t^3 + t^2 + t + 3$.",
+        "Evaluamos en $t = 2$: $s(2) = 8 + 4 + 2 + 3 = 17$."
+      ],
+      "methodId": "cinematica-bidireccional",
+      "hintsByMethod": {
+        "cinematica-bidireccional": [
+          "Integra $a(t) = 6t + 2$ con $v(0) = 1$ para obtener $v(t) = 3t^2 + 2t + 1$.",
+          "Integra $v(t)$ con $s(0) = 3$ para obtener $s(t) = t^3 + t^2 + t + 3$.",
+          "Sustituye $t = 2$: $8 + 4 + 2 + 3 = 17$."
+        ],
+        "rebanadas-verticales": [
+          "Usa integrales definidas en cascada: $v(t) = 1 + \\int_{0}^{t} (6\\tau + 2)\\,d\\tau = 3t^2 + 2t + 1$.",
+          "Luego $s(2) = 3 + \\int_{0}^{2} (3t^2 + 2t + 1)\\,dt$.",
+          "Evalúa $3 + [t^3 + t^2 + t]_{0}^{2} = 3 + 14 = 17$."
+        ]
+      }
     }
   ],
   "quiz": [

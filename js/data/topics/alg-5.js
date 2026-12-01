@@ -791,6 +791,114 @@
             "Calcula $-\\frac{-7}{1} = 7$."
           ]
         }
+      },
+      {
+        "id": "alg-5-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Calcula el residuo de dividir el polinomio $P(x) = 2x^3 - 5x^2 + 3x - 7$ entre $(x - 2)$.",
+        "answer": "-5",
+        "alternatives": [
+          "-5"
+        ],
+        "placeholder": "Residuo entero...",
+        "whyCorrect": "Por división sintética con $c = 2$ (o evaluando $P(2)$), obtenemos $2(8) - 5(4) + 3(2) - 7 = 16 - 20 + 6 - 7 = -5$.",
+        "reviewTip": "Verifica el signo de $c$: al dividir entre $(x - 2)$, se evalúa en $c = +2$ y se cuida el signo en cada suma de la tabla de Ruffini.",
+        "hints": [
+          "Escribe los coeficientes de $P(x)$ en orden descendente: $2, -5, 3, -7$, y coloca $c = 2$ a la izquierda.",
+          "Baja el $2$, multiplica por $2$ para sumar a $-5$ (queda $-1$), vuelve a multiplicar por $2$ y suma a $3$ (queda $1$).",
+          "Multiplica $1 \\cdot 2 = 2$ y suma con $-7$ para obtener el último valor, que es el residuo."
+        ],
+        "solutionSteps": [
+          "Aplicamos división sintética (Ruffini) con $c = 2$ sobre $[2, -5, 3, -7]$: bajamos $2$.",
+          "Multiplicamos y sumamos paso a paso: $2(2) - 5 = -1$, $(-1)(2) + 3 = 1$, y $1(2) - 7 = -5$.",
+          "Comprobación por el Teorema del Residuo: $P(2) = 2(2^3) - 5(2^2) + 3(2) - 7 = 16 - 20 + 6 - 7 = -5$."
+        ],
+        "methodId": "division-sintetica-ruffini",
+        "hintsByMethod": {
+          "division-sintetica-ruffini": [
+            "Escribe los coeficientes de $P(x)$ en orden descendente: $2, -5, 3, -7$, y coloca $c = 2$ a la izquierda.",
+            "Baja el $2$, multiplica por $2$ para sumar a $-5$ (queda $-1$), vuelve a multiplicar por $2$ y suma a $3$ (queda $1$).",
+            "Multiplica $1 \\cdot 2 = 2$ y suma con $-7$ para obtener el último valor, que es el residuo."
+          ],
+          "teorema-residuo-factor": [
+            "Por el Teorema del Residuo, el resto de dividir $P(x)$ entre $(x - 2)$ es exactamente $P(2)$.",
+            "Evalúa cada término en $x = 2$: $2(2^3) = 16$, $-5(2^2) = -20$ y $3(2) = 6$.",
+            "Suma los cuatro términos: $16 - 20 + 6 - 7 = -5$."
+          ]
+        }
+      },
+      {
+        "id": "alg-5-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Calcula la parte imaginaria del cociente complejo: $$\\frac{5 + 5i}{1 - 2i}$$",
+        "answer": "3",
+        "alternatives": [
+          "3"
+        ],
+        "placeholder": "Solo el coeficiente real de i...",
+        "whyCorrect": "Multiplicando por el conjugado $(1 + 2i)$ obtenemos $\\frac{(5 + 5i)(1 + 2i)}{1^2 + 2^2} = \\frac{-5 + 15i}{5} = -1 + 3i$, cuya parte imaginaria es $3$.",
+        "reviewTip": "Multiplica numerador y denominador por el conjugado $(1 + 2i)$, usa $i^2 = -1$ y recuerda que la parte imaginaria de $a + bi$ es el número real $b$ (sin la $i$).",
+        "hints": [
+          "Multiplica numerador y denominador por el conjugado del denominador: $(1 + 2i)$.",
+          "En el denominador obtienes $(1 - 2i)(1 + 2i) = 1^2 + 2^2 = 5$, y en el numerador $(5 + 5i)(1 + 2i) = 5 + 15i + 10i^2$.",
+          "Reemplaza $i^2 = -1$ para obtener $\\frac{-5 + 15i}{5} = -1 + 3i$ y lee el coeficiente de $i$."
+        ],
+        "solutionSteps": [
+          "Multiplicamos por el conjugado del denominador: $$\\frac{5 + 5i}{1 - 2i} \\cdot \\frac{1 + 2i}{1 + 2i} = \\frac{5 + 10i + 5i + 10i^2}{1^2 + 2^2}$$",
+          "Usamos $i^2 = -1$: $$\\frac{(5 - 10) + 15i}{5} = \\frac{-5 + 15i}{5} = -1 + 3i$$",
+          "Identificamos la parte imaginaria $\\operatorname{Im}(-1 + 3i) = 3$."
+        ],
+        "methodId": "aritmetica-complejos",
+        "hintsByMethod": {
+          "aritmetica-complejos": [
+            "Multiplica numerador y denominador por el conjugado del denominador: $(1 + 2i)$.",
+            "En el denominador obtienes $(1 - 2i)(1 + 2i) = 1^2 + 2^2 = 5$, y en el numerador $(5 + 5i)(1 + 2i) = 5 + 15i + 10i^2$.",
+            "Reemplaza $i^2 = -1$ para obtener $\\frac{-5 + 15i}{5} = -1 + 3i$ y lee el coeficiente de $i$."
+          ],
+          "forma-polar-moivre": [
+            "Factoriza $5$ en el numerador: $5 \\cdot \\frac{1 + i}{1 - 2i}$, y plantea $a + bi = \\frac{5 + 5i}{1 - 2i}$.",
+            "Equivale a $(a + bi)(1 - 2i) = (a + 2b) + (b - 2a)i = 5 + 5i$.",
+            "Resuelve el sistema $a + 2b = 5$ y $-2a + b = 5$ para obtener $a = -1$ y $b = 3$."
+          ]
+        }
+      },
+      {
+        "id": "alg-5-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Calcula el valor exacto en $\\mathbb{C}$: $$(1 + i)^8$$",
+        "answer": "16",
+        "alternatives": [
+          "16"
+        ],
+        "placeholder": "Valor exacto...",
+        "whyCorrect": "En forma polar $1 + i = \\sqrt{2}\\left(\\cos\\frac{\\pi}{4} + i\\sin\\frac{\\pi}{4}\\right)$; por De Moivre, $(1 + i)^8 = (\\sqrt{2})^8(\\cos 2\\pi + i\\sin 2\\pi) = 16(1 + 0i) = 16$.",
+        "reviewTip": "Calcula el módulo $r = \\sqrt{1^2 + 1^2} = \\sqrt{2}$ y el argumento $\\theta = \\frac{\\pi}{4}$, luego eleva $r^8$ y multiplica el ángulo por $8$.",
+        "hints": [
+          "Convierte $z = 1 + i$ a forma polar: módulo $r = \\sqrt{1^2 + 1^2} = \\sqrt{2}$ y argumento $\\theta = \\frac{\\pi}{4}$.",
+          "Aplica la fórmula de De Moivre: $z^8 = r^8(\\cos(8\\theta) + i\\sin(8\\theta)) = (\\sqrt{2})^8(\\cos 2\\pi + i\\sin 2\\pi)$.",
+          "Evalúa $(\\sqrt{2})^8 = 2^4 = 16$, $\\cos(2\\pi) = 1$ y $\\sin(2\\pi) = 0$."
+        ],
+        "solutionSteps": [
+          "Escribimos $z = 1 + i$ en forma polar: $r = \\sqrt{1^2 + 1^2} = \\sqrt{2}$ y $\\theta = \\arctan(1) = \\frac{\\pi}{4}$.",
+          "Aplicamos el Teorema de De Moivre para $n = 8$: $$z^8 = (\\sqrt{2})^8\\left(\\cos\\left(8 \\cdot \\frac{\\pi}{4}\\right) + i\\sin\\left(8 \\cdot \\frac{\\pi}{4}\\right)\\right) = 2^4(\\cos 2\\pi + i\\sin 2\\pi)$$",
+          "Evaluamos $\\cos 2\\pi = 1$ y $\\sin 2\\pi = 0$: $(1 + i)^8 = 16(1 + 0i) = 16$."
+        ],
+        "methodId": "forma-polar-moivre",
+        "hintsByMethod": {
+          "forma-polar-moivre": [
+            "Convierte $z = 1 + i$ a forma polar: módulo $r = \\sqrt{1^2 + 1^2} = \\sqrt{2}$ y argumento $\\theta = \\frac{\\pi}{4}$.",
+            "Aplica la fórmula de De Moivre: $z^8 = r^8(\\cos(8\\theta) + i\\sin(8\\theta)) = (\\sqrt{2})^8(\\cos 2\\pi + i\\sin 2\\pi)$.",
+            "Evalúa $(\\sqrt{2})^8 = 2^4 = 16$, $\\cos(2\\pi) = 1$ y $\\sin(2\\pi) = 0$."
+          ],
+          "aritmetica-complejos": [
+            "Eleva primero al cuadrado: $(1 + i)^2 = 1 + 2i + i^2 = 1 + 2i - 1 = 2i$.",
+            "Reescribe $(1 + i)^8 = \\left((1 + i)^2\\right)^4 = (2i)^4 = 2^4 \\cdot i^4$.",
+            "Como $i^4 = 1$, obtienes $16 \\cdot 1 = 16$."
+          ]
+        }
       }
     ],
     "quiz": [

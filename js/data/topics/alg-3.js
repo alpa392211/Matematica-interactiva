@@ -715,6 +715,116 @@
           "Busca dos números que sumen $17$ y multipliquen $60$."
         ]
       }
+    },
+    {
+      "id": "alg-3-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Resuelve para $x$: $$4(2x - 3) - 5 = 3x + 13$$",
+      "answer": "6",
+      "alternatives": [
+        "6",
+        "x=6"
+      ],
+      "placeholder": "Valor de x...",
+      "whyCorrect": "Al expandir queda $8x - 17 = 3x + 13$; restando $3x$ y sumando $17$ se obtiene $5x = 30$, de donde $x = 6$.",
+      "reviewTip": "Distribuye el $4$ sobre ambos términos del paréntesis ($8x - 12$), combina $-12 - 5 = -17$ y agrupa las $x$ en un mismo lado.",
+      "hints": [
+        "Aplica la propiedad distributiva en el lado izquierdo: $4(2x - 3) = 8x - 12$.",
+        "Agrupa las constantes del lado izquierdo: $8x - 17 = 3x + 13$.",
+        "Pasa $3x$ restando a la izquierda y $-17$ sumando a la derecha: $5x = 30$, y despeja $x$."
+      ],
+      "solutionSteps": [
+        "Distribuimos el paréntesis: $8x - 12 - 5 = 3x + 13 \\implies 8x - 17 = 3x + 13$.",
+        "Agrupamos términos semejantes: $8x - 3x = 13 + 17 \\implies 5x = 30$.",
+        "Dividimos entre $5$: $x = \\frac{30}{5} = 6$."
+      ],
+      "methodId": "factorizacion-producto-cero",
+      "hintsByMethod": {
+        "factorizacion-producto-cero": [
+          "Aplica la propiedad distributiva en el lado izquierdo: $4(2x - 3) = 8x - 12$.",
+          "Agrupa las constantes del lado izquierdo: $8x - 17 = 3x + 13$.",
+          "Pasa $3x$ restando a la izquierda y $-17$ sumando a la derecha: $5x = 30$, y despeja $x$."
+        ],
+        "verificacion-vieta": [
+          "Lleva todos los términos al primer miembro: $8x - 17 - 3x - 13 = 0 \\implies 5x - 30 = 0$.",
+          "Factoriza el coeficiente principal: $5(x - 6) = 0$, de donde $x = 6$.",
+          "Comprueba sustituyendo en la ecuación original: $4(12 - 3) - 5 = 31$ y $3(6) + 13 = 31$."
+        ]
+      }
+    },
+    {
+      "id": "alg-3-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Resuelve para $x$ e indica únicamente la raíz positiva: $$2x^2 - 5x - 12 = 0$$",
+      "answer": "4",
+      "alternatives": [
+        "4",
+        "x=4"
+      ],
+      "placeholder": "Raíz positiva de x...",
+      "whyCorrect": "Con $\\Delta = (-5)^2 - 4(2)(-12) = 121$, la fórmula general da $x = \\frac{5 \\pm 11}{4}$, cuyas raíces son $x_1 = 4$ y $x_2 = -\\frac{3}{2}$; la positiva es $4$.",
+      "reviewTip": "Verifica el signo del discriminante: $-4(2)(-12) = +96$, por lo que $\\Delta = 25 + 96 = 121$ y $\\sqrt{\\Delta} = 11$.",
+      "hints": [
+        "Identifica $a = 2$, $b = -5$ y $c = -12$ y calcula el discriminante $\\Delta = b^2 - 4ac$.",
+        "Como $\\Delta = 25 + 96 = 121$, su raíz es $\\sqrt{121} = 11$.",
+        "Aplica $x = \\frac{-b \\pm \\sqrt{\\Delta}}{2a} = \\frac{5 \\pm 11}{4}$ y elige la solución positiva."
+      ],
+      "solutionSteps": [
+        "Calculamos el discriminante: $\\Delta = (-5)^2 - 4(2)(-12) = 25 + 96 = 121$.",
+        "Aplicamos la fórmula general: $x = \\frac{5 \\pm \\sqrt{121}}{2(2)} = \\frac{5 \\pm 11}{4}$.",
+        "Obtenemos $x_1 = \\frac{16}{4} = 4$ y $x_2 = \\frac{-6}{4} = -\\frac{3}{2}$; la raíz positiva es $x = 4$."
+      ],
+      "methodId": "formula-general-tcp",
+      "hintsByMethod": {
+        "formula-general-tcp": [
+          "Identifica $a = 2$, $b = -5$ y $c = -12$ y calcula el discriminante $\\Delta = b^2 - 4ac$.",
+          "Como $\\Delta = 25 + 96 = 121$, su raíz es $\\sqrt{121} = 11$.",
+          "Aplica $x = \\frac{-b \\pm \\sqrt{\\Delta}}{2a} = \\frac{5 \\pm 11}{4}$ y elige la solución positiva."
+        ],
+        "factorizacion-producto-cero": [
+          "Multiplica $ac = 2(-12) = -24$ y busca dos números que sumen $-5$: $-8$ y $+3$.",
+          "Reescribe y agrupa: $2x^2 - 8x + 3x - 12 = 2x(x - 4) + 3(x - 4) = (2x + 3)(x - 4) = 0$.",
+          "Iguala cada factor a cero: $x = -\\frac{3}{2}$ o $x = 4$; la raíz positiva es $4$."
+        ]
+      }
+    },
+    {
+      "id": "alg-3-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Resuelve el sistema lineal y calcula $x + y$: $$\\begin{cases} 3x + 2y = 19 \\\\ 5x - 4y = 17 \\end{cases}$$",
+      "answer": "7",
+      "alternatives": [
+        "7"
+      ],
+      "placeholder": "Valor de x + y...",
+      "whyCorrect": "Multiplicando la primera ecuación por $2$ y sumándola a la segunda resulta $11x = 55 \\implies x = 5$; sustituyendo se obtiene $y = 2$, y $x + y = 7$.",
+      "reviewTip": "Multiplica todos los términos de la primera ecuación (incluido el $19$) por $2$ para cancelar $+4y$ con $-4y$, y recuerda sumar $x + y$ al final.",
+      "hints": [
+        "Multiplica la primera ecuación por $2$ para igualar los coeficientes de $y$: $6x + 4y = 38$.",
+        "Suma término a término $(6x + 4y) + (5x - 4y) = 38 + 17$ para obtener $11x = 55$ y despejar $x = 5$.",
+        "Sustituye $x = 5$ en $3x + 2y = 19$ para hallar $y = 2$, y finalmente calcula $x + y$."
+      ],
+      "solutionSteps": [
+        "Multiplicamos la primera ecuación por $2$: $6x + 4y = 38$.",
+        "Sumamos con la segunda ecuación $5x - 4y = 17$: $11x = 55 \\implies x = 5$.",
+        "Sustituimos $x = 5$ en $3(5) + 2y = 19 \\implies 2y = 4 \\implies y = 2$; por tanto, $x + y = 5 + 2 = 7$."
+      ],
+      "methodId": "sistemas-2x2",
+      "hintsByMethod": {
+        "sistemas-2x2": [
+          "Multiplica la primera ecuación por $2$ para igualar los coeficientes de $y$: $6x + 4y = 38$.",
+          "Suma término a término $(6x + 4y) + (5x - 4y) = 38 + 17$ para obtener $11x = 55$ y despejar $x = 5$.",
+          "Sustituye $x = 5$ en $3x + 2y = 19$ para hallar $y = 2$, y finalmente calcula $x + y$."
+        ],
+        "gauss-matriz-inversa": [
+          "Calcula el determinante del sistema: $\\Delta = (3)(-4) - (2)(5) = -12 - 10 = -22$.",
+          "Calcula $\\Delta_x = (19)(-4) - (2)(17) = -110$ y $\\Delta_y = (3)(17) - (19)(5) = -44$.",
+          "Divide por $\\Delta$: $x = \\frac{-110}{-22} = 5$, $y = \\frac{-44}{-22} = 2$, luego $x + y = 7$."
+        ]
+      }
     }
   ],
   "quiz": [

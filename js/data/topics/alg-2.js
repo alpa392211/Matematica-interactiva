@@ -660,6 +660,121 @@
           "Cancela $h$ y evalúa $\\frac{1}{\\sqrt{4+0} + 2}$."
         ]
       }
+    },
+    {
+      "id": "alg-2-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Racionaliza el denominador y simplifica: $$\\frac{18}{\\sqrt{6}}$$",
+      "answer": "3*sqrt(6)",
+      "alternatives": [
+        "3*sqrt(6)",
+        "3sqrt(6)",
+        "3\\sqrt{6}"
+      ],
+      "placeholder": "Ej. a*sqrt(b)...",
+      "whyCorrect": "Multiplicando arriba y abajo por $\\sqrt{6}$ obtenemos $\\frac{18\\sqrt{6}}{6} = 3\\sqrt{6}$.",
+      "reviewTip": "Multiplica por $\\frac{\\sqrt{6}}{\\sqrt{6}}$, usa $(\\sqrt{6})^2 = 6$ y divide el coeficiente $18$ entre $6$.",
+      "hints": [
+        "Multiplica numerador y denominador por $\\sqrt{6}$ para eliminar el radical del denominador.",
+        "Obtienes $\\frac{18\\sqrt{6}}{(\\sqrt{6})^2} = \\frac{18\\sqrt{6}}{6}$.",
+        "Simplifica el cociente numérico $\\frac{18}{6} = 3$ para dejar $3\\sqrt{6}$."
+      ],
+      "solutionSteps": [
+        "Multiplicamos por el factor unitario $\\frac{\\sqrt{6}}{\\sqrt{6}}$: $$\\frac{18}{\\sqrt{6}} \\cdot \\frac{\\sqrt{6}}{\\sqrt{6}} = \\frac{18\\sqrt{6}}{(\\sqrt{6})^2}$$",
+        "Evaluamos $(\\sqrt{6})^2 = 6$, quedando $\\frac{18\\sqrt{6}}{6}$.",
+        "Dividimos $18 \\div 6 = 3$, obteniendo $3\\sqrt{6}$."
+      ],
+      "methodId": "conjugado-clasico",
+      "hintsByMethod": {
+        "conjugado-clasico": [
+          "Multiplica numerador y denominador por $\\sqrt{6}$ para eliminar el radical del denominador.",
+          "Obtienes $\\frac{18\\sqrt{6}}{(\\sqrt{6})^2} = \\frac{18\\sqrt{6}}{6}$.",
+          "Simplifica el cociente numérico $\\frac{18}{6} = 3$ para dejar $3\\sqrt{6}$."
+        ],
+        "cambio-variable-rad": [
+          "Reescribe $18 = 3 \\cdot 6 = 3(\\sqrt{6})^2$.",
+          "Sustituye en la fracción: $\\frac{3(\\sqrt{6})^2}{\\sqrt{6}}$.",
+          "Cancela un factor $\\sqrt{6}$ para obtener directamente $3\\sqrt{6}$."
+        ]
+      }
+    },
+    {
+      "id": "alg-2-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Racionaliza el denominador y simplifica: $$\\frac{12}{\\sqrt{7} - \\sqrt{3}}$$",
+      "answer": "3*(sqrt(7) + sqrt(3))",
+      "alternatives": [
+        "3*(sqrt(7)+sqrt(3))",
+        "3*sqrt(7)+3*sqrt(3)",
+        "3sqrt(7)+3sqrt(3)",
+        "3*(\\sqrt{7}+\\sqrt{3})"
+      ],
+      "placeholder": "Ej. a*(sqrt(b) + sqrt(c))...",
+      "whyCorrect": "Al multiplicar por el conjugado $(\\sqrt{7} + \\sqrt{3})$, el denominador se reduce a $7 - 3 = 4$ y $\\frac{12(\\sqrt{7} + \\sqrt{3})}{4} = 3(\\sqrt{7} + \\sqrt{3})$.",
+      "reviewTip": "No expandas el numerador antes de tiempo: primero calcula $(\\sqrt{7})^2 - (\\sqrt{3})^2 = 4$ y simplifica $\\frac{12}{4} = 3$.",
+      "hints": [
+        "El conjugado de $\\sqrt{7} - \\sqrt{3}$ es $\\sqrt{7} + \\sqrt{3}$; multiplica numerador y denominador por él.",
+        "Aplica diferencia de cuadrados en el denominador: $(\\sqrt{7} - \\sqrt{3})(\\sqrt{7} + \\sqrt{3}) = 7 - 3 = 4$.",
+        "Simplifica $\\frac{12(\\sqrt{7} + \\sqrt{3})}{4} = 3(\\sqrt{7} + \\sqrt{3})$."
+      ],
+      "solutionSteps": [
+        "Multiplicamos numerador y denominador por el conjugado $\\sqrt{7} + \\sqrt{3}$: $$\\frac{12(\\sqrt{7} + \\sqrt{3})}{(\\sqrt{7} - \\sqrt{3})(\\sqrt{7} + \\sqrt{3})}$$",
+        "Aplicamos diferencia de cuadrados en el denominador: $(\\sqrt{7})^2 - (\\sqrt{3})^2 = 7 - 3 = 4$.",
+        "Simplificamos $\\frac{12}{4} = 3$, obteniendo $3(\\sqrt{7} + \\sqrt{3}) = 3\\sqrt{7} + 3\\sqrt{3}$."
+      ],
+      "methodId": "conjugado-clasico",
+      "hintsByMethod": {
+        "conjugado-clasico": [
+          "El conjugado de $\\sqrt{7} - \\sqrt{3}$ es $\\sqrt{7} + \\sqrt{3}$; multiplica numerador y denominador por él.",
+          "Aplica diferencia de cuadrados en el denominador: $(\\sqrt{7} - \\sqrt{3})(\\sqrt{7} + \\sqrt{3}) = 7 - 3 = 4$.",
+          "Simplifica $\\frac{12(\\sqrt{7} + \\sqrt{3})}{4} = 3(\\sqrt{7} + \\sqrt{3})$."
+        ],
+        "factor-cubico-inverso": [
+          "Usa la identidad $A - B = (\\sqrt{A} - \\sqrt{B})(\\sqrt{A} + \\sqrt{B})$ con $A = 7$ y $B = 3$: $4 = (\\sqrt{7} - \\sqrt{3})(\\sqrt{7} + \\sqrt{3})$.",
+          "Reescribe el numerador $12 = 3 \\cdot 4 = 3(\\sqrt{7} - \\sqrt{3})(\\sqrt{7} + \\sqrt{3})$.",
+          "Cancela $(\\sqrt{7} - \\sqrt{3})$ entre numerador y denominador para obtener $3(\\sqrt{7} + \\sqrt{3})$."
+        ]
+      }
+    },
+    {
+      "id": "alg-2-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Racionaliza el numerador y simplifica para $x \\neq 0$: $$\\frac{\\sqrt{x + 9} - 3}{x}$$",
+      "answer": "1/(sqrt(x + 9) + 3)",
+      "alternatives": [
+        "1/(sqrt(x+9)+3)",
+        "1/(3+sqrt(x+9))",
+        "(sqrt(x+9)+3)^(-1)"
+      ],
+      "placeholder": "Ej. 1/(sqrt(x + a) + b)...",
+      "whyCorrect": "Multiplicando por el conjugado $(\\sqrt{x + 9} + 3)$, el numerador se vuelve $(x + 9) - 9 = x$, que se cancela con la $x$ del denominador dejando $\\frac{1}{\\sqrt{x + 9} + 3}$.",
+      "reviewTip": "Al racionalizar el numerador conserva el denominador factorizado como $x(\\sqrt{x + 9} + 3)$ para poder cancelar $x$ directamente.",
+      "hints": [
+        "Multiplica numerador y denominador por el conjugado del numerador: $\\sqrt{x + 9} + 3$.",
+        "En el numerador aplica diferencia de cuadrados: $(\\sqrt{x + 9})^2 - 3^2 = (x + 9) - 9 = x$.",
+        "Cancela el factor $x$ (con $x \\neq 0$) en $\\frac{x}{x(\\sqrt{x + 9} + 3)}$."
+      ],
+      "solutionSteps": [
+        "Multiplicamos numerador y denominador por el conjugado $\\sqrt{x + 9} + 3$: $$\\frac{(\\sqrt{x + 9} - 3)(\\sqrt{x + 9} + 3)}{x(\\sqrt{x + 9} + 3)}$$",
+        "Desarrollamos la diferencia de cuadrados en el numerador: $(x + 9) - 9 = x$.",
+        "Cancelamos el factor común $x$ para $x \\neq 0$: $$\\frac{x}{x(\\sqrt{x + 9} + 3)} = \\frac{1}{\\sqrt{x + 9} + 3}$$"
+      ],
+      "methodId": "racionalizar-numerador",
+      "hintsByMethod": {
+        "racionalizar-numerador": [
+          "Multiplica numerador y denominador por el conjugado del numerador: $\\sqrt{x + 9} + 3$.",
+          "En el numerador aplica diferencia de cuadrados: $(\\sqrt{x + 9})^2 - 3^2 = (x + 9) - 9 = x$.",
+          "Cancela el factor $x$ (con $x \\neq 0$) en $\\frac{x}{x(\\sqrt{x + 9} + 3)}$."
+        ],
+        "conjugado-clasico": [
+          "Identifica la forma $\\sqrt{A} - B$ en el numerador con $A = x + 9$ y $B = 3$.",
+          "Deja intacto el denominador $x(\\sqrt{x + 9} + 3)$ mientras simplificas el numerador a $(x + 9) - 9 = x$.",
+          "Divide arriba y abajo por $x$ para obtener $\\frac{1}{\\sqrt{x + 9} + 3}$."
+        ]
+      }
     }
   ],
   "quiz": [

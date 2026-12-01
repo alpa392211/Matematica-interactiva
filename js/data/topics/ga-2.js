@@ -758,6 +758,108 @@
             'Por Pitágoras en el triángulo rectángulo $CTP$: $t = \\sqrt{d^2 - r^2} = \\sqrt{45 - 9} = 6$.'
           ]
         }
+      },
+      {
+        id: 'ga-2-ex6',
+        level: 'basico',
+        style: 'directo',
+        statement: 'Halla el radio $r$ de la circunferencia $$x^2 + y^2 - 8x + 6y = 0$$',
+        answer: '5',
+        alternatives: ['5', 'r = 5'],
+        placeholder: 'Valor del radio r...',
+        whyCorrect: 'Completando cuadrados resulta $(x - 4)^2 + (y + 3)^2 = 16 + 9 = 25$, por lo que $r = \\sqrt{25} = 5$.',
+        reviewTip: 'Agrupa los términos en $x$ y en $y$, suma $\\left(\\frac{D}{2}\\right)^2$ y $\\left(\\frac{E}{2}\\right)^2$ a ambos lados y toma la raíz cuadrada de $r^2$.',
+        hints: [
+          'Agrupa $(x^2 - 8x) + (y^2 + 6y) = 0$.',
+          'Completa cuadrados sumando $(-4)^2 = 16$ y $3^2 = 9$ en ambos miembros.',
+          'Extrae la raíz cuadrada de $r^2 = 16 + 9 = 25$.'
+        ],
+        solutionSteps: [
+          'Agrupamos los términos por variable: $(x^2 - 8x) + (y^2 + 6y) = 0$.',
+          'Completamos ambos trinomios cuadrados perfectos: $(x^2 - 8x + 16) + (y^2 + 6y + 9) = 16 + 9$.',
+          'Escribimos la forma ordinaria $(x - 4)^2 + (y + 3)^2 = 25$, de donde $r = \\sqrt{25} = 5$.'
+        ],
+        methodId: 'forma-general-completar-cuadrados',
+        hintsByMethod: {
+          'forma-general-completar-cuadrados': [
+            'Agrupa $(x^2 - 8x) + (y^2 + 6y) = 0$.',
+            'Suma $16$ y $9$ a ambos lados: $(x - 4)^2 + (y + 3)^2 = 25$.',
+            'Calcula $r = \\sqrt{25} = 5$.'
+          ],
+          'forma-ordinaria-centro-radio': [
+            'Aplica la fórmula directa $r = \\frac{1}{2}\\sqrt{D^2 + E^2 - 4F}$ con $D = -8$, $E = 6$, $F = 0$.',
+            'Evalúa $D^2 + E^2 - 4F = 64 + 36 - 0 = 100$.',
+            'Calcula $r = \\frac{1}{2}\\sqrt{100} = 5$.'
+          ]
+        }
+      },
+      {
+        id: 'ga-2-ex7',
+        level: 'intermedio',
+        style: 'directo',
+        statement: 'Halla el radio $r$ de la circunferencia cuyo diámetro tiene extremos $A(-2, 1)$ y $B(8, 25)$.',
+        answer: '13',
+        alternatives: ['13', 'r = 13'],
+        placeholder: 'Valor de r...',
+        whyCorrect: 'La longitud del diámetro es $d(A, B) = \\sqrt{(8 - (-2))^2 + (25 - 1)^2} = \\sqrt{100 + 576} = \\sqrt{676} = 26$, luego $r = \\frac{26}{2} = 13$.',
+        reviewTip: 'El radio es la mitad de la longitud del diámetro, o la distancia del punto medio $C$ a cualquiera de los extremos.',
+        hints: [
+          'Calcula las diferencias de coordenadas $\\Delta x = 8 - (-2) = 10$ y $\\Delta y = 25 - 1 = 24$.',
+          'Obtén la longitud del diámetro: $D = \\sqrt{10^2 + 24^2} = \\sqrt{676}$.',
+          'Divide el diámetro entre $2$ para obtener el radio $r$.'
+        ],
+        solutionSteps: [
+          'Calculamos la longitud del diámetro $AB$: $D = \\sqrt{(8 - (-2))^2 + (25 - 1)^2} = \\sqrt{10^2 + 24^2}$.',
+          'Simplificamos el radical: $D = \\sqrt{100 + 576} = \\sqrt{676} = 26$.',
+          'Dividimos entre $2$ para hallar el radio: $r = \\frac{D}{2} = \\frac{26}{2} = 13$.'
+        ],
+        methodId: 'forma-ordinaria-centro-radio',
+        hintsByMethod: {
+          'forma-ordinaria-centro-radio': [
+            'Halla primero el centro como punto medio: $C = \\left(\\frac{-2+8}{2},\\; \\frac{1+25}{2}\\right) = (3, 13)$.',
+            'Calcula la distancia de $C(3, 13)$ a $B(8, 25)$: $r = \\sqrt{(8-3)^2 + (25-13)^2}$.',
+            'Evalúa $\\sqrt{5^2 + 12^2} = \\sqrt{169} = 13$.'
+          ],
+          'circunferencia-tres-puntos': [
+            'La ecuación por extremos de diámetro es $(x + 2)(x - 8) + (y - 1)(y - 25) = 0$.',
+            'Expande: $x^2 - 6x - 16 + y^2 - 26y + 25 = 0 \\implies (x - 3)^2 + (y - 13)^2 = 169$.',
+            'Extrae $r = \\sqrt{169} = 13$.'
+          ]
+        }
+      },
+      {
+        id: 'ga-2-ex8',
+        level: 'avanzado',
+        style: 'directo',
+        statement: 'Determina la pendiente $m$ del eje radical de las circunferencias $C_1: x^2 + y^2 - 4x + 2y - 4 = 0$ y $C_2: x^2 + y^2 + 2x - 6y - 10 = 0$.',
+        answer: '3/4',
+        alternatives: ['3/4', '0.75', 'm = 3/4'],
+        placeholder: 'Ej: 3/4 o 0.75',
+        whyCorrect: 'Restando $C_1 - C_2 = 0$ se obtiene $-6x + 8y + 6 = 0 \\implies y = \\frac{3}{4}x - \\frac{3}{4}$, cuya pendiente es $m = \\frac{3}{4}$.',
+        reviewTip: 'Cuando ambas circunferencias tienen coeficientes $1$ en $x^2$ e $y^2$, el eje radical se obtiene directamente restando $C_1 - C_2 = 0$.',
+        hints: [
+          'Resta término a término $C_1 - C_2 = 0$ para eliminar $x^2$ e $y^2$.',
+          'Obtienes $(-4 - 2)x + (2 - (-6))y + (-4 - (-10)) = 0$, es decir $-6x + 8y + 6 = 0$.',
+          'Despeja $y$ o usa $m = -\\frac{A}{B}$ para leer la pendiente.'
+        ],
+        solutionSteps: [
+          'Como ambas ecuaciones están normalizadas (coeficiente $1$ en $x^2$ e $y^2$), restamos $C_1 - C_2 = 0$.',
+          'Obtenemos la ecuación del eje radical: $(-4 - 2)x + (2 + 6)y + (-4 + 10) = 0 \\implies -6x + 8y + 6 = 0$.',
+          'Despejamos $y$: $8y = 6x - 6 \\implies y = \\frac{3}{4}x - \\frac{3}{4}$, por lo que $m = \\frac{3}{4}$.'
+        ],
+        methodId: 'familias-eje-radical',
+        hintsByMethod: {
+          'familias-eje-radical': [
+            'Plantea el eje radical como $C_1 - C_2 = 0$.',
+            'Simplifica $(-4 - 2)x + (2 + 6)y + (-4 + 10) = 0$ a $-6x + 8y + 6 = 0$.',
+            'Calcula $m = -\\frac{-6}{8} = \\frac{3}{4}$.'
+          ],
+          'forma-general-completar-cuadrados': [
+            'Halla los centros: $C_1(2, -1)$ y $C_2(-1, 3)$.',
+            'La línea de centros tiene pendiente $m_{C_1C_2} = \\frac{3 - (-1)}{-1 - 2} = -\\frac{4}{3}$.',
+            'El eje radical siempre es perpendicular a la línea de centros, luego $m = -\\frac{1}{-4/3} = \\frac{3}{4}$.'
+          ]
+        }
       }
     ],
     quiz: [

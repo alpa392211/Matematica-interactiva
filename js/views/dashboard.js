@@ -421,7 +421,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                 <span class="dash-tool-icon" aria-hidden="true">🖨️</span>
                 <div class="concept-box-title">Cuaderno Imprimible (A Lápiz)</div>
               </div>
-              <div class="concept-box-body">Selector manual de 30 ejercicios (1, 2, 4, 6 u 8 por hoja Carta) + solucionario paso a paso impreso por separado (máx. 2/hoja).</div>
+              <div class="concept-box-body">Selector manual de 30 ejercicios (directos y aplicados · 1, 2, 4, 6 u 8/hoja) + solucionario paso a paso impreso aparte.</div>
               <span class="dash-tool-cta">Abrir cuaderno ›</span>
             </div>
             <div class="concept-box dash-tool-box" data-dash-tool="cuaderno" data-dash-tool-tab="milimetrica">
@@ -429,8 +429,16 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                 <span class="dash-tool-icon" aria-hidden="true">📐</span>
                 <div class="concept-box-title">Hojas Milimétricas Imprimibles</div>
               </div>
-              <div class="concept-box-body">Imprime aparte hojas milimétricas exactas en mm: clásica, plano cartesiano, 4 planos (2×2), polar e isométrica 3D.</div>
+              <div class="concept-box-body">Tamaños Carta, A4 y Oficio; cuadrícula en hoja completa (con margen) o en área específica, con 5 plantillas técnicas.</div>
               <span class="dash-tool-cta">Imprimir milimétricas ›</span>
+            </div>
+            <div class="concept-box dash-tool-box" data-dash-tool="cuaderno" data-dash-tool-tab="procedimiento">
+              <div class="dash-tool-head">
+                <span class="dash-tool-icon" aria-hidden="true">📋</span>
+                <div class="concept-box-title">Hoja de Procedimiento Paso a Paso</div>
+              </div>
+              <div class="concept-box-body">Plantilla estructurada y ordenada para desarrollar cualquier ejercicio: datos, fórmulas, pasos numerados, justificación y verificación.</div>
+              <span class="dash-tool-cta">Abrir plantilla ›</span>
             </div>
             <div class="concept-box dash-tool-box" data-dash-tool="formularios">
               <div class="dash-tool-head">

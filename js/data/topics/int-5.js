@@ -734,6 +734,120 @@
             "Como cada cuadrado tiene área $\\frac{4}{\\pi}$ veces mayor, $V = \\frac{4}{\\pi}\\cdot\\frac{4}{3}\\pi = \\frac{16}{3}$."
           ]
         }
+      },
+      {
+        "id": "int-5-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Calcula el volumen de revolución (en términos de $\\pi$): $$V = \\pi \\int_{0}^{2} (x^2)^2\\,dx$$",
+        "answer": "32*pi/5",
+        "alternatives": [
+          "32*pi/5",
+          "(32/5)*pi",
+          "32pi/5"
+        ],
+        "placeholder": "Ej: 32*pi/5",
+        "whyCorrect": "Simplificando $(x^2)^2 = x^4$, la integral da $\\pi \\left[\\frac{x^5}{5}\\right]_{0}^{2} = \\frac{32\\pi}{5}$.",
+        "reviewTip": "Eleva primero el radio al cuadrado $(x^2)^2 = x^4$, integra respecto a $x$ y conserva el factor $\\pi$.",
+        "hints": [
+          "Simplifica el integrando: $(x^2)^2 = x^4$.",
+          "Antideriva $x^4$: $\\int x^4\\,dx = \\frac{x^5}{5}$.",
+          "Evalúa entre $0$ y $2$ y multiplica por $\\pi$: $\\pi \\cdot \\frac{2^5}{5}$."
+        ],
+        "solutionSteps": [
+          "Simplificamos la potencia del radio: $V = \\pi \\int_{0}^{2} x^4\\,dx$.",
+          "Calculamos la antiderivada: $V = \\pi \\left[\\frac{x^5}{5}\\right]_{0}^{2}$.",
+          "Evaluamos en los límites: $V = \\pi \\left(\\frac{32}{5} - 0\\right) = \\frac{32\\pi}{5}$."
+        ],
+        "methodId": "metodo-discos",
+        "hintsByMethod": {
+          "metodo-discos": [
+            "Simplifica el integrando del disco: $(x^2)^2 = x^4$.",
+            "Antideriva $x^4$ para obtener $\\frac{x^5}{5}$.",
+            "Evalúa en $[0, 2]$ y multiplica por $\\pi$: $\\frac{32\\pi}{5}$."
+          ],
+          "metodo-arandelas": [
+            "Considera el disco como una arandela con radio exterior $R(x) = x^2$ y radio interior $r(x) = 0$.",
+            "Plantea $V = \\pi \\int_{0}^{2} (R(x)^2 - 0^2)\\,dx = \\pi \\int_{0}^{2} x^4\\,dx$.",
+            "Evalúa $\\pi\\left[\\frac{x^5}{5}\\right]_{0}^{2} = \\frac{32\\pi}{5}$."
+          ]
+        }
+      },
+      {
+        "id": "int-5-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Evalúa el volumen por arandelas (en términos de $\\pi$): $$V = \\pi \\int_{0}^{2} (2^2 - x^2)\\,dx$$",
+        "answer": "16*pi/3",
+        "alternatives": [
+          "16*pi/3",
+          "(16/3)*pi",
+          "16pi/3"
+        ],
+        "placeholder": "Ej: 16*pi/3",
+        "whyCorrect": "Al integrar $4 - x^2$ en $[0, 2]$ se obtiene $\\pi \\left[4x - \\frac{x^3}{3}\\right]_{0}^{2} = \\pi\\left(8 - \\frac{8}{3}\\right) = \\frac{16\\pi}{3}$.",
+        "reviewTip": "Integra $R^2 - r^2 = 4 - x^2$ término a término y multiplica el resultado final por $\\pi$.",
+        "hints": [
+          "Desarrolla el integrando: $2^2 - x^2 = 4 - x^2$.",
+          "Halla la antiderivada: $4x - \\frac{x^3}{3}$.",
+          "Evalúa en $x = 2$ (en $x = 0$ es $0$) y multiplica por $\\pi$: $\\pi\\left(8 - \\frac{8}{3}\\right)$."
+        ],
+        "solutionSteps": [
+          "Reescribimos la diferencia de cuadrados: $V = \\pi \\int_{0}^{2} (4 - x^2)\\,dx$.",
+          "Aplicamos la Regla de Barrow: $V = \\pi \\left[4x - \\frac{x^3}{3}\\right]_{0}^{2}$.",
+          "Evaluamos: $V = \\pi\\left(4(2) - \\frac{2^3}{3}\\right) = \\pi\\left(8 - \\frac{8}{3}\\right) = \\frac{16\\pi}{3}$."
+        ],
+        "methodId": "metodo-arandelas",
+        "hintsByMethod": {
+          "metodo-arandelas": [
+            "Desarrolla el integrando: $2^2 - x^2 = 4 - x^2$.",
+            "Antideriva término a término: $4x - \\frac{x^3}{3}$.",
+            "Evalúa en $[0, 2]$ y multiplica por $\\pi$ para obtener $\\frac{16\\pi}{3}$."
+          ],
+          "metodo-discos": [
+            "Interpreta la arandela como un cilindro de radio $2$ y altura $2$ ($V_{\\text{cil}} = \\pi(2)^2(2) = 8\\pi$) menos un cono de radio $2$ y altura $2$.",
+            "El volumen del cono es $V_{\\text{cono}} = \\frac{1}{3}\\pi(2)^2(2) = \\frac{8\\pi}{3}$.",
+            "Resta ambos volúmenes: $8\\pi - \\frac{8\\pi}{3} = \\frac{16\\pi}{3}$."
+          ]
+        }
+      },
+      {
+        "id": "int-5-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Evalúa el volumen por cascarones cilíndricos (en términos de $\\pi$): $$V = 2\\pi \\int_{0}^{4} x(4x - x^2)\\,dx$$",
+        "answer": "128*pi/3",
+        "alternatives": [
+          "128*pi/3",
+          "(128/3)*pi",
+          "128pi/3"
+        ],
+        "placeholder": "Ej: 128*pi/3",
+        "whyCorrect": "Expandiendo $x(4x - x^2) = 4x^2 - x^3$, resulta $2\\pi\\left[\\frac{4x^3}{3} - \\frac{x^4}{4}\\right]_{0}^{4} = 2\\pi\\left(\\frac{256}{3} - 64\\right) = \\frac{128\\pi}{3}$.",
+        "reviewTip": "Distribuye primero la $x$ dentro del paréntesis antes de integrar y no olvides el factor $2\\pi$ de los cascarones.",
+        "hints": [
+          "Expande el integrando: $x(4x - x^2) = 4x^2 - x^3$.",
+          "Calcula la antiderivada: $\\frac{4x^3}{3} - \\frac{x^4}{4}$.",
+          "Evalúa en $x = 4$: $\\frac{4(64)}{3} - \\frac{256}{4} = \\frac{256}{3} - 64 = \\frac{64}{3}$, y multiplica por $2\\pi$."
+        ],
+        "solutionSteps": [
+          "Distribuimos el factor radial $x$: $V = 2\\pi \\int_{0}^{4} (4x^2 - x^3)\\,dx$.",
+          "Antiderivamos término a término: $V = 2\\pi \\left[\\frac{4x^3}{3} - \\frac{x^4}{4}\\right]_{0}^{4}$.",
+          "Evaluamos en $x = 4$: $V = 2\\pi\\left(\\frac{256}{3} - 64\\right) = 2\\pi\\left(\\frac{64}{3}\\right) = \\frac{128\\pi}{3}$."
+        ],
+        "methodId": "cascarones-cilindricos",
+        "hintsByMethod": {
+          "cascarones-cilindricos": [
+            "Expande el integrando: $x(4x - x^2) = 4x^2 - x^3$.",
+            "Calcula la antiderivada: $\\frac{4x^3}{3} - \\frac{x^4}{4}$.",
+            "Evalúa en $x = 4$ y multiplica por $2\\pi$: $2\\pi\\left(\\frac{64}{3}\\right) = \\frac{128\\pi}{3}$."
+          ],
+          "teorema-pappus": [
+            "El área bajo $y = 4x - x^2$ en $[0, 4]$ es $A = \\int_{0}^{4} (4x - x^2)\\,dx = 32 - \\frac{64}{3} = \\frac{32}{3}$.",
+            "Por simetría de la parábola sobre $[0, 4]$, la abscisa del centroide es $\\bar{x} = 2$.",
+            "Por Pappus-Guldin: $V = 2\\pi \\bar{x} A = 2\\pi(2)\\left(\\frac{32}{3}\\right) = \\frac{128\\pi}{3}$."
+          ]
+        }
       }
     ],
     "quiz": [

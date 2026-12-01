@@ -19,6 +19,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     activeTopicId: 'arit-1',
     activeTab: 'teoria',      // 'teoria' | 'ejemplos' | 'ejercicios' | 'evaluacion'
     difficultyFilter: 'todos',// 'todos' | 'basico' | 'intermedio' | 'avanzado'
+    exerciseStyleFilter: 'todos', // 'todos' | 'directo' | 'aplicado'
     activeToolId: 'graficador',
     toolPresetExpr: null,
     exampleStepProgress: {},  // { [exampleKey]: visibleStepCount }

@@ -764,6 +764,108 @@
             'Expande para obtener $x^2 + 2x + 4$.'
           ]
         }
+      },
+      {
+        id: 'ga-7-ex6',
+        level: 'basico',
+        style: 'directo',
+        statement: 'Calcula la coordenada cartesiana $y$ del punto dado en coordenadas polares por $(r, \\theta) = \\left(10,\\; \\frac{\\pi}{6}\\right)$.',
+        answer: '5',
+        alternatives: ['5', 'y = 5'],
+        placeholder: 'Valor de y...',
+        whyCorrect: 'Usando $y = r\\sin\\theta$ con $r = 10$ y $\\theta = \\frac{\\pi}{6}$, resulta $y = 10\\sin\\left(\\frac{\\pi}{6}\\right) = 10\\left(\\frac{1}{2}\\right) = 5$.',
+        reviewTip: 'La ordenada cartesiana corresponde al seno ($y = r\\sin\\theta$) y la abscisa al coseno ($x = r\\cos\\theta$).',
+        hints: [
+          'Identifica $r = 10$ y $\\theta = \\frac{\\pi}{6} = 30^\\circ$.',
+          'Recuerda que la conversión a ordenada cartesiana es $y = r\\sin\\theta$.',
+          'Sustituye $\\sin\\left(\\frac{\\pi}{6}\\right) = \\frac{1}{2}$ y multiplica por $10$.'
+        ],
+        solutionSteps: [
+          'Identificamos las coordenadas polares: $r = 10$ y $\\theta = \\frac{\\pi}{6}$.',
+          'Aplicamos la fórmula de conversión $y = r\\sin\\theta = 10\\sin\\left(\\frac{\\pi}{6}\\right)$.',
+          'Evaluamos $\\sin\\left(\\frac{\\pi}{6}\\right) = \\frac{1}{2}$ para obtener $y = 10 \\cdot \\frac{1}{2} = 5$.'
+        ],
+        methodId: 'conversion-polar-cartesiana',
+        hintsByMethod: {
+          'conversion-polar-cartesiana': [
+            'Aplica $y = r\\sin\\theta$ con $r = 10$ y $\\theta = \\frac{\\pi}{6}$.',
+            'Sustituye $\\sin\\left(\\frac{\\pi}{6}\\right) = \\frac{1}{2}$.',
+            'Calcula $10 \\cdot \\frac{1}{2} = 5$.'
+          ],
+          'graficas-curvas-polares': [
+            'Ubica el radio vector de longitud $10$ inclinado $30^\\circ$ sobre el eje polar.',
+            'En un triángulo rectángulo $30^\\circ$-$60^\\circ$-$90^\\circ$, el cateto opuesto a $30^\\circ$ mide la mitad de la hipotenusa.',
+            'Concluye $y = \\frac{10}{2} = 5$.'
+          ]
+        }
+      },
+      {
+        id: 'ga-7-ex7',
+        level: 'intermedio',
+        style: 'directo',
+        statement: 'Determina la distancia $d$ del foco a la directriz en la cónica polar $$r = \\frac{15}{3 - 5\\sin\\theta}$$',
+        answer: '3',
+        alternatives: ['3', 'd = 3'],
+        placeholder: 'Valor de d...',
+        whyCorrect: 'Dividiendo numerador y denominador entre $3$ queda $r = \\frac{5}{1 - \\frac{5}{3}\\sin\\theta}$, por lo que $e = \\frac{5}{3}$ y $ed = 5 \\implies d = 3$.',
+        reviewTip: 'Antes de leer $e$ y $ed$ en $r = \\frac{ed}{1 \\pm e\\sin\\theta}$, normaliza el término constante del denominador a $1$.',
+        hints: [
+          'Divide numerador y denominador entre $3$ para que el término independiente del denominador sea $1$.',
+          'Obtienes $r = \\frac{5}{1 - \\frac{5}{3}\\sin\\theta}$, de donde $e = \\frac{5}{3}$ y $ed = 5$.',
+          'Despeja $d = \\frac{ed}{e} = \\frac{5}{5/3}$.'
+        ],
+        solutionSteps: [
+          'Dividimos numerador y denominador entre $3$ para llevar a la forma estándar: $r = \\frac{15/3}{3/3 - (5/3)\\sin\\theta} = \\frac{5}{1 - \\frac{5}{3}\\sin\\theta}$.',
+          'Comparamos con $r = \\frac{ed}{1 - e\\sin\\theta}$ e identificamos $e = \\frac{5}{3}$ y $ed = 5$.',
+          'Despejamos la distancia focal a la directriz: $d = \\frac{5}{5/3} = 3$.'
+        ],
+        methodId: 'conicas-en-polares',
+        hintsByMethod: {
+          'conicas-en-polares': [
+            'Normaliza dividiendo entre $3$: $r = \\frac{5}{1 - \\frac{5}{3}\\sin\\theta}$.',
+            'Identifica $e = \\frac{5}{3}$ y $ed = 5$.',
+            'Divide $d = \\frac{5}{5/3} = 3$.'
+          ],
+          'conversion-polar-cartesiana': [
+            'Reescribe $r(3 - 5\\sin\\theta) = 15 \\implies 3r = 15 + 5r\\sin\\theta = 15 + 5y$.',
+            'Divide entre $3$: $r = \\frac{5}{3}(3 + y) = e\\,|y - (-3)|$.',
+            'La directriz es la recta horizontal $y = -3$, a distancia $d = 3$ del foco en el origen.'
+          ]
+        }
+      },
+      {
+        id: 'ga-7-ex8',
+        level: 'avanzado',
+        style: 'directo',
+        statement: 'Elimina el parámetro $t$ del sistema $x = 3t + 2$, $y = 9t^2 - 1$ y escribe la función cartesiana $y = f(x)$ resultante.',
+        answer: 'x^2 - 4*x + 3',
+        alternatives: ['x^2 - 4x + 3', '(x - 2)^2 - 1', 'x^2-4x+3'],
+        placeholder: 'Ej: x^2 - 4x + 3',
+        whyCorrect: 'De $x = 3t + 2$ se tiene $3t = x - 2$; sustituyendo en $y = (3t)^2 - 1$ queda $y = (x - 2)^2 - 1 = x^2 - 4x + 3$.',
+        reviewTip: 'Nota que $9t^2 = (3t)^2$: despejar $3t$ directamente de $x = 3t + 2$ evita trabajar con fracciones.',
+        hints: [
+          'Despeja $3t$ de la primera ecuación: $3t = x - 2$.',
+          'Reescribe $y = 9t^2 - 1$ como $y = (3t)^2 - 1$.',
+          'Sustituye $3t = x - 2$ y expande $(x - 2)^2 - 1$.'
+        ],
+        solutionSteps: [
+          'De la ecuación lineal $x = 3t + 2$, aislamos el bloque $3t = x - 2$.',
+          'Reconocemos que $9t^2 = (3t)^2$ y sustituimos en $y$: $y = (x - 2)^2 - 1$.',
+          'Expandimos el binomio al cuadrado: $y = (x^2 - 4x + 4) - 1 = x^2 - 4x + 3$.'
+        ],
+        methodId: 'eliminacion-del-parametro',
+        hintsByMethod: {
+          'eliminacion-del-parametro': [
+            'Despeja $3t = x - 2$ de $x = 3t + 2$.',
+            'Sustituye en $y = (3t)^2 - 1$ para obtener $y = (x - 2)^2 - 1$.',
+            'Expande a $x^2 - 4x + 3$.'
+          ],
+          'parametrizacion-conicas-curvas': [
+            'Evalúa en $t = 0$: obtienes el vértice $V(2, -1)$ de una parábola vertical.',
+            'Como $y + 1 = 9t^2 = (3t)^2 = (x - 2)^2$, la forma ordinaria es $y = (x - 2)^2 - 1$.',
+            'Desarrolla el cuadrado para obtener $x^2 - 4x + 3$.'
+          ]
+        }
       }
     ],
     quiz: [

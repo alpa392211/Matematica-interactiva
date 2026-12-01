@@ -732,6 +732,117 @@
             "El primer término de curvatura en $0$ viene de $f''(0) = -1$, dando $1 - \\frac{x^2}{2}$."
           ]
         }
+      },
+      {
+        "id": "der-5-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Calcula el diferencial $dy = f'(x)\\,dx$ de $f(x) = x^3 - 2x$ en $x = 2$ con $dx = 0.05$.",
+        "answer": "0.5",
+        "alternatives": [
+          "0.5",
+          "1/2"
+        ],
+        "placeholder": "Ej: 0.5",
+        "whyCorrect": "Como $f'(x) = 3x^2 - 2$, en $x = 2$ vale $f'(2) = 10$, luego $dy = 10 \\cdot 0.05 = 0.5$.",
+        "reviewTip": "Evalúa primero $f'(x)$ en el punto base $x = 2$ y multiplica ese valor por el incremento $dx$.",
+        "hints": [
+          "Calcula la derivada de la función: $f'(x) = 3x^2 - 2$.",
+          "Evalúa la derivada en $x = 2$: $f'(2) = 3(2)^2 - 2 = 10$.",
+          "Multiplica por el diferencial $dx = 0.05$: $dy = 10(0.05)$."
+        ],
+        "solutionSteps": [
+          "Derivamos $f(x) = x^3 - 2x$: $f'(x) = 3x^2 - 2$.",
+          "Evaluamos en $x = 2$: $f'(2) = 3(4) - 2 = 10$.",
+          "Aplicamos $dy = f'(2)\\,dx$: $dy = 10 \\cdot 0.05 = 0.5$."
+        ],
+        "methodId": "linealizacion-diferenciales",
+        "hintsByMethod": {
+          "linealizacion-diferenciales": [
+            "Calcula la derivada de la función: $f'(x) = 3x^2 - 2$.",
+            "Evalúa la derivada en $x = 2$: $f'(2) = 3(2)^2 - 2 = 10$.",
+            "Multiplica por $dx = 0.05$: $dy = 10(0.05) = 0.5$."
+          ],
+          "propagacion-errores": [
+            "Interpreta $dy$ como la variación linealizada ante una perturbación $dx = 0.05$.",
+            "El factor de sensibilidad local es $f'(2) = 3(2)^2 - 2 = 10$.",
+            "El cambio aproximado es $dy = 10 \\cdot 0.05 = 0.5$."
+          ]
+        }
+      },
+      {
+        "id": "der-5-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Si $x^2 + y^2 = 25$ con $x = 3$, $y = 4$ y $\\frac{dx}{dt} = 8$, calcula $\\frac{dy}{dt}$.",
+        "answer": "-6",
+        "alternatives": [
+          "-6",
+          "-6.0"
+        ],
+        "placeholder": "Ej: -6",
+        "whyCorrect": "Derivando respecto a $t$: $2x\\frac{dx}{dt} + 2y\\frac{dy}{dt} = 0 \\implies \\frac{dy}{dt} = -\\frac{x}{y}\\frac{dx}{dt} = -\\frac{3}{4}(8) = -6$.",
+        "reviewTip": "Deriva ambos lados respecto al tiempo $t$ antes de sustituir los valores instantáneos $x = 3$ e $y = 4$.",
+        "hints": [
+          "Deriva implícitamente $x^2 + y^2 = 25$ respecto a $t$: $2x\\frac{dx}{dt} + 2y\\frac{dy}{dt} = 0$.",
+          "Despeja la razón buscada: $\\frac{dy}{dt} = -\\frac{x}{y}\\frac{dx}{dt}$.",
+          "Sustituye $x = 3$, $y = 4$ y $\\frac{dx}{dt} = 8$."
+        ],
+        "solutionSteps": [
+          "Derivamos la relación geométrica respecto a $t$: $2x\\frac{dx}{dt} + 2y\\frac{dy}{dt} = 0$.",
+          "Dividimos entre $2$ y despejamos: $\\frac{dy}{dt} = -\\frac{x}{y}\\frac{dx}{dt}$.",
+          "Sustituimos los datos: $\\frac{dy}{dt} = -\\frac{3}{4}(8) = -6$."
+        ],
+        "methodId": "razones-relacionadas",
+        "hintsByMethod": {
+          "razones-relacionadas": [
+            "Deriva implícitamente $x^2 + y^2 = 25$ respecto a $t$: $2x\\frac{dx}{dt} + 2y\\frac{dy}{dt} = 0$.",
+            "Despeja $\\frac{dy}{dt} = -\\frac{x}{y}\\frac{dx}{dt}$.",
+            "Sustituye $x = 3$, $y = 4$ y $\\frac{dx}{dt} = 8$ para obtener $-6$."
+          ],
+          "linealizacion-diferenciales": [
+            "Toma diferenciales en $x^2 + y^2 = 25$: $2x\\,dx + 2y\\,dy = 0$.",
+            "Divide entre $dt$ para pasar a tasas: $x\\frac{dx}{dt} + y\\frac{dy}{dt} = 0$.",
+            "Evalúa $3(8) + 4\\frac{dy}{dt} = 0 \\implies \\frac{dy}{dt} = -6$."
+          ]
+        }
+      },
+      {
+        "id": "der-5-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Halla el polinomio de Maclaurin $P_3(x)$ de grado $3$ para $f(x) = e^x$.",
+        "answer": "1 + x + x^2/2 + x^3/6",
+        "alternatives": [
+          "1+x+x^2/2+x^3/6",
+          "1 + x + (1/2)*x^2 + (1/6)*x^3"
+        ],
+        "placeholder": "Ej: 1 + x + x^2/2 + x^3/6",
+        "whyCorrect": "Como $f^{(k)}(0) = e^0 = 1$ para todo $k$, la fórmula $\\sum_{k=0}^{3} \\frac{f^{(k)}(0)}{k!}x^k$ da $1 + x + \\frac{x^2}{2} + \\frac{x^3}{6}$.",
+        "reviewTip": "No olvides dividir cada término $x^k$ entre el factorial $k!$: $0! = 1$, $1! = 1$, $2! = 2$ y $3! = 6$.",
+        "hints": [
+          "Calcula $f(0), f'(0), f''(0), f'''(0)$ para $f(x) = e^x$: todas las derivadas en $0$ valen $1$.",
+          "Sustituye en $P_3(x) = f(0) + f'(0)x + \\frac{f''(0)}{2!}x^2 + \\frac{f'''(0)}{3!}x^3$.",
+          "Simplifica $2! = 2$ y $3! = 6$."
+        ],
+        "solutionSteps": [
+          "Todas las derivadas de $f(x) = e^x$ son $f^{(k)}(x) = e^x$, por lo que $f(0) = f'(0) = f''(0) = f'''(0) = 1$.",
+          "Construimos el polinomio de Maclaurin: $P_3(x) = \\frac{1}{0!} + \\frac{1}{1!}x + \\frac{1}{2!}x^2 + \\frac{1}{3!}x^3$.",
+          "Evaluando los factoriales: $P_3(x) = 1 + x + \\frac{x^2}{2} + \\frac{x^3}{6}$."
+        ],
+        "methodId": "polinomio-taylor-maclaurin",
+        "hintsByMethod": {
+          "polinomio-taylor-maclaurin": [
+            "Calcula $f(0), f'(0), f''(0), f'''(0)$ para $f(x) = e^x$: todas valen $1$.",
+            "Sustituye en $P_3(x) = \\sum_{k=0}^{3} \\frac{f^{(k)}(0)}{k!}x^k$.",
+            "Simplifica $2! = 2$ y $3! = 6$ para obtener $1 + x + \\frac{x^2}{2} + \\frac{x^3}{6}$."
+          ],
+          "resto-lagrange": [
+            "Recuerda que $e^x = P_3(x) + R_3(x)$, donde $R_3(x) = \\frac{e^c}{4!}x^4$ corresponde al término de orden $4$.",
+            "Por tanto $P_3(x)$ reúne exactamente las potencias desde $x^0$ hasta $x^3$ con coeficientes $\\frac{1}{k!}$.",
+            "Obtienes $P_3(x) = 1 + x + \\frac{x^2}{2} + \\frac{x^3}{6}$."
+          ]
+        }
       }
     ],
     "quiz": [

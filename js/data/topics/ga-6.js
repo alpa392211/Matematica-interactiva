@@ -756,6 +756,108 @@
             'Lee directamente $k = 12$.'
           ]
         }
+      },
+      {
+        id: 'ga-6-ex6',
+        level: 'basico',
+        style: 'directo',
+        statement: 'Calcula el discriminante $I = B^2 - 4AC$ de la ecuación cuadrática $$2x^2 + 6xy - 3y^2 + x - 4 = 0$$',
+        answer: '60',
+        alternatives: ['60', 'I = 60'],
+        placeholder: 'Valor de I...',
+        whyCorrect: 'Con $A = 2$, $B = 6$ y $C = -3$, resulta $I = 6^2 - 4(2)(-3) = 36 + 24 = 60$.',
+        reviewTip: 'Cuida el signo de $C = -3$ en $-4AC$: el producto $-4(2)(-3)$ es positivo ($+24$).',
+        hints: [
+          'Identifica $A = 2$ (coeficiente de $x^2$), $B = 6$ (de $xy$) y $C = -3$ (de $y^2$).',
+          'Sustituye en el invariante discriminante $I = B^2 - 4AC = 6^2 - 4(2)(-3)$.',
+          'Suma $36 + 24$.'
+        ],
+        solutionSteps: [
+          'Leemos los coeficientes cuadráticos: $A = 2$, $B = 6$ y $C = -3$.',
+          'Sustituimos en el discriminante: $I = B^2 - 4AC = 6^2 - 4(2)(-3) = 36 - (-24)$.',
+          'Simplificamos: $I = 36 + 24 = 60$ (al ser $I > 0$, la cónica es de género hipérbola).'
+        ],
+        methodId: 'clasificacion-discriminante',
+        hintsByMethod: {
+          'clasificacion-discriminante': [
+            'Identifica $A = 2$, $B = 6$ y $C = -3$.',
+            'Evalúa $I = 6^2 - 4(2)(-3)$.',
+            'Calcula $36 + 24 = 60$.'
+          ],
+          'invariantes-rotacion-traslacion': [
+            'El discriminante $I = B^2 - 4AC$ depende únicamente de la forma cuadrática $2x^2 + 6xy - 3y^2$.',
+            'Calcula el determinante de la matriz simétrica $\\begin{pmatrix} 2 & 3 \\\\ 3 & -3 \\end{pmatrix}$: $-6 - 9 = -15$.',
+            'Multiplica por $-4$: $I = -4(-15) = 60$.'
+          ]
+        }
+      },
+      {
+        id: 'ga-6-ex7',
+        level: 'intermedio',
+        style: 'directo',
+        statement: 'Para eliminar el término $xy$ de $16x^2 + 24xy + 9y^2 - 10x = 0$ mediante una rotación aguda $\\theta \\in \\left(0, \\frac{\\pi}{2}\\right)$, calcula el valor exacto de $\\cos\\theta$.',
+        answer: '4/5',
+        alternatives: ['4/5', '0.8'],
+        placeholder: 'Ej: 4/5 o 0.8',
+        whyCorrect: 'Se tiene $\\cot(2\\theta) = \\frac{16 - 9}{24} = \\frac{7}{24}$, luego $\\cos(2\\theta) = \\frac{7}{25}$ y $\\cos\\theta = \\sqrt{\\frac{1 + 7/25}{2}} = \\sqrt{\\frac{16}{25}} = \\frac{4}{5}$.',
+        reviewTip: 'A partir de $\\cot(2\\theta) = \\frac{A - C}{B}$ construye el triángulo rectángulo para hallar $\\cos(2\\theta)$ y aplica $\\cos\\theta = \\sqrt{\\frac{1 + \\cos(2\\theta)}{2}}$.',
+        hints: [
+          'Calcula $\\cot(2\\theta) = \\frac{A - C}{B} = \\frac{16 - 9}{24} = \\frac{7}{24}$.',
+          'En el triángulo rectángulo de catetos $7$ y $24$, la hipotenusa es $\\sqrt{7^2 + 24^2} = 25$, así que $\\cos(2\\theta) = \\frac{7}{25}$.',
+          'Aplica la identidad de ángulo mitad $\\cos\\theta = \\sqrt{\\frac{1 + \\cos(2\\theta)}{2}}$.'
+        ],
+        solutionSteps: [
+          'Calculamos $\\cot(2\\theta) = \\frac{A - C}{B} = \\frac{16 - 9}{24} = \\frac{7}{24}$.',
+          'Como $2\\theta \\in (0, \\frac{\\pi}{2})$, con la terna pitagórica $(7, 24, 25)$ obtenemos $\\cos(2\\theta) = \\frac{7}{25}$.',
+          'Aplicamos ángulo mitad: $\\cos\\theta = \\sqrt{\\frac{1 + 7/25}{2}} = \\sqrt{\\frac{32/25}{2}} = \\sqrt{\\frac{16}{25}} = \\frac{4}{5}$.'
+        ],
+        methodId: 'identidades-angulo-mitad',
+        hintsByMethod: {
+          'identidades-angulo-mitad': [
+            'Halla $\\cot(2\\theta) = \\frac{16 - 9}{24} = \\frac{7}{24}$.',
+            'Deduce $\\cos(2\\theta) = \\frac{7}{\\sqrt{7^2 + 24^2}} = \\frac{7}{25}$.',
+            'Sustituye en $\\cos\\theta = \\sqrt{\\frac{1 + 7/25}{2}} = \\frac{4}{5}$.'
+          ],
+          'rotacion-ejes-angulo': [
+            'Nota que $16x^2 + 24xy + 9y^2 = (4x + 3y)^2$, cuyo vector director unitario es $\\left(\\frac{4}{5}, \\frac{3}{5}\\right)$.',
+            'Al alinear el eje $x\'$ con $(4, 3)$, la rotación tiene $\\cos\\theta = \\frac{4}{\\sqrt{4^2 + 3^2}}$.',
+            'Simplifica $\\cos\\theta = \\frac{4}{5}$.'
+          ]
+        }
+      },
+      {
+        id: 'ga-6-ex8',
+        level: 'avanzado',
+        style: 'directo',
+        statement: 'Al eliminar el término $xy$ de $5x^2 + 6xy + 5y^2 = 32$ mediante rotación de ejes, determina el mayor de los nuevos coeficientes $A\'$ y $C\'$ usando invariantes de rotación.',
+        answer: '8',
+        alternatives: ['8'],
+        placeholder: 'Valor del coeficiente mayor...',
+        whyCorrect: 'Por invariantes, $A\' + C\' = 5 + 5 = 10$ y $-4A\'C\' = 6^2 - 4(5)(5) = -64 \\implies A\'C\' = 16$; resolviendo $t^2 - 10t + 16 = 0$ salen $8$ y $2$, siendo el mayor $8$.',
+        reviewTip: 'La traza $A + C$ y el discriminante $B^2 - 4AC$ no cambian al rotar los ejes; con $B\' = 0$ permiten hallar $A\'$ y $C\'$ con una cuadrática.',
+        hints: [
+          'Usa el invariante de traza: $A\' + C\' = A + C = 5 + 5 = 10$.',
+          'Usa el invariante discriminante con $B\' = 0$: $-4A\'C\' = 6^2 - 4(5)(5) = -64 \\implies A\'C\' = 16$.',
+          'Resuelve la cuadrática $t^2 - 10t + 16 = 0$ y elige la raíz mayor.'
+        ],
+        solutionSteps: [
+          'Aplicamos el primer invariante (traza): $A\' + C\' = A + C = 5 + 5 = 10$.',
+          'Aplicamos el segundo invariante con $B\' = 0$: $-4A\'C\' = B^2 - 4AC = 36 - 100 = -64 \\implies A\'C\' = 16$.',
+          'Resolvemos $t^2 - 10t + 16 = (t - 8)(t - 2) = 0$, obteniendo $\\{A\', C\'\\} = \\{8, 2\\}$; el mayor coeficiente es $8$.'
+        ],
+        methodId: 'invariantes-rotacion-traslacion',
+        hintsByMethod: {
+          'invariantes-rotacion-traslacion': [
+            'Plantea $A\' + C\' = 10$ y $-4A\'C\' = 36 - 100 = -64$.',
+            'Deduce $A\'C\' = 16$ y forma $t^2 - 10t + 16 = 0$.',
+            'Factoriza $(t - 8)(t - 2) = 0$ y toma el mayor valor: $8$.'
+          ],
+          'rotacion-ejes-angulo': [
+            'Como $A = C = 5$, el ángulo de rotación es $\\theta = 45^\\circ$.',
+            'Calcula $A\' = A\\cos^2 45^\\circ + B\\sin 45^\\circ\\cos 45^\\circ + C\\sin^2 45^\\circ = \\frac{5 + 6 + 5}{2}$.',
+            'Evalúa $\\frac{16}{2} = 8$ (y $C\' = \\frac{5 - 6 + 5}{2} = 2$).'
+          ]
+        }
       }
     ],
     quiz: [

@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '1.12.0';
+  const APP_VERSION = '1.13.0';
   const APP_RELEASE_DATE = '2026-12-01';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '1.13.0',
+      date: '2026-12-01',
+      items: [
+        'Ejercicios puramente matemáticos en los 53 temas (+159 reactivos nuevos, 424 en total): conservamos íntegros todos los problemas aplicados y sumamos 3 ejercicios directos sin planteamiento verbal (Básico, Intermedio y Avanzado) en cada tema de Aritmética, Álgebra, Geometría, Trigonometría, Geometría Analítica, Funciones, Límites, Derivadas, Integrales, Cálculo Aplicado, Álgebra Lineal y Probabilidad.',
+        'Filtro rápido de enfoque en la práctica y en el Cuaderno Imprimible: alterna con un clic entre Todos, ∑ Puramente matemáticos (cálculo directo) y 🌍 Aplicados/contextuales, con insignias claras en cada tarjeta.',
+        'Tamaños de hoja configurables (Carta, A4 y Oficio) en todo el Cuaderno Imprimible: inyección dinámica de @page al imprimir para que las hojas salgan a escala exacta según el papel seleccionado.',
+        'Hojas milimétricas con cobertura adaptable: conserva los 5 diseños técnicos (clásica, plano cartesiano, 4 planos 2×2, polar e isométrica 3D) y permite elegir entre cuadrícula en hoja completa (respetando márgenes y bordes) o en un área específica (mitad superior, mitad inferior, recuadro central 12×12 cm o dimensiones personalizadas en cm con zona de notas).',
+        'Nueva pestaña 📋 Hoja de Procedimiento Paso a Paso: plantilla estructurada y ordenada lista para imprimir y resolver cualquier ejercicio a mano (enunciado, datos/incógnita, fórmulas/teoremas, 4/6/8 pasos numerados con fondo en cuadrícula, renglones o blanco, columna opcional de justificación, mini plano/boceto, comprobación y caja de respuesta final).',
+        'Acceso directo desde el Panel Principal a la nueva Hoja de Procedimiento junto al Cuaderno a Lápiz y las Hojas Milimétricas.',
+        'Validación completa con KaTeX estricto, equivalencia simbólica del parser matemático en los 424 ejercicios y caché sin conexión (PWA) actualizado.'
+      ]
+    },
     {
       version: '1.12.0',
       date: '2026-12-01',

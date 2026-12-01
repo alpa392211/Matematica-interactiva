@@ -685,6 +685,118 @@
           "Calcula $y(3) = 2(3)^2 - 3(3) + 6$."
         ]
       }
+    },
+    {
+      "id": "int-1-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Calcula la antiderivada principal (con $C = 0$): $$\\int (8x^3 - 6x + 4)\\,dx$$",
+      "answer": "2*x^4 - 3*x^2 + 4*x",
+      "alternatives": [
+        "2x^4-3x^2+4x",
+        "2*x^4-3*x^2+4*x"
+      ],
+      "placeholder": "Ej: 2x^4 - 3x^2 + 4x",
+      "whyCorrect": "Aplicando $\\int x^n\\,dx = \\frac{x^{n+1}}{n+1}$ término a término: $\\frac{8x^4}{4} - \\frac{6x^2}{2} + 4x = 2x^4 - 3x^2 + 4x$.",
+      "reviewTip": "Suma $1$ a cada exponente y divide entre el nuevo exponente; comprueba derivando tu respuesta.",
+      "hints": [
+        "Integra término a término usando la linealidad de la integral.",
+        "Calcula $\\int 8x^3\\,dx = 2x^4$, $\\int (-6x)\\,dx = -3x^2$ y $\\int 4\\,dx = 4x$.",
+        "Verifica derivando $2x^4 - 3x^2 + 4x$ para recuperar $8x^3 - 6x + 4$."
+      ],
+      "solutionSteps": [
+        "Aplicamos linealidad: $8\\int x^3\\,dx - 6\\int x\\,dx + 4\\int 1\\,dx$.",
+        "Usamos la regla de potencias: $8\\cdot\\frac{x^4}{4} - 6\\cdot\\frac{x^2}{2} + 4x$.",
+        "Simplificamos los coeficientes (con $C = 0$): $2x^4 - 3x^2 + 4x$."
+      ],
+      "methodId": "int-convertir-potencias",
+      "hintsByMethod": {
+        "int-convertir-potencias": [
+          "Integra término a término usando $\\int x^n\\,dx = \\frac{x^{n+1}}{n+1}$.",
+          "Calcula $\\frac{8}{4}x^4 - \\frac{6}{2}x^2 + 4x$.",
+          "Simplifica a $2x^4 - 3x^2 + 4x$."
+        ],
+        "int-verificacion-derivada": [
+          "Propón cada antiderivada elemental: $2x^4$, $-3x^2$ y $4x$.",
+          "Deriva la suma: $(2x^4 - 3x^2 + 4x)' = 8x^3 - 6x + 4$.",
+          "Al coincidir exactamente con el integrando, confirmas $2x^4 - 3x^2 + 4x$."
+        ]
+      }
+    },
+    {
+      "id": "int-1-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Calcula la antiderivada principal (con $C = 0$) para $x > 0$: $$\\int \\frac{x^3 + 2x}{x^2}\\,dx$$",
+      "answer": "x^2/2 + 2*ln(x)",
+      "alternatives": [
+        "0.5*x^2 + 2*ln(x)",
+        "(x^2)/2 + 2*ln(x)"
+      ],
+      "placeholder": "Ej: x^2/2 + 2*ln(x)",
+      "whyCorrect": "Al dividir término a término $\\frac{x^3 + 2x}{x^2} = x + \\frac{2}{x}$, su antiderivada para $x > 0$ es $\\frac{x^2}{2} + 2\\ln(x)$.",
+      "reviewTip": "Divide primero entre el monomio $x^2$ y recuerda que $\\int \\frac{1}{x}\\,dx = \\ln|x| + C$ (no uses la regla de potencias con $n = -1$).",
+      "hints": [
+        "Separa la fracción entre el denominador monomio: $\\frac{x^3}{x^2} + \\frac{2x}{x^2} = x + \\frac{2}{x}$.",
+        "Integra el primer término: $\\int x\\,dx = \\frac{x^2}{2}$.",
+        "Integra el segundo término para $x > 0$: $\\int \\frac{2}{x}\\,dx = 2\\ln(x)$."
+      ],
+      "solutionSteps": [
+        "Dividimos término a término entre $x^2$: $\\int \\left(\\frac{x^3}{x^2} + \\frac{2x}{x^2}\\right)dx = \\int \\left(x + \\frac{2}{x}\\right)dx$.",
+        "Integramos cada sumando: $\\int x\\,dx = \\frac{x^2}{2}$ y $2\\int \\frac{1}{x}\\,dx = 2\\ln(x)$ (para $x > 0$).",
+        "Unimos ambos términos con $C = 0$: $\\frac{x^2}{2} + 2\\ln(x)$."
+      ],
+      "methodId": "int-dividir-expandir",
+      "hintsByMethod": {
+        "int-dividir-expandir": [
+          "Separa la fracción entre el denominador monomio: $\\frac{x^3}{x^2} + \\frac{2x}{x^2} = x + \\frac{2}{x}$.",
+          "Integra cada término por separado: $\\frac{x^2}{2}$ y $2\\ln(x)$.",
+          "Combina el resultado para $x > 0$: $\\frac{x^2}{2} + 2\\ln(x)$."
+        ],
+        "int-verificacion-derivada": [
+          "Deriva $\\frac{x^2}{2} + 2\\ln(x)$ para comprobar: obtienes $x + \\frac{2}{x}$.",
+          "Recombina con denominador común $x^2$: $\\frac{x^3 + 2x}{x^2}$.",
+          "Confirma así la antiderivada exacta $\\frac{x^2}{2} + 2\\ln(x)$."
+        ]
+      }
+    },
+    {
+      "id": "int-1-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Si $F'(x) = 3e^x + 4x$ y $F(0) = 5$, calcula el valor exacto de $F(1)$ (en términos de $e$).",
+      "answer": "3*e + 4",
+      "alternatives": [
+        "3e + 4",
+        "3*exp(1) + 4",
+        "4 + 3*e"
+      ],
+      "placeholder": "Ej: 3*e + 4",
+      "whyCorrect": "Integrando se obtiene $F(x) = 3e^x + 2x^2 + C$; de $F(0) = 3 + C = 5$ resulta $C = 2$, y así $F(1) = 3e + 2 + 2 = 3e + 4$.",
+      "reviewTip": "No olvides que $e^0 = 1$ al despejar la constante $C$ a partir de la condición inicial $F(0) = 5$.",
+      "hints": [
+        "Integra $F'(x) = 3e^x + 4x$ para obtener la familia $F(x) = 3e^x + 2x^2 + C$.",
+        "Aplica la condición inicial $F(0) = 5$: $3e^0 + 2(0)^2 + C = 5 \\implies 3 + C = 5$.",
+        "Con $C = 2$, evalúa $F(1) = 3e^1 + 2(1)^2 + 2$."
+      ],
+      "solutionSteps": [
+        "Calculamos la antiderivada general: $F(x) = \\int (3e^x + 4x)\\,dx = 3e^x + 2x^2 + C$.",
+        "Determinamos $C$ con $F(0) = 5$: $3e^0 + 0 + C = 5 \\implies 3 + C = 5 \\implies C = 2$.",
+        "Evaluamos en $x = 1$: $F(1) = 3e^1 + 2(1)^2 + 2 = 3e + 4$."
+      ],
+      "methodId": "int-valor-inicial",
+      "hintsByMethod": {
+        "int-valor-inicial": [
+          "Integra $F'(x) = 3e^x + 4x$ para obtener $F(x) = 3e^x + 2x^2 + C$.",
+          "Sustituye $x = 0$ en $F(0) = 5$: $3(1) + 0 + C = 5 \\implies C = 2$.",
+          "Evalúa $F(1) = 3e + 2(1) + 2 = 3e + 4$."
+        ],
+        "tablas-formas-inmediatas": [
+          "Usa las primitivas inmediatas $\\int e^x\\,dx = e^x$ y $\\int x\\,dx = \\frac{x^2}{2}$.",
+          "Aplica el incremento acumulado: $F(1) = F(0) + \\left[3e^x + 2x^2\\right]_0^1$.",
+          "Calcula $5 + (3e + 2 - 3) = 3e + 4$."
+        ]
+      }
     }
   ],
   "quiz": [

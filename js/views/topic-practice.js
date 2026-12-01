@@ -321,16 +321,26 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     const storageState = ns.Storage.getState();
     const activeLabel = getMethodLabel(topic, activeMethodId);
 
+    const activeStyle = appState.exerciseStyleFilter || 'todos';
+    const directCount = topic.exercises.filter((ex) => ex.style === 'directo').length;
+    const appliedCount = topic.exercises.length - directCount;
+
     const byLevel = topic.exercises.filter((ex) =>
       appState.difficultyFilter === 'todos' ? true : ex.level === appState.difficultyFilter
     );
 
+    const byStyleAndLevel = byLevel.filter((ex) => {
+      if (activeStyle === 'directo') return ex.style === 'directo';
+      if (activeStyle === 'aplicado') return ex.style !== 'directo';
+      return true;
+    });
+
     const byMethodAndLevel = (activeMethodId && activeMethodId !== 'todos')
-      ? byLevel.filter((ex) => ex.methodId === activeMethodId || (ex.hintsByMethod && ex.hintsByMethod[activeMethodId]))
-      : byLevel;
+      ? byStyleAndLevel.filter((ex) => ex.methodId === activeMethodId || (ex.hintsByMethod && ex.hintsByMethod[activeMethodId]))
+      : byStyleAndLevel;
 
     const filterByMethodActive = Boolean(activeMethodId && activeMethodId !== 'todos' && !appState.exercisesShowAllMethods);
-    const filtered = (filterByMethodActive && byMethodAndLevel.length) ? byMethodAndLevel : byLevel;
+    const filtered = (filterByMethodActive && byMethodAndLevel.length) ? byMethodAndLevel : byStyleAndLevel;
 
     const levelLabels = {
       basico: 'Nivel Básico',
@@ -365,17 +375,26 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           <div class="didactic-step-badge"><span>✏️</span> Práctica Interactiva por Método y Nivel</div>
           <h3 class="difficulty-title">Introduce tu Respuesta Algebraica o Numérica</h3>
           <p class="difficulty-subtitle">
-            Las pistas progresivas se adaptan al método elegido. Escribe con tu teclado o despliega el <strong>Teclado Matemático Visual de 6 Categorías</strong>.
+            Alterna entre <strong>ejercicios puramente matemáticos</strong> (cálculo directo) y <strong>problemas aplicados</strong>. Las pistas progresivas se adaptan al método elegido.
           </p>
         </div>
 
-          <div class="difficulty-pills">
+        <div class="exercise-filters-stack">
+          <div class="difficulty-pills" role="group" aria-label="Filtrar ejercicios por nivel">
             <button class="diff-pill ${appState.difficultyFilter === 'todos' ? 'active' : ''}" data-diff="todos">Todos (${topic.exercises.length})</button>
             <button class="diff-pill ${appState.difficultyFilter === 'basico' ? 'active' : ''}" data-diff="basico">Básico</button>
             <button class="diff-pill ${appState.difficultyFilter === 'intermedio' ? 'active' : ''}" data-diff="intermedio">Intermedio</button>
             <button class="diff-pill ${appState.difficultyFilter === 'avanzado' ? 'active' : ''}" data-diff="avanzado">Avanzado</button>
             <button type="button" class="btn btn-outline btn-sm" id="btn-topic-print-worksheet">🖨️ Imprimir 30 ejercicios a lápiz</button>
           </div>
+
+          <div class="exercise-style-pills" role="group" aria-label="Filtrar ejercicios por tipo">
+            <span class="exercise-style-label">Tipo de ejercicio:</span>
+            <button type="button" class="diff-pill style-pill ${activeStyle === 'todos' ? 'active' : ''}" data-ex-style="todos">Todos (${topic.exercises.length})</button>
+            <button type="button" class="diff-pill style-pill ${activeStyle === 'directo' ? 'active' : ''}" data-ex-style="directo">∑ Puramente matemáticos (${directCount})</button>
+            <button type="button" class="diff-pill style-pill ${activeStyle === 'aplicado' ? 'active' : ''}" data-ex-style="aplicado">🌍 Aplicados / contextuales (${appliedCount})</button>
+          </div>
+        </div>
       </div>
 
       <div class="content-card exercise-method-filter-card">
@@ -388,10 +407,10 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         })}
         ${activeLabel ? `
           <div class="method-filter-notice">
-            <span>Pistas adaptadas a: <strong>${activeLabel}</strong> (${filtered.length} de ${byLevel.length} ejercicios mostrados)</span>
-            ${byMethodAndLevel.length && byMethodAndLevel.length < byLevel.length ? `
+            <span>Pistas adaptadas a: <strong>${activeLabel}</strong> (${filtered.length} de ${byStyleAndLevel.length} ejercicios mostrados)</span>
+            ${byMethodAndLevel.length && byMethodAndLevel.length < byStyleAndLevel.length ? `
               <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-all-ex-methods">
-                ${filterByMethodActive ? `Mostrar todos los métodos (${byLevel.length})` : `Solo ${activeLabel} (${byMethodAndLevel.length})`}
+                ${filterByMethodActive ? `Mostrar todos los métodos (${byStyleAndLevel.length})` : `Solo ${activeLabel} (${byMethodAndLevel.length})`}
               </button>
             ` : ''}
           </div>
@@ -411,12 +430,14 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         const showExKeyboard = Boolean(appState.exerciseShowKeyboard[ex.id]);
         const exMethodName = getMethodLabel(topic, ex.methodId);
         const hasMethodSpecificHints = Boolean(activeMethodId && activeMethodId !== 'todos' && ex.hintsByMethod && ex.hintsByMethod[activeMethodId]);
+        const isDirect = ex.style === 'directo';
 
         return `
           <div class="exercise-card ${isSolved ? 'solved' : ''} ${showExKeyboard ? 'has-vkb-open' : ''}" id="card-${ex.id}">
             <div class="exercise-header">
               <div class="ex-header-meta">
                 <span class="badge-level ${ex.level}">${levelLabels[ex.level] || ex.level}</span>
+                <span class="badge-level ${isDirect ? 'directo' : 'aplicado'}">${isDirect ? '∑ Directo' : '🌍 Aplicado'}</span>
                 ${exMethodName ? `<span class="method-inline-tag">🧭 ${exMethodName}</span>` : ''}
                 ${ex.requireFactored ? `<span class="badge-level intermedio">Requiere forma factorizada</span>` : ''}
               </div>
@@ -656,6 +677,14 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         if (ns.Preferences && typeof ns.Preferences.setTopicLevel === 'function') {
           ns.Preferences.setTopicLevel(topic.id, appState.difficultyFilter);
         }
+        renderExercisesTab(box, ctx, subj, topic);
+      });
+    });
+
+    box.querySelectorAll('[data-ex-style]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        appState.exerciseStyleFilter = btn.getAttribute('data-ex-style') || 'todos';
         renderExercisesTab(box, ctx, subj, topic);
       });
     });

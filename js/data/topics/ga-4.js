@@ -755,6 +755,108 @@
             'Calcula $y = 6\\sin t = \\frac{24}{5} = 4.8$.'
           ]
         }
+      },
+      {
+        id: 'ga-4-ex6',
+        level: 'basico',
+        style: 'directo',
+        statement: 'Determina la excentricidad $e$ de la elipse $$\\frac{x^2}{25} + \\frac{y^2}{9} = 1$$',
+        answer: '4/5',
+        alternatives: ['4/5', '0.8', 'e = 4/5'],
+        placeholder: 'Ej: 4/5 o 0.8',
+        whyCorrect: 'De $a^2 = 25$ y $b^2 = 9$ resulta $a = 5$ y $c = \\sqrt{25 - 9} = 4$, por lo que $e = \\frac{c}{a} = \\frac{4}{5}$.',
+        reviewTip: 'En toda elipse se cumple $c = \\sqrt{a^2 - b^2}$ con $a > b$, y la excentricidad $e = \\frac{c}{a}$ siempre está entre $0$ y $1$.',
+        hints: [
+          'Identifica $a^2 = 25 \\implies a = 5$ y $b^2 = 9$.',
+          'Calcula la semidistancia focal $c = \\sqrt{a^2 - b^2} = \\sqrt{25 - 9}$.',
+          'Divide $e = \\frac{c}{a}$.'
+        ],
+        solutionSteps: [
+          'Identificamos los denominadores: $a^2 = 25$ (el mayor) y $b^2 = 9$, luego $a = 5$.',
+          'Calculamos la semidistancia focal mediante $c = \\sqrt{a^2 - b^2} = \\sqrt{25 - 9} = \\sqrt{16} = 4$.',
+          'Evaluamos la excentricidad: $e = \\frac{c}{a} = \\frac{4}{5} = 0.8$.'
+        ],
+        methodId: 'excentricidad-lado-recto',
+        hintsByMethod: {
+          'excentricidad-lado-recto': [
+            'Identifica $a = 5$ y $b = 3$ de los denominadores $25$ y $9$.',
+            'Calcula $c = \\sqrt{25 - 9} = 4$.',
+            'Evalúa $e = \\frac{c}{a} = \\frac{4}{5}$.'
+          ],
+          'elipse-canonica-ejes': [
+            'Aplica la relación equivalente $e = \\sqrt{1 - \\frac{b^2}{a^2}}$.',
+            'Sustituye $\\frac{b^2}{a^2} = \\frac{9}{25}$ para obtener $\\sqrt{1 - \\frac{9}{25}} = \\sqrt{\\frac{16}{25}}$.',
+            'Simplifica la raíz: $e = \\frac{4}{5}$.'
+          ]
+        }
+      },
+      {
+        id: 'ga-4-ex7',
+        level: 'intermedio',
+        style: 'directo',
+        statement: 'Calcula la longitud del eje menor $2b$ de la elipse con focos $F_1(-3, 2)$, $F_2(5, 2)$ y eje mayor $2a = 10$.',
+        answer: '6',
+        alternatives: ['6', '2b = 6'],
+        placeholder: 'Valor de 2b...',
+        whyCorrect: 'La distancia focal es $2c = 5 - (-3) = 8 \\implies c = 4$; con $a = 5$ se obtiene $b = \\sqrt{5^2 - 4^2} = 3$, y el eje menor mide $2b = 6$.',
+        reviewTip: 'No olvides multiplicar el semieje $b$ por $2$ cuando te piden la longitud total del eje menor $2b$.',
+        hints: [
+          'Calcula la distancia entre los focos $2c = d(F_1, F_2) = 5 - (-3) = 8$, así que $c = 4$.',
+          'De $2a = 10$ obtienes $a = 5$, y luego $b = \\sqrt{a^2 - c^2} = \\sqrt{25 - 16} = 3$.',
+          'Multiplica $b$ por $2$ para hallar la longitud del eje menor $2b$.'
+        ],
+        solutionSteps: [
+          'Hallamos la distancia focal entre $F_1(-3, 2)$ y $F_2(5, 2)$: $2c = |5 - (-3)| = 8 \\implies c = 4$.',
+          'Del eje mayor $2a = 10$ obtenemos $a = 5$, y despejamos $b = \\sqrt{a^2 - c^2} = \\sqrt{25 - 16} = \\sqrt{9} = 3$.',
+          'Por tanto, la longitud completa del eje menor es $2b = 2(3) = 6$.'
+        ],
+        methodId: 'elipse-trasladada-centro',
+        hintsByMethod: {
+          'elipse-trasladada-centro': [
+            'El centro es el punto medio de los focos: $C(1, 2)$, a distancia $c = 4$ de cada foco.',
+            'Usa $b^2 = a^2 - c^2 = 5^2 - 4^2 = 9 \\implies b = 3$.',
+            'Calcula $2b = 6$.'
+          ],
+          'elipse-canonica-ejes': [
+            'La relación pitagórica $a^2 = b^2 + c^2$ se conserva bajo traslaciones.',
+            'Sustituye $a = 5$ y $c = 4$ para hallar $b = 3$.',
+            'Multiplica por $2$ para obtener el eje menor $2b = 6$.'
+          ]
+        }
+      },
+      {
+        id: 'ga-4-ex8',
+        level: 'avanzado',
+        style: 'directo',
+        statement: 'Calcula la pendiente $m_T$ de la recta tangente a la elipse $\\frac{x^2}{25} + \\frac{y^2}{16} = 1$ en el punto $P\\left(3,\\; \\frac{16}{5}\\right)$.',
+        answer: '-3/5',
+        alternatives: ['-3/5', '-0.6', 'm = -3/5'],
+        placeholder: 'Ej: -3/5 o -0.6',
+        whyCorrect: 'Por desdoblamiento polar, la tangente es $\\frac{3x}{25} + \\frac{(16/5)y}{16} = 1 \\implies 3x + 5y = 25$, cuya pendiente es $m_T = -\\frac{3}{5}$.',
+        reviewTip: 'La regla de desdoblamiento $\\frac{x_0 x}{a^2} + \\frac{y_0 y}{b^2} = 1$ entrega directamente la ecuación de la tangente en $(x_0, y_0)$.',
+        hints: [
+          'Aplica la regla de desdoblamiento en $P\\left(3, \\frac{16}{5}\\right)$: $\\frac{x_0 x}{25} + \\frac{y_0 y}{16} = 1$.',
+          'Sustituye $x_0 = 3$ e $y_0 = \\frac{16}{5}$: $\\frac{3x}{25} + \\frac{y}{5} = 1$.',
+          'Multiplica por $25$ para obtener $3x + 5y = 25$ y despeja la pendiente $m_T$.'
+        ],
+        solutionSteps: [
+          'Comprobamos que $P\\left(3, \\frac{16}{5}\\right)$ pertenece a la elipse: $\\frac{9}{25} + \\frac{256/25}{16} = \\frac{9}{25} + \\frac{16}{25} = 1$.',
+          'Aplicamos desdoblamiento polar: $\\frac{3x}{25} + \\frac{(16/5)y}{16} = 1 \\implies \\frac{3x}{25} + \\frac{y}{5} = 1$.',
+          'Multiplicamos por $25$: $3x + 5y = 25 \\implies y = -\\frac{3}{5}x + 5$, por lo que $m_T = -\\frac{3}{5}$.'
+        ],
+        methodId: 'propiedad-focal-tangentes',
+        hintsByMethod: {
+          'propiedad-focal-tangentes': [
+            'Usa el desdoblamiento $\\frac{x_0 x}{a^2} + \\frac{y_0 y}{b^2} = 1$ con $a^2 = 25$, $b^2 = 16$.',
+            'Simplifica $\\frac{3x}{25} + \\frac{y}{5} = 1$ a $3x + 5y = 25$.',
+            'Lee la pendiente $m_T = -\\frac{3}{5}$.'
+          ],
+          'elipse-canonica-ejes': [
+            'Por derivación implícita de $\\frac{x^2}{25} + \\frac{y^2}{16} = 1$, la pendiente es $m_T = -\\frac{b^2 x_0}{a^2 y_0}$.',
+            'Sustituye $x_0 = 3$, $y_0 = \\frac{16}{5}$, $a^2 = 25$ y $b^2 = 16$: $m_T = -\\frac{16(3)}{25(16/5)}$.',
+            'Simplifica el factor $16$: $m_T = -\\frac{3}{5}$.'
+          ]
+        }
       }
     ],
     quiz: [

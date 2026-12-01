@@ -788,6 +788,108 @@
         ],
         "reviewTip": "Verifica que la frecuencia angular sea $\\beta = \\sqrt{9} = 3$ (y no $9$).",
         "whyCorrect": "¡Impecable! La segunda derivada de $2\\cos(3x)$ es $-18\\cos(3x) = -9y$, con $y(0)=2$ e $y'(0)=0$."
+      },
+      {
+        "id": "calc-6-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Resuelve el problema de valor inicial $$y' + 4y = 8, \\qquad y(0) = 5$$ Escribe la función solución $y(x)$.",
+        "answer": "2 + 3*exp(-4*x)",
+        "alternatives": ["2 + 3*exp(-4*x)", "2 + 3*e^(-4*x)", "2 + 3e^(-4x)", "3*exp(-4*x) + 2"],
+        "placeholder": "Ej: 2 + 3*e^(-4x)",
+        "whyCorrect": "¡Correcto! Con factor integrante $\\mu(x) = e^{4x}$ se obtiene $y(x) = 2 + Ce^{-4x}$, y la condición $y(0) = 5$ fija $C = 3$.",
+        "reviewTip": "Recuerda dividir también la constante de integración $+C$ entre $\\mu(x) = e^{4x}$ al despejar $y(x)$.",
+        "hints": [
+          "Identifica $P(x) = 4$ y calcula el factor integrante $\\mu(x) = e^{\\int 4\\,dx} = e^{4x}$.",
+          "Multiplica la EDO por $e^{4x}$: $(e^{4x}y)' = 8e^{4x} \\implies e^{4x}y = 2e^{4x} + C$.",
+          "Despeja $y(x) = 2 + Ce^{-4x}$ y usa $y(0) = 5$ para hallar $C$."
+        ],
+        "solutionSteps": [
+          "Con $P(x) = 4$, el factor integrante es $\\mu(x) = e^{\\int 4\\,dx} = e^{4x}$.",
+          "Multiplicamos la ecuación: $\\frac{d}{dx}(e^{4x}y) = 8e^{4x} \\implies e^{4x}y = 2e^{4x} + C \\implies y(x) = 2 + Ce^{-4x}$.",
+          "Aplicamos $y(0) = 2 + C = 5 \\implies C = 3$, obteniendo $y(x) = 2 + 3e^{-4x}$."
+        ],
+        "methodId": "factor-integrante",
+        "hintsByMethod": {
+          "factor-integrante": [
+            "Calcula $\\mu(x) = e^{4x}$ y escribe $(e^{4x}y)' = 8e^{4x}$.",
+            "Integra ambos lados: $e^{4x}y = 2e^{4x} + C \\implies y(x) = 2 + Ce^{-4x}$.",
+            "Imponiendo $y(0) = 5$ resulta $C = 3$."
+          ],
+          "coeficientes-indeterminados": [
+            "Resuelve la homogénea $y' + 4y = 0 \\implies y_h = Ce^{-4x}$.",
+            "Propón la constante particular $y_p = A$: $0 + 4A = 8 \\implies A = 2$.",
+            "Combina $y = 2 + Ce^{-4x}$ y fija $C = 3$ con $y(0) = 5$."
+          ]
+        }
+      },
+      {
+        "id": "calc-6-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Resuelve el problema de valor inicial $$y'' - 4y' + 4y = 0, \\qquad y(0) = 1, \\qquad y'(0) = 5$$ Escribe la función solución $y(x)$.",
+        "answer": "(1 + 3*x)*exp(2*x)",
+        "alternatives": ["(1 + 3*x)*exp(2*x)", "(1 + 3x)*e^(2x)", "(1 + 3*x)*e^(2*x)", "exp(2*x) + 3*x*exp(2*x)"],
+        "placeholder": "Ej: (1 + 3x)*e^(2x)",
+        "whyCorrect": "¡Muy bien! La raíz doble $r = 2$ produce $y(x) = (C_1 + C_2 x)e^{2x}$, y las condiciones iniciales determinan $C_1 = 1$ y $C_2 = 3$.",
+        "reviewTip": "Cuando hay raíz característica repetida $r = 2$, el segundo término debe multiplicarse por $x$: $y = (C_1 + C_2 x)e^{2x}$.",
+        "hints": [
+          "Resuelve la ecuación característica: $r^2 - 4r + 4 = (r - 2)^2 = 0 \\implies r = 2$ (raíz doble).",
+          "Escribe $y(x) = (C_1 + C_2 x)e^{2x}$ y usa $y(0) = 1$ para obtener $C_1 = 1$.",
+          "Deriva $y'(x) = C_2 e^{2x} + 2(1 + C_2 x)e^{2x}$ e impón $y'(0) = C_2 + 2 = 5$."
+        ],
+        "solutionSteps": [
+          "Planteamos la ecuación característica: $r^2 - 4r + 4 = (r - 2)^2 = 0$, con raíz doble $r = 2$.",
+          "La solución general es $y(x) = (C_1 + C_2 x)e^{2x}$; de $y(0) = C_1 = 1$ fijamos $C_1 = 1$.",
+          "Derivamos: $y'(x) = C_2 e^{2x} + 2(1 + C_2 x)e^{2x}$. Evaluando en $x = 0$: $C_2 + 2 = 5 \\implies C_2 = 3$, luego $y(x) = (1 + 3x)e^{2x}$."
+        ],
+        "methodId": "caracteristica-segundo-orden",
+        "hintsByMethod": {
+          "caracteristica-segundo-orden": [
+            "Factoriza $r^2 - 4r + 4 = (r - 2)^2 = 0$ para identificar la raíz repetida $r = 2$.",
+            "Escribe $y(x) = (C_1 + C_2 x)e^{2x}$ y aplica $y(0) = 1 \\implies C_1 = 1$.",
+            "Calcula $y'(0) = C_2 + 2C_1 = 5 \\implies C_2 = 3$."
+          ],
+          "variacion-parametros": [
+            "Verifica el conjunto fundamental $y_1 = e^{2x}$, $y_2 = xe^{2x}$ con Wronskiano $W = e^{4x} \\neq 0$.",
+            "Arma $y = C_1 e^{2x} + C_2 x e^{2x}$ y evalúa en $x = 0$: $C_1 = 1$.",
+            "Evalúa $y'(0) = 2C_1 + C_2 = 5$ para obtener $C_2 = 3$."
+          ]
+        }
+      },
+      {
+        "id": "calc-6-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Calcula el Wronskiano $W(y_1, y_2)(0)$ evaluado en $x = 0$ para $y_1(x) = e^{2x}$ e $y_2(x) = e^{-4x}$: $$W(y_1, y_2)(x) = \\begin{vmatrix} y_1 & y_2 \\\\ y_1' & y_2' \\end{vmatrix}$$",
+        "answer": "-6",
+        "alternatives": ["-6", "-6.0"],
+        "placeholder": "Ej: -6",
+        "whyCorrect": "¡Impecable! El Wronskiano es $W(x) = e^{2x}(-4e^{-4x}) - e^{-4x}(2e^{2x}) = -6e^{-2x}$, cuyo valor en $x = 0$ es $-6$.",
+        "reviewTip": "Cuida el orden del determinante $2 \\times 2$: es $y_1 y_2' - y_2 y_1'$, no $y_2 y_1' - y_1 y_2'$.",
+        "hints": [
+          "Calcula las derivadas: $y_1'(x) = 2e^{2x}$ e $y_2'(x) = -4e^{-4x}$.",
+          "Evalúa en $x = 0$: $y_1(0) = 1$, $y_2(0) = 1$, $y_1'(0) = 2$ e $y_2'(0) = -4$.",
+          "Calcula el determinante $W(0) = (1)(-4) - (1)(2)$."
+        ],
+        "solutionSteps": [
+          "Calculamos las primeras derivadas: $y_1'(x) = 2e^{2x}$ e $y_2'(x) = -4e^{-4x}$.",
+          "Armamos el Wronskiano: $W(x) = y_1 y_2' - y_2 y_1' = e^{2x}(-4e^{-4x}) - e^{-4x}(2e^{2x}) = -6e^{-2x}$.",
+          "Evaluamos en $x = 0$: $W(0) = -6e^{0} = -6$."
+        ],
+        "methodId": "variacion-parametros",
+        "hintsByMethod": {
+          "variacion-parametros": [
+            "Deriva ambas funciones: $y_1' = 2e^{2x}$ e $y_2' = -4e^{-4x}$.",
+            "Evalúa en $x = 0$: $\\begin{vmatrix} 1 & 1 \\\\ 2 & -4 \\end{vmatrix}$.",
+            "Calcula $(1)(-4) - (1)(2) = -6$."
+          ],
+          "caracteristica-segundo-orden": [
+            "Observa que $y_1 = e^{2x}$ e $y_2 = e^{-4x}$ corresponden a raíces $r_1 = 2$ y $r_2 = -4$.",
+            "Para exponenciales $e^{r_1 x}$ y $e^{r_2 x}$, el Wronskiano en $x = 0$ es siempre $r_2 - r_1$.",
+            "Calcula $-4 - 2 = -6$."
+          ]
+        }
       }
     ],
     "quiz": [

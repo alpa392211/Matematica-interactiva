@@ -643,6 +643,118 @@
           "Multiplica $2^2 \\cdot 3 \\cdot 5$."
         ]
       }
+    },
+    {
+      "id": "arit-2-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Calcula y simplifica a fracción irreducible: $$\\frac{3}{4} + \\frac{5}{6} - \\frac{1}{3}$$",
+      "answer": "5/4",
+      "alternatives": [
+        "5/4",
+        "1.25",
+        "\\frac{5}{4}"
+      ],
+      "placeholder": "Fracción irreducible (ej. a/b)...",
+      "whyCorrect": "Con denominador común $\\operatorname{MCM}(4, 6, 3) = 12$ obtenemos $\\frac{9 + 10 - 4}{12} = \\frac{15}{12}$, que al dividir entre $3$ simplifica a $\\frac{5}{4}$.",
+      "reviewTip": "Halla primero el $\\operatorname{MCM}$ de los denominadores ($12$), transforma las tres fracciones y simplifica el resultado final dividiendo numerador y denominador por su $\\operatorname{MCD}$.",
+      "hints": [
+        "Calcula el Mínimo Común Múltiplo de los denominadores $4$, $6$ y $3$, que es $12$.",
+        "Convierte cada fracción a doceavos: $\\frac{3}{4} = \\frac{9}{12}$, $\\frac{5}{6} = \\frac{10}{12}$ y $\\frac{1}{3} = \\frac{4}{12}$.",
+        "Opera los numeradores $9 + 10 - 4 = 15$ y simplifica $\\frac{15}{12}$ dividiendo arriba y abajo entre $3$."
+      ],
+      "solutionSteps": [
+        "Hallamos el denominador común: $\\operatorname{MCM}(4, 6, 3) = 12$.",
+        "Reescribimos con fracciones equivalentes: $\\frac{9}{12} + \\frac{10}{12} - \\frac{4}{12} = \\frac{9 + 10 - 4}{12} = \\frac{15}{12}$.",
+        "Simplificamos dividiendo entre $\\operatorname{MCD}(15, 12) = 3$: $\\frac{15 \\div 3}{12 \\div 3} = \\frac{5}{4}$."
+      ],
+      "methodId": "mcm-denominadores",
+      "hintsByMethod": {
+        "mcm-denominadores": [
+          "Calcula el Mínimo Común Múltiplo de los denominadores $4$, $6$ y $3$, que es $12$.",
+          "Convierte cada fracción a doceavos: $\\frac{3}{4} = \\frac{9}{12}$, $\\frac{5}{6} = \\frac{10}{12}$ y $\\frac{1}{3} = \\frac{4}{12}$.",
+          "Opera los numeradores $9 + 10 - 4 = 15$ y simplifica $\\frac{15}{12}$ dividiendo arriba y abajo entre $3$."
+        ],
+        "fracciones-cruzado-mixta": [
+          "Agrupa primero $\\frac{5}{6} - \\frac{1}{3} = \\frac{5}{6} - \\frac{2}{6} = \\frac{3}{6} = \\frac{1}{2}$.",
+          "Ahora suma en cruz $\\frac{3}{4} + \\frac{1}{2} = \\frac{3 \\cdot 2 + 4 \\cdot 1}{4 \\cdot 2} = \\frac{10}{8}$.",
+          "Simplifica $\\frac{10}{8}$ dividiendo entre $2$ para obtener $\\frac{5}{4}$."
+        ]
+      }
+    },
+    {
+      "id": "arit-2-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Calcula el valor exacto: $$\\operatorname{MCD}(84, 126) + \\operatorname{MCM}(12, 15)$$",
+      "answer": "102",
+      "alternatives": [
+        "102"
+      ],
+      "placeholder": "Resultado entero...",
+      "whyCorrect": "De $84 = 2^2 \\cdot 3 \\cdot 7$ y $126 = 2 \\cdot 3^2 \\cdot 7$ resulta $\\operatorname{MCD}(84, 126) = 42$; de $12 = 2^2 \\cdot 3$ y $15 = 3 \\cdot 5$ resulta $\\operatorname{MCM}(12, 15) = 60$, sumando $42 + 60 = 102$.",
+      "reviewTip": "Para el $\\operatorname{MCD}$ toma solo factores primos comunes con el menor exponente; para el $\\operatorname{MCM}$ toma todos los factores primos con el mayor exponente.",
+      "hints": [
+        "Descompón en factores primos: $84 = 2^2 \\cdot 3 \\cdot 7$ y $126 = 2 \\cdot 3^2 \\cdot 7$.",
+        "Extrae los factores comunes con menor exponente para hallar $\\operatorname{MCD}(84, 126) = 2 \\cdot 3 \\cdot 7 = 42$.",
+        "Descompón $12 = 2^2 \\cdot 3$ y $15 = 3 \\cdot 5$ para obtener $\\operatorname{MCM}(12, 15) = 2^2 \\cdot 3 \\cdot 5 = 60$, y suma $42 + 60$."
+      ],
+      "solutionSteps": [
+        "Factorización prima para el $\\operatorname{MCD}$: $84 = 2^2 \\cdot 3 \\cdot 7$ y $126 = 2 \\cdot 3^2 \\cdot 7$, luego $\\operatorname{MCD}(84, 126) = 2 \\cdot 3 \\cdot 7 = 42$.",
+        "Factorización prima para el $\\operatorname{MCM}$: $12 = 2^2 \\cdot 3$ y $15 = 3 \\cdot 5$, luego $\\operatorname{MCM}(12, 15) = 2^2 \\cdot 3 \\cdot 5 = 60$.",
+        "Suma final: $\\operatorname{MCD}(84, 126) + \\operatorname{MCM}(12, 15) = 42 + 60 = 102$."
+      ],
+      "methodId": "arbol-primos-vs-division",
+      "hintsByMethod": {
+        "arbol-primos-vs-division": [
+          "Descompón en factores primos: $84 = 2^2 \\cdot 3 \\cdot 7$ y $126 = 2 \\cdot 3^2 \\cdot 7$.",
+          "Extrae los factores comunes con menor exponente para hallar $\\operatorname{MCD}(84, 126) = 2 \\cdot 3 \\cdot 7 = 42$.",
+          "Descompón $12 = 2^2 \\cdot 3$ y $15 = 3 \\cdot 5$ para obtener $\\operatorname{MCM}(12, 15) = 2^2 \\cdot 3 \\cdot 5 = 60$, y suma $42 + 60$."
+        ],
+        "mcm-denominadores": [
+          "Usa el algoritmo de Euclides para el $\\operatorname{MCD}$: $126 = 1 \\cdot 84 + 42$ y $84 = 2 \\cdot 42 + 0$, así $\\operatorname{MCD}(84, 126) = 42$.",
+          "Halla el $\\operatorname{MCM}(12, 15) = \\frac{12 \\cdot 15}{\\operatorname{MCD}(12, 15)} = \\frac{180}{3} = 60$.",
+          "Suma ambos resultados: $42 + 60 = 102$."
+        ]
+      }
+    },
+    {
+      "id": "arit-2-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Simplifica la fracción compleja: $$\\frac{\\frac{5}{6} - \\frac{1}{4}}{\\frac{1}{3} + \\frac{1}{12}}$$",
+      "answer": "7/5",
+      "alternatives": [
+        "7/5",
+        "1.4",
+        "\\frac{7}{5}"
+      ],
+      "placeholder": "Fracción simplificada (ej. a/b)...",
+      "whyCorrect": "Al multiplicar numerador y denominador por el $\\operatorname{MCM}$ global $12$ se obtiene $\\frac{10 - 3}{4 + 1} = \\frac{7}{5}$.",
+      "reviewTip": "Multiplica todos los términos de arriba y abajo por el mismo $\\operatorname{MCM}(6, 4, 3, 12) = 12$ para eliminar todas las fracciones internas en un solo paso.",
+      "hints": [
+        "Identifica el $\\operatorname{MCM}$ de todos los denominadores internos ($6, 4, 3, 12$), que es $12$.",
+        "Multiplica el numerador por $12$: $12\\left(\\frac{5}{6} - \\frac{1}{4}\\right) = 10 - 3 = 7$.",
+        "Multiplica el denominador por $12$: $12\\left(\\frac{1}{3} + \\frac{1}{12}\\right) = 4 + 1 = 5$, y forma el cociente."
+      ],
+      "solutionSteps": [
+        "Hallamos el $\\operatorname{MCM}$ global de los denominadores $6, 4, 3$ y $12$: $\\operatorname{MCM} = 12$.",
+        "Multiplicamos numerador y denominador por $12$: $$\\frac{12\\left(\\frac{5}{6} - \\frac{1}{4}\\right)}{12\\left(\\frac{1}{3} + \\frac{1}{12}\\right)} = \\frac{10 - 3}{4 + 1}$$",
+        "Simplificamos numerador y denominador: $\\frac{7}{5}$."
+      ],
+      "methodId": "limpiar-complejas-mcm",
+      "hintsByMethod": {
+        "limpiar-complejas-mcm": [
+          "Identifica el $\\operatorname{MCM}$ de todos los denominadores internos ($6, 4, 3, 12$), que es $12$.",
+          "Multiplica el numerador por $12$: $12\\left(\\frac{5}{6} - \\frac{1}{4}\\right) = 10 - 3 = 7$.",
+          "Multiplica el denominador por $12$: $12\\left(\\frac{1}{3} + \\frac{1}{12}\\right) = 4 + 1 = 5$, y forma el cociente."
+        ],
+        "mcm-denominadores": [
+          "Opera primero el numerador con denominador $12$: $\\frac{5}{6} - \\frac{1}{4} = \\frac{10 - 3}{12} = \\frac{7}{12}$.",
+          "Opera el denominador con denominador $12$: $\\frac{1}{3} + \\frac{1}{12} = \\frac{4 + 1}{12} = \\frac{5}{12}$.",
+          "Divide las dos fracciones: $\\frac{7/12}{5/12} = \\frac{7}{12} \\cdot \\frac{12}{5} = \\frac{7}{5}$."
+        ]
+      }
     }
   ],
   "quiz": [

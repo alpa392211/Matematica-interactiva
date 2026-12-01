@@ -748,6 +748,116 @@
             "Despeja $k = 2$."
           ]
         }
+      },
+      {
+        "id": "func-3-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Determina la suma de las multiplicidades de las raíces reales del polinomio $$P(x) = (x - 2)^3 (x + 5)^2 (x^2 + 4)$$",
+        "answer": "5",
+        "alternatives": [
+          "5"
+        ],
+        "placeholder": "Suma de multiplicidades...",
+        "whyCorrect": "Las únicas raíces reales son $x = 2$ (multiplicidad $3$) y $x = -5$ (multiplicidad $2$), pues $x^2 + 4 > 0$ en $\\mathbb{R}$; la suma es $3 + 2 = 5$.",
+        "reviewTip": "Verifica si cada factor cuadrático irreducible como $x^2 + 4$ posee raíces reales antes de sumar su exponente.",
+        "hints": [
+          "Iguala cada factor a cero para hallar las raíces reales: $(x - 2)^3 = 0$, $(x + 5)^2 = 0$ y $x^2 + 4 = 0$.",
+          "Nota que $x^2 + 4 = 0$ no tiene soluciones en $\\mathbb{R}$, así que solo cuentan $x = 2$ y $x = -5$.",
+          "Suma las multiplicidades $3 + 2$."
+        ],
+        "solutionSteps": [
+          "Analizamos los ceros reales de cada factor: $x - 2 = 0 \\implies x = 2$ (multiplicidad $3$) y $x + 5 = 0 \\implies x = -5$ (multiplicidad $2$).",
+          "El factor $x^2 + 4 \\ge 4 > 0$ nunca se anula para $x \\in \\mathbb{R}$, por lo que no aporta raíces reales.",
+          "Sumamos las multiplicidades de las raíces reales: $3 + 2 = 5$."
+        ],
+        "methodId": "comportamiento-polinomial",
+        "hintsByMethod": {
+          "comportamiento-polinomial": [
+            "Lee los exponentes de los factores lineales reales: $(x - 2)^3$ tiene multiplicidad $3$ y $(x + 5)^2$ tiene multiplicidad $2$.",
+            "Descarta $(x^2 + 4)$ porque su discriminante es negativo (sin raíces reales).",
+            "Suma $3 + 2 = 5$."
+          ],
+          "simetria-paridad-analisis": [
+            "Las intersecciones con el eje $x$ ocurren solo en $x = 2$ (cruce, multiplicidad impar $3$) y $x = -5$ (rebote, multiplicidad par $2$).",
+            "El factor $x^2 + 4$ nunca cambia de signo ni corta el eje $x$.",
+            "Total de multiplicidades reales: $3 + 2 = 5$."
+          ]
+        }
+      },
+      {
+        "id": "func-3-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Halla la ordenada al origen $b$ de la asíntota oblicua $y = mx + b$ de la función racional $$R(x) = \\frac{2x^2 + 5x - 1}{x - 1}$$",
+        "answer": "7",
+        "alternatives": [
+          "7",
+          "b = 7"
+        ],
+        "placeholder": "Valor de b...",
+        "whyCorrect": "Al dividir $2x^2 + 5x - 1$ entre $x - 1$ se obtiene $R(x) = 2x + 7 + \\frac{6}{x - 1}$, luego la asíntota oblicua es $y = 2x + 7$ y $b = 7$.",
+        "reviewTip": "Cuando el grado del numerador supera en $1$ al del denominador, el cociente de la división polinomial es exactamente la asíntota oblicua.",
+        "hints": [
+          "Efectúa la división polinomial (o sintética con $r = 1$) de $2x^2 + 5x - 1$ entre $x - 1$.",
+          "Los coeficientes del cociente son $2$ y $2(1) + 5 = 7$, con residuo $6$.",
+          "En $y = 2x + 7$, lee el término independiente $b$."
+        ],
+        "solutionSteps": [
+          "Como el grado del numerador ($2$) excede en $1$ al del denominador ($1$), dividimos $2x^2 + 5x - 1$ entre $x - 1$.",
+          "Por división sintética en $r = 1$: bajamos $2$, calculamos $2(1) + 5 = 7$ y residuo $7(1) - 1 = 6$, obteniendo $R(x) = 2x + 7 + \\frac{6}{x - 1}$.",
+          "Como $\\frac{6}{x - 1} \\to 0$ cuando $|x| \\to \\infty$, la asíntota oblicua es $y = 2x + 7$, cuya ordenada al origen es $b = 7$."
+        ],
+        "methodId": "asintotas-huecos-racionales",
+        "hintsByMethod": {
+          "asintotas-huecos-racionales": [
+            "Divide $2x^2 + 5x - 1$ entre $x - 1$ mediante Ruffini con $r = 1$.",
+            "Obtienes $R(x) = 2x + 7 + \\frac{6}{x - 1}$.",
+            "Identifica la asíntota oblicua $y = 2x + 7 \\implies b = 7$."
+          ],
+          "comportamiento-polinomial": [
+            "Reescribe el numerador en potencias de $(x - 1)$: $2x^2 + 5x - 1 = 2x(x - 1) + 7(x - 1) + 6$.",
+            "Divide término a término por $(x - 1)$ para obtener $2x + 7 + \\frac{6}{x - 1}$.",
+            "El término constante de la recta asintótica es $b = 7$."
+          ]
+        }
+      },
+      {
+        "id": "func-3-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Si el punto $P(2, -3)$ pertenece a la gráfica de $y = f(x)$, calcula la ordenada $y'$ del punto transformado correspondiente sobre la gráfica de $$g(x) = -2f(x - 4) + 5$$",
+        "answer": "11",
+        "alternatives": [
+          "11",
+          "y = 11"
+        ],
+        "placeholder": "Valor de y'...",
+        "whyCorrect": "La transformación vertical sobre $y = f(2) = -3$ es $y' = -2y + 5 = -2(-3) + 5 = 6 + 5 = 11$ (en $x' = 2 + 4 = 6$).",
+        "reviewTip": "Las transformaciones externas ($a \\cdot f(\\dots) + k$) afectan directamente la coordenada $y$ mediante $y' = a y + k$.",
+        "hints": [
+          "Identifica el valor original $f(2) = -3$ a partir del punto $P(2, -3)$.",
+          "Para que el argumento interno sea $2$, toma $x' - 4 = 2 \\implies x' = 6$.",
+          "Evalúa $y' = g(6) = -2f(2) + 5 = -2(-3) + 5$."
+        ],
+        "solutionSteps": [
+          "Del punto $P(2, -3)$ sobre $y = f(x)$ sabemos que $f(2) = -3$.",
+          "Hallamos la abscisa transformada igualando el argumento: $x' - 4 = 2 \\implies x' = 6$.",
+          "Aplicamos las transformaciones verticales: $y' = g(6) = -2f(6 - 4) + 5 = -2(-3) + 5 = 6 + 5 = 11$."
+        ],
+        "methodId": "transformaciones-graficas",
+        "hintsByMethod": {
+          "transformaciones-graficas": [
+            "Aplica la regla de mapeo de puntos $(x, y) \\mapsto (x + 4,\\; -2y + 5)$.",
+            "Sustituye $y = -3$ en $y' = -2y + 5$.",
+            "Calcula $-2(-3) + 5 = 6 + 5 = 11$."
+          ],
+          "simetria-paridad-analisis": [
+            "El signo negativo refleja verticalmente $(2, -3) \\mapsto (2, 3)$ y el factor $2$ escala a $(2, 6)$.",
+            "La traslación $+5$ sube la ordenada $5$ unidades hasta $6 + 5 = 11$.",
+            "Concluye $y' = 11$ (con $x' = 6$)."
+          ]
+        }
       }
     ],
     "quiz": [

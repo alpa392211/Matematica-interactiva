@@ -716,6 +716,116 @@
           "Cuida el doble signo negativo en $-(-3)$."
         ]
       }
+    },
+    {
+      "id": "lim-1-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Calcula $$\\lim_{x \\to -2} \\frac{x^3 - 3x + 6}{x^2 + 1}$$",
+      "answer": "4/5",
+      "alternatives": [
+        "4/5",
+        "0.8"
+      ],
+      "placeholder": "Ej: 4/5 o 0.8",
+      "whyCorrect": "Como el denominador en $x = -2$ es $(-2)^2 + 1 = 5 \\neq 0$, por sustitución directa resulta $\\frac{(-2)^3 - 3(-2) + 6}{(-2)^2 + 1} = \\frac{-8 + 6 + 6}{5} = \\frac{4}{5}$.",
+      "reviewTip": "Antes de factorizar, verifica siempre el denominador en $x = a$; si no da cero, basta evaluar por sustitución directa.",
+      "hints": [
+        "Verifica el denominador en $x = -2$: $(-2)^2 + 1 = 5 \\neq 0$.",
+        "Evalúa el numerador cuidando signos: $(-2)^3 - 3(-2) + 6 = -8 + 6 + 6$.",
+        "Divide el resultado del numerador entre $5$."
+      ],
+      "solutionSteps": [
+        "Comprobamos el límite del denominador: $\\lim_{x \\to -2}(x^2 + 1) = (-2)^2 + 1 = 5 \\neq 0$.",
+        "Evaluamos el numerador por sustitución directa: $(-2)^3 - 3(-2) + 6 = -8 + 6 + 6 = 4$.",
+        "Aplicamos la ley del cociente: $\\lim_{x \\to -2} \\frac{x^3 - 3x + 6}{x^2 + 1} = \\frac{4}{5} = 0.8$."
+      ],
+      "methodId": "sustitucion-directa",
+      "hintsByMethod": {
+        "sustitucion-directa": [
+          "Evalúa el denominador: $(-2)^2 + 1 = 5 \\neq 0$.",
+          "Evalúa el numerador: $(-2)^3 - 3(-2) + 6 = 4$.",
+          "Forma el cociente $\\frac{4}{5}$."
+        ],
+        "tabla-numerica": [
+          "Evalúa en $x = -2.001$ y $x = -1.999$ para confirmar que no hay salto ni asíntota.",
+          "En ambos puntos la expresión se acerca a $0.800\\dots$",
+          "Reconoce el valor exacto $0.8 = \\frac{4}{5}$."
+        ]
+      }
+    },
+    {
+      "id": "lim-1-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Evalúa el límite lateral izquierdo $$\\lim_{x \\to 5^-} \\frac{x^2 - 25}{|x - 5|}$$",
+      "answer": "-10",
+      "alternatives": [
+        "-10"
+      ],
+      "placeholder": "Valor del límite lateral...",
+      "whyCorrect": "Para $x < 5$ se cumple $|x - 5| = -(x - 5)$; factorizando resulta $\\frac{(x - 5)(x + 5)}{-(x - 5)} = -(x + 5) \\xrightarrow{x \\to 5^-} -10$.",
+      "reviewTip": "Al acercarte por la izquierda ($x \\to 5^-$), $x - 5$ es negativo y por definición $|x - 5| = -(x - 5)$.",
+      "hints": [
+        "Como $x \\to 5^-$ significa $x < 5$, sustituye $|x - 5|$ por $-(x - 5)$.",
+        "Factoriza el numerador como diferencia de cuadrados: $x^2 - 25 = (x - 5)(x + 5)$.",
+        "Cancela $(x - 5)$ y evalúa $-(x + 5)$ en $x = 5$."
+      ],
+      "solutionSteps": [
+        "Para $x < 5$, el interior del valor absoluto es negativo, luego $|x - 5| = -(x - 5)$.",
+        "Factorizamos el numerador y simplificamos: $\\frac{(x - 5)(x + 5)}{-(x - 5)} = -(x + 5)$ para $x < 5$.",
+        "Tomamos el límite cuando $x \\to 5^-$: $\\lim_{x \\to 5^-} -(x + 5) = -(5 + 5) = -10$."
+      ],
+      "methodId": "lim-tramos-valor-absoluto",
+      "hintsByMethod": {
+        "lim-tramos-valor-absoluto": [
+          "Reemplaza $|x - 5| = -(x - 5)$ porque $x < 5$.",
+          "Simplifica $\\frac{(x - 5)(x + 5)}{-(x - 5)} = -(x + 5)$.",
+          "Evalúa en $x = 5$: $-(5 + 5) = -10$."
+        ],
+        "limites-laterales": [
+          "Prueba con $x = 4.999 < 5$: el denominador $|4.999 - 5| = +0.001$ mientras el numerador $(4.999)^2 - 25 \\approx -0.009999$.",
+          "El cociente resulta aproximadamente $-9.999$, acercándose a $-10$.",
+          "Confirma algebraicamente cancelando $(x - 5)$ con signo negativo."
+        ]
+      }
+    },
+    {
+      "id": "lim-1-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "En la definición $\\varepsilon$-$\\delta$ de $\\lim_{x \\to 2} (6x - 5) = 7$, determina el mayor valor de $\\delta$ que garantiza $|(6x - 5) - 7| < \\varepsilon$ cuando $\\varepsilon = 0.3$.",
+      "answer": "0.05",
+      "alternatives": [
+        "0.05",
+        "1/20"
+      ],
+      "placeholder": "Ej: 0.05 o 1/20",
+      "whyCorrect": "Se cumple $|(6x - 5) - 7| = |6x - 12| = 6|x - 2| < 0.3 \\iff |x - 2| < \\frac{0.3}{6} = 0.05 = \\frac{1}{20}$.",
+      "reviewTip": "Para una función lineal $f(x) = mx + b$, el mayor $\\delta$ siempre es $\\delta = \\frac{\\varepsilon}{|m|}$.",
+      "hints": [
+        "Simplifica el valor absoluto $|f(x) - L| = |(6x - 5) - 7| = |6x - 12|$.",
+        "Factoriza la pendiente $6$: $6|x - 2| < 0.3$.",
+        "Divide ambos miembros entre $6$ para despejar $|x - 2| < \\delta$."
+      ],
+      "solutionSteps": [
+        "Expresamos la distancia vertical: $|(6x - 5) - 7| = |6x - 12| = 6|x - 2|$.",
+        "Imponemos la condición de tolerancia $\\varepsilon = 0.3$: $6|x - 2| < 0.3$.",
+        "Dividimos entre $6$: $|x - 2| < \\frac{0.3}{6} = 0.05 = \\frac{1}{20}$, por lo que el mayor $\\delta$ es $0.05$."
+      ],
+      "methodId": "epsilon-delta",
+      "hintsByMethod": {
+        "epsilon-delta": [
+          "Simplifica $|(6x - 5) - 7| = 6|x - 2|$.",
+          "Aplica $\\delta = \\frac{\\varepsilon}{|m|} = \\frac{0.3}{6}$.",
+          "Calcula $\\frac{0.3}{6} = 0.05 = \\frac{1}{20}$."
+        ],
+        "sustitucion-directa": [
+          "Como la recta $y = 6x - 5$ tiene pendiente $m = 6$, cada cambio $\\Delta x$ produce $\\Delta y = 6\\Delta x$.",
+          "Para mantener $|\\Delta y| < 0.3$, necesitas $|\\Delta x| < \\frac{0.3}{6}$.",
+          "Concluye $\\delta = 0.05$."
+        ]
+      }
     }
   ],
   "quiz": [

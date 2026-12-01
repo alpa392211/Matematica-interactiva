@@ -770,6 +770,117 @@
           "Evalúa en el extremo superior $x = 1$ y resta en $x = 0$."
         ]
       }
+    },
+    {
+      "id": "int-2-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Calcula la antiderivada principal (con $C = 0$): $$\\int 3x^2(x^3 + 2)^4\\,dx$$",
+      "answer": "((x^3 + 2)^5)/5",
+      "alternatives": [
+        "(x^3+2)^5/5",
+        "(1/5)*(x^3 + 2)^5"
+      ],
+      "placeholder": "Ej: ((x^3 + 2)^5)/5",
+      "whyCorrect": "Con $u = x^3 + 2$ y $du = 3x^2\\,dx$, la integral se vuelve $\\int u^4\\,du = \\frac{u^5}{5} = \\frac{(x^3 + 2)^5}{5}$.",
+      "reviewTip": "Identifica la función interna $u = x^3 + 2$ cuya derivada $3x^2$ ya aparece multiplicando en el integrando.",
+      "hints": [
+        "Elige el cambio de variable $u = x^3 + 2$.",
+        "Calcula su diferencial: $du = 3x^2\\,dx$, que coincide exactamente con el factor restante.",
+        "Integra $\\int u^4\\,du = \\frac{u^5}{5}$ y sustituye de regreso $u = x^3 + 2$."
+      ],
+      "solutionSteps": [
+        "Definimos $u = x^3 + 2$, por lo que $du = 3x^2\\,dx$.",
+        "Reescribimos e integramos en términos de $u$: $\\int u^4\\,du = \\frac{u^5}{5} + C$.",
+        "Volvemos a la variable original (con $C = 0$): $\\frac{(x^3 + 2)^5}{5}$."
+      ],
+      "methodId": "sustitucion-u",
+      "hintsByMethod": {
+        "sustitucion-u": [
+          "Elige el cambio de variable $u = x^3 + 2$.",
+          "Calcula su diferencial: $du = 3x^2\\,dx$.",
+          "Integra $\\int u^4\\,du = \\frac{u^5}{5}$ y sustituye de regreso $u = x^3 + 2$."
+        ],
+        "coeficientes-indeterminados": [
+          "Propón una primitiva de la forma $A(x^3 + 2)^5$.",
+          "Deriva con regla de la cadena: $5A(x^3 + 2)^4 \\cdot 3x^2 = 15A x^2(x^3 + 2)^4$.",
+          "Iguala $15A = 3 \\implies A = \\frac{1}{5}$, dando $\\frac{(x^3 + 2)^5}{5}$."
+        ]
+      }
+    },
+    {
+      "id": "int-2-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Evalúa $$\\int_{0}^{\\pi/2} \\operatorname{sen}(x)\\cos^2(x)\\,dx$$",
+      "answer": "1/3",
+      "alternatives": [
+        "1/3",
+        "0.3333"
+      ],
+      "placeholder": "Ej: 1/3",
+      "whyCorrect": "Con $u = \\cos(x)$ y $du = -\\operatorname{sen}(x)\\,dx$, los límites pasan de $[0, \\pi/2]$ a $[1, 0]$, resultando $\\int_{0}^{1} u^2\\,du = \\frac{1}{3}$.",
+      "reviewTip": "Al cambiar a $u = \\cos(x)$ recuerda el signo negativo de $du = -\\operatorname{sen}(x)\\,dx$ y actualiza los límites de integración.",
+      "hints": [
+        "Toma $u = \\cos(x)$, cuyo diferencial es $du = -\\operatorname{sen}(x)\\,dx$.",
+        "Transforma los límites: para $x = 0$, $u = 1$; para $x = \\frac{\\pi}{2}$, $u = 0$.",
+        "Evalúa $\\int_{1}^{0} (-u^2)\\,du = \\int_{0}^{1} u^2\\,du = \\left[\\frac{u^3}{3}\\right]_{0}^{1}$."
+      ],
+      "solutionSteps": [
+        "Sustituimos $u = \\cos(x) \\implies du = -\\operatorname{sen}(x)\\,dx$, con $u(0) = 1$ y $u(\\pi/2) = 0$.",
+        "Reescribimos la integral definida e invertimos los límites con el signo menos: $\\int_{1}^{0} (-u^2)\\,du = \\int_{0}^{1} u^2\\,du$.",
+        "Evaluamos por Barrow: $\\left[\\frac{u^3}{3}\\right]_{0}^{1} = \\frac{1}{3} - 0 = \\frac{1}{3}$."
+      ],
+      "methodId": "sustitucion-u",
+      "hintsByMethod": {
+        "sustitucion-u": [
+          "Toma $u = \\cos(x)$, cuyo diferencial es $du = -\\operatorname{sen}(x)\\,dx$.",
+          "Transforma los límites: $u(0) = 1$ y $u(\\pi/2) = 0$.",
+          "Evalúa $\\int_{0}^{1} u^2\\,du = \\frac{1}{3}$."
+        ],
+        "coeficientes-indeterminados": [
+          "Propón $F(x) = A\\cos^3(x)$ y deriva: $F'(x) = -3A\\cos^2(x)\\operatorname{sen}(x)$.",
+          "Iguala $-3A = 1 \\implies A = -\\frac{1}{3}$, luego $F(x) = -\\frac{1}{3}\\cos^3(x)$.",
+          "Evalúa $F(\\pi/2) - F(0) = 0 - \\left(-\\frac{1}{3}\\right) = \\frac{1}{3}$."
+        ]
+      }
+    },
+    {
+      "id": "int-2-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Calcula la antiderivada principal (con $C = 0$) para $x > 0$: $$\\int \\ln(x)\\,dx$$",
+      "answer": "x*ln(x) - x",
+      "alternatives": [
+        "x*ln(x)-x",
+        "x*(ln(x) - 1)"
+      ],
+      "placeholder": "Ej: x*ln(x) - x",
+      "whyCorrect": "Aplicando integración por partes con $u = \\ln(x)$ y $dv = dx$, queda $x\\ln(x) - \\int x\\cdot\\frac{1}{x}\\,dx = x\\ln(x) - x$.",
+      "reviewTip": "Según ILATE, elige $u = \\ln(x)$ (logarítmica) y $dv = 1\\,dx$ (algebraica).",
+      "hints": [
+        "Aplica integración por partes con $u = \\ln(x)$ y $dv = dx$.",
+        "Calcula $du = \\frac{1}{x}\\,dx$ y $v = x$.",
+        "Sustituye en $uv - \\int v\\,du = x\\ln(x) - \\int 1\\,dx$."
+      ],
+      "solutionSteps": [
+        "Elegimos por ILATE: $u = \\ln(x) \\implies du = \\frac{1}{x}\\,dx$, y $dv = dx \\implies v = x$.",
+        "Aplicamos la fórmula $\\int u\\,dv = uv - \\int v\\,du$: $x\\ln(x) - \\int x \\cdot \\frac{1}{x}\\,dx = x\\ln(x) - \\int 1\\,dx$.",
+        "Integramos el término restante (con $C = 0$): $x\\ln(x) - x$."
+      ],
+      "methodId": "integracion-partes-ilate",
+      "hintsByMethod": {
+        "integracion-partes-ilate": [
+          "Aplica integración por partes con $u = \\ln(x)$ y $dv = dx$.",
+          "Calcula $du = \\frac{1}{x}\\,dx$ y $v = x$.",
+          "Sustituye en $uv - \\int v\\,du = x\\ln(x) - \\int 1\\,dx = x\\ln(x) - x$."
+        ],
+        "metodo-tabular-di": [
+          "Coloca $D: \\ln(x) \\to \\frac{1}{x}$ e $I: 1 \\to x$ y detente en la segunda fila al ver que el producto horizontal se simplifica.",
+          "Diagonal positiva: $+x\\ln(x)$; integral horizontal negativa: $-\\int x\\cdot\\frac{1}{x}\\,dx = -\\int 1\\,dx$.",
+          "Obtienes $x\\ln(x) - x$."
+        ]
+      }
     }
   ],
   "quiz": [

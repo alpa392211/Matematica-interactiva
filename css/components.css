@@ -2141,6 +2141,46 @@ html[data-theme="dark"] .hscroll-arrow:hover {
   color: var(--accent-indigo);
 }
 
+.badge-level.directo {
+  background: rgba(14, 165, 233, 0.14);
+  color: #0369A1;
+}
+
+.badge-level.aplicado {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+[data-theme="dark"] .badge-level.directo {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7DD3FC;
+}
+
+[data-theme="dark"] .badge-level.aplicado {
+  background: rgba(52, 211, 153, 0.18);
+  color: #6EE7B7;
+}
+
+.exercise-filters-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.exercise-style-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.exercise-style-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-right: 0.15rem;
+}
+
 .exercise-statement {
   font-size: 1.02rem;
   font-weight: 600;

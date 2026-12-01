@@ -765,6 +765,117 @@
             "Deriva respecto a $\\theta$ y evalúa en $\\pi/2$: $y'(\\pi/2) = -1$ y $x'(\\pi/2) = -1$, luego $\\frac{dy}{dx} = 1$."
           ]
         }
+      },
+      {
+        "id": "der-6-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Calcula la pendiente $m_t$ de la recta tangente a $x^2 - y^2 = 7$ en $(4, 3)$.",
+        "answer": "4/3",
+        "alternatives": [
+          "4/3",
+          "1.3333"
+        ],
+        "placeholder": "Ej: 4/3",
+        "whyCorrect": "Por desdoblamiento, la tangente en $(4, 3)$ es $4x - 3y = 7 \\implies y = \\frac{4}{3}x - \\frac{7}{3}$, cuya pendiente es $\\frac{4}{3}$.",
+        "reviewTip": "Verifica que $(4, 3)$ pertenece a la hipérbola ($16 - 9 = 7$) y despeja $y'$ en $2x - 2y\\,y' = 0$ o usa $x_0 x - y_0 y = 7$.",
+        "hints": [
+          "Aplica la regla de desdoblamiento en $x^2 - y^2 = 7$: sustituye $x^2 \\to x_0 x$ e $y^2 \\to y_0 y$.",
+          "Con $(x_0, y_0) = (4, 3)$ obtienes la recta tangente $4x - 3y = 7$.",
+          "Despeja $y$ para leer directamente la pendiente $m_t = \\frac{4}{3}$."
+        ],
+        "solutionSteps": [
+          "Confirmamos que $(4, 3)$ está sobre la hipérbola: $4^2 - 3^2 = 16 - 9 = 7$.",
+          "Aplicamos desdoblamiento en $(4, 3)$: $4x - 3y = 7$.",
+          "Despejamos $y = \\frac{4}{3}x - \\frac{7}{3}$, de donde $m_t = \\frac{4}{3}$."
+        ],
+        "methodId": "tangente-conicas-desdoblamiento",
+        "hintsByMethod": {
+          "tangente-conicas-desdoblamiento": [
+            "Aplica la regla de desdoblamiento en $x^2 - y^2 = 7$: sustituye $x^2 \\to x_0 x$ e $y^2 \\to y_0 y$.",
+            "Con $(x_0, y_0) = (4, 3)$ obtienes la recta tangente $4x - 3y = 7$.",
+            "Despeja $y$ para leer directamente la pendiente $m_t = \\frac{4}{3}$."
+          ],
+          "angulo-entre-curvas-ortogonales": [
+            "Deriva implícitamente $x^2 - y^2 = 7$ para obtener $2x - 2y\\,y' = 0$.",
+            "Despeja la pendiente tangente general: $m_t = y' = \\frac{x}{y}$.",
+            "Evalúa en $(4, 3)$: $m_t = \\frac{4}{3}$."
+          ]
+        }
+      },
+      {
+        "id": "der-6-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Para $x(t) = t^2 - 1$, $y(t) = t^3 + 3t$, calcula $\\frac{dy}{dx}$ en $t = 1$.",
+        "answer": "3",
+        "alternatives": [
+          "3",
+          "3.0"
+        ],
+        "placeholder": "Ej: 3",
+        "whyCorrect": "Con $x'(t) = 2t$ e $y'(t) = 3t^2 + 3$, en $t = 1$ resulta $\\frac{dy}{dx} = \\frac{y'(1)}{x'(1)} = \\frac{6}{2} = 3$.",
+        "reviewTip": "En curvas paramétricas, la pendiente siempre coloca $y'(t)$ en el numerador y $x'(t)$ en el denominador.",
+        "hints": [
+          "Deriva ambas componentes respecto al parámetro $t$: $x'(t) = 2t$ e $y'(t) = 3t^2 + 3$.",
+          "Aplica la fórmula paramétrica $\\frac{dy}{dx} = \\frac{y'(t)}{x'(t)}$.",
+          "Evalúa en $t = 1$: $\\frac{3(1)^2 + 3}{2(1)}$."
+        ],
+        "solutionSteps": [
+          "Calculamos las derivadas paramétricas: $x'(t) = 2t$ y $y'(t) = 3t^2 + 3$.",
+          "Formamos el cociente: $\\frac{dy}{dx} = \\frac{y'(t)}{x'(t)} = \\frac{3t^2 + 3}{2t}$.",
+          "Evaluamos en $t = 1$: $\\left.\\frac{dy}{dx}\\right|_{t=1} = \\frac{3 + 3}{2} = \\frac{6}{2} = 3$."
+        ],
+        "methodId": "derivacion-parametrica-concavidad",
+        "hintsByMethod": {
+          "derivacion-parametrica-concavidad": [
+            "Deriva ambas componentes respecto al parámetro $t$: $x'(t) = 2t$ e $y'(t) = 3t^2 + 3$.",
+            "Aplica la fórmula paramétrica $\\frac{dy}{dx} = \\frac{y'(t)}{x'(t)}$.",
+            "Evalúa en $t = 1$: $\\frac{6}{2} = 3$."
+          ],
+          "curvatura-radio-osculador": [
+            "Calcula el vector tangente $(x'(t), y'(t)) = (2t, 3t^2 + 3)$.",
+            "Evalúa el vector tangente en $t = 1$: $(2, 6)$.",
+            "La pendiente de la dirección tangente es el cociente de sus componentes: $\\frac{6}{2} = 3$."
+          ]
+        }
+      },
+      {
+        "id": "der-6-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Calcula el radio de curvatura $R = \\frac{1}{\\kappa}$ de $y = \\frac{x^2}{4}$ en $(0, 0)$.",
+        "answer": "2",
+        "alternatives": [
+          "2",
+          "2.0"
+        ],
+        "placeholder": "Ej: 2",
+        "whyCorrect": "En $x = 0$ se tiene $y'(0) = 0$ y $y''(0) = \\frac{1}{2}$, luego $\\kappa = \\frac{1/2}{(1 + 0)^{3/2}} = \\frac{1}{2}$ y $R = \\frac{1}{\\kappa} = 2$.",
+        "reviewTip": "No confundas la curvatura $\\kappa = \\frac{|y''|}{(1 + (y')^2)^{3/2}}$ con el radio de curvatura $R = \\frac{1}{\\kappa}$.",
+        "hints": [
+          "Calcula la primera y segunda derivada: $y'(x) = \\frac{x}{2}$ y $y''(x) = \\frac{1}{2}$.",
+          "Evalúa la curvatura en $x = 0$: $\\kappa = \\frac{|y''(0)|}{(1 + [y'(0)]^2)^{3/2}} = \\frac{1/2}{1}$.",
+          "Invierte la curvatura para obtener el radio de curvatura: $R = \\frac{1}{\\kappa}$."
+        ],
+        "solutionSteps": [
+          "Calculamos las derivadas de $y = \\frac{x^2}{4}$: $y'(x) = \\frac{x}{2}$ y $y''(x) = \\frac{1}{2}$.",
+          "Evaluamos la curvatura en $(0, 0)$: $\\kappa(0) = \\frac{|1/2|}{(1 + 0^2)^{3/2}} = \\frac{1}{2}$.",
+          "Hallamos el radio de curvatura: $R = \\frac{1}{\\kappa(0)} = \\frac{1}{1/2} = 2$."
+        ],
+        "methodId": "curvatura-radio-osculador",
+        "hintsByMethod": {
+          "curvatura-radio-osculador": [
+            "Calcula $y'(x) = \\frac{x}{2}$ y $y''(x) = \\frac{1}{2}$.",
+            "Sustituye en $\\kappa(0) = \\frac{|y''(0)|}{(1 + [y'(0)]^2)^{3/2}} = \\frac{1}{2}$.",
+            "Calcula el recíproco $R = \\frac{1}{\\kappa(0)} = 2$."
+          ],
+          "evoluta-centro-curvatura": [
+            "En el vértice $(0, 0)$ la normal es vertical y el centro de curvatura es $(0, 1/y''(0))$.",
+            "Como $y''(0) = \\frac{1}{2}$, el centro de curvatura está en $(0, 2)$.",
+            "La distancia desde $(0, 0)$ al centro $(0, 2)$ es el radio de curvatura $R = 2$."
+          ]
+        }
       }
     ],
     "quiz": [

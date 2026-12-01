@@ -592,6 +592,114 @@
           "Multiplica $9 \\times 5$ manteniendo $\\pi$ simbólico."
         ]
       }
+    },
+    {
+      "id": "geo-1-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "En un triángulo rectángulo con hipotenusa $c = 17$ y cateto $a = 8$, calcula la longitud del otro cateto $b$.",
+      "answer": "15",
+      "alternatives": [
+        "15"
+      ],
+      "placeholder": "Longitud del cateto b...",
+      "whyCorrect": "Por el Teorema de Pitágoras, $b = \\sqrt{17^2 - 8^2} = \\sqrt{289 - 64} = \\sqrt{225} = 15$ (terna pitagórica $8$-$15$-$17$).",
+      "reviewTip": "Como buscas un cateto y no la hipotenusa, debes restar los cuadrados: $b = \\sqrt{c^2 - a^2}$ (o factorizar $(c - a)(c + a)$).",
+      "hints": [
+        "Plantea la relación pitagórica $a^2 + b^2 = c^2$ y despeja $b = \\sqrt{c^2 - a^2}$.",
+        "Sustituye $c = 17$ y $a = 8$: $b = \\sqrt{17^2 - 8^2} = \\sqrt{289 - 64}$.",
+        "Calcula $\\sqrt{225}$ (o reconoce la terna pitagórica $8$-$15$-$17$)."
+      ],
+      "solutionSteps": [
+        "Despejamos el cateto desconocido: $b = \\sqrt{c^2 - a^2} = \\sqrt{17^2 - 8^2}$.",
+        "Evaluamos el radicando: $289 - 64 = 225$.",
+        "Extraemos la raíz positiva: $b = \\sqrt{225} = 15$."
+      ],
+      "methodId": "ternas-pitagoricas",
+      "hintsByMethod": {
+        "ternas-pitagoricas": [
+          "Plantea la relación pitagórica $a^2 + b^2 = c^2$ y despeja $b = \\sqrt{c^2 - a^2}$.",
+          "Sustituye $c = 17$ y $a = 8$: $b = \\sqrt{17^2 - 8^2} = \\sqrt{289 - 64}$.",
+          "Calcula $\\sqrt{225}$ (o reconoce la terna pitagórica $8$-$15$-$17$)."
+        ],
+        "diferencia-cuadrados-pitagoras": [
+          "Factoriza la diferencia de cuadrados: $17^2 - 8^2 = (17 - 8)(17 + 8)$.",
+          "Calcula cada factor: $17 - 8 = 9$ y $17 + 8 = 25$.",
+          "Saca la raíz de cada cuadrado perfecto: $b = \\sqrt{9 \\cdot 25} = 3 \\cdot 5 = 15$."
+        ]
+      }
+    },
+    {
+      "id": "geo-1-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Calcula el área exacta de un triángulo cuyos lados miden $a = 13$, $b = 14$ y $c = 15$.",
+      "answer": "84",
+      "alternatives": [
+        "84"
+      ],
+      "placeholder": "Área exacta...",
+      "whyCorrect": "Con semiperímetro $s = \\frac{13 + 14 + 15}{2} = 21$, la fórmula de Herón da $A = \\sqrt{21 \\cdot 8 \\cdot 7 \\cdot 6} = \\sqrt{7056} = 84$.",
+      "reviewTip": "Calcula primero el semiperímetro $s = \\frac{a + b + c}{2} = 21$ y factoriza los cuatro factores de $s(s-a)(s-b)(s-c)$ antes de extraer la raíz.",
+      "hints": [
+        "Calcula el semiperímetro: $s = \\frac{13 + 14 + 15}{2} = 21$.",
+        "Aplica la fórmula de Herón: $A = \\sqrt{s(s - a)(s - b)(s - c)} = \\sqrt{21 \\cdot 8 \\cdot 7 \\cdot 6}$.",
+        "Agrupa en cuadrados perfectos: $21 \\cdot 8 \\cdot 7 \\cdot 6 = (3 \\cdot 7) \\cdot 8 \\cdot 7 \\cdot (2 \\cdot 3) = 3^2 \\cdot 7^2 \\cdot 4^2$ y extrae la raíz."
+      ],
+      "solutionSteps": [
+        "Hallamos el semiperímetro: $s = \\frac{13 + 14 + 15}{2} = \\frac{42}{2} = 21$.",
+        "Sustituimos en la fórmula de Herón: $$A = \\sqrt{21(21 - 13)(21 - 14)(21 - 15)} = \\sqrt{21 \\cdot 8 \\cdot 7 \\cdot 6}$$",
+        "Factorizamos bajo la raíz: $A = \\sqrt{(3 \\cdot 7)(2^3)(7)(2 \\cdot 3)} = \\sqrt{3^2 \\cdot 7^2 \\cdot 2^4} = 3 \\cdot 7 \\cdot 4 = 84$."
+      ],
+      "methodId": "heron-vs-altura",
+      "hintsByMethod": {
+        "heron-vs-altura": [
+          "Calcula el semiperímetro: $s = \\frac{13 + 14 + 15}{2} = 21$.",
+          "Aplica la fórmula de Herón: $A = \\sqrt{s(s - a)(s - b)(s - c)} = \\sqrt{21 \\cdot 8 \\cdot 7 \\cdot 6}$.",
+          "Agrupa en cuadrados perfectos: $21 \\cdot 8 \\cdot 7 \\cdot 6 = (3 \\cdot 7) \\cdot 8 \\cdot 7 \\cdot (2 \\cdot 3) = 3^2 \\cdot 7^2 \\cdot 4^2$ y extrae la raíz."
+        ],
+        "ternas-pitagoricas": [
+          "Traza la altura $h$ perpendicular al lado de longitud $14$, dividiéndolo en dos segmentos de longitudes $5$ y $9$.",
+          "Reconoce las dos ternas pitagóricas pegadas por la altura común $h = 12$: $(5, 12, 13)$ y $(9, 12, 15)$.",
+          "Calcula el área con base $14$ y altura $12$: $A = \\frac{14 \\cdot 12}{2} = 84$."
+        ]
+      }
+    },
+    {
+      "id": "geo-1-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Calcula el área del triángulo con vértices $A(1, 2)$, $B(7, 4)$ y $C(3, 10)$.",
+      "answer": "22",
+      "alternatives": [
+        "22"
+      ],
+      "placeholder": "Área exacta...",
+      "whyCorrect": "Aplicando la fórmula del determinante (cordón), $A = \\frac{1}{2}|1(4 - 10) + 7(10 - 2) + 3(2 - 4)| = \\frac{1}{2}|-6 + 56 - 6| = \\frac{44}{2} = 22$.",
+      "reviewTip": "Verifica el orden cíclico de las coordenadas en $A = \\frac{1}{2}|x_1(y_2 - y_3) + x_2(y_3 - y_1) + x_3(y_1 - y_2)|$ y no olvides dividir por $2$ al final.",
+      "hints": [
+        "Aplica la fórmula del cordón (determinante): $A = \\frac{1}{2}|x_1(y_2 - y_3) + x_2(y_3 - y_1) + x_3(y_1 - y_2)|$.",
+        "Sustituye $(1, 2)$, $(7, 4)$ y $(3, 10)$: $1(4 - 10) + 7(10 - 2) + 3(2 - 4) = -6 + 56 - 6$.",
+        "Toma el valor absoluto $|44| = 44$ y divide entre $2$."
+      ],
+      "solutionSteps": [
+        "Usamos la fórmula de área por coordenadas: $$A = \\frac{1}{2}\\left|x_1(y_2 - y_3) + x_2(y_3 - y_1) + x_3(y_1 - y_2)\\right|$$",
+        "Sustituimos $A(1, 2)$, $B(7, 4)$ y $C(3, 10)$: $$A = \\frac{1}{2}\\left|1(4 - 10) + 7(10 - 2) + 3(2 - 4)\\right| = \\frac{1}{2}|-6 + 56 - 6|$$",
+        "Simplificamos: $A = \\frac{1}{2}|44| = 22$."
+      ],
+      "methodId": "determinante-shoelace",
+      "hintsByMethod": {
+        "determinante-shoelace": [
+          "Aplica la fórmula del cordón (determinante): $A = \\frac{1}{2}|x_1(y_2 - y_3) + x_2(y_3 - y_1) + x_3(y_1 - y_2)|$.",
+          "Sustituye $(1, 2)$, $(7, 4)$ y $(3, 10)$: $1(4 - 10) + 7(10 - 2) + 3(2 - 4) = -6 + 56 - 6$.",
+          "Toma el valor absoluto $|44| = 44$ y divide entre $2$."
+        ],
+        "vectores-punto-cruz": [
+          "Forma dos vectores desde el vértice $A(1, 2)$: $\\vec{AB} = \\langle 6, 2 \\rangle$ y $\\vec{AC} = \\langle 2, 8 \\rangle$.",
+          "Calcula la magnitud de su producto cruz 2D: $|6 \\cdot 8 - 2 \\cdot 2| = |48 - 4| = 44$.",
+          "El área del triángulo es la mitad del paralelogramo: $A = \\frac{44}{2} = 22$."
+        ]
+      }
     }
   ],
   "quiz": [

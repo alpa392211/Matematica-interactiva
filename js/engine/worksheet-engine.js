@@ -2464,6 +2464,223 @@ window.MatInteractiva = window.MatInteractiva || {};
           finalAnswer: `$P(X = ${k}) = ${ans}$ ($\\approx ${((comb / den) * 100).toFixed(2)}\\%$).`
         };
       }
+    },
+
+    /* ================= PLANTILLAS PURAMENTE MATEMÁTICAS (DIRECTAS) ================= */
+    {
+      id: 'direct-derivada-polinomio',
+      subjectId: 'derivadas',
+      topicId: 'der-2',
+      topicTitle: 'Derivación Directa',
+      level: 'basico',
+      style: 'directo',
+      build(rng) {
+        const a = rInt(rng, 2, 5);
+        const b = rPick(rng, [-6, -5, -4, -3, -2, 2, 3, 4, 5, 6]);
+        const c = rPick(rng, [-7, -5, -3, -2, 2, 3, 5, 7]);
+        const d = rInt(rng, -9, 9);
+        const x0 = rPick(rng, [-2, -1, 1, 2]);
+        const fExpr = `${a}x^3${sTerm(b, 'x^2')}${sTerm(c, 'x')}${sTerm(d)}`;
+        const fpExpr = `${3 * a}x^2${sTerm(2 * b, 'x')}${sTerm(c)}`;
+        const val = 3 * a * x0 * x0 + 2 * b * x0 + c;
+        return {
+          style: 'directo',
+          title: 'Derivada directa $f\'(x)$ y evaluación $f\'(x_0)$',
+          needsPlane: false,
+          statement: `$$f(x) = ${fExpr} \\implies \\text{Calcula } f'(x) \\text{ y } f'(${x0}).$$`,
+          givenData: [
+            `Función polinomial: $f(x) = ${fExpr}$`,
+            `Regla de la potencia: $\\frac{d}{dx}(k x^n) = k n x^{n-1}$ y $\\frac{d}{dx}(C) = 0$`
+          ],
+          detailedSteps: [
+            {
+              stepNum: 1,
+              action: 'Aplicamos linealidad de la derivada término a término',
+              why: 'La derivada de una suma es la suma de las derivadas individuales.',
+              math: `f'(x) = \\frac{d}{dx}(${a}x^3) ${b >= 0 ? '+' : '-'} \\frac{d}{dx}(${Math.abs(b)}x^2) ${c >= 0 ? '+' : '-'} \\frac{d}{dx}(${Math.abs(c)}x) + \\frac{d}{dx}(${d})`
+            },
+            {
+              stepNum: 2,
+              action: 'Derivamos cada potencia y anulamos la constante',
+              why: 'Bajamos cada exponente multiplicando al coeficiente y restamos $1$ al exponente.',
+              math: `f'(x) = ${3 * a}x^2${sTerm(2 * b, 'x')}${sTerm(c)}`
+            },
+            {
+              stepNum: 3,
+              action: `Sustituimos $x = ${x0}$ en $f'(x)$`,
+              why: 'Evaluamos primero la potencia cuadrática y luego multiplicamos cada coeficiente.',
+              math: `f'(${x0}) = ${3 * a}(${x0})^2 ${sTerm(2 * b)}(${x0}) ${sTerm(c)} = ${3 * a * x0 * x0} + (${2 * b * x0}) + (${c})`
+            },
+            {
+              stepNum: 4,
+              action: 'Sumamos los tres enteros respetando signos',
+              why: 'Obtenemos el valor numérico exacto de la derivada en el punto pedido.',
+              math: `f'(${x0}) = ${val}`
+            }
+          ],
+          verification: `Segunda derivada $f''(x) = ${6 * a}x${sTerm(2 * b)}$ confirma el grado $2$ de $f'(x)$ y la sustitución directa entrega $${val}$ ✓.`,
+          finalAnswer: `$f'(x) = ${fpExpr}$ y $f'(${x0}) = ${val}$.`
+        };
+      }
+    },
+    {
+      id: 'direct-limite-racionalizacion',
+      subjectId: 'limites',
+      topicId: 'lim-2',
+      topicTitle: 'Límites Directos (Conjugado)',
+      level: 'intermedio',
+      style: 'directo',
+      build(rng) {
+        const k = rInt(rng, 2, 6);
+        const a = k * k;
+        const ans = fracLatex(1, 2 * k);
+        return {
+          style: 'directo',
+          title: 'Límite 0/0 directo por racionalización',
+          needsPlane: false,
+          statement: `$$\\lim_{x \\to ${a}} \\frac{\\sqrt{x} - ${k}}{x - ${a}} = \\text{?}$$`,
+          givenData: [
+            `Límite con radical en el numerador cuando $x \\to ${a}$`,
+            `Conjugado del numerador: $\\sqrt{x} + ${k}$`
+          ],
+          detailedSteps: [
+            {
+              stepNum: 1,
+              action: `Evaluamos en $x = ${a}$ para comprobar la indeterminación $0/0$`,
+              why: `Como $\\sqrt{${a}} = ${k}$, tanto numerador como denominador valen $0$.`,
+              math: `\\frac{\\sqrt{${a}} - ${k}}{${a} - ${a}} = \\frac{0}{0}`
+            },
+            {
+              stepNum: 2,
+              action: `Multiplicamos numerador y denominador por el conjugado $(\\sqrt{x} + ${k})$`,
+              why: 'Usamos $(u - v)(u + v) = u^2 - v^2$ para eliminar la raíz del numerador.',
+              math: `\\lim_{x \\to ${a}} \\frac{(\\sqrt{x} - ${k})(\\sqrt{x} + ${k})}{(x - ${a})(\\sqrt{x} + ${k})} = \\lim_{x \\to ${a}} \\frac{x - ${a}}{(x - ${a})(\\sqrt{x} + ${k})}`
+            },
+            {
+              stepNum: 3,
+              action: `Cancelamos el factor $(x - ${a})$ en numerador y denominador`,
+              why: `Como $x \\to ${a}$ con $x \\neq ${a}$, la cancelación es válida y deja $1$ en el numerador.`,
+              math: `\\lim_{x \\to ${a}} \\frac{1}{\\sqrt{x} + ${k}}`
+            },
+            {
+              stepNum: 4,
+              action: `Sustituimos $x = ${a}$ directamente`,
+              why: 'El denominador ya no es nulo.',
+              math: `\\frac{1}{\\sqrt{${a}} + ${k}} = \\frac{1}{${k} + ${k}} = ${ans}`
+            }
+          ],
+          verification: `También equivale a $f'(${a})$ para $f(x)=\\sqrt{x}$: $\\frac{1}{2\\sqrt{${a}}} = ${ans}$ ✓.`,
+          finalAnswer: `$${ans}$`
+        };
+      }
+    },
+    {
+      id: 'direct-integral-definida',
+      subjectId: 'integrales',
+      topicId: 'int-3',
+      topicTitle: 'Integral Definida Directa',
+      level: 'basico',
+      style: 'directo',
+      build(rng) {
+        const a = rInt(rng, 1, 3);
+        const b = rInt(rng, 2, 4);
+        const c = rInt(rng, 1, 5);
+        const upper = rInt(rng, 2, 4);
+        // int_0^upper (3a x^2 + 2b x + c) dx = a u^3 + b u^2 + c u
+        const val = a * upper * upper * upper + b * upper * upper + c * upper;
+        const integrand = `${3 * a}x^2 + ${2 * b}x + ${c}`;
+        const anti = `${a === 1 ? '' : a}x^3 + ${b}x^2 + ${c}x`;
+        return {
+          style: 'directo',
+          title: 'Integral definida polinomial directa',
+          needsPlane: false,
+          statement: `$$\\int_{0}^{${upper}} (${integrand})\\,dx = \\text{?}$$`,
+          givenData: [
+            `Integrando polinomial: $f(x) = ${integrand}$ en $[0, ${upper}]$`,
+            `Regla de Barrow: $\\int_a^b f(x)\\,dx = F(b) - F(a)$`
+          ],
+          detailedSteps: [
+            {
+              stepNum: 1,
+              action: 'Aplicamos la regla de la potencia $\\int x^n\\,dx = \\frac{x^{n+1}}{n+1}$ a cada término',
+              why: 'Cada coeficiente se divide exactamente entre el nuevo exponente.',
+              math: `F(x) = \\frac{${3 * a}}{3}x^3 + \\frac{${2 * b}}{2}x^2 + ${c}x = ${anti}`
+            },
+            {
+              stepNum: 2,
+              action: `Evaluamos la antiderivada en el límite superior $x = ${upper}$`,
+              why: 'Calculamos cada potencia antes de multiplicar.',
+              math: `F(${upper}) = ${a === 1 ? '' : `${a}(`}${upper}^3${a === 1 ? '' : ')'} + ${b}(${upper}^2) + ${c}(${upper}) = ${a * upper * upper * upper} + ${b * upper * upper} + ${c * upper} = ${val}`
+            },
+            {
+              stepNum: 3,
+              action: 'Evaluamos en el límite inferior $x = 0$',
+              why: 'Todos los términos tienen factor $x$, así que $F(0) = 0$.',
+              math: `F(0) = ${a}(0)^3 + ${b}(0)^2 + ${c}(0) = 0`
+            },
+            {
+              stepNum: 4,
+              action: `Restamos $F(${upper}) - F(0)$`,
+              why: 'Obtenemos el valor exacto de la integral definida.',
+              math: `\\int_{0}^{${upper}} (${integrand})\\,dx = ${val} - 0 = ${val}`
+            }
+          ],
+          verification: `Derivando $F(x) = ${anti}$ recuperamos exactamente $F'(x) = ${integrand}$ ✓.`,
+          finalAnswer: `$${val}$`
+        };
+      }
+    },
+    {
+      id: 'direct-conica-vertice-foco',
+      subjectId: 'geometria-analitica',
+      topicId: 'ga-3',
+      topicTitle: 'Parábola (Cálculo Directo)',
+      level: 'basico',
+      style: 'directo',
+      build(rng) {
+        const h = rInt(rng, -4, 4);
+        const k = rInt(rng, -4, 4);
+        const p = rPick(rng, [-4, -3, -2, -1, 1, 2, 3, 4]);
+        const eq = `${shiftSq('x', h)} = ${4 * p}${shiftExpr('y', k)}`;
+        return {
+          style: 'directo',
+          title: 'Parámetro $p$, foco $F$ y directriz directos desde forma ordinaria',
+          needsPlane: true,
+          statement: `$$${eq} \\implies \\text{Halla } V,\\; p,\\; F \\text{ y la directriz.}$$`,
+          givenData: [
+            `Ecuación ordinaria vertical: $${eq}$`,
+            `Comparación directa con $(x - h)^2 = 4p(y - k)$`
+          ],
+          detailedSteps: [
+            {
+              stepNum: 1,
+              action: 'Leemos las coordenadas del vértice $V(h, k)$ directamente',
+              why: 'Cambiamos el signo de los números que acompañan a $x$ e $y$ dentro de los paréntesis.',
+              math: `h = ${h}, \\qquad k = ${k} \\implies V = (${h}, ${k})`
+            },
+            {
+              stepNum: 2,
+              action: `Despejamos el parámetro focal $p$ de $4p = ${4 * p}$`,
+              why: 'Dividimos ambos lados entre $4$.',
+              math: `4p = ${4 * p} \\implies p = \\frac{${4 * p}}{4} = ${p}`
+            },
+            {
+              stepNum: 3,
+              action: 'Calculamos el foco $F(h, k + p)$',
+              why: 'En una parábola vertical, el foco se desplaza $p$ unidades sobre el eje $y$.',
+              math: `F = (${h}, ${k} + ${parenNum(p)}) = (${h}, ${k + p})`
+            },
+            {
+              stepNum: 4,
+              action: 'Escribimos la directriz $y = k - p$ y el lado recto $|4p|$',
+              why: 'La directriz queda exactamente a distancia $|p|$ al lado opuesto del foco.',
+              math: `y = ${k} - ${parenNum(p)} = ${k - p}, \\qquad LR = |${4 * p}| = ${Math.abs(4 * p)}`
+            }
+          ],
+          verification: `El vértice $V(${h}, ${k})$ es el punto medio exacto entre $F(${h}, ${k + p})$ y $(${h}, ${k - p})$ sobre la directriz ✓.`,
+          finalAnswer: `$V(${h}, ${k})$, $p = ${p}$, $F(${h}, ${k + p})$, directriz $y = ${k - p}$.`
+        };
+      }
     }
   ];
 
@@ -2486,10 +2703,17 @@ window.MatInteractiva = window.MatInteractiva || {};
   /* ------------------------------------------------------------------------
      3. Generador de Series Reproducibles de 30 Ejercicios
      ------------------------------------------------------------------------ */
+  function inferTemplateStyle(tpl) {
+    if (tpl.style === 'directo' || tpl.style === 'aplicado') return tpl.style;
+    const verbalIds = new Set(['geo-pitagoras-area', 'trig-ley-cosenos', 'prob-bayes-condicional', 'prob-binomial', 'prob-estadistica-descriptiva']);
+    return verbalIds.has(tpl.id) ? 'aplicado' : 'directo';
+  }
+
   function generateWorksheetPool(options = {}) {
     const subjectId = options.subjectId || 'todos';
     const topicId = options.topicId || 'todos';
     const difficulty = options.difficulty || 'progresiva'; // 'progresiva' | 'basico' | 'intermedio' | 'avanzado'
+    const styleFilter = options.styleFilter || 'todos';    // 'todos' | 'directo' | 'aplicado'
     const count = Math.max(1, Math.min(30, Number(options.count) || 30));
     const seed = (Number(options.seed) >>> 0) || 4821;
     const rng = createRng(seed);
@@ -2505,6 +2729,11 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
     if (!eligible.length) {
       eligible = TEMPLATES.slice();
+    }
+
+    if (styleFilter === 'directo' || styleFilter === 'aplicado') {
+      const byStyle = eligible.filter((t) => inferTemplateStyle(t) === styleFilter);
+      if (byStyle.length) eligible = byStyle;
     }
 
     if (difficulty !== 'progresiva' && difficulty !== 'todos') {
@@ -2529,6 +2758,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         id: `ws-${seed}-${results.length + 1}`,
         index: results.length + 1,
         templateId: tpl.id,
+        style: built.style || inferTemplateStyle(tpl),
         subjectId: tpl.subjectId,
         subjectName: SUBJECT_LABELS[tpl.subjectId] || tpl.subjectId,
         topicId: tpl.topicId,
@@ -2559,6 +2789,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       subjectId,
       topicId,
       difficulty,
+      styleFilter,
       exercises: results
     };
   }
@@ -2606,9 +2837,51 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   /* ------------------------------------------------------------------------
-     5. Generador Vectorial SVG de Hojas Milimétricas Exactas (Tamaño Carta)
-     Área imprimible útil en Carta con márgenes 1.2cm: 190mm x 240mm
+     5. Tamaños de Página (Carta, A4, Oficio) y Hojas Milimétricas Exactas
      ------------------------------------------------------------------------ */
+  const PAGE_SIZES = {
+    letter: {
+      id: 'letter',
+      label: 'Carta (Letter)',
+      dimsLabel: '215.9 × 279.4 mm',
+      cssPageSize: 'letter portrait',
+      pageW: 215.9,
+      pageH: 279.4,
+      marginMm: 10,
+      usableW: 190,
+      usableH: 255,
+      usableHWithHeader: 230
+    },
+    a4: {
+      id: 'a4',
+      label: 'A4 (ISO 216)',
+      dimsLabel: '210 × 297 mm',
+      cssPageSize: 'A4 portrait',
+      pageW: 210,
+      pageH: 297,
+      marginMm: 10,
+      usableW: 190,
+      usableH: 270,
+      usableHWithHeader: 245
+    },
+    oficio: {
+      id: 'oficio',
+      label: 'Oficio (Legal)',
+      dimsLabel: '215.9 × 355.6 mm',
+      cssPageSize: '215.9mm 355.6mm',
+      pageW: 215.9,
+      pageH: 355.6,
+      marginMm: 10,
+      usableW: 190,
+      usableH: 330,
+      usableHWithHeader: 305
+    }
+  };
+
+  function getPageSizeSpec(sizeId) {
+    return PAGE_SIZES[sizeId] || PAGE_SIZES.letter;
+  }
+
   const MILLIMETER_THEMES = {
     verde: {
       label: 'Verde Ingeniería',
@@ -2641,34 +2914,39 @@ window.MatInteractiva = window.MatInteractiva || {};
   };
 
   const MILLIMETER_TYPES = [
-    { id: 'classic', label: 'Milimétrica Clásica (1 mm / 5 mm / 1 cm)', desc: 'Cuadrícula milimétrica de precisión completa en toda la hoja.' },
+    { id: 'classic', label: 'Milimétrica Clásica (1 mm / 5 mm / 1 cm)', desc: 'Cuadrícula milimétrica de precisión completa.' },
     { id: 'cartesian', label: 'Milimétrica + Plano Cartesiano', desc: 'Cuadrícula milimétrica con ejes X, Y centrados y numeración.' },
     { id: 'quad-cartesian', label: '4 Planos Cartesianos Milimétricos (2×2)', desc: 'Cuatro planos independientes ideales para graficar 4 cónicas o funciones.' },
     { id: 'polar', label: 'Hoja Polar Milimétrica', desc: 'Círculos concéntricos cada 5 mm y rayos cada 15° (π/12).' },
     { id: 'isometric', label: 'Hoja Isométrica 3D', desc: 'Malla a 30° y 150° para dibujar vectores en ℝ³ y sólidos.' }
   ];
 
+  const MILLIMETER_REGIONS = [
+    { id: 'half-top', label: 'Mitad superior (cálculos abajo)', desc: 'Cuadrícula en la mitad superior y zona libre para desarrollo debajo.' },
+    { id: 'half-bottom', label: 'Mitad inferior (enunciado arriba)', desc: 'Zona libre para planteamiento arriba y cuadrícula debajo.' },
+    { id: 'centered-box', label: 'Recuadro central (12 × 12 cm)', desc: 'Área milimétrica cuadrada centrada con espacio perimetral para notas.' },
+    { id: 'custom', label: 'Tamaño personalizado (cm)', desc: 'Define el ancho y alto exactos en centímetros de la zona milimétrica.' }
+  ];
+
   function buildCartesianAxesOverlay(cx, cy, x0, y0, w, h, stepCm, axisColor) {
     const parts = [];
-    // Axes
     parts.push(`<line x1="${x0}" y1="${cy}" x2="${x0 + w}" y2="${cy}" stroke="${axisColor}" stroke-width="0.45" />`);
     parts.push(`<line x1="${cx}" y1="${y0}" x2="${cx}" y2="${y0 + h}" stroke="${axisColor}" stroke-width="0.45" />`);
-    // Arrowheads
     parts.push(`<polygon points="${x0 + w},${cy} ${x0 + w - 2.2},${cy - 1.1} ${x0 + w - 2.2},${cy + 1.1}" fill="${axisColor}" />`);
     parts.push(`<polygon points="${cx},${y0} ${cx - 1.1},${y0 + 2.2} ${cx + 1.1},${y0 + 2.2}" fill="${axisColor}" />`);
-    // Labels X, Y
     parts.push(`<text x="${x0 + w - 3.5}" y="${cy - 2.2}" font-size="3.2" font-weight="700" font-family="sans-serif" fill="${axisColor}">x</text>`);
     parts.push(`<text x="${cx + 2.2}" y="${y0 + 3.8}" font-size="3.2" font-weight="700" font-family="sans-serif" fill="${axisColor}">y</text>`);
-    // Tick numbers along X and Y every 10mm (1cm)
-    const maxCols = Math.floor((w / 2 - 4) / stepCm);
-    for (let i = -maxCols; i <= maxCols; i++) {
+    const maxColsLeft = Math.floor((cx - x0 - 4) / stepCm);
+    const maxColsRight = Math.floor((x0 + w - cx - 4) / stepCm);
+    for (let i = -maxColsLeft; i <= maxColsRight; i++) {
       if (i === 0) continue;
       const tx = cx + i * stepCm;
       parts.push(`<line x1="${tx}" y1="${cy - 1.1}" x2="${tx}" y2="${cy + 1.1}" stroke="${axisColor}" stroke-width="0.35" />`);
       parts.push(`<text x="${tx}" y="${cy + 3.6}" text-anchor="middle" font-size="2.3" font-family="sans-serif" fill="${axisColor}">${i}</text>`);
     }
-    const maxRows = Math.floor((h / 2 - 4) / stepCm);
-    for (let j = -maxRows; j <= maxRows; j++) {
+    const maxRowsDown = Math.floor((y0 + h - cy - 4) / stepCm);
+    const maxRowsUp = Math.floor((cy - y0 - 4) / stepCm);
+    for (let j = -maxRowsDown; j <= maxRowsUp; j++) {
       if (j === 0) continue;
       const ty = cy - j * stepCm;
       parts.push(`<line x1="${cx - 1.1}" y1="${ty}" x2="${cx + 1.1}" y2="${ty}" stroke="${axisColor}" stroke-width="0.35" />`);
@@ -2677,76 +2955,60 @@ window.MatInteractiva = window.MatInteractiva || {};
     return parts.join('');
   }
 
-  function buildMillimeterSheetSvg(options = {}) {
-    const type = MILLIMETER_TYPES.some((t) => t.id === options.type) ? options.type : 'classic';
-    const colorKey = MILLIMETER_THEMES[options.color] ? options.color : 'verde';
-    const pal = MILLIMETER_THEMES[colorKey];
-    const W = 190; // mm
-    const H = 230; // mm
-    const uid = `mm-${type}-${colorKey}`;
-
-    const defs = `
-      <defs>
-        <pattern id="${uid}-1" width="1" height="1" patternUnits="userSpaceOnUse">
-          <path d="M 1 0 L 0 0 0 1" fill="none" stroke="${pal.mm1}" stroke-width="0.14" />
-        </pattern>
-        <pattern id="${uid}-5" width="5" height="5" patternUnits="userSpaceOnUse">
-          <rect width="5" height="5" fill="url(#${uid}-1)" />
-          <path d="M 5 0 L 0 0 0 5" fill="none" stroke="${pal.mm5}" stroke-width="0.22" />
-        </pattern>
-        <pattern id="${uid}-10" width="10" height="10" patternUnits="userSpaceOnUse">
-          <rect width="10" height="10" fill="url(#${uid}-5)" />
-          <path d="M 10 0 L 0 0 0 10" fill="none" stroke="${pal.mm10}" stroke-width="0.34" />
-        </pattern>
-      </defs>
-    `;
-
-    let body = '';
-
+  function renderMillimeterDesignInBox(type, uid, pal, bx, by, bw, bh) {
     if (type === 'classic') {
-      body = `
-        <rect x="0" y="0" width="${W}" height="${H}" fill="url(#${uid}-10)" stroke="${pal.mm10}" stroke-width="0.5" />
-      `;
-    } else if (type === 'cartesian') {
-      const cx = 95; // aligns cleanly with 5mm grid; let's use 90 or 100? 95 is 5mm; 90 is 10mm! Let's use W=180 centered or cx=90, cy=110
-      const gx = 5;
-      const gy = 5;
-      const gw = 180;
-      const gh = 220;
-      body = `
+      return `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="url(#${uid}-10)" stroke="${pal.mm10}" stroke-width="0.5" />`;
+    }
+
+    if (type === 'cartesian') {
+      const gx = bx;
+      const gy = by;
+      const gw = bw;
+      const gh = bh;
+      // Align center to nearest 10mm line inside box
+      const cx = gx + Math.round((gw / 2) / 10) * 10;
+      const cy = gy + Math.round((gh / 2) / 10) * 10;
+      return `
         <rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="url(#${uid}-10)" stroke="${pal.mm10}" stroke-width="0.5" />
-        ${buildCartesianAxesOverlay(gx + gw / 2, gy + gh / 2, gx, gy, gw, gh, 10, pal.axis)}
+        ${buildCartesianAxesOverlay(cx, cy, gx, gy, gw, gh, 10, pal.axis)}
       `;
-    } else if (type === 'quad-cartesian') {
+    }
+
+    if (type === 'quad-cartesian') {
+      const gap = 8;
+      const cw = Math.max(30, Math.floor(((bw - gap) / 2) / 5) * 5);
+      const ch = Math.max(30, Math.floor(((bh - gap) / 2) / 5) * 5);
+      const padX = Math.max(0, (bw - (2 * cw + gap)) / 2);
+      const padY = Math.max(0, (bh - (2 * ch + gap)) / 2);
       const boxes = [
-        { x: 5, y: 5, label: 'Gráfica 1' },
-        { x: 100, y: 5, label: 'Gráfica 2' },
-        { x: 5, y: 120, label: 'Gráfica 3' },
-        { x: 100, y: 120, label: 'Gráfica 4' }
+        { x: bx + padX, y: by + padY, label: 'Gráfica 1' },
+        { x: bx + padX + cw + gap, y: by + padY, label: 'Gráfica 2' },
+        { x: bx + padX, y: by + padY + ch + gap, label: 'Gráfica 3' },
+        { x: bx + padX + cw + gap, y: by + padY + ch + gap, label: 'Gráfica 4' }
       ];
-      const bw = 85;
-      const bh = 105;
-      body = boxes.map((b) => {
-        const cx = b.x + 40; // multiple of 5/10
-        const cy = b.y + 50;
+      return boxes.map((b) => {
+        const cx = b.x + Math.round((cw / 2) / 10) * 10;
+        const cy = b.y + Math.round((ch / 2) / 10) * 10;
         return `
           <g>
-            <rect x="${b.x}" y="${b.y}" width="${bw}" height="${bh}" fill="url(#${uid}-10)" stroke="${pal.mm10}" stroke-width="0.45" />
-            ${buildCartesianAxesOverlay(cx, cy, b.x, b.y, bw, bh, 10, pal.axis)}
-            <text x="${b.x + 2.5}" y="${b.y + 4.2}" font-size="2.7" font-weight="700" font-family="sans-serif" fill="${pal.axis}">${b.label}</text>
+            <rect x="${b.x}" y="${b.y}" width="${cw}" height="${ch}" fill="url(#${uid}-10)" stroke="${pal.mm10}" stroke-width="0.45" />
+            ${buildCartesianAxesOverlay(cx, cy, b.x, b.y, cw, ch, 10, pal.axis)}
+            <text x="${b.x + 2.5}" y="${b.y + 4.2}" font-size="2.6" font-weight="700" font-family="sans-serif" fill="${pal.axis}">${b.label}</text>
           </g>
         `;
       }).join('');
-    } else if (type === 'polar') {
-      const cx = W / 2;
-      const cy = H / 2;
-      const maxR = 88;
+    }
+
+    if (type === 'polar') {
+      const cx = bx + bw / 2;
+      const cy = by + bh / 2;
+      const maxR = Math.max(16, Math.floor((Math.min(bw, bh) / 2 - 7) / 4) * 4);
       const rings = [];
       for (let r = 4; r <= maxR; r += 4) {
         const isMajor = r % 20 === 0;
         rings.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${isMajor ? pal.mm10 : pal.mm5}" stroke-width="${isMajor ? 0.34 : 0.18}" />`);
         if (isMajor) {
-          rings.push(`<text x="${cx + r + 1.2}" y="${cy - 1.2}" font-size="2.4" font-family="sans-serif" fill="${pal.axis}">${r / 20}</text>`);
+          rings.push(`<text x="${cx + r + 1.2}" y="${cy - 1.2}" font-size="2.3" font-family="sans-serif" fill="${pal.axis}">${r / 20}</text>`);
         }
       }
       const rays = [];
@@ -2758,35 +3020,36 @@ window.MatInteractiva = window.MatInteractiva || {};
         const isMajor = deg % 30 === 0;
         rays.push(`<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${isAxis ? pal.axis : (isMajor ? pal.mm10 : pal.mm5)}" stroke-width="${isAxis ? 0.42 : (isMajor ? 0.25 : 0.15)}" />`);
         if (isMajor) {
-          const lx = cx + (maxR + 4.5) * Math.cos(rad);
-          const ly = cy - (maxR + 4.5) * Math.sin(rad) + 1;
-          rays.push(`<text x="${lx.toFixed(2)}" y="${ly.toFixed(2)}" text-anchor="middle" font-size="2.5" font-weight="700" font-family="sans-serif" fill="${pal.axis}">${deg}°</text>`);
+          const lx = cx + (maxR + 4.2) * Math.cos(rad);
+          const ly = cy - (maxR + 4.2) * Math.sin(rad) + 1;
+          rays.push(`<text x="${lx.toFixed(2)}" y="${ly.toFixed(2)}" text-anchor="middle" font-size="2.3" font-weight="700" font-family="sans-serif" fill="${pal.axis}">${deg}°</text>`);
         }
       }
-      body = `
-        <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff" stroke="${pal.mm10}" stroke-width="0.45" />
+      return `
+        <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#ffffff" stroke="${pal.mm10}" stroke-width="0.45" />
         ${rings.join('')}
         ${rays.join('')}
         <circle cx="${cx}" cy="${cy}" r="0.9" fill="${pal.axis}" />
       `;
-    } else if (type === 'isometric') {
-      const step = 8; // mm
+    }
+
+    if (type === 'isometric') {
+      const step = 8;
       const lines = [];
-      const dx = step * Math.cos(Math.PI / 6); // ~6.928
+      const dx = step * Math.cos(Math.PI / 6);
       const tan30 = Math.tan(Math.PI / 6);
-      for (let x = 0; x <= W; x += dx) {
-        lines.push(`<line x1="${x.toFixed(2)}" y1="0" x2="${x.toFixed(2)}" y2="${H}" stroke="${pal.mm5}" stroke-width="0.2" />`);
+      for (let x = bx; x <= bx + bw; x += dx) {
+        lines.push(`<line x1="${x.toFixed(2)}" y1="${by}" x2="${x.toFixed(2)}" y2="${by + bh}" stroke="${pal.mm5}" stroke-width="0.2" />`);
       }
-      for (let y = -W; y <= H + W; y += step) {
-        const yEnd1 = y + W * tan30;
-        const yEnd2 = y - W * tan30;
-        lines.push(`<line x1="0" y1="${y.toFixed(2)}" x2="${W}" y2="${yEnd1.toFixed(2)}" stroke="${pal.mm5}" stroke-width="0.2" />`);
-        lines.push(`<line x1="0" y1="${y.toFixed(2)}" x2="${W}" y2="${yEnd2.toFixed(2)}" stroke="${pal.mm5}" stroke-width="0.2" />`);
+      for (let y = by - bw; y <= by + bh + bw; y += step) {
+        const yEnd1 = y + bw * tan30;
+        const yEnd2 = y - bw * tan30;
+        lines.push(`<line x1="${bx}" y1="${y.toFixed(2)}" x2="${bx + bw}" y2="${yEnd1.toFixed(2)}" stroke="${pal.mm5}" stroke-width="0.2" />`);
+        lines.push(`<line x1="${bx}" y1="${y.toFixed(2)}" x2="${bx + bw}" y2="${yEnd2.toFixed(2)}" stroke="${pal.mm5}" stroke-width="0.2" />`);
       }
-      // 3D reference axes in center
-      const cx = W / 2;
-      const cy = H / 2;
-      const axLen = 40;
+      const cx = bx + bw / 2;
+      const cy = by + bh / 2;
+      const axLen = Math.min(40, Math.min(bw, bh) * 0.34);
       const axes3d = `
         <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - axLen}" stroke="${pal.axis}" stroke-width="0.45" />
         <line x1="${cx}" y1="${cy}" x2="${(cx - axLen * Math.cos(Math.PI / 6)).toFixed(2)}" y2="${(cy + axLen * 0.5).toFixed(2)}" stroke="${pal.axis}" stroke-width="0.45" />
@@ -2795,15 +3058,108 @@ window.MatInteractiva = window.MatInteractiva || {};
         <text x="${(cx - axLen * Math.cos(Math.PI / 6) - 3).toFixed(2)}" y="${(cy + axLen * 0.5 + 2).toFixed(2)}" font-size="3.2" font-weight="700" font-family="sans-serif" fill="${pal.axis}">x</text>
         <text x="${(cx + axLen * Math.cos(Math.PI / 6) + 1.5).toFixed(2)}" y="${(cy + axLen * 0.5 + 2).toFixed(2)}" font-size="3.2" font-weight="700" font-family="sans-serif" fill="${pal.axis}">y</text>
       `;
-      body = `
-        <clipPath id="${uid}-clip"><rect x="0" y="0" width="${W}" height="${H}" /></clipPath>
-        <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff" stroke="${pal.mm10}" stroke-width="0.5" />
+      return `
+        <clipPath id="${uid}-clip"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" /></clipPath>
+        <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#ffffff" stroke="${pal.mm10}" stroke-width="0.5" />
         <g clip-path="url(#${uid}-clip)">${lines.join('')}</g>
         ${axes3d}
       `;
     }
 
-    return `<svg class="ws-milli-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm" role="img" aria-label="Hoja milimétrica ${type}">${defs}${body}</svg>`;
+    return '';
+  }
+
+  function buildMillimeterSheetSvg(options = {}) {
+    const type = MILLIMETER_TYPES.some((t) => t.id === options.type) ? options.type : 'classic';
+    const colorKey = MILLIMETER_THEMES[options.color] ? options.color : 'verde';
+    const pal = MILLIMETER_THEMES[colorKey];
+    const sizeSpec = getPageSizeSpec(options.pageSize || 'letter');
+    const hasHeader = options.hasHeader !== false;
+    const coverage = options.coverage === 'region' ? 'region' : 'full';
+    const regionPreset = MILLIMETER_REGIONS.some((r) => r.id === options.regionPreset) ? options.regionPreset : 'half-top';
+
+    const W = sizeSpec.usableW;
+    const H = hasHeader ? sizeSpec.usableHWithHeader : sizeSpec.usableH;
+    const uid = `mm-${type}-${colorKey}-${sizeSpec.id}-${coverage}-${regionPreset}`;
+
+    // Determinar rectángulo objetivo de la cuadrícula (en mm exactos, múltiplos de 5/10)
+    let bx = 0;
+    let by = 0;
+    let bw = W;
+    let bh = H;
+    let notesZoneSvg = '';
+
+    if (coverage === 'region') {
+      if (regionPreset === 'half-top') {
+        bw = Math.floor(W / 10) * 10;
+        bh = Math.floor((H * 0.48) / 10) * 10;
+        bx = (W - bw) / 2;
+        by = 0;
+        const ny = bh + 6;
+        const nh = H - ny;
+        notesZoneSvg = `
+          <rect x="0" y="${ny}" width="${W}" height="${nh}" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.35" stroke-dasharray="2 2" />
+          <text x="4" y="${ny + 5.5}" font-size="2.8" font-weight="700" font-family="sans-serif" fill="#475569">Espacio para cálculos, tabla de valores y procedimiento:</text>
+        `;
+      } else if (regionPreset === 'half-bottom') {
+        bw = Math.floor(W / 10) * 10;
+        bh = Math.floor((H * 0.48) / 10) * 10;
+        bx = (W - bw) / 2;
+        by = H - bh;
+        const nh = by - 6;
+        notesZoneSvg = `
+          <rect x="0" y="0" width="${W}" height="${nh}" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.35" stroke-dasharray="2 2" />
+          <text x="4" y="5.5" font-size="2.8" font-weight="700" font-family="sans-serif" fill="#475569">Enunciado, datos y tabla de tabulación:</text>
+        `;
+      } else if (regionPreset === 'centered-box') {
+        bw = Math.min(120, Math.floor(W / 10) * 10);
+        bh = Math.min(120, Math.floor(H / 10) * 10);
+        bx = Math.round(((W - bw) / 2) / 5) * 5;
+        by = Math.round(((H - bh) / 2) / 5) * 5;
+        notesZoneSvg = `
+          <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.35" />
+          <text x="4" y="5.5" font-size="2.6" font-weight="700" font-family="sans-serif" fill="#64748b">Zona milimétrica centrada (${bw / 10} × ${bh / 10} cm) · Espacio libre alrededor para anotaciones</text>
+        `;
+      } else {
+        // custom width & height in cm
+        const reqWmm = Math.round(Math.max(60, Math.min(W, (Number(options.customWidthCm) || 14) * 10)) / 5) * 5;
+        const reqHmm = Math.round(Math.max(60, Math.min(H, (Number(options.customHeightCm) || 12) * 10)) / 5) * 5;
+        bw = reqWmm;
+        bh = reqHmm;
+        bx = Math.round(((W - bw) / 2) / 5) * 5;
+        by = 6;
+        const ny = by + bh + 6;
+        const remH = H - ny;
+        notesZoneSvg = `
+          <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.35" />
+          <text x="${bx}" y="4.2" font-size="2.5" font-weight="700" font-family="sans-serif" fill="#64748b">Área milimétrica personalizada: ${(bw / 10).toFixed(1)} cm × ${(bh / 10).toFixed(1)} cm (${sizeSpec.label})</text>
+          ${remH > 20 ? `
+            <rect x="2" y="${ny}" width="${W - 4}" height="${remH - 2}" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.32" stroke-dasharray="2 2" />
+            <text x="5" y="${ny + 5.2}" font-size="2.6" font-weight="700" font-family="sans-serif" fill="#475569">Notas y procedimiento:</text>
+          ` : ''}
+        `;
+      }
+    }
+
+    const defs = `
+      <defs>
+        <pattern id="${uid}-1" width="1" height="1" patternUnits="userSpaceOnUse" x="${bx}" y="${by}">
+          <path d="M 1 0 L 0 0 0 1" fill="none" stroke="${pal.mm1}" stroke-width="0.14" />
+        </pattern>
+        <pattern id="${uid}-5" width="5" height="5" patternUnits="userSpaceOnUse" x="${bx}" y="${by}">
+          <rect width="5" height="5" fill="url(#${uid}-1)" />
+          <path d="M 5 0 L 0 0 0 5" fill="none" stroke="${pal.mm5}" stroke-width="0.22" />
+        </pattern>
+        <pattern id="${uid}-10" width="10" height="10" patternUnits="userSpaceOnUse" x="${bx}" y="${by}">
+          <rect width="10" height="10" fill="url(#${uid}-5)" />
+          <path d="M 10 0 L 0 0 0 10" fill="none" stroke="${pal.mm10}" stroke-width="0.34" />
+        </pattern>
+      </defs>
+    `;
+
+    const gridBody = renderMillimeterDesignInBox(type, uid, pal, bx, by, bw, bh);
+
+    return `<svg class="ws-milli-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm" data-page-size="${sizeSpec.id}" data-coverage="${coverage}" role="img" aria-label="Hoja milimétrica ${type} ${sizeSpec.label}">${defs}${notesZoneSvg}${gridBody}</svg>`;
   }
 
   function buildMiniPlaneSvg() {
@@ -2827,20 +3183,159 @@ window.MatInteractiva = window.MatInteractiva || {};
     `;
   }
 
+  /* ------------------------------------------------------------------------
+     6. Plantilla Estructurada de Hoja de Procedimiento Paso a Paso
+     ------------------------------------------------------------------------ */
+  function buildProcedureBlockHtml(blockIdx, opts) {
+    const stepsCount = [4, 6, 8].includes(Number(opts.stepsCount)) ? Number(opts.stepsCount) : 6;
+    const workBg = ['grid', 'lined', 'blank'].includes(opts.workBg) ? opts.workBg : 'grid';
+    const showJustification = opts.showJustification !== false;
+    const showSketch = Boolean(opts.showSketch);
+    const showCheck = opts.showCheck !== false;
+    const isCompact = Number(opts.perPage) === 2;
+    const stepsToDraw = isCompact ? Math.min(4, stepsCount) : stepsCount;
+
+    const rowsHtml = [];
+    for (let s = 1; s <= stepsToDraw; s++) {
+      rowsHtml.push(`
+        <div class="ws-proc-step-row ${showJustification ? 'has-just' : 'no-just'}">
+          <div class="ws-proc-step-num">Paso ${s}</div>
+          <div class="ws-proc-step-work ws-workarea-${workBg}"></div>
+          ${showJustification ? '<div class="ws-proc-step-just"><span class="ws-proc-just-hint">Propiedad / ¿Qué se hizo?</span></div>' : ''}
+        </div>
+      `);
+    }
+
+    return `
+      <article class="ws-proc-block ${isCompact ? 'is-compact' : ''}">
+        <div class="ws-proc-problem-bar">
+          <span class="ws-ex-num">Ejercicio #${blockIdx}</span>
+          <span class="ws-proc-inline-field"><span>Tema / Método:</span><span class="ws-blank-line"></span></span>
+        </div>
+
+        <div class="ws-proc-section ws-proc-enunciado">
+          <div class="ws-proc-sec-label">1. Planteamiento / Expresión matemática a resolver</div>
+          <div class="ws-proc-enunciado-box ws-workarea-${workBg === 'grid' ? 'lined' : workBg}"></div>
+        </div>
+
+        <div class="ws-proc-two-col">
+          <div class="ws-proc-section">
+            <div class="ws-proc-sec-label">2. Datos conocidos e incógnita</div>
+            <div class="ws-proc-small-box ws-workarea-lined"></div>
+          </div>
+          <div class="ws-proc-section">
+            <div class="ws-proc-sec-label">3. Fórmulas, teoremas o regla a aplicar</div>
+            <div class="ws-proc-small-box ws-workarea-lined"></div>
+          </div>
+        </div>
+
+        <div class="ws-proc-section ws-proc-steps-wrap">
+          <div class="ws-proc-steps-head ${showJustification ? 'has-just' : 'no-just'}">
+            <span>Paso</span>
+            <span>4. Desarrollo algebraico / cálculo paso a paso</span>
+            ${showJustification ? '<span>Justificación / Regla aplicada</span>' : ''}
+          </div>
+          <div class="ws-proc-steps-list">
+            ${rowsHtml.join('')}
+          </div>
+        </div>
+
+        <div class="ws-proc-bottom-grid ${showSketch ? 'has-sketch' : ''}">
+          ${showSketch ? `
+            <div class="ws-proc-section ws-proc-sketch-sec">
+              <div class="ws-proc-sec-label">Gráfica / Esquema auxiliar</div>
+              <div class="ws-proc-sketch-box">${buildMiniPlaneSvg()}</div>
+            </div>
+          ` : ''}
+          <div class="ws-proc-bottom-right">
+            ${showCheck ? `
+              <div class="ws-proc-section">
+                <div class="ws-proc-sec-label">5. Comprobación / Verificación del resultado</div>
+                <div class="ws-proc-verify-box ws-workarea-lined"></div>
+              </div>
+            ` : ''}
+            <div class="ws-proc-final-box">
+              <strong>Respuesta Final:</strong>
+              <span class="ws-answer-blank"></span>
+              <span class="ws-proc-check-pills">☐ Comprendido &nbsp; ☐ Repasar</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function buildProcedureSheetsHtml(options = {}) {
+    const sizeSpec = getPageSizeSpec(options.pageSize || 'letter');
+    const perPage = Number(options.perPage) === 2 ? 2 : 1;
+    const copies = Math.max(1, Math.min(8, Number(options.copies) || 1));
+    const appName = options.appName || ((ns.Version && ns.Version.APP_NAME) || 'MateTic');
+    const title = (options.customTitle && String(options.customTitle).trim()) || 'Hoja Estructurada de Procedimiento Paso a Paso';
+    const showHeader = options.showStudentHeader !== false;
+
+    const pages = [];
+    for (let p = 1; p <= copies; p++) {
+      const blocks = [];
+      for (let b = 0; b < perPage; b++) {
+        blocks.push(buildProcedureBlockHtml((p - 1) * perPage + b + 1, Object.assign({}, options, { perPage })));
+      }
+      pages.push(`
+        <section class="ws-paper-sheet ws-proc-page ws-size-${sizeSpec.id}" data-ws-proc-page="${p}" data-page-size="${sizeSpec.id}">
+          <header class="ws-sheet-header">
+            <div class="ws-sheet-header-top">
+              <div class="ws-sheet-brand">
+                <span class="ws-sheet-logo" aria-hidden="true">∫π</span>
+                <div>
+                  <strong class="ws-sheet-org">${appName} · Plantilla de Resolución Ordenada (${sizeSpec.label})</strong>
+                  <span class="ws-sheet-title">${title}</span>
+                </div>
+              </div>
+              <div class="ws-sheet-meta">
+                <span class="ws-meta-tag">${sizeSpec.label}</span>
+                <span class="ws-meta-tag">Hoja ${p} de ${copies}</span>
+              </div>
+            </div>
+            ${showHeader ? `
+              <div class="ws-student-fields">
+                <div class="ws-field-line"><span>Nombre:</span><span class="ws-blank-line"></span></div>
+                <div class="ws-field-line ws-field-sm"><span>Materia:</span><span class="ws-blank-line"></span></div>
+                <div class="ws-field-line ws-field-sm"><span>Fecha:</span><span class="ws-blank-line"></span></div>
+                <div class="ws-field-line ws-field-xs"><span>Calif.:</span><span class="ws-blank-line"></span></div>
+              </div>
+            ` : ''}
+          </header>
+          <div class="ws-proc-blocks-stack ws-proc-per-${perPage}">
+            ${blocks.join('')}
+          </div>
+          <footer class="ws-sheet-footer">
+            <span>${appName} · Hoja de Procedimiento Paso a Paso (${sizeSpec.label} · ${sizeSpec.dimsLabel})</span>
+            <span>Orden sugerido: Enunciado → Datos/Fórmula → Pasos justificados → Comprobación → Respuesta</span>
+          </footer>
+        </section>
+      `);
+    }
+    return pages.join('');
+  }
+
   ns.WorksheetEngine = {
     TEMPLATES,
     SUBJECT_LABELS,
+    PAGE_SIZES,
     ALLOWED_EXERCISE_PER_PAGE,
     ALLOWED_SOLUTION_PER_PAGE,
     MILLIMETER_THEMES,
     MILLIMETER_TYPES,
+    MILLIMETER_REGIONS,
     createRng,
+    getPageSizeSpec,
+    inferTemplateStyle,
     generateWorksheetPool,
     normalizeExercisePerPage,
     normalizeSolutionPerPage,
     paginateExercises,
     paginateSolutions,
     buildMillimeterSheetSvg,
-    buildMiniPlaneSvg
+    buildMiniPlaneSvg,
+    buildProcedureSheetsHtml
   };
 })(window.MatInteractiva);

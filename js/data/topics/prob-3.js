@@ -748,6 +748,108 @@
             "Eleva al cuadrado para volver a varianza: $6^2 = 36$."
           ]
         }
+      },
+      {
+        "id": "prob-3-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Dada una variable aleatoria discreta $X$ con $P(X = 0) = 0.2$, $P(X = 2) = 0.5$ y $P(X = 6) = 0.3$, calcula $$E[X]$$",
+        "answer": "2.8",
+        "alternatives": ["2.8", "14/5", "\\frac{14}{5}"],
+        "placeholder": "Ej: 2.8",
+        "whyCorrect": "¡Correcto! La esperanza matemática es $E[X] = 0(0.2) + 2(0.5) + 6(0.3) = 0 + 1 + 1.8 = 2.8$.",
+        "reviewTip": "Multiplica cada valor posible $x_i$ por su probabilidad $P(X = x_i)$ y suma todos los productos (verificando que $\\sum p_i = 1$).",
+        "hints": [
+          "Comprueba que las probabilidades suman $0.2 + 0.5 + 0.3 = 1$.",
+          "Plantea $E[X] = \\sum x_i P(X = x_i) = 0(0.2) + 2(0.5) + 6(0.3)$.",
+          "Suma los productos parciales: $0 + 1 + 1.8$."
+        ],
+        "solutionSteps": [
+          "Aplicamos la definición de valor esperado: $E[X] = \\sum_{i} x_i P(X = x_i)$.",
+          "Sustituimos cada par $(x_i, p_i)$: $E[X] = 0(0.2) + 2(0.5) + 6(0.3)$.",
+          "Sumamos los términos: $E[X] = 0 + 1 + 1.8 = 2.8 = \\frac{14}{5}$."
+        ],
+        "methodId": "esperanza-varianza-discreta",
+        "hintsByMethod": {
+          "esperanza-varianza-discreta": [
+            "Plantea $E[X] = 0(0.2) + 2(0.5) + 6(0.3)$.",
+            "Calcula cada producto: $0$, $1.0$ y $1.8$.",
+            "Suma $0 + 1 + 1.8 = 2.8$."
+          ],
+          "transformaciones-lineales-esperanza": [
+            "Observa que todos los valores de $X$ son pares ($X = 2W$ con $W \\in \\{0, 1, 3\\}$).",
+            "Calcula $E[W] = 0(0.2) + 1(0.5) + 3(0.3) = 1.4$.",
+            "Multiplica por $2$: $E[X] = 2E[W] = 2.8$."
+          ]
+        }
+      },
+      {
+        "id": "prob-3-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Dado $X \\sim B(4, 0.5)$, calcula la probabilidad exacta $$P(X = 3)$$",
+        "answer": "1/4",
+        "alternatives": ["1/4", "0.25", "\\frac{1}{4}"],
+        "placeholder": "Ej: 1/4",
+        "whyCorrect": "¡Muy bien! Con $n = 4$, $k = 3$ y $p = 0.5$, resulta $\\binom{4}{3}(0.5)^3(0.5)^1 = 4 \\cdot \\frac{1}{16} = \\frac{1}{4} = 0.25$.",
+        "reviewTip": "No olvides multiplicar por el coeficiente binomial $\\binom{4}{3} = 4$ que cuenta las distintas posiciones de los $3$ éxitos.",
+        "hints": [
+          "Aplica la fórmula binomial: $P(X = k) = \\binom{n}{k} p^k (1 - p)^{n - k}$ con $n = 4$, $k = 3$ y $p = 0.5$.",
+          "Calcula el coeficiente binomial: $\\binom{4}{3} = \\frac{4!}{3!\\,1!} = 4$.",
+          "Multiplica $4 \\cdot \\left(\\frac{1}{2}\\right)^3 \\left(\\frac{1}{2}\\right)^1 = 4 \\cdot \\frac{1}{16}$."
+        ],
+        "solutionSteps": [
+          "Sustituimos $n = 4$, $k = 3$ y $p = \\frac{1}{2}$ en $P(X = 3) = \\binom{4}{3}\\left(\\frac{1}{2}\\right)^3\\left(\\frac{1}{2}\\right)^1$.",
+          "Evaluamos el coeficiente binomial y la potencia: $\\binom{4}{3} = 4$ y $\\left(\\frac{1}{2}\\right)^4 = \\frac{1}{16}$.",
+          "Multiplicamos y simplificamos: $P(X = 3) = \\frac{4}{16} = \\frac{1}{4} = 0.25$."
+        ],
+        "methodId": "distribucion-binomial",
+        "hintsByMethod": {
+          "distribucion-binomial": [
+            "Usa $P(X = 3) = \\binom{4}{3}(0.5)^3(0.5)^1$.",
+            "Evalúa $\\binom{4}{3} = 4$ y $(0.5)^4 = \\frac{1}{16}$.",
+            "Simplifica $\\frac{4}{16} = \\frac{1}{4} = 0.25$."
+          ],
+          "esperanza-varianza-discreta": [
+            "El espacio de $4$ ensayos simétricos ($p = 0.5$) tiene $2^4 = 16$ secuencias equiprobables.",
+            "Hay exactamente $4$ secuencias con $3$ éxitos y $1$ fallo.",
+            "Por tanto $P(X = 3) = \\frac{4}{16} = \\frac{1}{4}$."
+          ]
+        }
+      },
+      {
+        "id": "prob-3-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Dada una variable aleatoria $X$ con $\\operatorname{Var}(X) = 9$, calcula la desviación estándar $\\sigma_Y$ de $$Y = 4X - 10$$",
+        "answer": "12",
+        "alternatives": ["12", "12.0"],
+        "placeholder": "Ej: 12",
+        "whyCorrect": "¡Impecable! La constante $-10$ no afecta la dispersión y $\\operatorname{Var}(4X - 10) = 4^2 \\operatorname{Var}(X) = 144$, luego $\\sigma_Y = \\sqrt{144} = 12$.",
+        "reviewTip": "Al transformar $Y = aX + b$, la varianza se multiplica por $a^2$ y la desviación estándar por $|a|$; la traslación $+b$ no altera la dispersión.",
+        "hints": [
+          "Recuerda que $\\operatorname{Var}(aX + b) = a^2 \\operatorname{Var}(X)$, donde $a = 4$ y $b = -10$.",
+          "Calcula $\\operatorname{Var}(Y) = 4^2 \\cdot 9 = 16 \\cdot 9 = 144$.",
+          "Extrae la raíz cuadrada para obtener la desviación estándar: $\\sigma_Y = \\sqrt{144}$."
+        ],
+        "solutionSteps": [
+          "Aplicamos la propiedad de transformación lineal de la varianza: $\\operatorname{Var}(4X - 10) = 4^2 \\operatorname{Var}(X)$.",
+          "Sustituimos $\\operatorname{Var}(X) = 9$: $\\operatorname{Var}(Y) = 16 \\cdot 9 = 144$.",
+          "Calculamos la desviación estándar: $\\sigma_Y = \\sqrt{\\operatorname{Var}(Y)} = \\sqrt{144} = 12$."
+        ],
+        "methodId": "transformaciones-lineales-esperanza",
+        "hintsByMethod": {
+          "transformaciones-lineales-esperanza": [
+            "Aplica $\\operatorname{Var}(4X - 10) = 4^2 \\operatorname{Var}(X) = 16(9) = 144$.",
+            "Recuerda que restar $10$ solo desplaza la media sin cambiar la dispersión.",
+            "Toma la raíz cuadrada: $\\sigma_Y = \\sqrt{144} = 12$."
+          ],
+          "esperanza-varianza-discreta": [
+            "Calcula primero la desviación estándar de $X$: $\\sigma_X = \\sqrt{9} = 3$.",
+            "Usa la regla directa $\\sigma_{aX + b} = |a|\\,\\sigma_X$ con $a = 4$.",
+            "Multiplica $4 \\cdot 3 = 12$."
+          ]
+        }
       }
     ],
     "quiz": [

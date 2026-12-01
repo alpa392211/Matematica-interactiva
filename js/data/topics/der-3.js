@@ -777,6 +777,117 @@
           "Evalúa $f'(1) = \\frac{6}{1} + 2(1)$."
         ]
       }
+    },
+    {
+      "id": "der-3-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Deriva: $f(x) = e^{3x} + \\operatorname{sen}(2x) \\implies f'(x) = \\text{?}$",
+      "answer": "3*exp(3*x) + 2*cos(2*x)",
+      "alternatives": [
+        "3*e^(3*x) + 2*cos(2*x)",
+        "3e^(3x) + 2cos(2x)"
+      ],
+      "placeholder": "Ej: 3*e^(3*x) + 2*cos(2*x)",
+      "whyCorrect": "Aplicando la regla de la cadena a cada término trascendente, $(e^{3x})' = 3e^{3x}$ y $(\\operatorname{sen}(2x))' = 2\\cos(2x)$.",
+      "reviewTip": "Recuerda multiplicar cada derivada exterior por la derivada interna: $(3x)' = 3$ y $(2x)' = 2$.",
+      "hints": [
+        "Deriva cada sumando por separado aplicando la regla de la cadena.",
+        "Para la exponencial: $(e^{3x})' = e^{3x} \\cdot (3x)' = 3e^{3x}$.",
+        "Para el seno: $(\\operatorname{sen}(2x))' = \\cos(2x) \\cdot (2x)' = 2\\cos(2x)$."
+      ],
+      "solutionSteps": [
+        "Derivamos el término exponencial con cadena: $\\frac{d}{dx}(e^{3x}) = e^{3x} \\cdot 3 = 3e^{3x}$.",
+        "Derivamos el término trigonométrico con cadena: $\\frac{d}{dx}(\\operatorname{sen}(2x)) = \\cos(2x) \\cdot 2 = 2\\cos(2x)$.",
+        "Combinamos ambos resultados: $f'(x) = 3e^{3x} + 2\\cos(2x)$."
+      ],
+      "methodId": "simplificar-log-antes",
+      "hintsByMethod": {
+        "simplificar-log-antes": [
+          "Deriva cada sumando por separado aplicando la regla de la cadena.",
+          "Para la exponencial: $(e^{3x})' = 3e^{3x}$.",
+          "Para el seno: $(\\operatorname{sen}(2x))' = 2\\cos(2x)$, dando $3e^{3x} + 2\\cos(2x)$."
+        ],
+        "derivacion-logaritmica": [
+          "Como es una suma de funciones trascendentes, aplica linealidad término a término.",
+          "Comprueba $(e^{3x})'$ tomando logaritmo en $u = e^{3x}$: $\\ln u = 3x \\implies u'/u = 3 \\implies u' = 3e^{3x}$.",
+          "Suma $(\\operatorname{sen}(2x))' = 2\\cos(2x)$ para obtener $3e^{3x} + 2\\cos(2x)$."
+        ]
+      }
+    },
+    {
+      "id": "der-3-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Calcula $\\frac{dy}{dx}$ en $(3, 4)$ para $x^2 + y^2 = 25$.",
+      "answer": "-3/4",
+      "alternatives": [
+        "-3/4",
+        "-0.75"
+      ],
+      "placeholder": "Ej: -3/4",
+      "whyCorrect": "Al derivar implícitamente $2x + 2y\\frac{dy}{dx} = 0$ se despeja $\\frac{dy}{dx} = -\\frac{x}{y}$; en $(3, 4)$ resulta $-\\frac{3}{4}$.",
+      "reviewTip": "Cada vez que derives un término con $y$ respecto a $x$, multiplica por $\\frac{dy}{dx}$ por regla de la cadena.",
+      "hints": [
+        "Deriva ambos lados respecto a $x$: $\\frac{d}{dx}(x^2) + \\frac{d}{dx}(y^2) = \\frac{d}{dx}(25)$.",
+        "Obtienes $2x + 2y\\frac{dy}{dx} = 0$, de donde $\\frac{dy}{dx} = -\\frac{x}{y}$.",
+        "Sustituye $x = 3$ e $y = 4$ en $-\\frac{x}{y}$."
+      ],
+      "solutionSteps": [
+        "Derivamos implícitamente respecto a $x$: $2x + 2y\\frac{dy}{dx} = 0$.",
+        "Despejamos la derivada: $2y\\frac{dy}{dx} = -2x \\implies \\frac{dy}{dx} = -\\frac{x}{y}$.",
+        "Evaluamos en el punto $(3, 4)$: $\\left.\\frac{dy}{dx}\\right|_{(3,4)} = -\\frac{3}{4}$."
+      ],
+      "methodId": "derivacion-implicita",
+      "hintsByMethod": {
+        "derivacion-implicita": [
+          "Deriva ambos lados respecto a $x$: $\\frac{d}{dx}(x^2) + \\frac{d}{dx}(y^2) = \\frac{d}{dx}(25)$.",
+          "Obtienes $2x + 2y\\frac{dy}{dx} = 0$, de donde $\\frac{dy}{dx} = -\\frac{x}{y}$.",
+          "Sustituye $x = 3$ e $y = 4$ en $-\\frac{x}{y}$."
+        ],
+        "despeje-vs-implicita": [
+          "En el primer cuadrante ($y > 0$) despeja $y = \\sqrt{25 - x^2}$.",
+          "Deriva con cadena: $y' = \\frac{-2x}{2\\sqrt{25 - x^2}} = \\frac{-x}{\\sqrt{25 - x^2}}$.",
+          "Evalúa en $x = 3$: $\\frac{-3}{\\sqrt{25 - 9}} = -\\frac{3}{4}$."
+        ]
+      }
+    },
+    {
+      "id": "der-3-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Calcula $f'(1)$ para $f(x) = x^{x}$ ($x > 0$).",
+      "answer": "1",
+      "alternatives": [
+        "1",
+        "1.0"
+      ],
+      "placeholder": "Ej: 1",
+      "whyCorrect": "Por derivación logarítmica, $\\ln f(x) = x\\ln x \\implies f'(x) = x^x(\\ln x + 1)$, por lo que $f'(1) = 1^1(0 + 1) = 1$.",
+      "reviewTip": "No apliques la regla de la potencia ni la exponencial simple: toma $\\ln$ en ambos lados para bajar el exponente variable $x$.",
+      "hints": [
+        "Aplica logaritmo natural en ambos lados: $\\ln(f(x)) = x\\ln(x)$.",
+        "Deriva respecto a $x$ usando la regla del producto: $\\frac{f'(x)}{f(x)} = 1\\cdot\\ln(x) + x\\cdot\\frac{1}{x} = \\ln(x) + 1$.",
+        "Despeja $f'(x) = x^x(\\ln(x) + 1)$ y evalúa en $x = 1$ (recordando $\\ln(1) = 0$)."
+      ],
+      "solutionSteps": [
+        "Tomamos logaritmo natural: $\\ln(f(x)) = \\ln(x^x) = x\\ln(x)$.",
+        "Derivamos implícitamente: $\\frac{f'(x)}{f(x)} = \\ln(x) + x\\cdot\\frac{1}{x} = \\ln(x) + 1 \\implies f'(x) = x^x(\\ln(x) + 1)$.",
+        "Evaluamos en $x = 1$: $f'(1) = 1^1(\\ln(1) + 1) = 1(0 + 1) = 1$."
+      ],
+      "methodId": "derivacion-logaritmica",
+      "hintsByMethod": {
+        "derivacion-logaritmica": [
+          "Aplica logaritmo natural en ambos lados: $\\ln(f(x)) = x\\ln(x)$.",
+          "Deriva respecto a $x$ usando la regla del producto: $\\frac{f'(x)}{f(x)} = \\ln(x) + 1$.",
+          "Despeja $f'(x) = x^x(\\ln(x) + 1)$ y evalúa en $x = 1$."
+        ],
+        "simplificar-log-antes": [
+          "Reescribe la función usando la identidad $x^x = e^{x\\ln x}$.",
+          "Deriva con regla de la cadena y producto: $f'(x) = e^{x\\ln x}(\\ln x + 1)$.",
+          "Evalúa en $x = 1$: $e^0(0 + 1) = 1$."
+        ]
+      }
     }
   ],
   "quiz": [

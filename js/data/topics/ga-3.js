@@ -755,6 +755,108 @@
             'Factoriza $2(m - 1)^2 = 0 \\implies m = 1$.'
           ]
         }
+      },
+      {
+        id: 'ga-3-ex6',
+        level: 'basico',
+        style: 'directo',
+        statement: 'Calcula el parámetro focal $p$ de la parábola $$x^2 = 20y$$',
+        answer: '5',
+        alternatives: ['5', 'p = 5'],
+        placeholder: 'Valor de p...',
+        whyCorrect: 'Comparando $x^2 = 20y$ con la forma canónica $x^2 = 4py$, se obtiene $4p = 20 \\implies p = 5$.',
+        reviewTip: 'En la forma canónica $x^2 = 4py$, el coeficiente de $y$ siempre equivale a $4p$.',
+        hints: [
+          'Compara $x^2 = 20y$ con la forma canónica vertical $x^2 = 4py$.',
+          'Iguala los coeficientes de $y$: $4p = 20$.',
+          'Divide $20$ entre $4$.'
+        ],
+        solutionSteps: [
+          'Identificamos la forma canónica de una parábola vertical con vértice en el origen: $x^2 = 4py$.',
+          'Igualamos los coeficientes de la variable lineal $y$: $4p = 20$.',
+          'Despejamos el parámetro focal: $p = \\frac{20}{4} = 5$.'
+        ],
+        methodId: 'parabola-canonica-origen',
+        hintsByMethod: {
+          'parabola-canonica-origen': [
+            'Compara $x^2 = 20y$ con $x^2 = 4py$.',
+            'Plantea $4p = 20$.',
+            'Despeja $p = 5$.'
+          ],
+          'elementos-foco-directriz-lr': [
+            'El lado recto mide $LR = |4p| = 20$.',
+            'Como el coeficiente es positivo, la parábola abre hacia arriba ($p > 0$).',
+            'Calcula $p = \\frac{LR}{4} = \\frac{20}{4} = 5$.'
+          ]
+        }
+      },
+      {
+        id: 'ga-3-ex7',
+        level: 'intermedio',
+        style: 'directo',
+        statement: 'Determina la abscisa $x$ de la recta directriz vertical de la parábola $$(y + 4)^2 = -16(x - 3)$$',
+        answer: '7',
+        alternatives: ['7', 'x = 7'],
+        placeholder: 'Valor de x...',
+        whyCorrect: 'El vértice es $V(3, -4)$ y $4p = -16 \\implies p = -4$; la directriz vertical es $x = h - p = 3 - (-4) = 7$.',
+        reviewTip: 'Cuando $p < 0$ en $(y - k)^2 = 4p(x - h)$, la parábola abre a la izquierda, así que la directriz queda a la derecha del vértice ($x = h - p$).',
+        hints: [
+          'Lee el vértice $V(h, k) = (3, -4)$ y despeja $p$ de $4p = -16$.',
+          'Obtienes $p = -4$ (la parábola abre hacia la izquierda).',
+          'Sustituye $h = 3$ y $p = -4$ en la ecuación de la directriz $x = h - p$.'
+        ],
+        solutionSteps: [
+          'Comparamos $(y + 4)^2 = -16(x - 3)$ con $(y - k)^2 = 4p(x - h)$, obteniendo $h = 3$, $k = -4$ y $4p = -16$.',
+          'Despejamos el parámetro con signo: $p = \\frac{-16}{4} = -4$.',
+          'Aplicamos la fórmula de la directriz horizontalmente orientada: $x = h - p = 3 - (-4) = 7$.'
+        ],
+        methodId: 'elementos-foco-directriz-lr',
+        hintsByMethod: {
+          'elementos-foco-directriz-lr': [
+            'Identifica $h = 3$ y $4p = -16 \\implies p = -4$.',
+            'La directriz está a distancia $|p| = 4$ en dirección opuesta a la abertura.',
+            'Como abre a la izquierda, suma $4$ a $h = 3$: $x = 3 + 4 = 7$.'
+          ],
+          'parabola-trasladada-vertice': [
+            'En la parábola base $Y^2 = -16X$, la directriz es $X = 4$.',
+            'Regresa a las coordenadas originales usando $X = x - 3$.',
+            'Resuelve $x - 3 = 4 \\implies x = 7$.'
+          ]
+        }
+      },
+      {
+        id: 'ga-3-ex8',
+        level: 'avanzado',
+        style: 'directo',
+        statement: 'Reduce la ecuación $x^2 - 6x - 16y - 7 = 0$ a su forma ordinaria y calcula la ordenada $y_F$ de su foco.',
+        answer: '3',
+        alternatives: ['3', 'y = 3'],
+        placeholder: 'Valor de y_F...',
+        whyCorrect: 'Completando el cuadrado se obtiene $(x - 3)^2 = 16(y + 1)$, con $V(3, -1)$ y $p = 4$, luego el foco es $F(3, -1 + 4) = (3, 3)$ y $y_F = 3$.',
+        reviewTip: 'Deja en un lado los términos en $x^2$ y $x$, completa el cuadrado sumando $(-3)^2 = 9$ en ambos lados y factoriza el coeficiente de $y$.',
+        hints: [
+          'Aísla los términos con $x$: $x^2 - 6x = 16y + 7$.',
+          'Suma $9$ en ambos miembros para completar el cuadrado: $(x - 3)^2 = 16y + 16 = 16(y + 1)$.',
+          'Lee $k = -1$ y $p = 4$ de $4p = 16$, y calcula $y_F = k + p$.'
+        ],
+        solutionSteps: [
+          'Reordenamos para aislar la variable cuadrática: $x^2 - 6x = 16y + 7$.',
+          'Completamos el cuadrado sumando $\\left(\\frac{-6}{2}\\right)^2 = 9$ en ambos lados: $(x - 3)^2 = 16y + 16 = 16(y + 1)$.',
+          'Identificamos $V(3, -1)$ y $4p = 16 \\implies p = 4$; por tanto el foco está en $F(3, -1 + 4) = (3, 3)$ y su ordenada es $y_F = 3$.'
+        ],
+        methodId: 'parabola-general-tcp',
+        hintsByMethod: {
+          'parabola-general-tcp': [
+            'Escribe $x^2 - 6x = 16y + 7$ y suma $9$ a ambos miembros.',
+            'Factoriza el lado derecho: $(x - 3)^2 = 16(y + 1)$.',
+            'Con $k = -1$ y $p = 4$, obtienes $y_F = -1 + 4 = 3$.'
+          ],
+          'elementos-foco-directriz-lr': [
+            'Tras llevarla a $(x - 3)^2 = 16(y + 1)$, reconoce que es una parábola vertical que abre hacia arriba.',
+            'El foco se desplaza $p = \\frac{16}{4} = 4$ unidades arriba del vértice $V(3, -1)$.',
+            'Calcula $y_F = -1 + 4 = 3$.'
+          ]
+        }
       }
     ],
     quiz: [

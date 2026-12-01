@@ -911,6 +911,122 @@
           "Evalúa $C'(20)$."
         ]
       }
+    },
+    {
+      "id": "der-1-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Calcula el límite del cociente incremental: $$f'(x) = \\lim_{h \\to 0} \\frac{3(x + h)^2 - 3x^2}{h}$$",
+      "answer": "6*x",
+      "alternatives": [
+        "6x",
+        "6*x"
+      ],
+      "placeholder": "Ej: 6x",
+      "whyCorrect": "Al desarrollar $3(x+h)^2 - 3x^2 = 6xh + 3h^2$, dividir entre $h$ deja $6x + 3h$, que tiende a $6x$ cuando $h \\to 0$.",
+      "reviewTip": "Expande primero $(x + h)^2 = x^2 + 2xh + h^2$, cancela $3x^2$ y factoriza $h$ antes de evaluar $h = 0$.",
+      "hints": [
+        "Desarrolla $3(x + h)^2 = 3x^2 + 6xh + 3h^2$.",
+        "Resta $3x^2$ y saca factor común $h$ en el numerador: $h(6x + 3h)$.",
+        "Cancela $h$ con el denominador y evalúa el límite cuando $h \\to 0$."
+      ],
+      "solutionSteps": [
+        "Expandimos el numerador: $3(x + h)^2 - 3x^2 = 3(x^2 + 2xh + h^2) - 3x^2 = 6xh + 3h^2$.",
+        "Factorizamos $h$ y simplificamos: $\\lim_{h \\to 0} \\frac{h(6x + 3h)}{h} = \\lim_{h \\to 0} (6x + 3h)$.",
+        "Evaluamos en $h = 0$: $f'(x) = 6x$."
+      ],
+      "methodId": "definicion-h-cero",
+      "hintsByMethod": {
+        "definicion-h-cero": [
+          "Desarrolla $3(x + h)^2 = 3x^2 + 6xh + 3h^2$.",
+          "Resta $3x^2$ y saca factor común $h$ en el numerador: $h(6x + 3h)$.",
+          "Cancela $h$ con el denominador y evalúa el límite cuando $h \\to 0$."
+        ],
+        "definicion-t-x": [
+          "Reescribe la definición con $t \\to x$: $\\lim_{t \\to x} \\frac{3t^2 - 3x^2}{t - x}$.",
+          "Factoriza la diferencia de cuadrados: $\\frac{3(t - x)(t + x)}{t - x} = 3(t + x)$.",
+          "Haz $t = x$ para obtener $3(2x) = 6x$."
+        ]
+      }
+    },
+    {
+      "id": "der-1-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Evalúa la derivada en $a = 2$ mediante la definición: $$f'(2) = \\lim_{t \\to 2} \\frac{(t^3 - 5t) - (2^3 - 5\\cdot 2)}{t - 2}$$",
+      "answer": "7",
+      "alternatives": [
+        "7",
+        "7.0"
+      ],
+      "placeholder": "Ej: 7",
+      "whyCorrect": "Como $t^3 - 5t + 2 = (t - 2)(t^2 + 2t - 1)$, al cancelar $(t - 2)$ y evaluar en $t = 2$ resulta $2^2 + 2(2) - 1 = 7$.",
+      "reviewTip": "Simplifica primero $f(2) = 8 - 10 = -2$, de modo que el numerador sea $t^3 - 5t + 2$, y factoriza $(t - 2)$.",
+      "hints": [
+        "Calcula $f(2) = 2^3 - 5(2) = -2$, por lo que el numerador es $t^3 - 5t + 2$.",
+        "Factoriza $t^3 - 5t + 2 = (t - 2)(t^2 + 2t - 1)$ usando división sintética o agrupamiento.",
+        "Cancela $(t - 2)$ y sustituye $t = 2$ en $t^2 + 2t - 1$."
+      ],
+      "solutionSteps": [
+        "Simplificamos la constante: $2^3 - 5(2) = -2$, luego el límite es $\\lim_{t \\to 2} \\frac{t^3 - 5t + 2}{t - 2}$.",
+        "Factorizamos $(t - 2)$ en el numerador: $\\lim_{t \\to 2} \\frac{(t - 2)(t^2 + 2t - 1)}{t - 2} = \\lim_{t \\to 2} (t^2 + 2t - 1)$.",
+        "Evaluamos en $t = 2$: $2^2 + 2(2) - 1 = 4 + 4 - 1 = 7$."
+      ],
+      "methodId": "definicion-t-x",
+      "hintsByMethod": {
+        "definicion-t-x": [
+          "Calcula $f(2) = 2^3 - 5(2) = -2$, por lo que el numerador es $t^3 - 5t + 2$.",
+          "Factoriza $t^3 - 5t + 2 = (t - 2)(t^2 + 2t - 1)$ usando división sintética o agrupamiento.",
+          "Cancela $(t - 2)$ y sustituye $t = 2$ en $t^2 + 2t - 1$."
+        ],
+        "definicion-h-cero": [
+          "Plantea $f(2 + h) - f(2) = [(2 + h)^3 - 5(2 + h)] - (-2)$.",
+          "Desarrolla $(2 + h)^3 = 8 + 12h + 6h^2 + h^3$ para obtener $7h + 6h^2 + h^3$.",
+          "Divide entre $h$ y haz $h \\to 0$ para llegar a $7$."
+        ]
+      }
+    },
+    {
+      "id": "der-1-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Para $f(x) = \\frac{1}{x}$, calcula $f'(2) = \\lim_{t \\to 2} \\frac{f(t) - f(2)}{t - 2}$.",
+      "answer": "-1/4",
+      "alternatives": [
+        "-1/4",
+        "-0.25"
+      ],
+      "placeholder": "Ej: -1/4",
+      "whyCorrect": "Al restar $\\frac{1}{t} - \\frac{1}{2} = \\frac{2 - t}{2t}$ y cancelar $(t - 2)$, queda $\\lim_{t \\to 2} \\frac{-1}{2t} = -\\frac{1}{4}$.",
+      "reviewTip": "Saca denominador común en $\\frac{1}{t} - \\frac{1}{2}$ y recuerda que $2 - t = -(t - 2)$.",
+      "hints": [
+        "Escribe el cociente incremental: $\\lim_{t \\to 2} \\frac{\\frac{1}{t} - \\frac{1}{2}}{t - 2}$.",
+        "Resta las fracciones del numerador: $\\frac{1}{t} - \\frac{1}{2} = \\frac{2 - t}{2t} = \\frac{-(t - 2)}{2t}$.",
+        "Cancela $(t - 2)$ y evalúa $\\frac{-1}{2t}$ en $t = 2$."
+      ],
+      "solutionSteps": [
+        "Planteamos el límite puntual: $f'(2) = \\lim_{t \\to 2} \\frac{\\frac{1}{t} - \\frac{1}{2}}{t - 2}$.",
+        "Unificamos el numerador y simplificamos $(t - 2)$: $\\lim_{t \\to 2} \\frac{2 - t}{2t(t - 2)} = \\lim_{t \\to 2} \\frac{-1}{2t}$.",
+        "Evaluamos en $t = 2$: $f'(2) = -\\frac{1}{2(2)} = -\\frac{1}{4}$."
+      ],
+      "methodId": "secantes-tangente",
+      "hintsByMethod": {
+        "secantes-tangente": [
+          "Escribe la pendiente de la secante entre $2$ y $t$: $\\frac{\\frac{1}{t} - \\frac{1}{2}}{t - 2}$.",
+          "Opera la fracción superior: $\\frac{2 - t}{2t(t - 2)} = -\\frac{1}{2t}$.",
+          "Toma el límite cuando $t \\to 2$ para obtener la pendiente tangente $-\\frac{1}{4}$."
+        ],
+        "definicion-t-x": [
+          "Resta $\\frac{1}{t} - \\frac{1}{2} = \\frac{2 - t}{2t}$.",
+          "Usa $2 - t = -(t - 2)$ para cancelar el denominador $(t - 2)$.",
+          "Sustituye $t = 2$ en $-\\frac{1}{2t}$ para hallar $-\\frac{1}{4}$."
+        ],
+        "definicion-h-cero": [
+          "Plantea $\\lim_{h \\to 0} \\frac{\\frac{1}{2+h} - \\frac{1}{2}}{h}$.",
+          "Combina el numerador: $\\frac{2 - (2 + h)}{2(2 + h)h} = \\frac{-1}{2(2 + h)}$.",
+          "Evalúa en $h = 0$ para obtener $-\\frac{1}{4}$."
+        ]
+      }
     }
   ],
   "quiz": [

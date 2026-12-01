@@ -754,6 +754,114 @@
             "El menor entero estrictamente mayor que $4$ es $5$."
           ]
         }
+      },
+      {
+        "id": "alg-4-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Resuelve la inecuación lineal e indica el menor número entero $x$ que la satisface: $$9 - 2x < -7$$",
+        "answer": "9",
+        "alternatives": [
+          "9"
+        ],
+        "placeholder": "Menor entero x...",
+        "whyCorrect": "Restando $9$ queda $-2x < -16$; al dividir por $-2$ se invierte la desigualdad a $x > 8$, cuyo menor entero es $9$.",
+        "reviewTip": "Al multiplicar o dividir una desigualdad por un número negativo ($-2$), el sentido del signo $<$ debe invertirse a $>$.",
+        "hints": [
+          "Resta $9$ en ambos lados de la inecuación: $-2x < -7 - 9 = -16$.",
+          "Divide ambos lados entre $-2$ recordando invertir el signo de desigualdad: $x > 8$.",
+          "Como la desigualdad es estricta ($x > 8$), el menor número entero que la cumple es $9$."
+        ],
+        "solutionSteps": [
+          "Restamos $9$ en ambos miembros: $-2x < -16$.",
+          "Dividimos entre $-2$ e invertimos el sentido de la desigualdad: $x > \\frac{-16}{-2} \\implies x > 8$.",
+          "El conjunto solución es $(8, +\\infty)$, por lo que el menor entero que lo satisface es $x = 9$."
+        ],
+        "methodId": "inecuaciones-lineales",
+        "hintsByMethod": {
+          "inecuaciones-lineales": [
+            "Resta $9$ en ambos lados de la inecuación: $-2x < -7 - 9 = -16$.",
+            "Divide ambos lados entre $-2$ recordando invertir el signo de desigualdad: $x > 8$.",
+            "Como la desigualdad es estricta ($x > 8$), el menor número entero que la cumple es $9$."
+          ],
+          "interpretacion-grafica-intervalos": [
+            "Suma $2x$ y $7$ en ambos lados para evitar coeficientes negativos: $16 < 2x$, es decir $x > 8$.",
+            "Ubica el punto abierto $x = 8$ en la recta real y sombrea hacia la derecha.",
+            "Lee el primer entero estrictamente a la derecha de $8$, que es $9$."
+          ]
+        }
+      },
+      {
+        "id": "alg-4-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Determina cuántos números enteros $x$ satisfacen la inecuación: $$|3x - 2| \\le 10$$",
+        "answer": "7",
+        "alternatives": [
+          "7"
+        ],
+        "placeholder": "Cantidad de enteros...",
+        "whyCorrect": "La inecuación equivale a $-10 \\le 3x - 2 \\le 10 \\implies -\\frac{8}{3} \\le x \\le 4$, intervalo que contiene los $7$ enteros $\\{-2, -1, 0, 1, 2, 3, 4\\}$.",
+        "reviewTip": "Reescribe $|u| \\le a$ como la doble desigualdad $-a \\le u \\le a$, despeja $x$ y cuenta con cuidado los enteros incluidos en los extremos.",
+        "hints": [
+          "Aplica la propiedad $|u| \\le a \\iff -a \\le u \\le a$: $-10 \\le 3x - 2 \\le 10$.",
+          "Suma $2$ en las tres partes y divide entre $3$: $-8 \\le 3x \\le 12 \\implies -\\frac{8}{3} \\le x \\le 4$.",
+          "Como $-\\frac{8}{3} \\approx -2.67$, lista y cuenta todos los enteros desde $-2$ hasta $4$ inclusive."
+        ],
+        "solutionSteps": [
+          "Desdoblamos el valor absoluto: $-10 \\le 3x - 2 \\le 10$.",
+          "Sumamos $2$ y dividimos entre $3$: $-8 \\le 3x \\le 12 \\implies -\\frac{8}{3} \\le x \\le 4$.",
+          "Los enteros en $\\left[-\\frac{8}{3}, 4\\right]$ son $-2, -1, 0, 1, 2, 3, 4$, es decir $4 - (-2) + 1 = 7$ enteros."
+        ],
+        "methodId": "valor-absoluto-casos",
+        "hintsByMethod": {
+          "valor-absoluto-casos": [
+            "Aplica la propiedad $|u| \\le a \\iff -a \\le u \\le a$: $-10 \\le 3x - 2 \\le 10$.",
+            "Suma $2$ en las tres partes y divide entre $3$: $-8 \\le 3x \\le 12 \\implies -\\frac{8}{3} \\le x \\le 4$.",
+            "Como $-\\frac{8}{3} \\approx -2.67$, lista y cuenta todos los enteros desde $-2$ hasta $4$ inclusive."
+          ],
+          "interpretacion-grafica-intervalos": [
+            "Factoriza el $3$: $3\\left|x - \\frac{2}{3}\\right| \\le 10 \\implies \\left|x - \\frac{2}{3}\\right| \\le \\frac{10}{3}$.",
+            "El intervalo centrado en $\\frac{2}{3}$ con radio $\\frac{10}{3}$ va desde $\\frac{2 - 10}{3} = -\\frac{8}{3}$ hasta $\\frac{2 + 10}{3} = 4$.",
+            "Cuenta los enteros sobre la recta dentro de $\\left[-\\frac{8}{3}, 4\\right]$: son $7$."
+          ]
+        }
+      },
+      {
+        "id": "alg-4-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Calcula la suma de todos los números enteros $x$ que satisfacen la inecuación racional: $$\\frac{2x - 5}{x - 4} \\le 1$$",
+        "answer": "6",
+        "alternatives": [
+          "6"
+        ],
+        "placeholder": "Suma de los enteros...",
+        "whyCorrect": "Al restar $1$ y unificar el denominador obtenemos $\\frac{x - 1}{x - 4} \\le 0$, cuya solución es $[1, 4)$; los enteros en $[1, 4)$ son $1, 2, 3$ y su suma es $6$.",
+        "reviewTip": "Nunca multipliques en cruz por $(x - 4)$ porque su signo depende de $x$; lleva el $1$ al lado izquierdo, combina en una sola fracción y excluye el polo $x = 4$.",
+        "hints": [
+          "Lleva todo al primer miembro: $\\frac{2x - 5}{x - 4} - 1 \\le 0$, y combina con denominador común $x - 4$.",
+          "Simplifica el numerador: $\\frac{(2x - 5) - (x - 4)}{x - 4} = \\frac{x - 1}{x - 4} \\le 0$.",
+          "Con puntos críticos $x = 1$ (incluido) y $x = 4$ (polo excluido), el cociente es $\\le 0$ en $[1, 4)$; suma los enteros $1 + 2 + 3$."
+        ],
+        "solutionSteps": [
+          "Restamos $1$ y combinamos en una sola fracción: $$\\frac{2x - 5 - (x - 4)}{x - 4} \\le 0 \\implies \\frac{x - 1}{x - 4} \\le 0$$",
+          "Analizamos los signos en los intervalos definidos por $x = 1$ (cero) y $x = 4$ (polo excluido): la fracción es negativa o cero únicamente en $[1, 4)$.",
+          "Los enteros en $[1, 4)$ son $1, 2$ y $3$ (ya que $4$ está excluido); su suma es $1 + 2 + 3 = 6$."
+        ],
+        "methodId": "inecuaciones-racionales",
+        "hintsByMethod": {
+          "inecuaciones-racionales": [
+            "Lleva todo al primer miembro: $\\frac{2x - 5}{x - 4} - 1 \\le 0$, y combina con denominador común $x - 4$.",
+            "Simplifica el numerador: $\\frac{(2x - 5) - (x - 4)}{x - 4} = \\frac{x - 1}{x - 4} \\le 0$.",
+            "Con puntos críticos $x = 1$ (incluido) y $x = 4$ (polo excluido), el cociente es $\\le 0$ en $[1, 4)$; suma los enteros $1 + 2 + 3$."
+          ],
+          "tabla-signos-polinomial": [
+            "Una vez obtenida $\\frac{x - 1}{x - 4} \\le 0$, estudia el signo del producto equivalente $(x - 1)(x - 4) \\le 0$ con la restricción $x \\neq 4$.",
+            "La parábola $(x - 1)(x - 4)$ abre hacia arriba y es $\\le 0$ entre sus raíces $1$ y $4$, dejando $[1, 4)$ al excluir $x = 4$.",
+            "Suma los enteros que pertenecen a $[1, 4)$: $1 + 2 + 3 = 6$."
+          ]
+        }
       }
     ],
     "quiz": [

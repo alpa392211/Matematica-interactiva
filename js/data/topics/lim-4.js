@@ -695,6 +695,117 @@
           "Iguala $2k + 1 = 9$ y despeja $k$."
         ]
       }
+    },
+    {
+      "id": "lim-4-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Calcula $$\\lim_{x \\to 0} \\frac{\\operatorname{sen}(5x)}{x}$$",
+      "answer": "5",
+      "alternatives": [
+        "5",
+        "5.0"
+      ],
+      "placeholder": "Ej: 5",
+      "whyCorrect": "Al completar el argumento $5x$ en el denominador se obtiene $5 \\cdot \\lim_{x \\to 0} \\frac{\\operatorname{sen}(5x)}{5x} = 5 \\cdot 1 = 5$.",
+      "reviewTip": "Multiplica y divide por $5$ para formar el bloque fundamental $\\frac{\\operatorname{sen}(5x)}{5x} \\to 1$.",
+      "hints": [
+        "Verifica primero que al sustituir $x = 0$ obtienes la forma indeterminada $\\frac{0}{0}$.",
+        "Multiplica numerador y denominador por $5$ para igualar el argumento $5x$ dentro del seno.",
+        "Aplica $\\lim_{u \\to 0} \\frac{\\operatorname{sen}(u)}{u} = 1$ con $u = 5x$."
+      ],
+      "solutionSteps": [
+        "Evaluación inicial: $\\frac{\\operatorname{sen}(0)}{0} = \\frac{0}{0}$, forma indeterminada.",
+        "Completamos el argumento multiplicando y dividiendo por $5$: $\\lim_{x \\to 0} 5 \\cdot \\frac{\\operatorname{sen}(5x)}{5x}$.",
+        "Aplicando $\\lim_{u \\to 0} \\frac{\\operatorname{sen}(u)}{u} = 1$: $5 \\cdot 1 = 5$."
+      ],
+      "methodId": "completar-argumento-seno",
+      "hintsByMethod": {
+        "completar-argumento-seno": [
+          "Verifica primero que al sustituir $x = 0$ obtienes la forma indeterminada $\\frac{0}{0}$.",
+          "Multiplica numerador y denominador por $5$ para igualar el argumento $5x$ dentro del seno.",
+          "Aplica $\\lim_{u \\to 0} \\frac{\\operatorname{sen}(u)}{u} = 1$ con $u = 5x$."
+        ],
+        "sandwich-acotamiento": [
+          "Confirma que el cociente es de la forma $\\frac{0}{0}$ cuando $x \\to 0$.",
+          "Para verificar por L'Hôpital, deriva arriba y abajo en radianes: $\\frac{5\\cos(5x)}{1}$.",
+          "Evalúa en $x = 0$: $5\\cos(0) = 5$."
+        ]
+      }
+    },
+    {
+      "id": "lim-4-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Evalúa $$\\lim_{x \\to 0} \\frac{1 - \\cos(4x)}{x^2}$$",
+      "answer": "8",
+      "alternatives": [
+        "8",
+        "8.0"
+      ],
+      "placeholder": "Ej: 8",
+      "whyCorrect": "Usando $1 - \\cos(4x) = 2\\operatorname{sen}^2(2x)$ resulta $\\lim_{x \\to 0} 8\\left(\\frac{\\operatorname{sen}(2x)}{2x}\\right)^2 = 8 \\cdot 1^2 = 8$.",
+      "reviewTip": "Con la identidad de ángulo medio $1 - \\cos(4x) = 2\\operatorname{sen}^2(2x)$, recuerda que al completar $(2x)^2 = 4x^2$ aparece un factor $4$ adicional.",
+      "hints": [
+        "Reescribe el numerador usando la identidad $1 - \\cos(4x) = 2\\operatorname{sen}^2(2x)$.",
+        "Forma el cociente fundamental al cuadrado: $2 \\cdot 4 \\left(\\frac{\\operatorname{sen}(2x)}{2x}\\right)^2$.",
+        "Usa $\\lim_{x \\to 0} \\frac{\\operatorname{sen}(2x)}{2x} = 1$ para evaluar $8 \\cdot 1^2$."
+      ],
+      "solutionSteps": [
+        "Aplicamos la identidad de ángulo medio $1 - \\cos(4x) = 2\\operatorname{sen}^2(2x)$: $\\lim_{x \\to 0} \\frac{2\\operatorname{sen}^2(2x)}{x^2}$.",
+        "Multiplicamos y dividimos por $4$ para obtener $(2x)^2$ en el denominador: $\\lim_{x \\to 0} 8\\left(\\frac{\\operatorname{sen}(2x)}{2x}\\right)^2$.",
+        "Evaluamos usando $\\lim_{u \\to 0} \\frac{\\operatorname{sen}(u)}{u} = 1$: $8 \\cdot 1^2 = 8$."
+      ],
+      "methodId": "conjugado-angulo-medio",
+      "hintsByMethod": {
+        "conjugado-angulo-medio": [
+          "Reescribe el numerador usando la identidad $1 - \\cos(4x) = 2\\operatorname{sen}^2(2x)$.",
+          "Forma el cociente fundamental al cuadrado: $2 \\cdot 4 \\left(\\frac{\\operatorname{sen}(2x)}{2x}\\right)^2$.",
+          "Usa $\\lim_{x \\to 0} \\frac{\\operatorname{sen}(2x)}{2x} = 1$ para evaluar $8 \\cdot 1^2$."
+        ],
+        "completar-argumento-seno": [
+          "Multiplica numerador y denominador por el conjugado $1 + \\cos(4x)$ para obtener $\\frac{\\operatorname{sen}^2(4x)}{x^2(1 + \\cos(4x))}$.",
+          "Completa $(4x)^2 = 16x^2$: $16\\left(\\frac{\\operatorname{sen}(4x)}{4x}\\right)^2 \\cdot \\frac{1}{1 + \\cos(4x)}$.",
+          "Al hacer $x \\to 0$ queda $16 \\cdot 1^2 \\cdot \\frac{1}{1 + 1} = 8$."
+        ]
+      }
+    },
+    {
+      "id": "lim-4-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Calcula $$\\lim_{x \\to 0} \\frac{\\tan(8x)}{\\operatorname{sen}(2x)}$$",
+      "answer": "4",
+      "alternatives": [
+        "4",
+        "4.0"
+      ],
+      "placeholder": "Ej: 4",
+      "whyCorrect": "Al expresar $\\tan(8x) = \\frac{\\operatorname{sen}(8x)}{\\cos(8x)}$ y dividir entre $x$, queda $\\frac{8}{2} \\cdot \\frac{1}{\\cos(0)} = 4$.",
+      "reviewTip": "Reescribe $\\tan(8x) = \\frac{\\operatorname{sen}(8x)}{\\cos(8x)}$ y empareja cada seno con su argumento $8x$ y $2x$.",
+      "hints": [
+        "Sustituye $\\tan(8x) = \\frac{\\operatorname{sen}(8x)}{\\cos(8x)}$ en el numerador.",
+        "Divide numerador y denominador entre $x$ y completa $8x$ arriba y $2x$ abajo.",
+        "Evalúa los bloques $\\frac{\\operatorname{sen}(u)}{u} \\to 1$ junto con $\\cos(0) = 1$."
+      ],
+      "solutionSteps": [
+        "Reescribimos la tangente: $\\lim_{x \\to 0} \\frac{\\operatorname{sen}(8x)}{\\operatorname{sen}(2x)} \\cdot \\frac{1}{\\cos(8x)}$.",
+        "Dividimos arriba y abajo entre $x$ y ajustamos coeficientes: $\\lim_{x \\to 0} \\frac{8 \\cdot \\frac{\\operatorname{sen}(8x)}{8x}}{2 \\cdot \\frac{\\operatorname{sen}(2x)}{2x}} \\cdot \\frac{1}{\\cos(8x)}$.",
+        "Evaluamos cada factor cuando $x \\to 0$: $\\frac{8 \\cdot 1}{2 \\cdot 1} \\cdot \\frac{1}{1} = 4$."
+      ],
+      "methodId": "completar-argumento-seno",
+      "hintsByMethod": {
+        "completar-argumento-seno": [
+          "Sustituye $\\tan(8x) = \\frac{\\operatorname{sen}(8x)}{\\cos(8x)}$ en el numerador.",
+          "Divide numerador y denominador entre $x$ y completa $8x$ arriba y $2x$ abajo.",
+          "Evalúa los bloques $\\frac{\\operatorname{sen}(u)}{u} \\to 1$ junto con $\\cos(0) = 1$."
+        ],
+        "sandwich-acotamiento": [
+          "Comprueba la forma $\\frac{0}{0}$ en $x = 0$.",
+          "Para verificar con derivadas (L'Hôpital): $\\frac{8\\sec^2(8x)}{2\\cos(2x)}$.",
+          "Sustituye $x = 0$: $\\frac{8(1)}{2(1)} = 4$."
+        ]
+      }
     }
   ],
   "quiz": [

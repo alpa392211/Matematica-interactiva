@@ -585,6 +585,115 @@
           "Divide $600$ entre $40$."
         ]
       }
+    },
+    {
+      "id": "func-1-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Calcula $f^{-1}(7)$ si $f(x) = 2x - 3$.",
+      "answer": "5",
+      "alternatives": [
+        "5"
+      ],
+      "placeholder": "Valor de f⁻¹(7)...",
+      "whyCorrect": "La inversa es $f^{-1}(y) = \\frac{y + 3}{2}$, de modo que $f^{-1}(7) = \\frac{7 + 3}{2} = 5$ (equivalente a resolver $2x - 3 = 7$).",
+      "reviewTip": "Evaluar $f^{-1}(7)$ equivale a encontrar el único valor $x$ tal que $f(x) = 7$.",
+      "hints": [
+        "Recuerda la equivalencia $f^{-1}(7) = x \\iff f(x) = 7$.",
+        "Plantea la ecuación lineal $2x - 3 = 7$.",
+        "Suma $3$ y divide entre $2$."
+      ],
+      "solutionSteps": [
+        "Aplicamos la definición de función inversa: $f^{-1}(7) = x \\iff f(x) = 7$.",
+        "Planteamos la ecuación $2x - 3 = 7$ y sumamos $3$ en ambos miembros: $2x = 10$.",
+        "Dividimos entre $2$: $x = 5$, por lo que $f^{-1}(7) = 5$."
+      ],
+      "methodId": "inversa-intercambio",
+      "hintsByMethod": {
+        "inversa-intercambio": [
+          "Despeja $x$ en $y = 2x - 3$ para obtener $f^{-1}(y) = \\frac{y + 3}{2}$.",
+          "Sustituye $y = 7$: $f^{-1}(7) = \\frac{7 + 3}{2}$.",
+          "Simplifica $\\frac{10}{2} = 5$."
+        ],
+        "reflexion-inversa-simetria": [
+          "El punto $(7, x)$ está en $f^{-1}$ si y solo si el punto reflejado $(x, 7)$ está en $f$.",
+          "Resuelve $2x - 3 = 7$ para encontrar la abscisa $x$.",
+          "Obtienes $x = 5$, confirmando $f(5) = 7 \\iff f^{-1}(7) = 5$."
+        ]
+      }
+    },
+    {
+      "id": "func-1-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Determina el menor valor entero de $x$ que pertenece al dominio real de $$f(x) = \\frac{\\sqrt{3x + 9}}{x + 3}$$",
+      "answer": "-2",
+      "alternatives": [
+        "-2",
+        "x = -2"
+      ],
+      "placeholder": "Menor entero x...",
+      "whyCorrect": "La raíz exige $3x + 9 \\ge 0 \\implies x \\ge -3$ y el denominador exige $x + 3 \\neq 0 \\implies x \\neq -3$; el dominio es $(-3, \\infty)$ y su menor entero es $-2$.",
+      "reviewTip": "Intersecta todas las restricciones: aunque $-3$ hace cero al radicando, también anula el denominador y queda excluido.",
+      "hints": [
+        "Filtro 1 (raíz par): plantea $3x + 9 \\ge 0 \\implies x \\ge -3$.",
+        "Filtro 2 (denominador): plantea $x + 3 \\neq 0 \\implies x \\neq -3$.",
+        "Al unir ambos filtros queda $x > -3$; elige el menor número entero estrictamente mayor que $-3$."
+      ],
+      "solutionSteps": [
+        "Imponemos la condición del radical en el numerador: $3x + 9 \\ge 0 \\implies 3x \\ge -9 \\implies x \\ge -3$.",
+        "Imponemos la condición del denominador no nulo: $x + 3 \\neq 0 \\implies x \\neq -3$.",
+        "Intersectando ambas restricciones resulta $\\operatorname{Dom}(f) = (-3, \\infty)$, cuyo menor valor entero es $x = -2$."
+      ],
+      "methodId": "filtros-dominio",
+      "hintsByMethod": {
+        "filtros-dominio": [
+          "Aplica el filtro del radicando: $3x + 9 \\ge 0 \\implies x \\ge -3$.",
+          "Aplica el filtro del denominador: $x + 3 \\neq 0 \\implies x \\neq -3$.",
+          "En $(-3, \\infty)$, el menor entero válido es $-2$."
+        ],
+        "division-polinomial-asintotas": [
+          "Nota que $\\frac{\\sqrt{3(x + 3)}}{x + 3} = \\frac{\\sqrt{3}}{\\sqrt{x + 3}}$ para $x > -3$.",
+          "Al quedar la raíz en el denominador, se exige $x + 3 > 0$, es decir $x > -3$.",
+          "El primer entero mayor que $-3$ es $-2$."
+        ]
+      }
+    },
+    {
+      "id": "func-1-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Halla el valor exacto de $f^{-1}(5)$ para la función racional $$f(x) = \\frac{2x + 1}{x - 3}$$",
+      "answer": "16/3",
+      "alternatives": [
+        "16/3"
+      ],
+      "placeholder": "Ej: 16/3",
+      "whyCorrect": "Resolviendo $\\frac{2x + 1}{x - 3} = 5$ se obtiene $2x + 1 = 5x - 15 \\implies 3x = 16 \\implies x = \\frac{16}{3}$.",
+      "reviewTip": "Puedes despejar directamente $f(x) = 5$ o hallar primero la fórmula general $f^{-1}(x) = \\frac{3x + 1}{x - 2}$ y evaluarla en $5$.",
+      "hints": [
+        "Plantea $f(x) = 5$, es decir $\\frac{2x + 1}{x - 3} = 5$ (con $x \\neq 3$).",
+        "Multiplica ambos miembros por $(x - 3)$: $2x + 1 = 5x - 15$.",
+        "Agrupa las $x$ y despeja el valor fraccionario exacto."
+      ],
+      "solutionSteps": [
+        "Por definición de función inversa, buscamos $x \\neq 3$ tal que $f(x) = 5$: $\\frac{2x + 1}{x - 3} = 5$.",
+        "Multiplicamos por $(x - 3)$: $2x + 1 = 5(x - 3) = 5x - 15$.",
+        "Agrupamos términos: $1 + 15 = 5x - 2x \\implies 16 = 3x \\implies f^{-1}(5) = \\frac{16}{3}$."
+      ],
+      "methodId": "inversa-intercambio",
+      "hintsByMethod": {
+        "inversa-intercambio": [
+          "Intercambia variables: $x = \\frac{2y + 1}{y - 3} \\implies xy - 3x = 2y + 1$.",
+          "Despeja $y$: $y(x - 2) = 3x + 1 \\implies f^{-1}(x) = \\frac{3x + 1}{x - 2}$.",
+          "Evalúa en $x = 5$: $f^{-1}(5) = \\frac{3(5) + 1}{5 - 2} = \\frac{16}{3}$."
+        ],
+        "reflexion-inversa-simetria": [
+          "Busca la preimagen $x$ del valor $y = 5$ resolviendo $\\frac{2x + 1}{x - 3} = 5$.",
+          "Resuelve $2x + 1 = 5x - 15 \\implies 3x = 16$.",
+          "Verifica que $x = \\frac{16}{3} \\neq 3$ y concluye $f^{-1}(5) = \\frac{16}{3}$."
+        ]
+      }
     }
   ],
   "quiz": [

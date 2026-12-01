@@ -790,6 +790,108 @@
         ],
         "reviewTip": "Asegúrate de responder el valor máximo de $f(x, y) = xy$ ($32$) y no solo una de las coordenadas.",
         "whyCorrect": "¡Impecable! En $(8, 4)$ los gradientes son paralelos y el producto alcanza su máximo exacto $32$."
+      },
+      {
+        "id": "calc-5-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Evalúa la integral iterada $$\\int_{0}^{2} \\int_{1}^{3} 6xy\\,dy\\,dx$$",
+        "answer": "48",
+        "alternatives": ["48", "48.0"],
+        "placeholder": "Ej: 48",
+        "whyCorrect": "¡Correcto! Al separar la integral sobre el rectángulo $[0, 2] \\times [1, 3]$ resulta $\\left(\\int_{0}^{2} 6x\\,dx\\right)\\left(\\int_{1}^{3} y\\,dy\\right) = 12 \\cdot 4 = 48$.",
+        "reviewTip": "Cuando el integrando factoriza como $p(x)q(y)$ y los límites son constantes, puedes multiplicar las dos integrales simples.",
+        "hints": [
+          "Integra primero respecto a $y$ manteniendo $x$ constante: $\\int_{1}^{3} 6xy\\,dy = [3xy^2]_{1}^{3}$.",
+          "Evalúa la integral interior: $3x(9) - 3x(1) = 24x$.",
+          "Integra el resultado en $x$: $\\int_{0}^{2} 24x\\,dx = [12x^2]_{0}^{2}$."
+        ],
+        "solutionSteps": [
+          "Evaluamos la integral interior respecto a $y$ (con $x$ fijo): $\\int_{1}^{3} 6xy\\,dy = [3xy^2]_{1}^{3} = 27x - 3x = 24x$.",
+          "Sustituimos en la integral exterior en $x$: $\\int_{0}^{2} 24x\\,dx$.",
+          "Aplicamos Barrow: $[12x^2]_{0}^{2} = 12(4) - 0 = 48$."
+        ],
+        "methodId": "fubini-rectangulos",
+        "hintsByMethod": {
+          "fubini-rectangulos": [
+            "Como los límites son constantes y $6xy = (6x)(y)$, separa en producto: $\\left(\\int_{0}^{2} 6x\\,dx\\right)\\left(\\int_{1}^{3} y\\,dy\\right)$.",
+            "Calcula cada factor: $[3x^2]_{0}^{2} = 12$ y $\\left[\\frac{y^2}{2}\\right]_{1}^{3} = \\frac{9 - 1}{2} = 4$.",
+            "Multiplica ambos valores: $12 \\cdot 4 = 48$."
+          ],
+          "regiones-tipo-i-ii": [
+            "Trata el rectángulo como región Tipo I con $0 \\le x \\le 2$ y $1 \\le y \\le 3$.",
+            "Integra en $y$: $[3xy^2]_{1}^{3} = 24x$.",
+            "Integra en $x$: $\\int_{0}^{2} 24x\\,dx = 48$."
+          ]
+        }
+      },
+      {
+        "id": "calc-5-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Evalúa la integral triple $$\\int_{0}^{2} \\int_{0}^{2} \\int_{0}^{2} (x + y + z)\\,dz\\,dy\\,dx$$",
+        "answer": "24",
+        "alternatives": ["24", "24.0"],
+        "placeholder": "Ej: 24",
+        "whyCorrect": "¡Excelente! Integrando de adentro hacia afuera en $z$, $y$ y $x$ sobre la caja $[0, 2]^3$ se obtiene exactamente $24$.",
+        "reviewTip": "Al integrar respecto a $z$, recuerda que tanto $x$ como $y$ son constantes, así que la antiderivada es $xz + yz + \\frac{z^2}{2}$.",
+        "hints": [
+          "Integral más interna en $z$: $\\int_{0}^{2} (x + y + z)\\,dz = \\left[xz + yz + \\frac{z^2}{2}\\right]_{0}^{2} = 2x + 2y + 2$.",
+          "Integral intermedia en $y$: $\\int_{0}^{2} (2x + 2y + 2)\\,dy = [2xy + y^2 + 2y]_{0}^{2} = 4x + 8$.",
+          "Integral externa en $x$: $\\int_{0}^{2} (4x + 8)\\,dx = [2x^2 + 8x]_{0}^{2}$."
+        ],
+        "solutionSteps": [
+          "Evaluamos la integral en $z$: $\\int_{0}^{2} (x + y + z)\\,dz = \\left[xz + yz + \\frac{z^2}{2}\\right]_{0}^{2} = 2x + 2y + 2$.",
+          "Evaluamos la integral en $y$: $\\int_{0}^{2} (2x + 2y + 2)\\,dy = [2xy + y^2 + 2y]_{0}^{2} = 4x + 4 + 4 = 4x + 8$.",
+          "Evaluamos la integral en $x$: $\\int_{0}^{2} (4x + 8)\\,dx = [2x^2 + 8x]_{0}^{2} = 8 + 16 = 24$."
+        ],
+        "methodId": "integrales-triples",
+        "hintsByMethod": {
+          "integrales-triples": [
+            "Integra primero en $z$ para obtener $2x + 2y + 2$.",
+            "Integra en $y$ de $0$ a $2$ para obtener $4x + 8$.",
+            "Integra en $x$ de $0$ a $2$: $[2x^2 + 8x]_{0}^{2} = 24$."
+          ],
+          "fubini-rectangulos": [
+            "Por linealidad y simetría en la caja $[0, 2]^3$, las integrales de $x$, $y$ y $z$ valen lo mismo.",
+            "Calcula una de ellas: $\\left(\\int_{0}^{2} x\\,dx\\right)\\left(\\int_{0}^{2} dy\\right)\\left(\\int_{0}^{2} dz\\right) = 2 \\cdot 2 \\cdot 2 = 8$.",
+            "Multiplica por $3$ términos idénticos: $3 \\cdot 8 = 24$."
+          ]
+        }
+      },
+      {
+        "id": "calc-5-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Evalúa mediante coordenadas polares la integral doble $$\\iint_{D} \\sqrt{x^2 + y^2}\\,dA, \\qquad D = \\{(x, y) : x^2 + y^2 \\le 9\\}$$",
+        "answer": "18*pi",
+        "alternatives": ["18*pi", "18pi", "18\\pi"],
+        "placeholder": "Ej: 18*pi",
+        "whyCorrect": "¡Impecable! En polares $\\sqrt{x^2 + y^2}\\,dA = r \\cdot (r\\,dr\\,d\\theta) = r^2\\,dr\\,d\\theta$, e integrando en $[0, 3] \\times [0, 2\\pi]$ resulta $2\\pi \\cdot 9 = 18\\pi$.",
+        "reviewTip": "No olvides multiplicar $\\sqrt{x^2 + y^2} = r$ por el Jacobiano polar $r$, de modo que el integrando sea $r^2$.",
+        "hints": [
+          "Describe el disco de radio $3$ en polares: $0 \\le \\theta \\le 2\\pi$ y $0 \\le r \\le 3$.",
+          "Sustituye $\\sqrt{x^2 + y^2} = r$ y $dA = r\\,dr\\,d\\theta$: el integrando es $r^2$.",
+          "Evalúa $\\left(\\int_{0}^{2\\pi} d\\theta\\right)\\left(\\int_{0}^{3} r^2\\,dr\\right) = 2\\pi\\left[\\frac{r^3}{3}\\right]_{0}^{3}$."
+        ],
+        "solutionSteps": [
+          "Convertimos el dominio $x^2 + y^2 \\le 9$ a coordenadas polares: $0 \\le r \\le 3$ y $0 \\le \\theta \\le 2\\pi$.",
+          "Reemplazamos $\\sqrt{x^2 + y^2} = r$ y el diferencial $dA = r\\,dr\\,d\\theta$: $\\int_{0}^{2\\pi} \\int_{0}^{3} r^2\\,dr\\,d\\theta$.",
+          "Evaluamos la integral separable: $(2\\pi)\\left[\\frac{r^3}{3}\\right]_{0}^{3} = 2\\pi \\cdot \\frac{27}{3} = 18\\pi$."
+        ],
+        "methodId": "coordenadas-polares",
+        "hintsByMethod": {
+          "coordenadas-polares": [
+            "Identifica $0 \\le \\theta \\le 2\\pi$ y $0 \\le r \\le 3$.",
+            "Multiplica $\\sqrt{x^2 + y^2} = r$ por el Jacobiano $r$ para integrar $r^2$.",
+            "Evalúa $2\\pi\\left[\\frac{r^3}{3}\\right]_{0}^{3} = 2\\pi(9) = 18\\pi$."
+          ],
+          "integrales-triples": [
+            "Interpreta la integral como el volumen en cilíndricas $\\int_{0}^{2\\pi} \\int_{0}^{3} \\int_{0}^{r} r\\,dz\\,dr\\,d\\theta$.",
+            "La integral en $z$ entrega $r^2$, reduciendo a $2\\pi \\int_{0}^{3} r^2\\,dr$.",
+            "El resultado exacto es $18\\pi$."
+          ]
+        }
       }
     ],
     "quiz": [

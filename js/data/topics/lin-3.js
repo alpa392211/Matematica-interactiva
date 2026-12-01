@@ -788,6 +788,108 @@
         ],
         "reviewTip": "Comprueba siempre que tus raíces sumen la traza ($6 + 1 = 7$) y multipliquen el determinante ($6 \\cdot 1 = 6$).",
         "whyCorrect": "¡Impecable! Los valores propios son $6$ y $1$, por lo que el mayor es $6$ (con vector propio $\\langle 2, 1 \\rangle$)."
+      },
+      {
+        "id": "lin-3-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Calcula $$\\det\\begin{pmatrix} 4 & 3 \\\\ 2 & 5 \\end{pmatrix}$$",
+        "answer": "14",
+        "alternatives": ["14", "14.0"],
+        "placeholder": "Ej: 14",
+        "whyCorrect": "¡Correcto! Para una matriz $2 \\times 2$, $\\det = ad - bc = (4)(5) - (3)(2) = 20 - 6 = 14$.",
+        "reviewTip": "Multiplica primero la diagonal principal ($4 \\cdot 5$) y resta el producto de la antidiagonal ($3 \\cdot 2$).",
+        "hints": [
+          "Aplica la fórmula del determinante $2 \\times 2$: $\\det\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} = ad - bc$.",
+          "Calcula el producto principal $4 \\cdot 5 = 20$ y el secundario $3 \\cdot 2 = 6$.",
+          "Resta ambos resultados: $20 - 6$."
+        ],
+        "solutionSteps": [
+          "Identificamos las entradas $a = 4$, $b = 3$, $c = 2$ y $d = 5$.",
+          "Aplicamos $\\det(A) = ad - bc = (4)(5) - (3)(2)$.",
+          "Simplificamos: $20 - 6 = 14$."
+        ],
+        "methodId": "determinante-sarrus-cofactores",
+        "hintsByMethod": {
+          "determinante-sarrus-cofactores": [
+            "Usa la regla $ad - bc$ con $a = 4, b = 3, c = 2, d = 5$.",
+            "Evalúa $4(5) - 3(2) = 20 - 6$.",
+            "El determinante es $14$."
+          ],
+          "propiedades-reduccion-det": [
+            "Aplica la operación elemental $R_2 \\leftarrow R_2 - \\frac{1}{2}R_1$ (no altera el determinante).",
+            "Obtienes la matriz triangular superior $\\begin{pmatrix} 4 & 3 \\\\ 0 & 7/2 \\end{pmatrix}$.",
+            "Multiplica la diagonal: $4 \\cdot \\frac{7}{2} = 14$."
+          ]
+        }
+      },
+      {
+        "id": "lin-3-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Sea $A$ una matriz $3 \\times 3$ con $\\det(A) = 4$. Calcula $$\\det(2A^T)$$",
+        "answer": "32",
+        "alternatives": ["32", "32.0"],
+        "placeholder": "Ej: 32",
+        "whyCorrect": "¡Excelente! Por las propiedades de determinantes en orden $n = 3$, $\\det(2A^T) = 2^3 \\det(A^T) = 8 \\det(A) = 8 \\cdot 4 = 32$.",
+        "reviewTip": "Al sacar un escalar $c$ de un determinante $n \\times n$, el factor sale elevado a la potencia $n$: $\\det(cA) = c^n \\det(A)$.",
+        "hints": [
+          "Aplica la propiedad del escalar en una matriz $n \\times n$: $\\det(cM) = c^n \\det(M)$ con $c = 2$ y $n = 3$.",
+          "Aplica la propiedad de la transpuesta: $\\det(A^T) = \\det(A) = 4$.",
+          "Calcula $2^3 \\cdot 4 = 8 \\cdot 4$."
+        ],
+        "solutionSteps": [
+          "Como $A^T$ es una matriz $3 \\times 3$, al extraer el factor escalar $2$ de las $3$ filas obtenemos $\\det(2A^T) = 2^3 \\det(A^T)$.",
+          "Usamos la invarianza del determinante bajo transposición: $\\det(A^T) = \\det(A) = 4$.",
+          "Multiplicamos: $\\det(2A^T) = 8 \\cdot 4 = 32$."
+        ],
+        "methodId": "propiedades-reduccion-det",
+        "hintsByMethod": {
+          "propiedades-reduccion-det": [
+            "Aplica $\\det(2A^T) = 2^3 \\det(A^T)$ por ser de tamaño $3 \\times 3$.",
+            "Sustituye $\\det(A^T) = \\det(A) = 4$.",
+            "Evalúa $8 \\cdot 4 = 32$."
+          ],
+          "determinante-sarrus-cofactores": [
+            "Cada una de las $3$ filas de $2A^T$ está multiplicada por $2$, aportando un factor $2$ por fila.",
+            "El factor total es $2 \\cdot 2 \\cdot 2 = 8$, y transponer no cambia el determinante.",
+            "Multiplica $8 \\cdot 4 = 32$."
+          ]
+        }
+      },
+      {
+        "id": "lin-3-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Calcula el menor valor propio de la matriz $$A = \\begin{pmatrix} 3 & 2 \\\\ 4 & 1 \\end{pmatrix}$$",
+        "answer": "-1",
+        "alternatives": ["-1", "-1.0"],
+        "placeholder": "Ej: -1",
+        "whyCorrect": "¡Impecable! La ecuación característica $\\lambda^2 - 4\\lambda - 5 = (\\lambda - 5)(\\lambda + 1) = 0$ da los eigenvalores $5$ y $-1$; el menor es $-1$.",
+        "reviewTip": "Verifica siempre que los eigenvalores cumplan $\\lambda_1 + \\lambda_2 = \\operatorname{tr}(A) = 4$ y $\\lambda_1 \\lambda_2 = \\det(A) = -5$.",
+        "hints": [
+          "Plantea la ecuación característica: $\\det(A - \\lambda I) = (3 - \\lambda)(1 - \\lambda) - (2)(4) = 0$.",
+          "Expande y simplifica: $\\lambda^2 - 4\\lambda + 3 - 8 = \\lambda^2 - 4\\lambda - 5 = 0$.",
+          "Factoriza $(\\lambda - 5)(\\lambda + 1) = 0$ y elige la raíz menor."
+        ],
+        "solutionSteps": [
+          "Planteamos $\\det(A - \\lambda I) = \\begin{vmatrix} 3 - \\lambda & 2 \\\\ 4 & 1 - \\lambda \\end{vmatrix} = 0$.",
+          "Desarrollamos el polinomio característico: $(3 - \\lambda)(1 - \\lambda) - 8 = \\lambda^2 - 4\\lambda - 5 = 0$.",
+          "Factorizamos $(\\lambda - 5)(\\lambda + 1) = 0 \\implies \\lambda_1 = 5$ y $\\lambda_2 = -1$; el menor valor propio es $-1$."
+        ],
+        "methodId": "valores-propios-caracteristico",
+        "hintsByMethod": {
+          "valores-propios-caracteristico": [
+            "Calcula $\\operatorname{tr}(A) = 3 + 1 = 4$ y $\\det(A) = 3 - 8 = -5$.",
+            "Resuelve $\\lambda^2 - 4\\lambda - 5 = (\\lambda - 5)(\\lambda + 1) = 0$.",
+            "Identifica el menor valor propio: $\\lambda = -1$."
+          ],
+          "vectores-propios-diagonalizacion": [
+            "Busca dos números cuya suma sea la traza $4$ y cuyo producto sea el determinante $-5$.",
+            "Esos eigenvalores son $5$ y $-1$, que generan la matriz diagonal $D = \\operatorname{diag}(5, -1)$.",
+            "El menor valor propio de la diagonal es $-1$."
+          ]
+        }
       }
     ],
     "quiz": [

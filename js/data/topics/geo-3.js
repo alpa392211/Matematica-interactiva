@@ -754,6 +754,116 @@
             "Divide $\\frac{36}{3} = 12$, luego $k = 12$."
           ]
         }
+      },
+      {
+        "id": "geo-3-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Calcula el número total de diagonales $D$ de un decágono convexo ($n = 10$ lados).",
+        "answer": "35",
+        "alternatives": [
+          "35"
+        ],
+        "placeholder": "Número de diagonales...",
+        "whyCorrect": "Aplicando $D = \\frac{n(n - 3)}{2}$ con $n = 10$ se obtiene $D = \\frac{10 \\cdot 7}{2} = 35$.",
+        "reviewTip": "Recuerda que desde cada vértice salen $(n - 3)$ diagonales (se excluyen el propio vértice y sus $2$ adyacentes) y se divide entre $2$ para no contar cada diagonal dos veces.",
+        "hints": [
+          "Utiliza la fórmula del número total de diagonales de un polígono convexo de $n$ lados: $D = \\frac{n(n - 3)}{2}$.",
+          "Sustituye $n = 10$: $D = \\frac{10(10 - 3)}{2} = \\frac{10 \\cdot 7}{2}$.",
+          "Efectúa la operación $\\frac{70}{2} = 35$."
+        ],
+        "solutionSteps": [
+          "Escribimos la fórmula para el total de diagonales: $D = \\frac{n(n - 3)}{2}$.",
+          "Sustituimos $n = 10$: $D = \\frac{10(10 - 3)}{2} = \\frac{10 \\cdot 7}{2}$.",
+          "Simplificamos: $D = \\frac{70}{2} = 35$."
+        ],
+        "methodId": "poligonos-regulares",
+        "hintsByMethod": {
+          "poligonos-regulares": [
+            "Utiliza la fórmula del número total de diagonales de un polígono convexo de $n$ lados: $D = \\frac{n(n - 3)}{2}$.",
+            "Sustituye $n = 10$: $D = \\frac{10(10 - 3)}{2} = \\frac{10 \\cdot 7}{2}$.",
+            "Efectúa la operación $\\frac{70}{2} = 35$."
+          ],
+          "semejanza-tales": [
+            "De los $10$ vértices, cualquier par forma un segmento: hay $\\binom{10}{2} = \\frac{10 \\cdot 9}{2} = 45$ segmentos en total.",
+            "De esos $45$ segmentos, exactamente $n = 10$ son los lados del decágono.",
+            "Resta los lados del total de pares de vértices: $45 - 10 = 35$ diagonales."
+          ]
+        }
+      },
+      {
+        "id": "geo-3-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Desde un punto exterior a una circunferencia se traza una tangente de longitud $t$ y una secante con segmento externo $a = 4$ y longitud total $b = 16$. Calcula $t$.",
+        "answer": "8",
+        "alternatives": [
+          "8"
+        ],
+        "placeholder": "Valor exacto de t...",
+        "whyCorrect": "Por el teorema tangente-secante, $t^2 = a \\cdot b = 4 \\cdot 16 = 64$, por lo que $t = \\sqrt{64} = 8$.",
+        "reviewTip": "En el teorema tangente-secante $t^2 = a \\cdot b$, asegúrate de usar el segmento externo $a = 4$ multiplicado por la longitud total $b = 16$ y sacar raíz al final.",
+        "hints": [
+          "Aplica el teorema de la potencia de un punto (tangente-secante): $t^2 = a \\cdot b$.",
+          "Sustituye $a = 4$ y $b = 16$: $t^2 = 4 \\cdot 16 = 64$.",
+          "Extrae la raíz cuadrada positiva: $t = \\sqrt{64}$."
+        ],
+        "solutionSteps": [
+          "Planteamos el teorema tangente-secante: $t^2 = a \\cdot b$.",
+          "Sustituimos los datos $a = 4$ y $b = 16$: $t^2 = 4 \\cdot 16 = 64$.",
+          "Como $t > 0$, extraemos la raíz cuadrada: $t = \\sqrt{64} = 8$."
+        ],
+        "methodId": "potencia-cuerdas-tangentes",
+        "hintsByMethod": {
+          "potencia-cuerdas-tangentes": [
+            "Aplica el teorema de la potencia de un punto (tangente-secante): $t^2 = a \\cdot b$.",
+            "Sustituye $a = 4$ y $b = 16$: $t^2 = 4 \\cdot 16 = 64$.",
+            "Extrae la raíz cuadrada positiva: $t = \\sqrt{64}$."
+          ],
+          "semejanza-tales": [
+            "Los triángulos formados por el punto exterior, el punto de tangencia y los dos cortes de la secante son semejantes (criterio AA).",
+            "De la semejanza resulta la proporción $\\frac{t}{a} = \\frac{b}{t}$, es decir $\\frac{t}{4} = \\frac{16}{t}$.",
+            "Despeja $t^2 = 64$, de donde $t = 8$."
+          ]
+        }
+      },
+      {
+        "id": "geo-3-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Si una esfera tiene área superficial $A = 144\\pi$, calcula su volumen exacto $V$ en términos de $\\pi$ (ej. `k*pi`).",
+        "answer": "288*pi",
+        "alternatives": [
+          "288*pi",
+          "288pi",
+          "288\\pi"
+        ],
+        "placeholder": "Ej. k*pi...",
+        "whyCorrect": "De $4\\pi r^2 = 144\\pi$ obtenemos $r^2 = 36 \\implies r = 6$, y al sustituir en $V = \\frac{4}{3}\\pi r^3$ resulta $V = \\frac{4}{3}\\pi (216) = 288\\pi$.",
+        "reviewTip": "Despeja primero el radio desde $A = 4\\pi r^2 = 144\\pi$ ($r = 6$) antes de evaluar $V = \\frac{4}{3}\\pi r^3$.",
+        "hints": [
+          "Iguala la fórmula del área superficial de la esfera al dato: $4\\pi r^2 = 144\\pi$.",
+          "Divide entre $4\\pi$ para obtener $r^2 = 36$, de donde $r = 6$.",
+          "Sustituye $r = 6$ en la fórmula de volumen $V = \\frac{4}{3}\\pi r^3 = \\frac{4}{3}\\pi(6^3)$."
+        ],
+        "solutionSteps": [
+          "Hallamos el radio usando $A = 4\\pi r^2$: $4\\pi r^2 = 144\\pi \\implies r^2 = 36 \\implies r = 6$.",
+          "Aplicamos la fórmula del volumen esférico: $$V = \\frac{4}{3}\\pi r^3 = \\frac{4}{3}\\pi (6^3) = \\frac{4}{3}\\pi (216)$$",
+          "Simplificamos $\\frac{216}{3} = 72$ y multiplicamos por $4$: $V = 4 \\cdot 72\\pi = 288\\pi$."
+        ],
+        "methodId": "solidos-3d-areas-volumenes",
+        "hintsByMethod": {
+          "solidos-3d-areas-volumenes": [
+            "Iguala la fórmula del área superficial de la esfera al dato: $4\\pi r^2 = 144\\pi$.",
+            "Divide entre $4\\pi$ para obtener $r^2 = 36$, de donde $r = 6$.",
+            "Sustituye $r = 6$ en la fórmula de volumen $V = \\frac{4}{3}\\pi r^3 = \\frac{4}{3}\\pi(6^3)$."
+          ],
+          "semejanza-tales": [
+            "Observa la relación directa entre volumen y área de una esfera: $V = \\frac{1}{3} r \\cdot A$.",
+            "Como $A = 4\\pi r^2 = 144\\pi$ implica $r = 6$, sustituye $r = 6$ y $A = 144\\pi$.",
+            "Calcula $V = \\frac{1}{3}(6)(144\\pi) = 2(144\\pi) = 288\\pi$."
+          ]
+        }
       }
     ],
     "quiz": [

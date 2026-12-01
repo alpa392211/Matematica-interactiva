@@ -785,6 +785,118 @@
           "Sustituye $t = 2$ y opera."
         ]
       }
+    },
+    {
+      "id": "der-2-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Deriva: $f(x) = 5x^4 - 3x^2 + 7x - 2 \\implies f'(x) = \\text{?}$",
+      "answer": "20*x^3 - 6*x + 7",
+      "alternatives": [
+        "20x^3-6x+7",
+        "20*x^3-6*x+7"
+      ],
+      "placeholder": "Ej: 20x^3 - 6x + 7",
+      "whyCorrect": "Aplicando $(a x^n)' = a n x^{n-1}$ término a término se obtiene $20x^3 - 6x + 7$.",
+      "reviewTip": "Baja cada exponente multiplicando al coeficiente, réstale $1$ al exponente y recuerda que la derivada de $-2$ es $0$.",
+      "hints": [
+        "Aplica la linealidad para derivar cada término por separado.",
+        "Calcula $(5x^4)' = 20x^3$, $(-3x^2)' = -6x$ y $(7x)' = 7$.",
+        "La constante $-2$ tiene derivada $0$."
+      ],
+      "solutionSteps": [
+        "Aplicamos la regla de la potencia en cada término: $(5x^4)' = 5 \\cdot 4x^3 = 20x^3$ y $(-3x^2)' = -3 \\cdot 2x = -6x$.",
+        "Derivamos el término lineal y la constante: $(7x)' = 7$ y $(-2)' = 0$.",
+        "Sumamos los resultados: $f'(x) = 20x^3 - 6x + 7$."
+      ],
+      "methodId": "reescribir-potencias",
+      "hintsByMethod": {
+        "reescribir-potencias": [
+          "Aplica la linealidad para derivar cada término por separado.",
+          "Calcula $(5x^4)' = 20x^3$, $(-3x^2)' = -6x$ y $(7x)' = 7$.",
+          "La constante $-2$ tiene derivada $0$."
+        ],
+        "orden-superior-leibniz": [
+          "Deriva término a término reduciendo en $1$ el grado de cada potencia.",
+          "Un polinomio de grado $4$ siempre produce una primera derivada de grado $3$.",
+          "Obtienes $f'(x) = 20x^3 - 6x + 7$."
+        ]
+      }
+    },
+    {
+      "id": "der-2-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Deriva $f(x) = \\frac{3x - 2}{x + 4}$ y escribe la expresión simplificada de $f'(x)$.",
+      "answer": "14/(x + 4)^2",
+      "alternatives": [
+        "14/((x+4)^2)",
+        "14/(x+4)^2",
+        "14*(x+4)^(-2)"
+      ],
+      "placeholder": "Ej: 14/(x + 4)^2",
+      "whyCorrect": "Con $u = 3x - 2$ y $v = x + 4$, $\\frac{u'v - uv'}{v^2} = \\frac{3(x + 4) - (3x - 2)(1)}{(x + 4)^2} = \\frac{14}{(x + 4)^2}$.",
+      "reviewTip": "Distribuye el signo negativo correctamente sobre $(3x - 2)$: $3x + 12 - 3x + 2 = 14$.",
+      "hints": [
+        "Identifica $u = 3x - 2$ ($u' = 3$) y $v = x + 4$ ($v' = 1$).",
+        "Aplica la regla del cociente: $f'(x) = \\frac{3(x + 4) - (3x - 2)(1)}{(x + 4)^2}$.",
+        "Simplifica el numerador: $3x + 12 - 3x + 2$."
+      ],
+      "solutionSteps": [
+        "Aplicamos $\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$: $f'(x) = \\frac{3(x + 4) - (3x - 2)(1)}{(x + 4)^2}$.",
+        "Desarrollamos el numerador: $3x + 12 - 3x + 2 = 14$.",
+        "Resultado simplificado: $f'(x) = \\frac{14}{(x + 4)^2}$."
+      ],
+      "methodId": "cociente-vs-producto",
+      "hintsByMethod": {
+        "cociente-vs-producto": [
+          "Identifica $u = 3x - 2$ ($u' = 3$) y $v = x + 4$ ($v' = 1$).",
+          "Aplica la regla del cociente: $f'(x) = \\frac{3(x + 4) - (3x - 2)(1)}{(x + 4)^2}$.",
+          "Simplifica el numerador: $3x + 12 - 3x + 2 = 14$."
+        ],
+        "reescribir-potencias": [
+          "Efectúa primero la división algebraica: $\\frac{3x - 2}{x + 4} = 3 - 14(x + 4)^{-1}$.",
+          "Deriva la potencia negativa con cadena: $-14(-1)(x + 4)^{-2} \\cdot 1$.",
+          "Reescribe con exponente positivo: $\\frac{14}{(x + 4)^2}$."
+        ]
+      }
+    },
+    {
+      "id": "der-2-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Calcula $f'(2)$ para $f(x) = \\sqrt{3x^2 + 4}$.",
+      "answer": "3/2",
+      "alternatives": [
+        "3/2",
+        "1.5"
+      ],
+      "placeholder": "Ej: 3/2",
+      "whyCorrect": "Por regla de la cadena, $f'(x) = \\frac{3x}{\\sqrt{3x^2 + 4}}$, de modo que $f'(2) = \\frac{6}{\\sqrt{16}} = \\frac{6}{4} = \\frac{3}{2}$.",
+      "reviewTip": "Reescribe $\\sqrt{u} = u^{1/2}$ y multiplica $\\frac{1}{2\\sqrt{u}}$ por la derivada interna $u' = 6x$.",
+      "hints": [
+        "Define $u = 3x^2 + 4$ (con $u' = 6x$) y reescribe $f(x) = u^{1/2}$.",
+        "Aplica la regla de la cadena: $f'(x) = \\frac{1}{2\\sqrt{3x^2 + 4}} \\cdot 6x = \\frac{3x}{\\sqrt{3x^2 + 4}}$.",
+        "Evalúa en $x = 2$: $\\frac{3(2)}{\\sqrt{3(4) + 4}} = \\frac{6}{4}$."
+      ],
+      "solutionSteps": [
+        "Reescribimos $f(x) = (3x^2 + 4)^{1/2}$ y derivamos con regla de la cadena: $f'(x) = \\frac{1}{2}(3x^2 + 4)^{-1/2} \\cdot (6x)$.",
+        "Simplificamos la expresión de la derivada: $f'(x) = \\frac{3x}{\\sqrt{3x^2 + 4}}$.",
+        "Evaluamos en $x = 2$: $f'(2) = \\frac{3(2)}{\\sqrt{3(2)^2 + 4}} = \\frac{6}{\\sqrt{16}} = \\frac{6}{4} = \\frac{3}{2}$."
+      ],
+      "methodId": "regla-cadena",
+      "hintsByMethod": {
+        "regla-cadena": [
+          "Define $u = 3x^2 + 4$ (con $u' = 6x$) y reescribe $f(x) = u^{1/2}$.",
+          "Aplica la regla de la cadena: $f'(x) = \\frac{1}{2\\sqrt{3x^2 + 4}} \\cdot 6x = \\frac{3x}{\\sqrt{3x^2 + 4}}$.",
+          "Evalúa en $x = 2$: $\\frac{3(2)}{\\sqrt{16}} = \\frac{3}{2}$."
+        ],
+        "reescribir-potencias": [
+          "Expresa la raíz como potencia fraccionaria $(3x^2 + 4)^{1/2}$.",
+          "Baja $\\frac{1}{2}$, resta $1$ al exponente y multiplica por $(3x^2 + 4)' = 6x$.",
+          "Sustituye $x = 2$ para obtener $3(2) \\cdot 16^{-1/2} = \\frac{6}{4} = \\frac{3}{2}$."
+        ]
+      }
     }
   ],
   "quiz": [

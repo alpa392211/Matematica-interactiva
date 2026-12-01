@@ -672,6 +672,115 @@
           "Toma el límite cuando $x \\to \\infty$."
         ]
       }
+    },
+    {
+      "id": "lim-3-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Calcula $$\\lim_{x \\to \\infty} \\frac{9x^3 - 4x + 1}{3x^3 + 2x^2 - 7}$$",
+      "answer": "3",
+      "alternatives": [
+        "3"
+      ],
+      "placeholder": "Valor del límite...",
+      "whyCorrect": "Ambos polinomios tienen grado $3$, así que el límite al infinito es el cociente de sus coeficientes líderes: $\\frac{9}{3} = 3$.",
+      "reviewTip": "Cuando numerador y denominador tienen el mismo grado en $x \\to \\infty$, conserva solo los términos de mayor potencia.",
+      "hints": [
+        "Identifica el término dominante del numerador ($9x^3$) y del denominador ($3x^3$).",
+        "Divide numerador y denominador entre $x^3$ para que los términos de menor grado tiendan a $0$.",
+        "Simplifica $\\frac{9}{3}$."
+      ],
+      "solutionSteps": [
+        "Identificamos los términos dominantes de mayor grado: $9x^3$ en el numerador y $3x^3$ en el denominador.",
+        "Dividimos arriba y abajo entre $x^3$: $\\lim_{x \\to \\infty} \\frac{9 - 4/x^2 + 1/x^3}{3 + 2/x - 7/x^3}$.",
+        "Como cada fracción $c/x^k \\to 0$ cuando $x \\to \\infty$, obtenemos $\\frac{9}{3} = 3$."
+      ],
+      "methodId": "terminos-dominantes",
+      "hintsByMethod": {
+        "terminos-dominantes": [
+          "Conserva solo los términos de mayor potencia: $\\lim_{x \\to \\infty} \\frac{9x^3}{3x^3}$.",
+          "Cancela $x^3$ arriba y abajo.",
+          "Simplifica $\\frac{9}{3} = 3$."
+        ],
+        "dividir-mayor-potencia": [
+          "Divide todos los términos entre $x^3$.",
+          "Obtienes $\\frac{9 - 4/x^2 + 1/x^3}{3 + 2/x - 7/x^3}$.",
+          "Evalúa el límite llevando $1/x^k \\to 0$: resulta $\\frac{9}{3} = 3$."
+        ]
+      }
+    },
+    {
+      "id": "lim-3-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Calcula $$\\lim_{x \\to -\\infty} \\frac{\\sqrt{9x^2 + 5}}{x - 2}$$",
+      "answer": "-3",
+      "alternatives": [
+        "-3"
+      ],
+      "placeholder": "Valor del límite...",
+      "whyCorrect": "Como $x \\to -\\infty$ implica $x < 0$, se cumple $\\sqrt{x^2} = |x| = -x$, de modo que el cociente tiende a $\\frac{-3x}{x} = -3$.",
+      "reviewTip": "Al sacar $x^2$ de una raíz cuadrada cuando $x \\to -\\infty$, recuerda siempre que $\\sqrt{x^2} = |x| = -x$, nunca $+x$.",
+      "hints": [
+        "Haz la sustitución $t = -x$ (con $x = -t$ y $t \\to +\\infty$) para evitar errores de signo.",
+        "Reescribe $\\lim_{t \\to +\\infty} \\frac{\\sqrt{9t^2 + 5}}{-t - 2}$ y divide arriba y abajo entre $t > 0$.",
+        "Obtienes $\\frac{\\sqrt{9 + 5/t^2}}{-1 - 2/t} \\to \\frac{3}{-1}$."
+      ],
+      "solutionSteps": [
+        "Realizamos el cambio $t = -x$ (así $x = -t$ y $t \\to +\\infty$): $\\lim_{t \\to +\\infty} \\frac{\\sqrt{9(-t)^2 + 5}}{-t - 2} = \\lim_{t \\to +\\infty} \\frac{\\sqrt{9t^2 + 5}}{-t - 2}$.",
+        "Como $t > 0$, dividimos numerador y denominador entre $t = \\sqrt{t^2}$: $\\lim_{t \\to +\\infty} \\frac{\\sqrt{9 + 5/t^2}}{-1 - 2/t}$.",
+        "Evaluando cuando $t \\to +\\infty$ (con $5/t^2 \\to 0$ y $2/t \\to 0$), resulta $\\frac{\\sqrt{9}}{-1} = -3$."
+      ],
+      "methodId": "sustitucion-menos-infinito",
+      "hintsByMethod": {
+        "sustitucion-menos-infinito": [
+          "Sustituye $x = -t$ con $t \\to +\\infty$: $\\frac{\\sqrt{9t^2 + 5}}{-t - 2}$.",
+          "Divide arriba y abajo entre $t > 0$: $\\frac{\\sqrt{9 + 5/t^2}}{-1 - 2/t}$.",
+          "Toma el límite: $\\frac{3}{-1} = -3$."
+        ],
+        "dividir-mayor-potencia": [
+          "Factoriza $x^2$ dentro de la raíz: $\\sqrt{9x^2 + 5} = |x|\\sqrt{9 + 5/x^2}$.",
+          "Como $x \\to -\\infty$ ($x < 0$), reemplaza $|x| = -x$.",
+          "Cancela $x$ con el denominador $x(1 - 2/x)$ y evalúa: $-\\sqrt{9} = -3$."
+        ]
+      }
+    },
+    {
+      "id": "lim-3-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Calcula $$\\lim_{x \\to \\infty} \\left(1 + \\frac{4}{x}\\right)^{3x}$$",
+      "answer": "e^12",
+      "alternatives": [
+        "e^12",
+        "exp(12)"
+      ],
+      "placeholder": "Ej: e^12",
+      "whyCorrect": "Reescribiendo como $\\left[\\left(1 + \\frac{4}{x}\\right)^x\\right]^3$ y usando $\\lim_{x \\to \\infty}\\left(1 + \\frac{k}{x}\\right)^x = e^k$, se obtiene $(e^4)^3 = e^{12}$.",
+      "reviewTip": "En límites de la forma $1^\\infty$ con $\\left(1 + \\frac{k}{x}\\right)^{mx}$, el resultado es siempre $e^{km}$.",
+      "hints": [
+        "Identifica la forma indeterminada $1^\\infty$ asociada al número $e$.",
+        "Agrupa el exponente: $\\left(1 + \\frac{4}{x}\\right)^{3x} = \\left[\\left(1 + \\frac{4}{x}\\right)^x\\right]^3$.",
+        "Aplica $\\lim_{x \\to \\infty}\\left(1 + \\frac{4}{x}\\right)^x = e^4$ y eleva al cubo."
+      ],
+      "solutionSteps": [
+        "Reconocemos la forma indeterminada $1^\\infty$ del límite exponencial notable $\\lim_{x \\to \\infty}\\left(1 + \\frac{k}{x}\\right)^x = e^k$.",
+        "Separamos el factor $3$ del exponente por leyes de potencias: $\\lim_{x \\to \\infty}\\left[\\left(1 + \\frac{4}{x}\\right)^x\\right]^3$.",
+        "Evaluamos la base interna como $e^4$ y elevamos a la potencia $3$: $(e^4)^3 = e^{12}$."
+      ],
+      "methodId": "limites-numero-e",
+      "hintsByMethod": {
+        "limites-numero-e": [
+          "Reescribe $\\left(1 + \\frac{4}{x}\\right)^{3x} = \\left[\\left(1 + \\frac{4}{x}\\right)^x\\right]^3$.",
+          "Usa el límite notable $\\lim_{x \\to \\infty}\\left(1 + \\frac{4}{x}\\right)^x = e^4$.",
+          "Eleva al cubo: $(e^4)^3 = e^{12}$."
+        ],
+        "inversion-uno-sobre-x": [
+          "Haz el cambio $u = \\frac{4}{x}$ (con $u \\to 0^+$ y $x = \\frac{4}{u}$).",
+          "El límite se convierte en $\\lim_{u \\to 0^+}(1 + u)^{12/u} = \\lim_{u \\to 0^+}\\left[(1 + u)^{1/u}\\right]^{12}$.",
+          "Como $\\lim_{u \\to 0^+}(1 + u)^{1/u} = e$, el resultado es $e^{12}$."
+        ]
+      }
     }
   ],
   "quiz": [

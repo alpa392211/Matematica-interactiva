@@ -577,6 +577,116 @@
           "Despeja $t = \\frac{3}{0.5}$."
         ]
       }
+    },
+    {
+      "id": "func-2-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Calcula el valor exacto de $$\\log_8(32)$$",
+      "answer": "5/3",
+      "alternatives": [
+        "5/3"
+      ],
+      "placeholder": "Ej: 5/3",
+      "whyCorrect": "Aplicando cambio de base a base $2$: $\\log_8(32) = \\frac{\\log_2(32)}{\\log_2(8)} = \\frac{5}{3}$.",
+      "reviewTip": "Cuando base y argumento son potencias de un mismo número ($8 = 2^3$ y $32 = 2^5$), cambia ambos a esa base común.",
+      "hints": [
+        "Observa que tanto $8$ como $32$ son potencias de $2$: $8 = 2^3$ y $32 = 2^5$.",
+        "Aplica la fórmula de cambio de base: $\\log_8(32) = \\frac{\\log_2(32)}{\\log_2(8)}$.",
+        "Sustituye $\\log_2(32) = 5$ y $\\log_2(8) = 3$."
+      ],
+      "solutionSteps": [
+        "Aplicamos la fórmula de cambio de base utilizando la base común $2$: $\\log_8(32) = \\frac{\\log_2(32)}{\\log_2(8)}$.",
+        "Expresamos ambos números como potencias de $2$: $32 = 2^5$ y $8 = 2^3$.",
+        "Evaluamos cada logaritmo: $\\log_8(32) = \\frac{5}{3}$."
+      ],
+      "methodId": "cambio-base-logaritmico",
+      "hintsByMethod": {
+        "cambio-base-logaritmico": [
+          "Reescribe $\\log_8(32) = \\frac{\\log_2(32)}{\\log_2(8)}$.",
+          "Calcula $\\log_2(32) = 5$ y $\\log_2(8) = 3$.",
+          "Obtienes $\\frac{5}{3}$."
+        ],
+        "bases-iguales": [
+          "Plantea $x = \\log_8(32) \\iff 8^x = 32$.",
+          "Reescribe ambos lados en base $2$: $(2^3)^x = 2^5 \\implies 2^{3x} = 2^5$.",
+          "Iguala exponentes: $3x = 5 \\implies x = \\frac{5}{3}$."
+        ]
+      }
+    },
+    {
+      "id": "func-2-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Resuelve la ecuación logarítmica para $x > 6$: $$\\log_2(x) + \\log_2(x - 6) = 4$$",
+      "answer": "8",
+      "alternatives": [
+        "8",
+        "x = 8"
+      ],
+      "placeholder": "Valor de x...",
+      "whyCorrect": "Agrupando resulta $\\log_2(x(x - 6)) = 4 \\implies x^2 - 6x - 16 = 0 \\implies (x - 8)(x + 2) = 0$; por el dominio $x > 6$, la única solución es $x = 8$.",
+      "reviewTip": "Verifica siempre que las soluciones de una ecuación logarítmica hagan estrictamente positivos todos los argumentos originales.",
+      "hints": [
+        "Combina los logaritmos con $\\log_2(A) + \\log_2(B) = \\log_2(AB)$: $\\log_2(x(x - 6)) = 4$.",
+        "Pasa a forma exponencial: $x(x - 6) = 2^4 = 16$, es decir $x^2 - 6x - 16 = 0$.",
+        "Factoriza $(x - 8)(x + 2) = 0$ y descarta la raíz que viola $x > 6$."
+      ],
+      "solutionSteps": [
+        "Aplicamos la propiedad del producto de logaritmos: $\\log_2\\bigl(x(x - 6)\\bigr) = 4$.",
+        "Convertimos a forma exponencial: $x(x - 6) = 2^4 = 16 \\implies x^2 - 6x - 16 = 0$.",
+        "Factorizamos $(x - 8)(x + 2) = 0$, dando $x = 8$ o $x = -2$; como el dominio exige $x > 6$, la única solución válida es $x = 8$."
+      ],
+      "methodId": "ecuaciones-logaritmicas",
+      "hintsByMethod": {
+        "ecuaciones-logaritmicas": [
+          "Une ambos logaritmos: $\\log_2(x(x - 6)) = 4$.",
+          "Resuelve $x^2 - 6x = 16 \\implies (x - 8)(x + 2) = 0$.",
+          "Conserva únicamente la solución en el dominio ($x > 6$): $x = 8$."
+        ],
+        "bases-iguales": [
+          "Reescribe el miembro derecho como $\\log_2(2^4) = \\log_2(16)$.",
+          "Iguala argumentos: $x(x - 6) = 16 \\implies x^2 - 6x - 16 = 0$.",
+          "Elige la raíz que satisface $x > 6$: $x = 8$."
+        ]
+      }
+    },
+    {
+      "id": "func-2-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Resuelve la ecuación exponencial y encuentra el valor de $x > 1$: $$4^x - 10 \\cdot 2^x + 16 = 0$$",
+      "answer": "3",
+      "alternatives": [
+        "3",
+        "x = 3"
+      ],
+      "placeholder": "Valor de x...",
+      "whyCorrect": "Haciendo $u = 2^x$ resulta $u^2 - 10u + 16 = (u - 8)(u - 2) = 0$; así $2^x = 8 \\implies x = 3$ o $2^x = 2 \\implies x = 1$, y con $x > 1$ queda $x = 3$.",
+      "reviewTip": "Reconoce $4^x = (2^2)^x = (2^x)^2$ para transformar la ecuación en una cuadrática en $u = 2^x$.",
+      "hints": [
+        "Reescribe $4^x = (2^x)^2$ y define la variable auxiliar $u = 2^x > 0$.",
+        "Resuelve la cuadrática $u^2 - 10u + 16 = 0$ factorizando $(u - 8)(u - 2) = 0$.",
+        "Regresa a $2^x = u$ y elige la solución que cumple $x > 1$."
+      ],
+      "solutionSteps": [
+        "Observamos que $4^x = (2^2)^x = (2^x)^2$ y hacemos el cambio de variable $u = 2^x > 0$.",
+        "La ecuación se transforma en $u^2 - 10u + 16 = 0 \\implies (u - 8)(u - 2) = 0$, con raíces $u = 8$ y $u = 2$.",
+        "Deshacemos el cambio: $2^x = 8 \\implies x = 3$ y $2^x = 2 \\implies x = 1$; como se pide $x > 1$, la respuesta es $x = 3$."
+      ],
+      "methodId": "exponenciales-sustitucion-u",
+      "hintsByMethod": {
+        "exponenciales-sustitucion-u": [
+          "Sustituye $u = 2^x$ para obtener $u^2 - 10u + 16 = 0$.",
+          "Factoriza $(u - 8)(u - 2) = 0 \\implies u = 8$ o $u = 2$.",
+          "De $2^x = 8$ obtienes $x = 3$ (que satisface $x > 1$)."
+        ],
+        "aplicar-ln": [
+          "Una vez factorizado $(2^x - 8)(2^x - 2) = 0$, toma logaritmo natural en $2^x = 8$.",
+          "Aplica $x\\ln(2) = \\ln(8) = 3\\ln(2)$.",
+          "Divide entre $\\ln(2)$ para obtener $x = 3$."
+        ]
+      }
     }
   ],
   "quiz": [

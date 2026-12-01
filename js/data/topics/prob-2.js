@@ -748,6 +748,108 @@
             "De esos $10$, $6$ vienen de $F_2$: $\\frac{6}{10} = 0.6$."
           ]
         }
+      },
+      {
+        "id": "prob-2-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Dados $P(A) = 0.45$, $P(B) = 0.35$ y $P(A \\cap B) = 0.15$, calcula $$P(A \\cup B)$$",
+        "answer": "0.65",
+        "alternatives": ["0.65", "13/20", "\\frac{13}{20}"],
+        "placeholder": "Ej: 0.65",
+        "whyCorrect": "¡Correcto! Aplicando la regla general de adición: $P(A \\cup B) = 0.45 + 0.35 - 0.15 = 0.65$.",
+        "reviewTip": "Recuerda restar $P(A \\cap B)$ una vez para no contar doblemente la intersección.",
+        "hints": [
+          "Usa la regla de la adición: $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$.",
+          "Suma primero $P(A) + P(B) = 0.45 + 0.35 = 0.80$.",
+          "Resta la intersección: $0.80 - 0.15$."
+        ],
+        "solutionSteps": [
+          "Planteamos la regla de adición: $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$.",
+          "Sustituimos los valores conocidos: $P(A \\cup B) = 0.45 + 0.35 - 0.15$.",
+          "Simplificamos: $0.80 - 0.15 = 0.65 = \\frac{13}{20}$."
+        ],
+        "methodId": "regla-adicion-venn",
+        "hintsByMethod": {
+          "regla-adicion-venn": [
+            "Aplica $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$.",
+            "Calcula $0.45 + 0.35 = 0.80$.",
+            "Resta $0.15$ para obtener $0.65$."
+          ],
+          "regla-laplace-complemento": [
+            "Descompón la unión en tres regiones disjuntas: solo $A$ ($0.30$), intersección ($0.15$) y solo $B$ ($0.20$).",
+            "Suma las tres probabilidades disjuntas: $0.30 + 0.15 + 0.20$.",
+            "El total es $0.65$ (y el complemento es $0.35$)."
+          ]
+        }
+      },
+      {
+        "id": "prob-2-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Dados $P(A) = 0.5$, $P(B) = 0.4$ y $P(A \\cup B) = 0.7$, calcula $$P(A \\mid B)$$",
+        "answer": "0.5",
+        "alternatives": ["0.5", "1/2", "\\frac{1}{2}"],
+        "placeholder": "Ej: 0.5",
+        "whyCorrect": "¡Muy bien! Primero se despeja $P(A \\cap B) = 0.5 + 0.4 - 0.7 = 0.2$ y luego $P(A \\mid B) = \\frac{0.2}{0.4} = 0.5$.",
+        "reviewTip": "Asegúrate de dividir $P(A \\cap B)$ entre $P(B) = 0.4$ (el evento condicionante), no entre $P(A)$.",
+        "hints": [
+          "Despeja la intersección con la regla de adición: $P(A \\cap B) = P(A) + P(B) - P(A \\cup B)$.",
+          "Calcula $P(A \\cap B) = 0.5 + 0.4 - 0.7 = 0.2$.",
+          "Divide entre $P(B)$: $P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)} = \\frac{0.2}{0.4}$."
+        ],
+        "solutionSteps": [
+          "De la regla de adición despejamos la intersección: $P(A \\cap B) = P(A) + P(B) - P(A \\cup B) = 0.5 + 0.4 - 0.7 = 0.2$.",
+          "Aplicamos la definición de probabilidad condicional: $P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}$.",
+          "Sustituimos y simplificamos: $P(A \\mid B) = \\frac{0.2}{0.4} = \\frac{1}{2} = 0.5$."
+        ],
+        "methodId": "probabilidad-condicional-tablas",
+        "hintsByMethod": {
+          "probabilidad-condicional-tablas": [
+            "Halla primero $P(A \\cap B) = 0.5 + 0.4 - 0.7 = 0.2$.",
+            "Aplica $P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)} = \\frac{0.2}{0.4}$.",
+            "Simplifica a $0.5$ (observa además que $P(A \\mid B) = P(A)$, luego $A$ y $B$ son independientes)."
+          ],
+          "regla-adicion-venn": [
+            "En el diagrama de Venn, la intersección debe valer $0.5 + 0.4 - 0.7 = 0.2$.",
+            "Dentro del círculo $B$ (de área $0.4$), la parte perteneciente a $A$ mide $0.2$.",
+            "La proporción es $\\frac{0.2}{0.4} = 0.5$."
+          ]
+        }
+      },
+      {
+        "id": "prob-2-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Dados $P(A) = 0.4$, $P(A^c) = 0.6$, $P(B \\mid A) = 0.3$ y $P(B \\mid A^c) = 0.05$, calcula $$P(A \\mid B)$$ mediante el Teorema de Bayes.",
+        "answer": "0.8",
+        "alternatives": ["0.8", "4/5", "\\frac{4}{5}"],
+        "placeholder": "Ej: 0.8",
+        "whyCorrect": "¡Impecable! Con $P(B) = (0.3)(0.4) + (0.05)(0.6) = 0.15$, el Teorema de Bayes entrega $P(A \\mid B) = \\frac{0.12}{0.15} = 0.8$.",
+        "reviewTip": "Calcula primero el denominador completo $P(B) = P(B \\mid A)P(A) + P(B \\mid A^c)P(A^c)$ por probabilidad total antes de dividir.",
+        "hints": [
+          "Calcula el numerador: $P(B \\mid A)P(A) = (0.3)(0.4) = 0.12$.",
+          "Calcula $P(B)$ por probabilidad total: $P(B) = (0.3)(0.4) + (0.05)(0.6) = 0.12 + 0.03 = 0.15$.",
+          "Divide usando Bayes: $P(A \\mid B) = \\frac{0.12}{0.15}$."
+        ],
+        "solutionSteps": [
+          "Calculamos las ramas conjuntas: $P(A \\cap B) = (0.4)(0.3) = 0.12$ y $P(A^c \\cap B) = (0.6)(0.05) = 0.03$.",
+          "Aplicamos la Ley de Probabilidad Total: $P(B) = 0.12 + 0.03 = 0.15$.",
+          "Aplicamos el Teorema de Bayes: $P(A \\mid B) = \\frac{P(B \\mid A)P(A)}{P(B)} = \\frac{0.12}{0.15} = \\frac{4}{5} = 0.8$."
+        ],
+        "methodId": "probabilidad-total-bayes",
+        "hintsByMethod": {
+          "probabilidad-total-bayes": [
+            "Halla las dos ramas hacia $B$: $(0.4)(0.3) = 0.12$ y $(0.6)(0.05) = 0.03$.",
+            "Suma ambas ramas: $P(B) = 0.15$.",
+            "Divide la rama favorable entre el total: $\\frac{0.12}{0.15} = 0.8$."
+          ],
+          "probabilidad-condicional-tablas": [
+            "Construye una tabla $2 \\times 2$ de probabilidades conjuntas: $P(A \\cap B) = 0.12$ y $P(A^c \\cap B) = 0.03$.",
+            "El total de la columna $B$ es $0.12 + 0.03 = 0.15$.",
+            "Calcula $P(A \\mid B) = \\frac{0.12}{0.15} = 0.8$."
+          ]
+        }
       }
     ],
     "quiz": [

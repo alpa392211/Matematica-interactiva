@@ -763,6 +763,108 @@
             "Con el cambio $u = \\sqrt{x}$ ($x = u^2, dx = 2u\\,du$), la integral se vuelve propia: $\\int_0^2 \\frac{2u\\,du}{u} = \\int_0^2 2\\,du = 4$."
           ]
         }
+      },
+      {
+        "id": "int-6-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Evalúa la integral impropia $$\\int_{1}^{\\infty} \\frac{4}{x^3}\\,dx$$",
+        "answer": "2",
+        "alternatives": ["2", "2.0"],
+        "placeholder": "Ej: 2",
+        "whyCorrect": "¡Correcto! Al tomar el límite $t \\to \\infty$ en $\\left[-\\frac{2}{x^2}\\right]_1^t$, el término $-\\frac{2}{t^2}$ tiende a $0$ y resulta exactamente $2$.",
+        "reviewTip": "Reescribe $\\frac{4}{x^3} = 4x^{-3}$ antes de integrar: la antiderivada es $-2x^{-2} = -\\frac{2}{x^2}$.",
+        "hints": [
+          "Reemplaza el extremo infinito por un límite: $\\lim_{t \\to \\infty} \\int_{1}^{t} 4x^{-3}\\,dx$.",
+          "Calcula la antiderivada de $4x^{-3}$: $\\frac{4x^{-2}}{-2} = -\\frac{2}{x^2}$.",
+          "Evalúa $\\lim_{t \\to \\infty} \\left(-\\frac{2}{t^2} + \\frac{2}{1^2}\\right)$."
+        ],
+        "solutionSteps": [
+          "Planteamos el límite formal: $\\int_{1}^{\\infty} \\frac{4}{x^3}\\,dx = \\lim_{t \\to \\infty} \\int_{1}^{t} 4x^{-3}\\,dx$.",
+          "Integramos con la regla de la potencia: $\\lim_{t \\to \\infty} \\left[-\\frac{2}{x^2}\\right]_{1}^{t} = \\lim_{t \\to \\infty} \\left(-\\frac{2}{t^2} + 2\\right)$.",
+          "Como $\\lim_{t \\to \\infty} \\frac{2}{t^2} = 0$, la integral converge y su valor exacto es $2$."
+        ],
+        "methodId": "integrales-impropias-limites",
+        "hintsByMethod": {
+          "integrales-impropias-limites": [
+            "Reemplaza el extremo infinito por un límite: $\\lim_{t \\to \\infty} \\int_{1}^{t} 4x^{-3}\\,dx$.",
+            "Calcula la antiderivada de $4x^{-3}$: $-\\frac{2}{x^2}$.",
+            "Evalúa $\\lim_{t \\to \\infty} \\left(2 - \\frac{2}{t^2}\\right) = 2$."
+          ],
+          "comparacion-impropias-gabriel": [
+            "Reconoce la $p$-integral $4\\int_{1}^{\\infty} \\frac{dx}{x^3}$ con $p = 3 > 1$, por lo que converge.",
+            "Usa la fórmula directa $\\int_{1}^{\\infty} \\frac{dx}{x^p} = \\frac{1}{p - 1}$ con $p = 3$.",
+            "Multiplica por $4$: $4 \\cdot \\frac{1}{3 - 1} = 4 \\cdot \\frac{1}{2} = 2$."
+          ]
+        }
+      },
+      {
+        "id": "int-6-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Calcula la longitud de arco de la curva paramétrica $x(t) = 3\\cos(t)$, $y(t) = 3\\operatorname{sen}(t)$ para $t \\in [0, \\pi]$: $$L = \\int_{0}^{\\pi} \\sqrt{[x'(t)]^2 + [y'(t)]^2}\\,dt$$",
+        "answer": "3*pi",
+        "alternatives": ["3*pi", "3pi", "3\\pi"],
+        "placeholder": "Ej: 3*pi",
+        "whyCorrect": "¡Exacto! La rapidez paramétrica es constante igual a $3$, por lo que $L = \\int_{0}^{\\pi} 3\\,dt = 3\\pi$.",
+        "reviewTip": "Aplica la identidad pitagórica $\\operatorname{sen}^2(t) + \\cos^2(t) = 1$ dentro de la raíz cuadrada antes de integrar.",
+        "hints": [
+          "Deriva ambas componentes: $x'(t) = -3\\operatorname{sen}(t)$ y $y'(t) = 3\\cos(t)$.",
+          "Simplifica el radicando: $[x'(t)]^2 + [y'(t)]^2 = 9\\operatorname{sen}^2(t) + 9\\cos^2(t) = 9$.",
+          "Integra la constante $\\sqrt{9} = 3$ desde $t = 0$ hasta $t = \\pi$."
+        ],
+        "solutionSteps": [
+          "Calculamos las derivadas paramétricas: $x'(t) = -3\\operatorname{sen}(t)$ y $y'(t) = 3\\cos(t)$.",
+          "Simplificamos el diferencial de arco: $\\sqrt{(-3\\operatorname{sen} t)^2 + (3\\cos t)^2} = \\sqrt{9(\\operatorname{sen}^2 t + \\cos^2 t)} = \\sqrt{9} = 3$.",
+          "Evaluamos la integral definida: $L = \\int_{0}^{\\pi} 3\\,dt = [3t]_{0}^{\\pi} = 3\\pi$."
+        ],
+        "methodId": "longitud-arco-parametrica-polar",
+        "hintsByMethod": {
+          "longitud-arco-parametrica-polar": [
+            "Deriva ambas componentes: $x'(t) = -3\\operatorname{sen}(t)$ y $y'(t) = 3\\cos(t)$.",
+            "Aplica $\\operatorname{sen}^2(t) + \\cos^2(t) = 1$ para obtener $\\sqrt{(x')^2 + (y')^2} = 3$.",
+            "Evalúa $L = \\int_{0}^{\\pi} 3\\,dt = 3\\pi$."
+          ],
+          "longitud-arco-cartesiana": [
+            "Observa que $x^2 + y^2 = 9$ con $y \\ge 0$ describe la semicircunferencia superior de radio $R = 3$.",
+            "En polares o paramétricas evita la singularidad de $y' = -\\frac{x}{\\sqrt{9-x^2}}$ en los extremos $x = \\pm 3$.",
+            "La longitud exacta de media circunferencia de radio $3$ es $\\pi R = 3\\pi$."
+          ]
+        }
+      },
+      {
+        "id": "int-6-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Evalúa el área de la superficie de revolución generada al girar $y = \\frac{3}{4}x$ en $[0, 4]$ alrededor del eje $X$: $$S = 2\\pi \\int_{0}^{4} y\\sqrt{1 + (y')^2}\\,dx$$",
+        "answer": "15*pi",
+        "alternatives": ["15*pi", "15pi", "15\\pi"],
+        "placeholder": "Ej: 15*pi",
+        "whyCorrect": "¡Impecable! Con $y' = \\frac{3}{4}$ se obtiene $\\sqrt{1 + \\frac{9}{16}} = \\frac{5}{4}$, y $S = 2\\pi \\int_{0}^{4} \\frac{15}{16}x\\,dx = 15\\pi$.",
+        "reviewTip": "No olvides el factor $2\\pi$ delante de la integral ni multiplicar por el radio $y = \\frac{3}{4}x$ antes de integrar.",
+        "hints": [
+          "Calcula $y' = \\frac{3}{4}$ y simplifica el radical $\\sqrt{1 + (3/4)^2} = \\sqrt{\\frac{25}{16}} = \\frac{5}{4}$.",
+          "Sustituye $y = \\frac{3}{4}x$ y $ds = \\frac{5}{4}\\,dx$: $S = 2\\pi \\int_{0}^{4} \\frac{3}{4}x \\cdot \\frac{5}{4}\\,dx = \\frac{15\\pi}{8}\\int_{0}^{4} x\\,dx$.",
+          "Evalúa $\\frac{15\\pi}{8}\\left[\\frac{x^2}{2}\\right]_{0}^{4} = \\frac{15\\pi}{8} \\cdot 8$."
+        ],
+        "solutionSteps": [
+          "Derivamos $y = \\frac{3}{4}x \\implies y' = \\frac{3}{4}$, de modo que $\\sqrt{1 + (y')^2} = \\sqrt{1 + \\frac{9}{16}} = \\sqrt{\\frac{25}{16}} = \\frac{5}{4}$.",
+          "Planteamos la integral de superficie: $S = 2\\pi \\int_{0}^{4} \\left(\\frac{3}{4}x\\right)\\left(\\frac{5}{4}\\right)\\,dx = \\frac{15\\pi}{8} \\int_{0}^{4} x\\,dx$.",
+          "Evaluamos mediante Barrow: $S = \\frac{15\\pi}{8}\\left[\\frac{x^2}{2}\\right]_{0}^{4} = \\frac{15\\pi}{8}(8 - 0) = 15\\pi$."
+        ],
+        "methodId": "area-superficie-revolucion",
+        "hintsByMethod": {
+          "area-superficie-revolucion": [
+            "Calcula $y' = \\frac{3}{4}$ y simplifica $\\sqrt{1 + (y')^2} = \\frac{5}{4}$.",
+            "Reemplaza en $S = 2\\pi \\int_{0}^{4} y\\sqrt{1 + (y')^2}\\,dx$ para obtener $\\frac{15\\pi}{8}\\int_{0}^{4} x\\,dx$.",
+            "Evalúa $\\frac{15\\pi}{8} \\cdot \\frac{4^2}{2} = 15\\pi$."
+          ],
+          "longitud-arco-cartesiana": [
+            "La longitud del segmento $y = \\frac{3}{4}x$ en $[0, 4]$ es $L = \\int_{0}^{4} \\frac{5}{4}\\,dx = 5$ (generatriz del cono).",
+            "El radio máximo en $x = 4$ es $r = y(4) = 3$.",
+            "El área lateral del cono resultante coincide con $\\pi r L = \\pi(3)(5) = 15\\pi$."
+          ]
+        }
       }
     ],
     "quiz": [

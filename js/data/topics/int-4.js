@@ -736,6 +736,118 @@
             "Al evaluar entre $2$ y $3$ obtienes $\\ln(3/2)$."
           ]
         }
+      },
+      {
+        "id": "int-4-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Calcula $$\\int_{0}^{\\pi/2} \\operatorname{sen}^3(x)\\,dx$$",
+        "answer": "2/3",
+        "alternatives": [
+          "2/3",
+          "0.6667"
+        ],
+        "placeholder": "Ej: 2/3",
+        "whyCorrect": "Separando $\\operatorname{sen}^3(x) = (1 - \\cos^2 x)\\operatorname{sen}(x)$ y haciendo $u = \\cos(x)$, resulta $\\int_{0}^{1} (1 - u^2)\\,du = 1 - \\frac{1}{3} = \\frac{2}{3}$.",
+        "reviewTip": "Cuando el exponente de $\\operatorname{sen}(x)$ es impar, separa un factor $\\operatorname{sen}(x)$ para el diferencial y pasa el resto a cosenos con $\\operatorname{sen}^2(x) = 1 - \\cos^2(x)$.",
+        "hints": [
+          "Reescribe $\\operatorname{sen}^3(x) = \\operatorname{sen}^2(x)\\operatorname{sen}(x) = (1 - \\cos^2(x))\\operatorname{sen}(x)$.",
+          "Aplica el cambio $u = \\cos(x)$, $du = -\\operatorname{sen}(x)\\,dx$, con límites $u(0) = 1$ y $u(\\pi/2) = 0$.",
+          "Evalúa $\\int_{0}^{1} (1 - u^2)\\,du = \\left[u - \\frac{u^3}{3}\\right]_{0}^{1}$."
+        ],
+        "solutionSteps": [
+          "Factorizamos un seno y aplicamos la identidad pitagórica: $\\int_{0}^{\\pi/2} (1 - \\cos^2 x)\\operatorname{sen}(x)\\,dx$.",
+          "Con $u = \\cos(x)$, $du = -\\operatorname{sen}(x)\\,dx$ ($u: 1 \\to 0$): $\\int_{1}^{0} -(1 - u^2)\\,du = \\int_{0}^{1} (1 - u^2)\\,du$.",
+          "Evaluamos por Barrow: $\\left[u - \\frac{u^3}{3}\\right]_{0}^{1} = 1 - \\frac{1}{3} = \\frac{2}{3}$."
+        ],
+        "methodId": "potencias-trig-seno-coseno",
+        "hintsByMethod": {
+          "potencias-trig-seno-coseno": [
+            "Reescribe $\\operatorname{sen}^3(x) = (1 - \\cos^2(x))\\operatorname{sen}(x)$.",
+            "Haz $u = \\cos(x)$, $du = -\\operatorname{sen}(x)\\,dx$ y actualiza los límites a $1$ y $0$.",
+            "Integra $\\int_{0}^{1} (1 - u^2)\\,du = 1 - \\frac{1}{3} = \\frac{2}{3}$."
+          ],
+          "potencias-secante-tangente": [
+            "En este integrando solo interviene una potencia impar de seno, por lo que basta la identidad pitagórica $\\operatorname{sen}^2(x) = 1 - \\cos^2(x)$.",
+            "Antideriva directamente en $x$: $-\\cos(x) + \\frac{1}{3}\\cos^3(x)$.",
+            "Evalúa entre $0$ y $\\frac{\\pi}{2}$: $0 - \\left(-1 + \\frac{1}{3}\\right) = \\frac{2}{3}$."
+          ]
+        }
+      },
+      {
+        "id": "int-4-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Evalúa $$\\int_{0}^{\\pi/4} \\tan(x)\\sec^2(x)\\,dx$$",
+        "answer": "1/2",
+        "alternatives": [
+          "1/2",
+          "0.5"
+        ],
+        "placeholder": "Ej: 1/2",
+        "whyCorrect": "Haciendo $u = \\tan(x)$ y $du = \\sec^2(x)\\,dx$, los límites pasan a $u = 0$ y $u = 1$, dando $\\int_{0}^{1} u\\,du = \\frac{1}{2}$.",
+        "reviewTip": "Como el exponente de $\\sec(x)$ es par ($2$), reserva $\\sec^2(x)\\,dx$ como el diferencial de $u = \\tan(x)$.",
+        "hints": [
+          "Elige el cambio $u = \\tan(x)$, cuya derivada es $du = \\sec^2(x)\\,dx$.",
+          "Cambia los límites de integración: $\\tan(0) = 0$ y $\\tan(\\pi/4) = 1$.",
+          "Evalúa $\\int_{0}^{1} u\\,du = \\left[\\frac{u^2}{2}\\right]_{0}^{1}$."
+        ],
+        "solutionSteps": [
+          "Definimos $u = \\tan(x)$, de modo que $du = \\sec^2(x)\\,dx$.",
+          "Transformamos los límites: $u(0) = \\tan(0) = 0$ y $u(\\pi/4) = \\tan(\\pi/4) = 1$.",
+          "Evaluamos la integral en $u$: $\\int_{0}^{1} u\\,du = \\left[\\frac{u^2}{2}\\right]_{0}^{1} = \\frac{1}{2}$."
+        ],
+        "methodId": "potencias-secante-tangente",
+        "hintsByMethod": {
+          "potencias-secante-tangente": [
+            "Elige el cambio $u = \\tan(x)$, cuya derivada es $du = \\sec^2(x)\\,dx$.",
+            "Cambia los límites: $\\tan(0) = 0$ y $\\tan(\\pi/4) = 1$.",
+            "Evalúa $\\int_{0}^{1} u\\,du = \\frac{1}{2}$."
+          ],
+          "potencias-trig-seno-coseno": [
+            "También puedes reescribir $\\tan(x)\\sec^2(x) = \\frac{\\operatorname{sen}(x)}{\\cos^3(x)}$.",
+            "Haz $w = \\cos(x)$, $dw = -\\operatorname{sen}(x)\\,dx$ con límites $w(0) = 1$ y $w(\\pi/4) = \\frac{\\sqrt{2}}{2}$.",
+            "Obtienes $\\left[\\frac{1}{2w^2}\\right]_{1}^{\\sqrt{2}/2} = 1 - \\frac{1}{2} = \\frac{1}{2}$."
+          ]
+        }
+      },
+      {
+        "id": "int-4-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Evalúa por fracciones parciales $$\\int_{1}^{2} \\frac{3}{x(x + 3)}\\,dx$$",
+        "answer": "ln(8/5)",
+        "alternatives": [
+          "ln(8/5)",
+          "ln(1.6)",
+          "ln(8) - ln(5)"
+        ],
+        "placeholder": "Ej: ln(8/5)",
+        "whyCorrect": "Descomponiendo $\\frac{3}{x(x + 3)} = \\frac{1}{x} - \\frac{1}{x + 3}$, la integral vale $\\left[\\ln\\left(\\frac{x}{x + 3}\\right)\\right]_{1}^{2} = \\ln\\left(\\frac{2}{5}\\right) - \\ln\\left(\\frac{1}{4}\\right) = \\ln\\left(\\frac{8}{5}\\right)$.",
+        "reviewTip": "Al restar dos logaritmos usa $\\ln(a) - \\ln(b) = \\ln\\left(\\frac{a}{b}\\right)$ para compactar el resultado.",
+        "hints": [
+          "Plantea la descomposición $\\frac{3}{x(x + 3)} = \\frac{A}{x} + \\frac{B}{x + 3}$ y halla $A = 1$, $B = -1$.",
+          "Integra cada fracción simple: $\\ln|x| - \\ln|x + 3| = \\ln\\left|\\frac{x}{x + 3}\\right|$.",
+          "Evalúa entre $x = 1$ y $x = 2$: $\\ln\\left(\\frac{2}{5}\\right) - \\ln\\left(\\frac{1}{4}\\right) = \\ln\\left(\\frac{8}{5}\\right)$."
+        ],
+        "solutionSteps": [
+          "Descomponemos en fracciones parciales: $3 = A(x + 3) + Bx$; en $x = 0$ sale $A = 1$ y en $x = -3$ sale $B = -1$, luego $\\frac{3}{x(x + 3)} = \\frac{1}{x} - \\frac{1}{x + 3}$.",
+          "Integramos en $[1, 2]$: $\\left[\\ln(x) - \\ln(x + 3)\\right]_{1}^{2} = \\left[\\ln\\left(\\frac{x}{x + 3}\\right)\\right]_{1}^{2}$.",
+          "Aplicamos Barrow y leyes de logaritmos: $\\ln\\left(\\frac{2}{5}\\right) - \\ln\\left(\\frac{1}{4}\\right) = \\ln\\left(\\frac{2/5}{1/4}\\right) = \\ln\\left(\\frac{8}{5}\\right)$."
+        ],
+        "methodId": "fracciones-parciales-lineales",
+        "hintsByMethod": {
+          "fracciones-parciales-lineales": [
+            "Plantea $\\frac{3}{x(x + 3)} = \\frac{A}{x} + \\frac{B}{x + 3}$ y usa el método de encubrimiento para hallar $A = 1$ y $B = -1$.",
+            "Integra $\\int \\left(\\frac{1}{x} - \\frac{1}{x + 3}\\right)dx = \\ln\\left(\\frac{x}{x + 3}\\right)$.",
+            "Evalúa en $2$ y resta en $1$ para llegar a $\\ln\\left(\\frac{8}{5}\\right)$."
+          ],
+          "fracciones-parciales-cuadraticos": [
+            "Completa el cuadrado en el denominador: $x^2 + 3x = \\left(x + \\frac{3}{2}\\right)^2 - \\left(\\frac{3}{2}\\right)^2$.",
+            "Como el discriminante es positivo, el cuadrático se factoriza en factores lineales reales $x(x + 3)$.",
+            "Usando $\\frac{1}{x} - \\frac{1}{x + 3}$ entre $1$ y $2$ resulta $\\ln\\left(\\frac{8}{5}\\right)$."
+          ]
+        }
       }
     ],
     "quiz": [

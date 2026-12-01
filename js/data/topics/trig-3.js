@@ -754,6 +754,116 @@
             "Total de cortes: $2 \\times 2 = 4$."
           ]
         }
+      },
+      {
+        "id": "trig-3-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Evalúa el valor principal exacto en **grados** (escribe solo el número): $$\\arccos\\left(-\\frac{1}{2}\\right)$$",
+        "answer": "120",
+        "alternatives": [
+          "120",
+          "120°"
+        ],
+        "placeholder": "Ángulo en grados...",
+        "whyCorrect": "El rango principal de $\\arccos$ es $[0^\\circ, 180^\\circ]$; el único ángulo en ese intervalo con $\\cos(\\theta) = -\\frac{1}{2}$ es $120^\\circ$.",
+        "reviewTip": "Recuerda que $\\arccos(x)$ devuelve siempre un ángulo en $[0^\\circ, 180^\\circ]$ (cuadrantes I y II), nunca un ángulo negativo.",
+        "hints": [
+          "Recuerda el rango principal de la función arco coseno: $\\arccos(x) \\in [0^\\circ, 180^\\circ]$.",
+          "Como el argumento $-\\frac{1}{2}$ es negativo, el ángulo pertenece al segundo cuadrante ($90^\\circ < \\theta \\le 180^\\circ$).",
+          "Dado que $\\cos(60^\\circ) = \\frac{1}{2}$, resta del ángulo llano: $180^\\circ - 60^\\circ = 120^\\circ$."
+        ],
+        "solutionSteps": [
+          "Buscamos $\\theta \\in [0^\\circ, 180^\\circ]$ tal que $\\cos(\\theta) = -\\frac{1}{2}$.",
+          "El ángulo de referencia en el primer cuadrante es $\\theta_r = 60^\\circ$ porque $\\cos(60^\\circ) = \\frac{1}{2}$.",
+          "En el segundo cuadrante ($\\cos < 0$), $\\theta = 180^\\circ - 60^\\circ = 120^\\circ$."
+        ],
+        "methodId": "funciones-inversas-dominios",
+        "hintsByMethod": {
+          "funciones-inversas-dominios": [
+            "Recuerda el rango principal de la función arco coseno: $\\arccos(x) \\in [0^\\circ, 180^\\circ]$.",
+            "Como el argumento $-\\frac{1}{2}$ es negativo, el ángulo pertenece al segundo cuadrante ($90^\\circ < \\theta \\le 180^\\circ$).",
+            "Dado que $\\cos(60^\\circ) = \\frac{1}{2}$, resta del ángulo llano: $180^\\circ - 60^\\circ = 120^\\circ$."
+          ],
+          "ecuaciones-basicas-cuadrantes": [
+            "Plantea la ecuación $\\cos(\\theta) = -\\frac{1}{2}$ restringida al rango principal $[0^\\circ, 180^\\circ]$.",
+            "El coseno es negativo en QII y QIII, pero solo QII cae dentro de $[0^\\circ, 180^\\circ]$.",
+            "Calcula $\\theta = 180^\\circ - 60^\\circ = 120^\\circ$."
+          ]
+        }
+      },
+      {
+        "id": "trig-3-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Determina cuántas soluciones reales distintas tiene la ecuación en el intervalo $[0, 2\\pi)$: $$2\\cos^2(x) - \\cos(x) - 1 = 0$$",
+        "answer": "3",
+        "alternatives": [
+          "3"
+        ],
+        "placeholder": "Número de soluciones...",
+        "whyCorrect": "Factorizando $(2\\cos x + 1)(\\cos x - 1) = 0$ obtenemos $\\cos x = 1$ ($x = 0$) y $\\cos x = -\\frac{1}{2}$ ($x = \\frac{2\\pi}{3}, \\frac{4\\pi}{3}$): exactamente $3$ soluciones en $[0, 2\\pi)$.",
+        "reviewTip": "Fíjate que el extremo $2\\pi$ está excluido del intervalo semiabierto $[0, 2\\pi)$, por lo que $\\cos(x) = 1$ aporta una sola solución ($x = 0$).",
+        "hints": [
+          "Haz el cambio de variable $u = \\cos(x)$ para obtener la cuadrática $2u^2 - u - 1 = 0$.",
+          "Factoriza como $(2u + 1)(u - 1) = 0$, de donde $\\cos(x) = 1$ o $\\cos(x) = -\\frac{1}{2}$.",
+          "Cuenta las soluciones en $[0, 2\\pi)$: $x = 0$ para $\\cos(x) = 1$, y $x = \\frac{2\\pi}{3}, \\frac{4\\pi}{3}$ para $\\cos(x) = -\\frac{1}{2}$."
+        ],
+        "solutionSteps": [
+          "Sustituimos $u = \\cos(x)$ y factorizamos: $2u^2 - u - 1 = (2u + 1)(u - 1) = 0$.",
+          "Obtenemos dos ramas: $\\cos(x) = 1 \\implies x = 0$ (pues $2\\pi \\notin [0, 2\\pi)$) y $\\cos(x) = -\\frac{1}{2} \\implies x = \\frac{2\\pi}{3},\\; \\frac{4\\pi}{3}$.",
+          "El conjunto solución es $\\left\\{0, \\frac{2\\pi}{3}, \\frac{4\\pi}{3}\\right\\}$, que contiene exactamente $3$ soluciones distintas."
+        ],
+        "methodId": "factorizacion-cuadratica-trig",
+        "hintsByMethod": {
+          "factorizacion-cuadratica-trig": [
+            "Haz el cambio de variable $u = \\cos(x)$ para obtener la cuadrática $2u^2 - u - 1 = 0$.",
+            "Factoriza como $(2u + 1)(u - 1) = 0$, de donde $\\cos(x) = 1$ o $\\cos(x) = -\\frac{1}{2}$.",
+            "Cuenta las soluciones en $[0, 2\\pi)$: $x = 0$ para $\\cos(x) = 1$, y $x = \\frac{2\\pi}{3}, \\frac{4\\pi}{3}$ para $\\cos(x) = -\\frac{1}{2}$."
+          ],
+          "ecuaciones-basicas-cuadrantes": [
+            "Resuelve primero las dos raíces en $\\cos(x)$ con fórmula cuadrática: $\\cos(x) = \\frac{1 \\pm 3}{4}$, es decir $1$ y $-\\frac{1}{2}$.",
+            "En el círculo unitario $[0, 2\\pi)$, la recta vertical $X = 1$ corta una vez (en $0$) y $X = -\\frac{1}{2}$ corta dos veces (en QII y QIII).",
+            "Suma las intersecciones: $1 + 2 = 3$ soluciones."
+          ]
+        }
+      },
+      {
+        "id": "trig-3-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Calcula el valor exacto (como fracción irreducible): $$\\sin\\left(2\\arctan\\left(\\frac{5}{12}\\right)\\right)$$",
+        "answer": "120/169",
+        "alternatives": [
+          "120/169",
+          "\\frac{120}{169}"
+        ],
+        "placeholder": "Fracción exacta (ej. a/b)...",
+        "whyCorrect": "Sea $\\alpha = \\arctan\\left(\\frac{5}{12}\\right) \\in \\left(0, \\frac{\\pi}{2}\\right)$; en el triángulo $5$-$12$-$13$ se tiene $\\sin(\\alpha) = \\frac{5}{13}$ y $\\cos(\\alpha) = \\frac{12}{13}$, luego $\\sin(2\\alpha) = 2\\left(\\frac{5}{13}\\right)\\left(\\frac{12}{13}\\right) = \\frac{120}{169}$.",
+        "reviewTip": "Asigna $\\alpha = \\arctan\\left(\\frac{5}{12}\\right)$, obtén $\\sin(\\alpha)$ y $\\cos(\\alpha)$ con el triángulo $5$-$12$-$13$, y aplica $\\sin(2\\alpha) = 2\\sin(\\alpha)\\cos(\\alpha)$.",
+        "hints": [
+          "Define $\\alpha = \\arctan\\left(\\frac{5}{12}\\right) \\in \\left(0, \\frac{\\pi}{2}\\right)$, de modo que $\\tan(\\alpha) = \\frac{5}{12}$.",
+          "Construye el triángulo rectángulo auxiliar con catetos $5$ y $12$: su hipotenusa es $\\sqrt{5^2 + 12^2} = 13$, así $\\sin(\\alpha) = \\frac{5}{13}$ y $\\cos(\\alpha) = \\frac{12}{13}$.",
+          "Aplica la fórmula del ángulo doble: $\\sin(2\\alpha) = 2\\sin(\\alpha)\\cos(\\alpha) = 2 \\cdot \\frac{5}{13} \\cdot \\frac{12}{13}$."
+        ],
+        "solutionSteps": [
+          "Sea $\\alpha = \\arctan\\left(\\frac{5}{12}\\right) \\in \\left(0, \\frac{\\pi}{2}\\right)$, por lo que $\\tan(\\alpha) = \\frac{5}{12}$.",
+          "En el triángulo rectángulo $5$-$12$-$13$ leemos $\\sin(\\alpha) = \\frac{5}{13}$ y $\\cos(\\alpha) = \\frac{12}{13}$.",
+          "Aplicamos la identidad del ángulo doble: $$\\sin(2\\alpha) = 2\\sin(\\alpha)\\cos(\\alpha) = 2\\left(\\frac{5}{13}\\right)\\left(\\frac{12}{13}\\right) = \\frac{120}{169}$$"
+        ],
+        "methodId": "identidades-angulo-doble",
+        "hintsByMethod": {
+          "identidades-angulo-doble": [
+            "Define $\\alpha = \\arctan\\left(\\frac{5}{12}\\right) \\in \\left(0, \\frac{\\pi}{2}\\right)$, de modo que $\\tan(\\alpha) = \\frac{5}{12}$.",
+            "Construye el triángulo rectángulo auxiliar con catetos $5$ y $12$: su hipotenusa es $\\sqrt{5^2 + 12^2} = 13$, así $\\sin(\\alpha) = \\frac{5}{13}$ y $\\cos(\\alpha) = \\frac{12}{13}$.",
+            "Aplica la fórmula del ángulo doble: $\\sin(2\\alpha) = 2\\sin(\\alpha)\\cos(\\alpha) = 2 \\cdot \\frac{5}{13} \\cdot \\frac{12}{13}$."
+          ],
+          "funciones-inversas-dominios": [
+            "Usa la identidad racional del seno del ángulo doble en función de la tangente: $\\sin(2\\alpha) = \\frac{2\\tan(\\alpha)}{1 + \\tan^2(\\alpha)}$.",
+            "Sustituye directamente $\\tan(\\alpha) = \\frac{5}{12}$: $\\frac{2(5/12)}{1 + 25/144} = \\frac{10/12}{169/144}$.",
+            "Simplifica el cociente de fracciones: $\\frac{10}{12} \\cdot \\frac{144}{169} = \\frac{10 \\cdot 12}{169} = \\frac{120}{169}$."
+          ]
+        }
       }
     ],
     "quiz": [

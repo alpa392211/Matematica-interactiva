@@ -629,6 +629,114 @@
           "Multiplica $0.4 \\times 1000$."
         ]
       }
+    },
+    {
+      "id": "arit-1-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Calcula: $$36 - 5 \\cdot (8 - 3) + (-2)^4$$",
+      "answer": "27",
+      "alternatives": [
+        "27"
+      ],
+      "placeholder": "Resultado entero...",
+      "whyCorrect": "Al evaluar primero $(8 - 3) = 5$ y $(-2)^4 = 16$, luego la multiplicación $5 \\cdot 5 = 25$, resulta $36 - 25 + 16 = 27$.",
+      "reviewTip": "Recuerda que $(-2)^4 = +16$ porque el signo negativo está dentro del paréntesis elevado a potencia par, y la multiplicación se realiza antes de sumar o restar.",
+      "hints": [
+        "Resuelve primero el paréntesis $(8 - 3)$ y la potencia $(-2)^4$.",
+        "Dado que $8 - 3 = 5$ y $(-2)^4 = 16$, la expresión queda $36 - 5 \\cdot 5 + 16$.",
+        "Efectúa la multiplicación $5 \\cdot 5 = 25$ y luego calcula $36 - 25 + 16$ de izquierda a derecha."
+      ],
+      "solutionSteps": [
+        "Paréntesis y potencia: $(8 - 3) = 5$ y $(-2)^4 = (-2)(-2)(-2)(-2) = 16$.",
+        "Multiplicación: $5 \\cdot 5 = 25$.",
+        "Sumas y restas de izquierda a derecha: $36 - 25 + 16 = 11 + 16 = 27$."
+      ],
+      "methodId": "pemdas",
+      "hintsByMethod": {
+        "pemdas": [
+          "Resuelve primero el paréntesis $(8 - 3)$ y la potencia $(-2)^4$.",
+          "Dado que $8 - 3 = 5$ y $(-2)^4 = 16$, la expresión queda $36 - 5 \\cdot 5 + 16$.",
+          "Efectúa la multiplicación $5 \\cdot 5 = 25$ y luego calcula $36 - 25 + 16$ de izquierda a derecha."
+        ],
+        "calculo-mental-distributiva": [
+          "Separa la operación en bloques independientes: $36$, $-5(8 - 3)$ y $+(-2)^4$.",
+          "Calcula cada bloque: $-5(5) = -25$ y $(-2)^4 = 16$.",
+          "Agrupa mentalmente $(36 - 25) + 16 = 11 + 16 = 27$."
+        ]
+      }
+    },
+    {
+      "id": "arit-1-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Simplifica y evalúa: $$\\frac{9^3 \\cdot 3^{-2}}{27}$$",
+      "answer": "3",
+      "alternatives": [
+        "3"
+      ],
+      "placeholder": "Valor exacto...",
+      "whyCorrect": "Al expresar todas las potencias en base $3$ se obtiene $\\frac{(3^2)^3 \\cdot 3^{-2}}{3^3} = \\frac{3^6 \\cdot 3^{-2}}{3^3} = 3^{6 - 2 - 3} = 3^1 = 3$.",
+      "reviewTip": "Convierte las bases compuestas $9 = 3^2$ y $27 = 3^3$ antes de aplicar $(a^m)^n = a^{mn}$ y sumar o restar exponentes.",
+      "hints": [
+        "Reescribe $9$ y $27$ como potencias de base $3$: $9 = 3^2$ y $27 = 3^3$.",
+        "Aplica potencia de una potencia en el numerador: $9^3 = (3^2)^3 = 3^6$.",
+        "Combina los exponentes de base $3$: $3^{6 + (-2) - 3} = 3^1$."
+      ],
+      "solutionSteps": [
+        "Expresamos cada base como potencia de $3$: $9^3 = (3^2)^3 = 3^6$ y $27 = 3^3$.",
+        "Aplicamos la ley del producto en el numerador: $3^6 \\cdot 3^{-2} = 3^{6 - 2} = 3^4$.",
+        "Aplicamos la ley del cociente: $\\frac{3^4}{3^3} = 3^{4 - 3} = 3^1 = 3$."
+      ],
+      "methodId": "potencias-fraccionarias",
+      "hintsByMethod": {
+        "potencias-fraccionarias": [
+          "Reescribe $9$ y $27$ como potencias de base $3$: $9 = 3^2$ y $27 = 3^3$.",
+          "Aplica potencia de una potencia en el numerador: $9^3 = (3^2)^3 = 3^6$.",
+          "Combina los exponentes de base $3$: $3^{6 + (-2) - 3} = 3^1$."
+        ],
+        "pemdas": [
+          "Convierte $3^{-2} = \\frac{1}{9}$ y reescribe el cociente como $\\frac{9^3}{9 \\cdot 27}$.",
+          "Simplifica un factor de $9$: $\\frac{9^2}{27} = \\frac{81}{27}$.",
+          "Efectúa la división exacta $81 \\div 27 = 3$."
+        ]
+      }
+    },
+    {
+      "id": "arit-1-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Calcula el valor exacto: $$27^{\\frac{2}{3}} + 16^{-\\frac{3}{4}} \\cdot 8 - 5^0$$",
+      "answer": "9",
+      "alternatives": [
+        "9"
+      ],
+      "placeholder": "Valor exacto...",
+      "whyCorrect": "Porque $27^{2/3} = (\\sqrt[3]{27})^2 = 9$, $16^{-3/4} \\cdot 8 = \\frac{1}{8} \\cdot 8 = 1$ y $5^0 = 1$, por lo que $9 + 1 - 1 = 9$.",
+      "reviewTip": "Extrae primero la raíz en cada potencia fraccionaria ($\\sqrt[3]{27} = 3$, $\\sqrt[4]{16} = 2$), aplica el recíproco del exponente negativo y recuerda que $5^0 = 1$.",
+      "hints": [
+        "Evalúa $27^{2/3}$ sacando primero la raíz cúbica: $(\\sqrt[3]{27})^2 = 3^2$.",
+        "Calcula $16^{-3/4}$ como $(\\sqrt[4]{16})^{-3} = 2^{-3} = \\frac{1}{8}$ y multiplícalo por $8$.",
+        "Recuerda que $5^0 = 1$ y combina los resultados: $9 + 1 - 1$."
+      ],
+      "solutionSteps": [
+        "Primera potencia: $27^{2/3} = (\\sqrt[3]{27})^2 = 3^2 = 9$.",
+        "Segunda potencia y producto: $16^{-3/4} = (\\sqrt[4]{16})^{-3} = 2^{-3} = \\frac{1}{8}$, por lo que $\\frac{1}{8} \\cdot 8 = 1$.",
+        "Exponente cero y suma final: $5^0 = 1$, entonces $9 + 1 - 1 = 9$."
+      ],
+      "methodId": "raiz-primero",
+      "hintsByMethod": {
+        "raiz-primero": [
+          "Evalúa $27^{2/3}$ sacando primero la raíz cúbica: $(\\sqrt[3]{27})^2 = 3^2$.",
+          "Calcula $16^{-3/4}$ como $(\\sqrt[4]{16})^{-3} = 2^{-3} = \\frac{1}{8}$ y multiplícalo por $8$.",
+          "Recuerda que $5^0 = 1$ y combina los resultados: $9 + 1 - 1$."
+        ],
+        "potencias-fraccionarias": [
+          "Descompón en bases primas: $27 = 3^3$, $16 = 2^4$ y $8 = 2^3$.",
+          "Multiplica exponentes: $(3^3)^{2/3} = 3^2 = 9$ y $(2^4)^{-3/4} \\cdot 2^3 = 2^{-3} \\cdot 2^3 = 2^0 = 1$.",
+          "Sustituye $5^0 = 1$ y calcula $9 + 1 - 1 = 9$."
+        ]
+      }
     }
   ],
   "quiz": [

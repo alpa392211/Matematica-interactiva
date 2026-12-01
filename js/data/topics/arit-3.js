@@ -796,6 +796,116 @@
             "Divide $\\frac{720}{6} = 120$."
           ]
         }
+      },
+      {
+        "id": "arit-3-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Dada la progresión aritmética $a_n = 7 + 4(n - 1)$, calcula la suma parcial $S_{12} = \\displaystyle\\sum_{n=1}^{12} a_n$.",
+        "answer": "348",
+        "alternatives": [
+          "348"
+        ],
+        "placeholder": "Valor de S_12...",
+        "whyCorrect": "El primer término es $a_1 = 7$ y el duodécimo es $a_{12} = 7 + 4(11) = 51$, por lo que $S_{12} = \\frac{12(7 + 51)}{2} = 6 \\cdot 58 = 348$.",
+        "reviewTip": "Usa $S_n = \\frac{n(a_1 + a_n)}{2}$ verificando antes $a_1$ y $a_{12}$ con $n - 1 = 11$.",
+        "hints": [
+          "Evalúa el primer término $a_1 = 7 + 4(0) = 7$ y el último término $a_{12} = 7 + 4(11)$.",
+          "Como $a_{12} = 7 + 44 = 51$, aplica la fórmula de suma parcial $S_n = \\frac{n(a_1 + a_n)}{2}$.",
+          "Calcula $S_{12} = \\frac{12(7 + 51)}{2} = 6 \\cdot 58$."
+        ],
+        "solutionSteps": [
+          "Calculamos los extremos de la progresión: $a_1 = 7$ y $a_{12} = 7 + 4(12 - 1) = 7 + 44 = 51$.",
+          "Aplicamos la fórmula de suma de una progresión aritmética: $S_{12} = \\frac{12(a_1 + a_{12})}{2} = \\frac{12(7 + 51)}{2}$.",
+          "Simplificamos: $S_{12} = 6 \\cdot 58 = 348$."
+        ],
+        "methodId": "progresion-aritmetica",
+        "hintsByMethod": {
+          "progresion-aritmetica": [
+            "Evalúa el primer término $a_1 = 7 + 4(0) = 7$ y el último término $a_{12} = 7 + 4(11)$.",
+            "Como $a_{12} = 7 + 44 = 51$, aplica la fórmula de suma parcial $S_n = \\frac{n(a_1 + a_n)}{2}$.",
+            "Calcula $S_{12} = \\frac{12(7 + 51)}{2} = 6 \\cdot 58$."
+          ],
+          "propiedades-sumatoria": [
+            "Simplifica el término general: $a_n = 4n + 3$, y aplica linealidad: $\\sum_{n=1}^{12} (4n + 3) = 4\\sum_{n=1}^{12} n + \\sum_{n=1}^{12} 3$.",
+            "Usa $\\sum_{n=1}^{12} n = \\frac{12 \\cdot 13}{2} = 78$ y $\\sum_{n=1}^{12} 3 = 36$.",
+            "Combina ambos términos: $4(78) + 36 = 312 + 36 = 348$."
+          ]
+        }
+      },
+      {
+        "id": "arit-3-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Evalúa la sumatoria: $$\\sum_{k=1}^{6} (3k^2 - 2k)$$",
+        "answer": "231",
+        "alternatives": [
+          "231"
+        ],
+        "placeholder": "Valor exacto...",
+        "whyCorrect": "Por linealidad y fórmulas de potencias, $3\\sum_{k=1}^6 k^2 - 2\\sum_{k=1}^6 k = 3(91) - 2(21) = 273 - 42 = 231$.",
+        "reviewTip": "Separa la sumatoria en $3\\sum k^2 - 2\\sum k$ y aplica $\\sum_{k=1}^n k^2 = \\frac{n(n+1)(2n+1)}{6}$ y $\\sum_{k=1}^n k = \\frac{n(n+1)}{2}$.",
+        "hints": [
+          "Aplica la propiedad de linealidad: $\\sum_{k=1}^6 (3k^2 - 2k) = 3\\sum_{k=1}^6 k^2 - 2\\sum_{k=1}^6 k$.",
+          "Calcula $\\sum_{k=1}^6 k^2 = \\frac{6 \\cdot 7 \\cdot 13}{6} = 91$ y $\\sum_{k=1}^6 k = \\frac{6 \\cdot 7}{2} = 21$.",
+          "Sustituye los valores obtenidos y calcula $3(91) - 2(21)$."
+        ],
+        "solutionSteps": [
+          "Aplicamos linealidad: $\\sum_{k=1}^{6} (3k^2 - 2k) = 3\\sum_{k=1}^{6} k^2 - 2\\sum_{k=1}^{6} k$.",
+          "Evaluamos cada suma notable con $n = 6$: $\\sum_{k=1}^{6} k^2 = \\frac{6(7)(13)}{6} = 91$ y $\\sum_{k=1}^{6} k = \\frac{6(7)}{2} = 21$.",
+          "Sustituimos y restamos: $3(91) - 2(21) = 273 - 42 = 231$."
+        ],
+        "methodId": "propiedades-sumatoria",
+        "hintsByMethod": {
+          "propiedades-sumatoria": [
+            "Aplica la propiedad de linealidad: $\\sum_{k=1}^6 (3k^2 - 2k) = 3\\sum_{k=1}^6 k^2 - 2\\sum_{k=1}^6 k$.",
+            "Calcula $\\sum_{k=1}^6 k^2 = \\frac{6 \\cdot 7 \\cdot 13}{6} = 91$ y $\\sum_{k=1}^6 k = \\frac{6 \\cdot 7}{2} = 21$.",
+            "Sustituye los valores obtenidos y calcula $3(91) - 2(21)$."
+          ],
+          "progresion-aritmetica": [
+            "La parte lineal $-2\\sum_{k=1}^6 k$ es una progresión aritmética de suma $-2 \\cdot 21 = -42$.",
+            "Suma los seis cuadrados multiplicados por $3$: $3(1 + 4 + 9 + 16 + 25 + 36) = 3(91) = 273$.",
+            "Combina ambos resultados: $273 - 42 = 231$."
+          ]
+        }
+      },
+      {
+        "id": "arit-3-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Calcula el valor exacto de la suma telescópica: $$\\sum_{k=1}^{9} \\frac{1}{k(k + 1)}$$",
+        "answer": "9/10",
+        "alternatives": [
+          "9/10",
+          "0.9",
+          "\\frac{9}{10}"
+        ],
+        "placeholder": "Fracción exacta (ej. a/b)...",
+        "whyCorrect": "Descomponiendo $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$, todos los términos intermedios se cancelan en cascada y queda $1 - \\frac{1}{10} = \\frac{9}{10}$.",
+        "reviewTip": "Verifica la descomposición en fracciones parciales $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$ y conserva únicamente el primer término positivo y el último negativo.",
+        "hints": [
+          "Descompón el término general en fracciones parciales: $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$.",
+          "Escribe los primeros y últimos términos de la suma: $\\left(1 - \\frac{1}{2}\\right) + \\left(\\frac{1}{2} - \\frac{1}{3}\\right) + \\dots + \\left(\\frac{1}{9} - \\frac{1}{10}\\right)$.",
+          "Cancela los términos intermedios opuestos y evalúa $1 - \\frac{1}{10}$."
+        ],
+        "solutionSteps": [
+          "Aplicamos descomposición en fracciones parciales: $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$.",
+          "Expandimos la suma telescópica: $$\\sum_{k=1}^{9} \\left(\\frac{1}{k} - \\frac{1}{k+1}\\right) = \\left(1 - \\frac{1}{2}\\right) + \\left(\\frac{1}{2} - \\frac{1}{3}\\right) + \\dots + \\left(\\frac{1}{9} - \\frac{1}{10}\\right)$$",
+          "Tras la cancelación en cascada sobreviven solo los extremos: $1 - \\frac{1}{10} = \\frac{9}{10}$."
+        ],
+        "methodId": "sumas-telescopicas",
+        "hintsByMethod": {
+          "sumas-telescopicas": [
+            "Descompón el término general en fracciones parciales: $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$.",
+            "Escribe los primeros y últimos términos de la suma: $\\left(1 - \\frac{1}{2}\\right) + \\left(\\frac{1}{2} - \\frac{1}{3}\\right) + \\dots + \\left(\\frac{1}{9} - \\frac{1}{10}\\right)$.",
+            "Cancela los términos intermedios opuestos y evalúa $1 - \\frac{1}{10}$."
+          ],
+          "propiedades-sumatoria": [
+            "Aplica la fórmula telescópica $\\sum_{k=1}^{n} (b_k - b_{k+1}) = b_1 - b_{n+1}$ con $b_k = \\frac{1}{k}$.",
+            "Evalúa en los extremos para $n = 9$: $b_1 = 1$ y $b_{10} = \\frac{1}{10}$.",
+            "Resta ambos valores: $1 - \\frac{1}{10} = \\frac{9}{10}$."
+          ]
+        }
       }
     ],
     "quiz": [

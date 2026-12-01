@@ -788,6 +788,108 @@
         ],
         "reviewTip": "No olvides restar $D = 15$ en el numerador y aplicar valor absoluto antes de dividir entre $\\|\\mathbf{n}\\| = 3$.",
         "whyCorrect": "¡Impecable! La distancia perpendicular desde $P(5, 2, -1)$ al plano es $9/3 = 3$ unidades."
+      },
+      {
+        "id": "lin-1-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Calcula el producto punto $$\\langle 2, -1, 3 \\rangle \\cdot \\langle 4, 5, -2 \\rangle$$",
+        "answer": "-3",
+        "alternatives": ["-3", "-3.0"],
+        "placeholder": "Ej: -3",
+        "whyCorrect": "¡Correcto! Multiplicando componente a componente y sumando: $2(4) + (-1)(5) + 3(-2) = 8 - 5 - 6 = -3$.",
+        "reviewTip": "El producto punto entrega un escalar (un solo número); revisa los signos de cada producto parcial.",
+        "hints": [
+          "Multiplica las primeras componentes: $2 \\cdot 4 = 8$.",
+          "Multiplica las segundas y terceras componentes: $(-1)(5) = -5$ y $3(-2) = -6$.",
+          "Suma los tres productos: $8 - 5 - 6$."
+        ],
+        "solutionSteps": [
+          "Aplicamos la definición del producto punto: $\\mathbf{u} \\cdot \\mathbf{v} = u_1 v_1 + u_2 v_2 + u_3 v_3$.",
+          "Sustituimos las componentes: $(2)(4) + (-1)(5) + (3)(-2) = 8 - 5 - 6$.",
+          "Sumamos los términos: $8 - 11 = -3$."
+        ],
+        "methodId": "producto-punto-angulo",
+        "hintsByMethod": {
+          "producto-punto-angulo": [
+            "Multiplica componente a componente: $2(4)$, $(-1)(5)$ y $3(-2)$.",
+            "Obtienes $8$, $-5$ y $-6$.",
+            "Suma los tres números: $8 - 5 - 6 = -3$."
+          ],
+          "componentes-norma-unitario": [
+            "Identifica las tres coordenadas de cada vector en $\\mathbb{R}^3$: $(2, -1, 3)$ y $(4, 5, -2)$.",
+            "Empareja ejes $x$, $y$ y $z$: $2(4) + (-1)(5) + 3(-2)$.",
+            "El resultado escalar es $-3$ (al ser negativo, el ángulo entre los vectores es obtuso)."
+          ]
+        }
+      },
+      {
+        "id": "lin-1-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Dados $\\mathbf{u} = \\langle 1, 2, 2 \\rangle$ y $\\mathbf{v} = \\langle 2, -2, 1 \\rangle$, calcula la norma del producto cruz $$\\|\\mathbf{u} \\times \\mathbf{v}\\|$$",
+        "answer": "9",
+        "alternatives": ["9", "9.0"],
+        "placeholder": "Ej: 9",
+        "whyCorrect": "¡Excelente! El producto cruz es $\\mathbf{u} \\times \\mathbf{v} = \\langle 6, 3, -6 \\rangle$, cuya norma es $\\sqrt{36 + 9 + 36} = \\sqrt{81} = 9$.",
+        "reviewTip": "No olvides el signo menos del cofactor de la componente $\\mathbf{j}$ al expandir el determinante $3 \\times 3$.",
+        "hints": [
+          "Plantea el determinante $\\mathbf{u} \\times \\mathbf{v} = \\begin{vmatrix} \\mathbf{i} & \\mathbf{j} & \\mathbf{k} \\\\ 1 & 2 & 2 \\\\ 2 & -2 & 1 \\end{vmatrix}$.",
+          "Calcula las tres componentes: $\\langle (2)(1) - (2)(-2),\\; -[(1)(1) - (2)(2)],\\; (1)(-2) - (2)(2) \\rangle = \\langle 6, 3, -6 \\rangle$.",
+          "Calcula la norma: $\\sqrt{6^2 + 3^2 + (-6)^2} = \\sqrt{81}$."
+        ],
+        "solutionSteps": [
+          "Calculamos el producto cruz: $\\mathbf{u} \\times \\mathbf{v} = \\langle 2 - (-4),\\; -(1 - 4),\\; -2 - 4 \\rangle = \\langle 6, 3, -6 \\rangle$.",
+          "Elevamos cada componente al cuadrado y sumamos: $6^2 + 3^2 + (-6)^2 = 36 + 9 + 36 = 81$.",
+          "Extraemos la raíz cuadrada: $\\|\\mathbf{u} \\times \\mathbf{v}\\| = \\sqrt{81} = 9$."
+        ],
+        "methodId": "producto-cruz-area",
+        "hintsByMethod": {
+          "producto-cruz-area": [
+            "Calcula $\\mathbf{u} \\times \\mathbf{v}$ expandiendo por la primera fila: $\\langle 6, 3, -6 \\rangle$.",
+            "Suma los cuadrados de sus componentes: $36 + 9 + 36 = 81$.",
+            "Saca la raíz cuadrada: $\\sqrt{81} = 9$."
+          ],
+          "componentes-norma-unitario": [
+            "Observa que $\\mathbf{u} \\cdot \\mathbf{v} = 2 - 4 + 2 = 0$, por lo que $\\mathbf{u} \\perp \\mathbf{v}$ ($\\sin\\theta = 1$).",
+            "Calcula las normas individuales: $\\|\\mathbf{u}\\| = \\sqrt{1 + 4 + 4} = 3$ y $\\|\\mathbf{v}\\| = \\sqrt{4 + 4 + 1} = 3$.",
+            "Usa $\\|\\mathbf{u} \\times \\mathbf{v}\\| = \\|\\mathbf{u}\\|\\,\\|\\mathbf{v}\\|\\sin(90^\\circ) = 3 \\cdot 3 = 9$."
+          ]
+        }
+      },
+      {
+        "id": "lin-1-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Dada la recta $\\mathbf{r}(t) = \\langle 1 + 2t,\\, 3 - t,\\, 4 + 3t \\rangle$ y el plano $2x - y + z = 19$, calcula el valor del parámetro $t$ en su punto de intersección.",
+        "answer": "2",
+        "alternatives": ["2", "2.0"],
+        "placeholder": "Ej: 2",
+        "whyCorrect": "¡Impecable! Sustituyendo las ecuaciones paramétricas en el plano resulta $3 + 8t = 19$, de donde $t = 2$ (punto $(5, 1, 10)$).",
+        "reviewTip": "Distribuye con cuidado el signo menos en $-(3 - t) = -3 + t$ antes de agrupar los términos con $t$.",
+        "hints": [
+          "Extrae las ecuaciones paramétricas: $x = 1 + 2t$, $y = 3 - t$, $z = 4 + 3t$.",
+          "Sustituye en el plano: $2(1 + 2t) - (3 - t) + (4 + 3t) = 19$.",
+          "Simplifica a $3 + 8t = 19$ y despeja $t$."
+        ],
+        "solutionSteps": [
+          "Sustituimos $x = 1 + 2t$, $y = 3 - t$ y $z = 4 + 3t$ en la ecuación del plano: $2(1 + 2t) - (3 - t) + (4 + 3t) = 19$.",
+          "Expandimos y agrupamos términos semejantes: $(2 - 3 + 4) + (4t + t + 3t) = 19 \\implies 3 + 8t = 19$.",
+          "Despejamos el parámetro: $8t = 16 \\implies t = 2$."
+        ],
+        "methodId": "rectas-en-el-espacio",
+        "hintsByMethod": {
+          "rectas-en-el-espacio": [
+            "Reemplaza $x(t) = 1 + 2t$, $y(t) = 3 - t$ y $z(t) = 4 + 3t$ en $2x - y + z = 19$.",
+            "Reduce la ecuación lineal en $t$: $3 + 8t = 19$.",
+            "Divide $16 / 8$ para obtener $t = 2$."
+          ],
+          "planos-distancia-punto": [
+            "Usa la normal $\\mathbf{n} = \\langle 2, -1, 1 \\rangle$, el punto inicial $\\mathbf{r}_0 = \\langle 1, 3, 4 \\rangle$ y el director $\\mathbf{d} = \\langle 2, -1, 3 \\rangle$.",
+            "Aplica $\\mathbf{n} \\cdot (\\mathbf{r}_0 + t\\mathbf{d}) = 19$: $\\mathbf{n}\\cdot\\mathbf{r}_0 = 3$ y $\\mathbf{n}\\cdot\\mathbf{d} = 8$.",
+            "Despeja $t = \\frac{19 - 3}{8} = 2$."
+          ]
+        }
       }
     ],
     "quiz": [

@@ -735,6 +735,118 @@
           "Calcula $20 + 60 \\cdot \\frac{1}{4}$."
         ]
       }
+    },
+    {
+      "id": "calc-2-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Resuelve el problema de valor inicial $$\\frac{dy}{dx} = -2y, \\qquad y(0) = 5$$ Escribe la función solución $y(x)$.",
+      "answer": "5*exp(-2*x)",
+      "alternatives": ["5*exp(-2*x)", "5*e^(-2*x)", "5*e^(-2x)", "5e^(-2x)"],
+      "placeholder": "Ej: 5*e^(-2x)",
+      "whyCorrect": "¡Correcto! La solución de $y' = ky$ con $y(0) = y_0$ es $y(x) = y_0 e^{kx} = 5e^{-2x}$.",
+      "reviewTip": "Verifica derivando tu respuesta: $\\frac{d}{dx}(5e^{-2x}) = -10e^{-2x} = -2y$ y $y(0) = 5$.",
+      "hints": [
+        "Reconoce la ecuación exponencial $\\frac{dy}{dx} = ky$ con $k = -2$.",
+        "Escribe la familia general $y(x) = C e^{-2x}$.",
+        "Sustituye $y(0) = 5$ para obtener $C = 5$."
+      ],
+      "solutionSteps": [
+        "Separamos variables: $\\frac{1}{y}\\,dy = -2\\,dx$.",
+        "Integramos ambos miembros: $\\ln|y| = -2x + C_1 \\implies y(x) = C e^{-2x}$.",
+        "Aplicamos la condición inicial $y(0) = C e^0 = 5 \\implies C = 5$, resultando $y(x) = 5e^{-2x}$."
+      ],
+      "methodId": "modelo-exponencial-directo",
+      "hintsByMethod": {
+        "modelo-exponencial-directo": [
+          "Identifica $k = -2$ e $y_0 = 5$ en $\\frac{dy}{dx} = ky$.",
+          "Aplica directamente la fórmula $y(x) = y_0 e^{kx}$.",
+          "Escribe $y(x) = 5e^{-2x}$."
+        ],
+        "separables-indefinida": [
+          "Separa variables como $\\frac{dy}{y} = -2\\,dx$.",
+          "Integra para obtener $\\ln|y| = -2x + C_1 \\implies y = Ce^{-2x}$.",
+          "Impón $y(0) = 5$ para fijar $C = 5$."
+        ],
+        "verificacion-edo": [
+          "Propón $y(x) = Ce^{-2x}$ y comprueba $y'(x) = -2Ce^{-2x} = -2y(x)$.",
+          "Evalúa $y(0) = C = 5$.",
+          "Confirma que $y(x) = 5e^{-2x}$ satisface la EDO y el valor inicial."
+        ]
+      }
+    },
+    {
+      "id": "calc-2-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Resuelve el problema de valor inicial separable $$\\frac{dy}{dx} = 3x^2 y, \\qquad y(0) = 2$$ Escribe la función solución $y(x)$.",
+      "answer": "2*exp(x^3)",
+      "alternatives": ["2*exp(x^3)", "2*e^(x^3)", "2e^(x^3)"],
+      "placeholder": "Ej: 2*e^(x^3)",
+      "whyCorrect": "¡Exacto! Integrando $\\frac{dy}{y} = 3x^2\\,dx$ desde $(0, 2)$ resulta $\\ln(y/2) = x^3$, es decir $y(x) = 2e^{x^3}$.",
+      "reviewTip": "Al despejar $y$ de $\\ln(y/2) = x^3$, aplica la exponencial a ambos lados para obtener $y/2 = e^{x^3}$.",
+      "hints": [
+        "Separa variables: $\\frac{1}{y}\\,dy = 3x^2\\,dx$.",
+        "Integra con límites definidos desde $(0, 2)$ hasta $(x, y)$: $\\int_{2}^{y} \\frac{dv}{v} = \\int_{0}^{x} 3u^2\\,du$.",
+        "Despeja $y$ de $\\ln\\left(\\frac{y}{2}\\right) = x^3$."
+      ],
+      "solutionSteps": [
+        "Separamos variables y planteamos integrales definidas desde $(0, 2)$: $\\int_{2}^{y} \\frac{dv}{v} = \\int_{0}^{x} 3u^2\\,du$.",
+        "Evaluamos ambos miembros: $[\\ln v]_{2}^{y} = [u^3]_{0}^{x} \\implies \\ln\\left(\\frac{y}{2}\\right) = x^3$.",
+        "Aplicamos la exponencial en ambos lados: $\\frac{y}{2} = e^{x^3} \\implies y(x) = 2e^{x^3}$."
+      ],
+      "methodId": "separables-definida",
+      "hintsByMethod": {
+        "separables-definida": [
+          "Plantea $\\int_{2}^{y} \\frac{dv}{v} = \\int_{0}^{x} 3u^2\\,du$.",
+          "Obtienes $\\ln(y/2) = x^3$.",
+          "Aplica $e^{(\\cdot)}$ para despejar $y(x) = 2e^{x^3}$."
+        ],
+        "separables-indefinida": [
+          "Integra $\\int \\frac{dy}{y} = \\int 3x^2\\,dx$ para obtener $\\ln|y| = x^3 + C_1$.",
+          "Despeja $y(x) = Ce^{x^3}$.",
+          "Usa $y(0) = 2$ para hallar $C = 2$."
+        ],
+        "verificacion-edo": [
+          "Deriva $y(x) = 2e^{x^3}$ por regla de la cadena: $y'(x) = 2(3x^2)e^{x^3} = 3x^2 y$.",
+          "Verifica el dato inicial: $y(0) = 2e^0 = 2$.",
+          "Ambas condiciones se cumplen idénticamente."
+        ]
+      }
+    },
+    {
+      "id": "calc-2-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Aplica dos pasos del método de Euler con tamaño de paso $h = 0.5$ para aproximar $y(1)$ en el problema de valor inicial $$\\frac{dy}{dx} = 2x + y, \\qquad y(0) = 2$$",
+      "answer": "5",
+      "alternatives": ["5", "5.0"],
+      "placeholder": "Ej: 5",
+      "whyCorrect": "¡Impecable! Con $h = 0.5$: $y_1 = 2 + 0.5(2) = 3$ en $x_1 = 0.5$, y $y_2 = 3 + 0.5(2(0.5) + 3) = 5$ en $x_2 = 1$.",
+      "reviewTip": "En el segundo paso recuerda actualizar tanto $x_1 = 0.5$ como $y_1 = 3$ dentro de $f(x_1, y_1) = 2x_1 + y_1$.",
+      "hints": [
+        "Identifica $f(x, y) = 2x + y$, $(x_0, y_0) = (0, 2)$ y $h = 0.5$.",
+        "Paso 1 ($x_1 = 0.5$): $y_1 = y_0 + h\\,f(0, 2) = 2 + 0.5(2) = 3$.",
+        "Paso 2 ($x_2 = 1$): $y_2 = y_1 + h\\,f(0.5, 3) = 3 + 0.5(2(0.5) + 3)$."
+      ],
+      "solutionSteps": [
+        "Partimos de $(x_0, y_0) = (0, 2)$ con $f(x, y) = 2x + y$ y paso $h = 0.5$.",
+        "Paso 1: $f(0, 2) = 2(0) + 2 = 2 \\implies y_1 = 2 + 0.5(2) = 3$ en $x_1 = 0.5$.",
+        "Paso 2: $f(0.5, 3) = 2(0.5) + 3 = 4 \\implies y_2 = 3 + 0.5(4) = 5$ en $x_2 = 1$, por lo que $y(1) \\approx 5$."
+      ],
+      "methodId": "campos-pendientes-euler",
+      "hintsByMethod": {
+        "campos-pendientes-euler": [
+          "Evalúa la pendiente inicial $m_0 = 2(0) + 2 = 2$ y calcula $y_1 = 2 + 0.5(2) = 3$.",
+          "En $(0.5, 3)$, evalúa $m_1 = 2(0.5) + 3 = 4$.",
+          "Actualiza $y_2 = 3 + 0.5(4) = 5$."
+        ],
+        "edo-factor-integrante-exactas": [
+          "Aunque la EDO lineal $y' - y = 2x$ tiene solución exacta $y(x) = 4e^x - 2x - 2$ ($y(1) \\approx 6.87$), aquí se pide la aproximación de Euler en $2$ pasos.",
+          "Verifica que la aproximación $y_2 = 5$ queda por debajo del valor exacto por ser la curva cóncava hacia arriba.",
+          "Confirma los dos pasos: $2 \\to 3 \\to 5$."
+        ]
+      }
     }
   ],
   "quiz": [

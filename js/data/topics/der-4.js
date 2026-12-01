@@ -826,6 +826,117 @@
           "Deriva e iguala a cero: $A'(x) = 40 - 2x = 0$."
         ]
       }
+    },
+    {
+      "id": "der-4-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Halla el valor $x > 0$ donde $f(x) = x^3 - 12x + 5$ alcanza su mínimo local.",
+      "answer": "2",
+      "alternatives": [
+        "2",
+        "x=2"
+      ],
+      "placeholder": "Ej: 2",
+      "whyCorrect": "De $f'(x) = 3x^2 - 12 = 0$ salen los puntos críticos $x = \\pm 2$; como $f''(2) = 6(2) = 12 > 0$, en $x = 2$ hay un mínimo local.",
+      "reviewTip": "Iguala $f'(x) = 0$ para hallar los puntos críticos y comprueba el mínimo con el cambio de signo de $f'$ o con $f''(x) > 0$.",
+      "hints": [
+        "Calcula la primera derivada: $f'(x) = 3x^2 - 12$.",
+        "Resuelve $3x^2 - 12 = 0 \\implies x^2 = 4$, obteniendo $x = -2$ y $x = 2$.",
+        "Verifica en $x = 2$ que $f'$ cambia de negativo a positivo (o que $f''(2) = 12 > 0$)."
+      ],
+      "solutionSteps": [
+        "Calculamos la primera derivada y la igualamos a cero: $f'(x) = 3x^2 - 12 = 3(x - 2)(x + 2) = 0$.",
+        "Los puntos críticos son $x = -2$ y $x = 2$; el único con $x > 0$ es $x = 2$.",
+        "Comprobamos con la segunda derivada $f''(x) = 6x$: $f''(2) = 12 > 0$, confirmando mínimo local en $x = 2$."
+      ],
+      "methodId": "criterio-primera-derivada",
+      "hintsByMethod": {
+        "criterio-primera-derivada": [
+          "Calcula $f'(x) = 3x^2 - 12 = 3(x - 2)(x + 2)$.",
+          "Los ceros de $f'$ son $x = -2$ y $x = 2$.",
+          "Para $x \\in (0, 2)$ se tiene $f'(x) < 0$ y para $x > 2$ se tiene $f'(x) > 0$, luego $x = 2$ es mínimo local."
+        ],
+        "criterio-segunda-derivada": [
+          "Halla los puntos críticos resolviendo $f'(x) = 3x^2 - 12 = 0 \\implies x = \\pm 2$.",
+          "Calcula la segunda derivada $f''(x) = 6x$.",
+          "Evalúa $f''(2) = 12 > 0$ (cóncava hacia arriba $\\implies$ mínimo local en $x = 2$)."
+        ]
+      }
+    },
+    {
+      "id": "der-4-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Determina el valor máximo absoluto de $f(x) = 2x^3 - 3x^2 - 12x + 1$ en $[-2, 3]$.",
+      "answer": "8",
+      "alternatives": [
+        "8",
+        "8.0"
+      ],
+      "placeholder": "Ej: 8",
+      "whyCorrect": "Al evaluar en los críticos $x = -1, 2$ y extremos $x = -2, 3$ obtenemos $f(-2) = -3$, $f(-1) = 8$, $f(2) = -19$ y $f(3) = -8$; el máximo absoluto es $8$.",
+      "reviewTip": "En un intervalo cerrado $[a, b]$, el máximo absoluto siempre ocurre en un punto crítico interior o en uno de los extremos $a, b$.",
+      "hints": [
+        "Deriva e iguala a cero: $f'(x) = 6x^2 - 6x - 12 = 6(x - 2)(x + 1) = 0$.",
+        "Ambos críticos ($x = -1$ y $x = 2$) pertenecen al intervalo $(-2, 3)$.",
+        "Compara $f(-2)$, $f(-1)$, $f(2)$ y $f(3)$ para elegir el mayor valor."
+      ],
+      "solutionSteps": [
+        "Hallamos puntos críticos: $f'(x) = 6x^2 - 6x - 12 = 6(x - 2)(x + 1) = 0 \\implies x = -1,\\; x = 2$.",
+        "Evaluamos la función en los críticos y extremos: $f(-2) = -3$, $f(-1) = 8$, $f(2) = -19$, $f(3) = -8$.",
+        "El mayor valor alcanzado en $[-2, 3]$ es el máximo absoluto $f(-1) = 8$."
+      ],
+      "methodId": "extremos-absolutos-intervalo",
+      "hintsByMethod": {
+        "extremos-absolutos-intervalo": [
+          "Deriva e iguala a cero: $f'(x) = 6x^2 - 6x - 12 = 6(x - 2)(x + 1) = 0$.",
+          "Ambos críticos ($x = -1$ y $x = 2$) pertenecen al intervalo $(-2, 3)$.",
+          "Compara $f(-2) = -3$, $f(-1) = 8$, $f(2) = -19$ y $f(3) = -8$: el máximo absoluto es $8$."
+        ],
+        "criterio-primera-derivada": [
+          "Factoriza $f'(x) = 6(x + 1)(x - 2)$ para identificar que $f$ crece hasta $x = -1$, decrece en $(-1, 2)$ y vuelve a crecer en $(2, 3]$.",
+          "Por tanto los candidatos a máximo absoluto son $x = -1$ y el extremo derecho $x = 3$.",
+          "Evalúa $f(-1) = 8$ frente a $f(3) = -8$ y concluye que el máximo absoluto vale $8$."
+        ]
+      }
+    },
+    {
+      "id": "der-4-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Para $f(x) = x^3$ en $[-1, 2]$, calcula el único $c \\in (-1, 2)$ tal que $f'(c) = \\frac{f(2) - f(-1)}{2 - (-1)}$.",
+      "answer": "1",
+      "alternatives": [
+        "1",
+        "c=1"
+      ],
+      "placeholder": "Ej: 1",
+      "whyCorrect": "La pendiente secante es $\\frac{8 - (-1)}{3} = 3$; igualando $f'(c) = 3c^2 = 3$ resulta $c = \\pm 1$, y el único valor dentro de $(-1, 2)$ es $c = 1$.",
+      "reviewTip": "Descarta cualquier solución que caiga en los extremos del intervalo: el Teorema del Valor Medio exige $c \\in (a, b)$ estrictamente abierto.",
+      "hints": [
+        "Calcula la pendiente promedio en $[-1, 2]$: $\\frac{f(2) - f(-1)}{2 - (-1)} = \\frac{2^3 - (-1)^3}{3}$.",
+        "Obtén la derivada $f'(c) = 3c^2$ e iguala $3c^2 = 3$.",
+        "De $c = \\pm 1$, elige el único valor que pertenece al intervalo abierto $(-1, 2)$."
+      ],
+      "solutionSteps": [
+        "Calculamos la razón de cambio promedio: $\\frac{f(2) - f(-1)}{2 - (-1)} = \\frac{8 - (-1)}{3} = \\frac{9}{3} = 3$.",
+        "Igualamos la derivada $f'(c) = 3c^2$ a la pendiente secante: $3c^2 = 3 \\implies c^2 = 1 \\implies c = \\pm 1$.",
+        "Como $c = -1 \\notin (-1, 2)$, el único punto interior garantizado por el TVM es $c = 1$."
+      ],
+      "methodId": "rolle-y-valor-medio",
+      "hintsByMethod": {
+        "rolle-y-valor-medio": [
+          "Calcula la pendiente promedio en $[-1, 2]$: $\\frac{f(2) - f(-1)}{2 - (-1)} = \\frac{8 - (-1)}{3} = 3$.",
+          "Iguala $f'(c) = 3c^2 = 3$ para hallar $c = \\pm 1$.",
+          "Descarta $c = -1$ (es extremo) y conserva $c = 1 \\in (-1, 2)$."
+        ],
+        "criterio-primera-derivada": [
+          "Define $g(x) = x^3 - 3x$ para trasladar la pendiente $3$ a pendiente $0$.",
+          "Calcula $g'(c) = 3c^2 - 3 = 0 \\implies c = \\pm 1$.",
+          "El único punto crítico en el interior $(-1, 2)$ es $c = 1$."
+        ]
+      }
     }
   ],
   "quiz": [

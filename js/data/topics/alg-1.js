@@ -738,6 +738,122 @@
           "Cancela $(x - 2)$ con el denominador."
         ]
       }
+    },
+    {
+      "id": "alg-1-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Factoriza completamente en $\\mathbb{R}$: $$x^2 - 9x + 20$$",
+      "answer": "(x - 4)*(x - 5)",
+      "alternatives": [
+        "(x-4)(x-5)",
+        "(x-5)(x-4)",
+        "(x - 5)*(x - 4)",
+        "(x - 4)(x - 5)"
+      ],
+      "placeholder": "Ej. (x - a)(x - b)...",
+      "whyCorrect": "Buscamos dos enteros cuya suma sea $-9$ y cuyo producto sea $+20$: $-4$ y $-5$, por lo que $x^2 - 9x + 20 = (x - 4)(x - 5)$.",
+      "reviewTip": "Verifica que al expandir $(x + p)(x + q) = x^2 + (p + q)x + pq$ obtengas exactamente $p + q = -9$ y $pq = 20$.",
+      "hints": [
+        "Como el coeficiente de $x^2$ es $1$, busca dos números $p$ y $q$ tales que $p + q = -9$ y $p \\cdot q = 20$.",
+        "Dado que el producto es positivo ($+20$) y la suma es negativa ($-9$), ambos números deben ser negativos.",
+        "Prueba divisores de $20$: $(-4) + (-5) = -9$ y $(-4)(-5) = 20$, luego escribe $(x - 4)(x - 5)$."
+      ],
+      "solutionSteps": [
+        "Identificamos el trinomio mónico $x^2 + bx + c$ con $b = -9$ y $c = 20$.",
+        "Hallamos $p = -4$ y $q = -5$, que cumplen $(-4) + (-5) = -9$ y $(-4)(-5) = 20$.",
+        "Factorización final: $x^2 - 9x + 20 = (x - 4)(x - 5)$."
+      ],
+      "methodId": "diagnostico-terminos",
+      "hintsByMethod": {
+        "diagnostico-terminos": [
+          "Como el coeficiente de $x^2$ es $1$, busca dos números $p$ y $q$ tales que $p + q = -9$ y $p \\cdot q = 20$.",
+          "Dado que el producto es positivo ($+20$) y la suma es negativa ($-9$), ambos números deben ser negativos.",
+          "Prueba divisores de $20$: $(-4) + (-5) = -9$ y $(-4)(-5) = 20$, luego escribe $(x - 4)(x - 5)$."
+        ],
+        "completar-cuadrados-fact": [
+          "Completa el cuadrado sumando y restando $(9/2)^2 = \\frac{81}{4}$: $\\left(x - \\frac{9}{2}\\right)^2 - \\frac{81}{4} + \\frac{80}{4}$.",
+          "Simplifica a diferencia de cuadrados: $\\left(x - \\frac{9}{2}\\right)^2 - \\left(\\frac{1}{2}\\right)^2$.",
+          "Aplica $A^2 - B^2 = (A - B)(A + B)$: $\\left(x - \\frac{9}{2} - \\frac{1}{2}\\right)\\left(x - \\frac{9}{2} + \\frac{1}{2}\\right) = (x - 5)(x - 4)$."
+        ]
+      }
+    },
+    {
+      "id": "alg-1-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Factoriza completamente en $\\mathbb{R}$: $$3x^2 - 11x + 6$$",
+      "answer": "(3*x - 2)*(x - 3)",
+      "alternatives": [
+        "(3x-2)(x-3)",
+        "(x-3)(3x-2)",
+        "(x - 3)*(3*x - 2)",
+        "(3*x - 2)(x - 3)"
+      ],
+      "placeholder": "Ej. (ax + b)(cx + d)...",
+      "whyCorrect": "Con $a \\cdot c = 18$, descomponemos $-11x = -9x - 2x$ y agrupamos: $3x(x - 3) - 2(x - 3) = (3x - 2)(x - 3)$.",
+      "reviewTip": "En el método $ac$, busca dos enteros que multipliquen $a \\cdot c = 3 \\cdot 6 = 18$ y sumen $b = -11$, luego factoriza por agrupación.",
+      "hints": [
+        "Calcula el producto $a \\cdot c = 3 \\cdot 6 = 18$ y busca dos números que multipliquen $18$ y sumen $-11$.",
+        "Los números son $-9$ y $-2$; reescribe el trinomio como $3x^2 - 9x - 2x + 6$.",
+        "Agrupa de dos en dos: $3x(x - 3) - 2(x - 3)$, y extrae el factor común $(x - 3)$."
+      ],
+      "solutionSteps": [
+        "Calculamos $ac = 3 \\cdot 6 = 18$ y hallamos $-9$ y $-2$, tales que $(-9)(-2) = 18$ y $-9 - 2 = -11$.",
+        "Descomponemos el término lineal y agrupamos: $3x^2 - 9x - 2x + 6 = 3x(x - 3) - 2(x - 3)$.",
+        "Extraemos el factor común binomial: $(3x - 2)(x - 3)$."
+      ],
+      "methodId": "metodo-ac",
+      "hintsByMethod": {
+        "metodo-ac": [
+          "Calcula el producto $a \\cdot c = 3 \\cdot 6 = 18$ y busca dos números que multipliquen $18$ y sumen $-11$.",
+          "Los números son $-9$ y $-2$; reescribe el trinomio como $3x^2 - 9x - 2x + 6$.",
+          "Agrupa de dos en dos: $3x(x - 3) - 2(x - 3)$, y extrae el factor común $(x - 3)$."
+        ],
+        "factor-comun-agrupacion": [
+          "Parte el término central $-11x$ en $-9x - 2x$ para formar cuatro términos: $(3x^2 - 9x) + (-2x + 6)$.",
+          "Extrae $3x$ del primer par y $-2$ del segundo par: $3x(x - 3) - 2(x - 3)$.",
+          "Factoriza el binomio repetido $(x - 3)$ para obtener $(3x - 2)(x - 3)$."
+        ]
+      }
+    },
+    {
+      "id": "alg-1-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Factoriza y simplifica para $x \\neq -2$: $$\\frac{x^3 + 8}{x + 2}$$",
+      "answer": "x^2 - 2*x + 4",
+      "alternatives": [
+        "x^2-2x+4",
+        "x^2 - 2x + 4",
+        "x^2 - 2*x + 4"
+      ],
+      "placeholder": "Expresión cuadrática simplificada...",
+      "whyCorrect": "Aplicando la suma de cubos $x^3 + 2^3 = (x + 2)(x^2 - 2x + 4)$ y cancelando $(x + 2)$ con $x \\neq -2$, resulta $x^2 - 2x + 4$.",
+      "reviewTip": "Recuerda la identidad $a^3 + b^3 = (a + b)(a^2 - ab + b^2)$: el signo del término medio $-ab$ es opuesto al del primer factor.",
+      "hints": [
+        "Reconoce el numerador como suma de cubos: $x^3 + 8 = x^3 + 2^3$.",
+        "Aplica la fórmula $a^3 + b^3 = (a + b)(a^2 - ab + b^2)$ con $a = x$ y $b = 2$.",
+        "Cancela el factor común $(x + 2)$ del numerador y el denominador (válido para $x \\neq -2$)."
+      ],
+      "solutionSteps": [
+        "Reescribimos el numerador como suma de cubos: $x^3 + 8 = x^3 + 2^3$.",
+        "Factorizamos con $a^3 + b^3 = (a + b)(a^2 - ab + b^2)$: $$\\frac{(x + 2)(x^2 - 2x + 4)}{x + 2}$$",
+        "Simplificamos el factor $(x + 2)$ para $x \\neq -2$, obteniendo $x^2 - 2x + 4$."
+      ],
+      "methodId": "suma-diferencia-cubos",
+      "hintsByMethod": {
+        "suma-diferencia-cubos": [
+          "Reconoce el numerador como suma de cubos: $x^3 + 8 = x^3 + 2^3$.",
+          "Aplica la fórmula $a^3 + b^3 = (a + b)(a^2 - ab + b^2)$ con $a = x$ y $b = 2$.",
+          "Cancela el factor común $(x + 2)$ del numerador y el denominador (válido para $x \\neq -2$)."
+        ],
+        "ruffini": [
+          "Escribe los coeficientes completos de $x^3 + 0x^2 + 0x + 8$: $[1, 0, 0, 8]$ y aplica Ruffini con $c = -2$.",
+          "Al bajar el $1$ y multiplicar sucesivamente por $-2$ obtienes los coeficientes del cociente $[1, -2, 4]$ con residuo $0$.",
+          "Lee el polinomio cociente de grado $2$: $x^2 - 2x + 4$."
+        ]
+      }
     }
   ],
   "quiz": [

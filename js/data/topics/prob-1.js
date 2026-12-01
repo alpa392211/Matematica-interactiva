@@ -788,6 +788,108 @@
         ],
         "reviewTip": "El orden es siempre dato menos media ($x - \\mu$); si $x > \\mu$, el $z$-score debe ser positivo.",
         "whyCorrect": "¡Impecable! Una nota de $88$ está exactamente $16/8 = 2$ desviaciones estándar arriba del promedio."
+      },
+      {
+        "id": "prob-1-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Calcula la media aritmética $\\bar{x}$ del conjunto $$\\{4, 8, 10, 14, 19\\}$$",
+        "answer": "11",
+        "alternatives": ["11", "11.0"],
+        "placeholder": "Ej: 11",
+        "whyCorrect": "¡Correcto! La suma de los $5$ datos es $55$ y al dividir entre $n = 5$ resulta $\\bar{x} = 11$.",
+        "reviewTip": "Suma primero todos los valores del conjunto y divide el total entre la cantidad exacta de elementos ($n = 5$).",
+        "hints": [
+          "Cuenta cuántos datos tiene el conjunto: $n = 5$.",
+          "Suma todos los elementos: $4 + 8 + 10 + 14 + 19 = 55$.",
+          "Divide la suma entre $n = 5$: $\\bar{x} = \\frac{55}{5}$."
+        ],
+        "solutionSteps": [
+          "Identificamos el tamaño de la muestra $n = 5$.",
+          "Calculamos la suma total: $\\sum_{i=1}^{5} x_i = 4 + 8 + 10 + 14 + 19 = 55$.",
+          "Dividimos entre $n$: $\\bar{x} = \\frac{55}{5} = 11$."
+        ],
+        "methodId": "tendencia-central",
+        "hintsByMethod": {
+          "tendencia-central": [
+            "Aplica $\\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_i$ con $n = 5$.",
+            "Suma $4 + 8 + 10 + 14 + 19 = 55$.",
+            "Calcula $\\frac{55}{5} = 11$."
+          ],
+          "tabla-frecuencias": [
+            "Cada valor distinto aparece con frecuencia absoluta $f_i = 1$, sumando $N = 5$.",
+            "La suma ponderada $\\sum x_i f_i$ es $55$.",
+            "Divide $\\frac{55}{5} = 11$."
+          ]
+        }
+      },
+      {
+        "id": "prob-1-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Calcula el rango intercuartílico $\\text{IQR} = Q_3 - Q_1$ del conjunto ordenado $$\\{3, 6, 9, 12, 16, 20, 25\\}$$",
+        "answer": "14",
+        "alternatives": ["14", "14.0"],
+        "placeholder": "Ej: 14",
+        "whyCorrect": "¡Muy bien! Al excluir la mediana $Q_2 = 12$, la mitad inferior da $Q_1 = 6$ y la superior da $Q_3 = 20$, luego $\\text{IQR} = 20 - 6 = 14$.",
+        "reviewTip": "Cuando $n$ es impar, excluye la mediana central $Q_2$ para formar las dos mitades de igual tamaño y hallar $Q_1$ y $Q_3$.",
+        "hints": [
+          "Como $n = 7$ es impar, identifica la mediana $Q_2 = 12$ (cuarto dato).",
+          "Halla la mediana de la mitad inferior $\\{3, 6, 9\\}$ ($Q_1 = 6$) y de la mitad superior $\\{16, 20, 25\\}$ ($Q_3 = 20$).",
+          "Calcula $\\text{IQR} = Q_3 - Q_1 = 20 - 6$."
+        ],
+        "solutionSteps": [
+          "Con $n = 7$ datos ordenados, la mediana es el cuarto valor: $Q_2 = 12$.",
+          "La mitad inferior es $\\{3, 6, 9\\} \\implies Q_1 = 6$, y la mitad superior es $\\{16, 20, 25\\} \\implies Q_3 = 20$.",
+          "Calculamos el rango intercuartílico: $\\text{IQR} = Q_3 - Q_1 = 20 - 6 = 14$."
+        ],
+        "methodId": "cuartiles-rango-iqr",
+        "hintsByMethod": {
+          "cuartiles-rango-iqr": [
+            "Identifica $Q_2 = 12$ y separa en $\\{3, 6, 9\\}$ y $\\{16, 20, 25\\}$.",
+            "Toma las medianas de cada mitad: $Q_1 = 6$ y $Q_3 = 20$.",
+            "Resta $Q_3 - Q_1 = 20 - 6 = 14$."
+          ],
+          "tendencia-central": [
+            "Encuentra la mediana central $Q_2 = 12$ en la posición $\\frac{7 + 1}{2} = 4$.",
+            "Ubica los cuartiles en las posiciones $\\frac{7 + 1}{4} = 2$ ($Q_1 = 6$) y $\\frac{3(7 + 1)}{4} = 6$ ($Q_3 = 20$).",
+            "Calcula $20 - 6 = 14$."
+          ]
+        }
+      },
+      {
+        "id": "prob-1-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Calcula la varianza muestral $$s^2 = \\frac{1}{n - 1}\\sum_{i=1}^{n} (x_i - \\bar{x})^2$$ del conjunto $\\{2, 6, 8, 10, 14\\}$.",
+        "answer": "20",
+        "alternatives": ["20", "20.0"],
+        "placeholder": "Ej: 20",
+        "whyCorrect": "¡Impecable! La media es $\\bar{x} = 8$, la suma de cuadrados es $36 + 4 + 0 + 4 + 36 = 80$, y al dividir entre $n - 1 = 4$ resulta $s^2 = 20$.",
+        "reviewTip": "Para la varianza muestral $s^2$ divide entre $n - 1 = 4$ (y no entre $n = 5$); además aquí se pide la varianza, sin extraer raíz.",
+        "hints": [
+          "Calcula la media: $\\bar{x} = \\frac{2 + 6 + 8 + 10 + 14}{5} = \\frac{40}{5} = 8$.",
+          "Calcula la suma de cuadrados de desviaciones: $(-6)^2 + (-2)^2 + 0^2 + 2^2 + 6^2 = 80$.",
+          "Divide entre $n - 1 = 4$: $s^2 = \\frac{80}{4}$."
+        ],
+        "solutionSteps": [
+          "Calculamos la media muestral: $\\bar{x} = \\frac{2 + 6 + 8 + 10 + 14}{5} = \\frac{40}{5} = 8$.",
+          "Calculamos las desviaciones al cuadrado: $(-6)^2 + (-2)^2 + 0^2 + 2^2 + 6^2 = 36 + 4 + 0 + 4 + 36 = 80$.",
+          "Dividimos entre $n - 1 = 5 - 1 = 4$: $s^2 = \\frac{80}{4} = 20$."
+        ],
+        "methodId": "varianza-desviacion",
+        "hintsByMethod": {
+          "varianza-desviacion": [
+            "Halla la media $\\bar{x} = 8$ y las desviaciones $-6, -2, 0, 2, 6$.",
+            "Suma sus cuadrados: $36 + 4 + 0 + 4 + 36 = 80$.",
+            "Divide entre $n - 1 = 4$: $s^2 = 20$."
+          ],
+          "tendencia-central": [
+            "Usa la fórmula abreviada $s^2 = \\frac{\\sum x_i^2 - n\\bar{x}^2}{n - 1}$ con $\\bar{x} = 8$.",
+            "Calcula $\\sum x_i^2 = 4 + 36 + 64 + 100 + 196 = 400$ y $n\\bar{x}^2 = 5(64) = 320$.",
+            "Evalúa $\\frac{400 - 320}{4} = \\frac{80}{4} = 20$."
+          ]
+        }
       }
     ],
     "quiz": [

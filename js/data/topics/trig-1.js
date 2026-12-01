@@ -604,6 +604,116 @@
           "Multiplica $14 \\cdot \\frac{1}{2}$."
         ]
       }
+    },
+    {
+      "id": "trig-1-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Evalúa el valor exacto: $$\\sin^2(30^\\circ) + \\cos^2(30^\\circ) + \\tan(45^\\circ)$$",
+      "answer": "2",
+      "alternatives": [
+        "2"
+      ],
+      "placeholder": "Valor exacto...",
+      "whyCorrect": "Dado que $\\sin(30^\\circ) = \\frac{1}{2}$, $\\cos(30^\\circ) = \\frac{\\sqrt{3}}{2}$ y $\\tan(45^\\circ) = 1$, se obtiene $\\frac{1}{4} + \\frac{3}{4} + 1 = 2$.",
+      "reviewTip": "Sustituye los valores notables exactos o aplica directamente la identidad pitagórica $\\sin^2(\\theta) + \\cos^2(\\theta) = 1$ junto con $\\tan(45^\\circ) = 1$.",
+      "hints": [
+        "Recuerda los valores exactos de los ángulos notables: $\\sin(30^\\circ) = \\frac{1}{2}$, $\\cos(30^\\circ) = \\frac{\\sqrt{3}}{2}$ y $\\tan(45^\\circ) = 1$.",
+        "Eleva al cuadrado: $\\sin^2(30^\\circ) = \\frac{1}{4}$ y $\\cos^2(30^\\circ) = \\frac{3}{4}$.",
+        "Suma las fracciones y el término restante: $\\frac{1}{4} + \\frac{3}{4} + 1$."
+      ],
+      "solutionSteps": [
+        "Sustituimos los ángulos notables: $\\sin(30^\\circ) = \\frac{1}{2}$, $\\cos(30^\\circ) = \\frac{\\sqrt{3}}{2}$ y $\\tan(45^\\circ) = 1$.",
+        "Evaluamos los cuadrados: $\\left(\\frac{1}{2}\\right)^2 + \\left(\\frac{\\sqrt{3}}{2}\\right)^2 + 1 = \\frac{1}{4} + \\frac{3}{4} + 1$.",
+        "Sumamos: $1 + 1 = 2$."
+      ],
+      "methodId": "regla-mano-angulos-notables",
+      "hintsByMethod": {
+        "regla-mano-angulos-notables": [
+          "Recuerda los valores exactos de los ángulos notables: $\\sin(30^\\circ) = \\frac{1}{2}$, $\\cos(30^\\circ) = \\frac{\\sqrt{3}}{2}$ y $\\tan(45^\\circ) = 1$.",
+          "Eleva al cuadrado: $\\sin^2(30^\\circ) = \\frac{1}{4}$ y $\\cos^2(30^\\circ) = \\frac{3}{4}$.",
+          "Suma las fracciones y el término restante: $\\frac{1}{4} + \\frac{3}{4} + 1$."
+        ],
+        "identidad-pitagorica": [
+          "Reconoce la identidad pitagórica $\\sin^2(\\theta) + \\cos^2(\\theta) = 1$ aplicada a $\\theta = 30^\\circ$.",
+          "Reemplaza la suma de cuadrados directamente por $1$: queda $1 + \\tan(45^\\circ)$.",
+          "Como $\\tan(45^\\circ) = 1$, el resultado es $1 + 1 = 2$."
+        ]
+      }
+    },
+    {
+      "id": "trig-1-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Evalúa el valor exacto: $$4\\sin(150^\\circ) + 2\\cos(180^\\circ) + 3\\tan(225^\\circ)$$",
+      "answer": "3",
+      "alternatives": [
+        "3"
+      ],
+      "placeholder": "Valor numérico exacto...",
+      "whyCorrect": "Reduciendo al primer cuadrante: $\\sin(150^\\circ) = \\frac{1}{2}$, $\\cos(180^\\circ) = -1$ y $\\tan(225^\\circ) = 1$, por lo que $4\\left(\\frac{1}{2}\\right) + 2(-1) + 3(1) = 2 - 2 + 3 = 3$.",
+      "reviewTip": "Verifica el signo en cada cuadrante con ASTC: $150^\\circ$ está en QII ($\\sin > 0$), $180^\\circ$ sobre el eje negativo ($\\cos = -1$) y $225^\\circ$ en QIII ($\\tan > 0$).",
+      "hints": [
+        "Reduce cada ángulo usando ángulos de referencia: $150^\\circ = 180^\\circ - 30^\\circ$ (QII) y $225^\\circ = 180^\\circ + 45^\\circ$ (QIII).",
+        "Aplica signos por cuadrante: $\\sin(150^\\circ) = +\\sin(30^\\circ) = \\frac{1}{2}$, $\\cos(180^\\circ) = -1$ y $\\tan(225^\\circ) = +\\tan(45^\\circ) = 1$.",
+        "Sustituye en la expresión original: $4\\left(\\frac{1}{2}\\right) + 2(-1) + 3(1)$."
+      ],
+      "solutionSteps": [
+        "Reducimos al primer cuadrante y evaluamos ángulos cuadrantales: $\\sin(150^\\circ) = \\sin(30^\\circ) = \\frac{1}{2}$, $\\cos(180^\\circ) = -1$ y $\\tan(225^\\circ) = \\tan(45^\\circ) = 1$.",
+        "Sustituimos en la combinación lineal: $4\\left(\\frac{1}{2}\\right) + 2(-1) + 3(1) = 2 - 2 + 3$.",
+        "Simplificamos: $2 - 2 + 3 = 3$."
+      ],
+      "methodId": "reduccion-primer-cuadrante-astc",
+      "hintsByMethod": {
+        "reduccion-primer-cuadrante-astc": [
+          "Reduce cada ángulo usando ángulos de referencia: $150^\\circ = 180^\\circ - 30^\\circ$ (QII) y $225^\\circ = 180^\\circ + 45^\\circ$ (QIII).",
+          "Aplica signos por cuadrante: $\\sin(150^\\circ) = +\\sin(30^\\circ) = \\frac{1}{2}$, $\\cos(180^\\circ) = -1$ y $\\tan(225^\\circ) = +\\tan(45^\\circ) = 1$.",
+          "Sustituye en la expresión original: $4\\left(\\frac{1}{2}\\right) + 2(-1) + 3(1)$."
+        ],
+        "circulo-unitario-referencia": [
+          "Ubica los puntos en el círculo unitario: $150^\\circ \\to \\left(-\\frac{\\sqrt{3}}{2}, \\frac{1}{2}\\right)$ y $180^\\circ \\to (-1, 0)$.",
+          "En $225^\\circ$, el punto es $\\left(-\\frac{\\sqrt{2}}{2}, -\\frac{\\sqrt{2}}{2}\\right)$, cuyo cociente $y/x$ da $\\tan(225^\\circ) = 1$.",
+          "Evalúa $4\\left(\\frac{1}{2}\\right) + 2(-1) + 3(1) = 3$."
+        ]
+      }
+    },
+    {
+      "id": "trig-1-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Si $\\tan(\\theta) = -\\frac{3}{4}$ con $\\theta \\in \\left(\\frac{\\pi}{2}, \\pi\\right)$, calcula el valor exacto de $\\sin(\\theta) + \\cos(\\theta)$.",
+      "answer": "-1/5",
+      "alternatives": [
+        "-1/5",
+        "-0.2",
+        "-\\frac{1}{5}"
+      ],
+      "placeholder": "Fracción exacta (ej. a/b)...",
+      "whyCorrect": "En el segundo cuadrante $\\sin(\\theta) > 0$ y $\\cos(\\theta) < 0$; con catetos $3$ y $4$ e hipotenusa $5$, tenemos $\\sin(\\theta) = \\frac{3}{5}$ y $\\cos(\\theta) = -\\frac{4}{5}$, cuya suma es $-\\frac{1}{5}$.",
+      "reviewTip": "Verifica el cuadrante $\\theta \\in \\left(\\frac{\\pi}{2}, \\pi\\right)$ (cuadrante II): allí el seno es positivo y el coseno es negativo.",
+      "hints": [
+        "Construye un triángulo rectángulo auxiliar con cateto opuesto $3$ y cateto adyacente $4$; su hipotenusa es $\\sqrt{3^2 + 4^2} = 5$.",
+        "Asigna signos según el cuadrante II ($\\frac{\\pi}{2} < \\theta < \\pi$): $\\sin(\\theta) = +\\frac{3}{5}$ y $\\cos(\\theta) = -\\frac{4}{5}$.",
+        "Suma ambos valores: $\\frac{3}{5} + \\left(-\\frac{4}{5}\\right)$."
+      ],
+      "solutionSteps": [
+        "Del triángulo auxiliar con cateto opuesto $3$ y adyacente $4$, la hipotenusa es $h = \\sqrt{3^2 + 4^2} = 5$.",
+        "Como $\\theta \\in \\left(\\frac{\\pi}{2}, \\pi\\right)$ (cuadrante II), $\\sin(\\theta) > 0$ y $\\cos(\\theta) < 0$, luego $\\sin(\\theta) = \\frac{3}{5}$ y $\\cos(\\theta) = -\\frac{4}{5}$.",
+        "Sumamos ambas razones: $$\\sin(\\theta) + \\cos(\\theta) = \\frac{3}{5} - \\frac{4}{5} = -\\frac{1}{5}$$"
+      ],
+      "methodId": "triangulo-auxiliar",
+      "hintsByMethod": {
+        "triangulo-auxiliar": [
+          "Construye un triángulo rectángulo auxiliar con cateto opuesto $3$ y cateto adyacente $4$; su hipotenusa es $\\sqrt{3^2 + 4^2} = 5$.",
+          "Asigna signos según el cuadrante II ($\\frac{\\pi}{2} < \\theta < \\pi$): $\\sin(\\theta) = +\\frac{3}{5}$ y $\\cos(\\theta) = -\\frac{4}{5}$.",
+          "Suma ambos valores: $\\frac{3}{5} + \\left(-\\frac{4}{5}\\right)$."
+        ],
+        "identidad-pitagorica": [
+          "Usa $1 + \\tan^2(\\theta) = \\sec^2(\\theta)$: $\\sec^2(\\theta) = 1 + \\frac{9}{16} = \\frac{25}{16}$, de donde $|\\cos(\\theta)| = \\frac{4}{5}$.",
+          "En el segundo cuadrante $\\cos(\\theta) = -\\frac{4}{5}$, y luego $\\sin(\\theta) = \\tan(\\theta)\\cos(\\theta) = \\left(-\\frac{3}{4}\\right)\\left(-\\frac{4}{5}\\right) = \\frac{3}{5}$.",
+          "Calcula $\\frac{3}{5} - \\frac{4}{5} = -\\frac{1}{5}$."
+        ]
+      }
     }
   ],
   "quiz": [

@@ -642,6 +642,117 @@
           "Evalúa en $x = 0$ para hallar $b = 4 + \\frac{1}{2}$."
         ]
       }
+    },
+    {
+      "id": "geo-2-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Determina la expresión $mx + b$ de la recta con pendiente $m = -2$ que pasa por el punto $P(3, 1)$.",
+      "answer": "-2*x + 7",
+      "alternatives": [
+        "-2x+7",
+        "-2*x+7",
+        "7-2x",
+        "7 - 2*x"
+      ],
+      "placeholder": "Ej. mx + b...",
+      "whyCorrect": "Aplicando la ecuación punto-pendiente $y - 1 = -2(x - 3)$ y despejando $y$ se obtiene $y = -2x + 7$.",
+      "reviewTip": "En $y - y_0 = m(x - x_0)$, cuida el producto de signos $-2(-3) = +6$ antes de sumar $1$.",
+      "hints": [
+        "Sustituye $m = -2$ y $(x_0, y_0) = (3, 1)$ en la ecuación punto-pendiente $y - y_0 = m(x - x_0)$.",
+        "Expande el lado derecho: $y - 1 = -2x + 6$.",
+        "Suma $1$ en ambos lados para despejar $y$ y escribe solo la expresión $mx + b$."
+      ],
+      "solutionSteps": [
+        "Planteamos la forma punto-pendiente: $y - 1 = -2(x - 3)$.",
+        "Distribuimos el coeficiente $-2$: $y - 1 = -2x + 6$.",
+        "Despejamos $y$: $y = -2x + 7$."
+      ],
+      "methodId": "punto-pendiente",
+      "hintsByMethod": {
+        "punto-pendiente": [
+          "Sustituye $m = -2$ y $(x_0, y_0) = (3, 1)$ en la ecuación punto-pendiente $y - y_0 = m(x - x_0)$.",
+          "Expande el lado derecho: $y - 1 = -2x + 6$.",
+          "Suma $1$ en ambos lados para despejar $y$ y escribe solo la expresión $mx + b$."
+        ],
+        "pendiente-ordenada": [
+          "Parte de $y = mx + b$ con $m = -2$: $y = -2x + b$.",
+          "Sustituye el punto $(3, 1)$: $1 = -2(3) + b \\implies 1 = -6 + b$.",
+          "Despeja $b = 7$ y arma la expresión $-2x + 7$."
+        ]
+      }
+    },
+    {
+      "id": "geo-2-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Calcula la distancia perpendicular del punto $P(2, -1)$ a la recta $3x - 4y + 10 = 0$.",
+      "answer": "4",
+      "alternatives": [
+        "4"
+      ],
+      "placeholder": "Distancia exacta...",
+      "whyCorrect": "Aplicando $d = \\frac{|Ax_0 + By_0 + C|}{\\sqrt{A^2 + B^2}}$ obtenemos $d = \\frac{|3(2) - 4(-1) + 10|}{\\sqrt{3^2 + (-4)^2}} = \\frac{20}{5} = 4$.",
+      "reviewTip": "Verifica el signo en $-4(-1) = +4$ y calcula $\\sqrt{A^2 + B^2} = \\sqrt{9 + 16} = 5$.",
+      "hints": [
+        "Identifica $A = 3$, $B = -4$, $C = 10$ y $(x_0, y_0) = (2, -1)$ en la fórmula $d = \\frac{|Ax_0 + By_0 + C|}{\\sqrt{A^2 + B^2}}$.",
+        "Evalúa el numerador: $|3(2) - 4(-1) + 10| = |6 + 4 + 10| = 20$.",
+        "Calcula el denominador $\\sqrt{3^2 + (-4)^2} = \\sqrt{25} = 5$ y efectúa la división $\\frac{20}{5}$."
+      ],
+      "solutionSteps": [
+        "Sustituimos $A = 3, B = -4, C = 10$ y $(x_0, y_0) = (2, -1)$ en la fórmula de distancia punto-recta: $$d = \\frac{|3(2) - 4(-1) + 10|}{\\sqrt{3^2 + (-4)^2}}$$",
+        "Simplificamos numerador y denominador: $$d = \\frac{|6 + 4 + 10|}{\\sqrt{9 + 16}} = \\frac{20}{5}$$",
+        "Dividimos para obtener $d = 4$."
+      ],
+      "methodId": "distancia-forma-general",
+      "hintsByMethod": {
+        "distancia-forma-general": [
+          "Identifica $A = 3$, $B = -4$, $C = 10$ y $(x_0, y_0) = (2, -1)$ en la fórmula $d = \\frac{|Ax_0 + By_0 + C|}{\\sqrt{A^2 + B^2}}$.",
+          "Evalúa el numerador: $|3(2) - 4(-1) + 10| = |6 + 4 + 10| = 20$.",
+          "Calcula el denominador $\\sqrt{3^2 + (-4)^2} = \\sqrt{25} = 5$ y efectúa la división $\\frac{20}{5}$."
+        ],
+        "recta-normal-casos-especiales": [
+          "El vector normal a $3x - 4y + 10 = 0$ es $\\mathbf{n} = \\langle 3, -4 \\rangle$ de norma $\\|\\mathbf{n}\\| = 5$.",
+          "La recta perpendicular que pasa por $P(2, -1)$ es $P + t\\mathbf{n} = (2 + 3t, -1 - 4t)$; al sustituir en la recta resulta $25t + 20 = 0 \\implies t = -\\frac{4}{5}$.",
+          "La distancia es $|t|\\|\\mathbf{n}\\| = \\frac{4}{5} \\cdot 5 = 4$."
+        ]
+      }
+    },
+    {
+      "id": "geo-2-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Calcula el radio $r$ de la circunferencia definida por: $$x^2 + y^2 - 6x + 8y - 11 = 0$$",
+      "answer": "6",
+      "alternatives": [
+        "6"
+      ],
+      "placeholder": "Valor del radio r...",
+      "whyCorrect": "Completando cuadrados obtenemos $(x - 3)^2 + (y + 4)^2 = 11 + 9 + 16 = 36$, de modo que $r = \\sqrt{36} = 6$.",
+      "reviewTip": "Al completar cuadrados suma $(-6/2)^2 = 9$ y $(8/2)^2 = 16$ en ambos lados de la ecuación, y recuerda sacar raíz cuadrada a $r^2 = 36$.",
+      "hints": [
+        "Agrupa términos en $x$ y en $y$, y pasa el término independiente al lado derecho: $(x^2 - 6x) + (y^2 + 8y) = 11$.",
+        "Completa ambos cuadrados sumando $9$ y $16$ en ambos lados: $(x - 3)^2 + (y + 4)^2 = 11 + 9 + 16$.",
+        "Identifica $r^2 = 36$ y extrae la raíz positiva $r = \\sqrt{36}$."
+      ],
+      "solutionSteps": [
+        "Reordenamos la ecuación: $(x^2 - 6x) + (y^2 + 8y) = 11$.",
+        "Completamos los trinomios cuadrados perfectos sumando $\\left(\\frac{-6}{2}\\right)^2 = 9$ y $\\left(\\frac{8}{2}\\right)^2 = 16$ a ambos miembros: $$(x - 3)^2 + (y + 4)^2 = 11 + 9 + 16 = 36$$",
+        "Comparando con $(x - h)^2 + (y - k)^2 = r^2$, tenemos $r^2 = 36 \\implies r = 6$."
+      ],
+      "methodId": "conicas-completar-cuadrados",
+      "hintsByMethod": {
+        "conicas-completar-cuadrados": [
+          "Agrupa términos en $x$ y en $y$, y pasa el término independiente al lado derecho: $(x^2 - 6x) + (y^2 + 8y) = 11$.",
+          "Completa ambos cuadrados sumando $9$ y $16$ en ambos lados: $(x - 3)^2 + (y + 4)^2 = 11 + 9 + 16$.",
+          "Identifica $r^2 = 36$ y extrae la raíz positiva $r = \\sqrt{36}$."
+        ],
+        "distancia-forma-general": [
+          "Para $x^2 + y^2 + Dx + Ey + F = 0$, el centro es $\\left(-\\frac{D}{2}, -\\frac{E}{2}\\right) = (3, -4)$.",
+          "Usa la fórmula directa del radio: $r = \\frac{1}{2}\\sqrt{D^2 + E^2 - 4F} = \\frac{1}{2}\\sqrt{36 + 64 - 4(-11)}$.",
+          "Evalúa $\\frac{1}{2}\\sqrt{144} = \\frac{12}{2} = 6$."
+        ]
+      }
     }
   ],
   "quiz": [

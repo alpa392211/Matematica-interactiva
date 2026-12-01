@@ -744,6 +744,121 @@
           "Evalúa $t + 5$ en $t = 5$."
         ]
       }
+    },
+    {
+      "id": "lim-2-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Calcula $$\\lim_{x \\to 3} \\frac{x^2 - 9}{x^2 - x - 6}$$",
+      "answer": "6/5",
+      "alternatives": [
+        "6/5",
+        "1.2"
+      ],
+      "placeholder": "Ej: 6/5 o 1.2",
+      "whyCorrect": "Factorizando ambos polinomios se cancela $(x - 3)$: $\\frac{(x - 3)(x + 3)}{(x - 3)(x + 2)} = \\frac{x + 3}{x + 2} \\xrightarrow{x \\to 3} \\frac{6}{5}$.",
+      "reviewTip": "Al detectar la forma $0/0$ en $x = 3$, tanto el numerador como el denominador contienen el factor común $(x - 3)$.",
+      "hints": [
+        "Verifica la indeterminación $0/0$ en $x = 3$: $\\frac{9 - 9}{9 - 3 - 6} = \\frac{0}{0}$.",
+        "Factoriza $x^2 - 9 = (x - 3)(x + 3)$ y $x^2 - x - 6 = (x - 3)(x + 2)$.",
+        "Cancela $(x - 3)$ y evalúa $\\frac{x + 3}{x + 2}$ en $x = 3$."
+      ],
+      "solutionSteps": [
+        "Al sustituir $x = 3$ obtenemos la forma indeterminada $\\frac{3^2 - 9}{3^2 - 3 - 6} = \\frac{0}{0}$.",
+        "Factorizamos numerador y denominador: $\\frac{(x - 3)(x + 3)}{(x - 3)(x + 2)}$, y cancelamos $(x - 3)$ para $x \\neq 3$.",
+        "Evaluamos el límite reducido: $\\lim_{x \\to 3} \\frac{x + 3}{x + 2} = \\frac{3 + 3}{3 + 2} = \\frac{6}{5} = 1.2$."
+      ],
+      "methodId": "lim-factorizacion-ruffini",
+      "hintsByMethod": {
+        "lim-factorizacion-ruffini": [
+          "Factoriza arriba $(x - 3)(x + 3)$ y abajo $(x - 3)(x + 2)$.",
+          "Cancela el factor común $(x - 3)$.",
+          "Sustituye $x = 3$ en $\\frac{x + 3}{x + 2}$ para obtener $\\frac{6}{5}$."
+        ],
+        "lim-lhopital-vista": [
+          "Como es forma $0/0$, deriva numerador y denominador por separado: $\\frac{2x}{2x - 1}$.",
+          "Evalúa en $x = 3$: $\\frac{2(3)}{2(3) - 1}$.",
+          "Obtienes $\\frac{6}{5}$."
+        ]
+      }
+    },
+    {
+      "id": "lim-2-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Calcula $$\\lim_{x \\to 0} \\frac{\\sqrt{x + 16} - 4}{x}$$",
+      "answer": "1/8",
+      "alternatives": [
+        "1/8",
+        "0.125"
+      ],
+      "placeholder": "Ej: 1/8 o 0.125",
+      "whyCorrect": "Multiplicando por el conjugado $\\sqrt{x + 16} + 4$ resulta $\\frac{(x + 16) - 16}{x(\\sqrt{x + 16} + 4)} = \\frac{1}{\\sqrt{x + 16} + 4} \\xrightarrow{x \\to 0} \\frac{1}{8}$.",
+      "reviewTip": "No expandas el denominador al racionalizar; deja $x(\\sqrt{x + 16} + 4)$ factorizado para cancelar la $x$ directamente.",
+      "hints": [
+        "En $x = 0$ resulta $\\frac{\\sqrt{16} - 4}{0} = \\frac{0}{0}$; multiplica arriba y abajo por el conjugado $\\sqrt{x + 16} + 4$.",
+        "Aplica $(a - b)(a + b) = a^2 - b^2$ en el numerador: $(x + 16) - 16 = x$.",
+        "Cancela $x$ y evalúa $\\frac{1}{\\sqrt{x + 16} + 4}$ en $x = 0$."
+      ],
+      "solutionSteps": [
+        "Verificamos la indeterminación $\\frac{0}{0}$ en $x = 0$ y multiplicamos por el conjugado: $\\frac{\\sqrt{x + 16} - 4}{x} \\cdot \\frac{\\sqrt{x + 16} + 4}{\\sqrt{x + 16} + 4}$.",
+        "Simplificamos el numerador con diferencia de cuadrados: $\\frac{(x + 16) - 16}{x(\\sqrt{x + 16} + 4)} = \\frac{x}{x(\\sqrt{x + 16} + 4)} = \\frac{1}{\\sqrt{x + 16} + 4}$.",
+        "Evaluamos en $x = 0$: $\\frac{1}{\\sqrt{16} + 4} = \\frac{1}{4 + 4} = \\frac{1}{8} = 0.125$."
+      ],
+      "methodId": "lim-conjugado",
+      "hintsByMethod": {
+        "lim-conjugado": [
+          "Multiplica numerador y denominador por $\\sqrt{x + 16} + 4$.",
+          "Simplifica el numerador a $x$ y cancela con la $x$ del denominador.",
+          "Evalúa $\\frac{1}{\\sqrt{16} + 4} = \\frac{1}{8}$."
+        ],
+        "lim-lhopital-vista": [
+          "Reconoce el límite como la derivada de $f(t) = \\sqrt{t}$ evaluada en $t = 16$.",
+          "Como $f'(t) = \\frac{1}{2\\sqrt{t}}$, evalúa en $t = 16$.",
+          "Obtienes $\\frac{1}{2\\sqrt{16}} = \\frac{1}{8}$."
+        ]
+      }
+    },
+    {
+      "id": "lim-2-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Calcula $$\\lim_{x \\to 8} \\frac{\\sqrt[3]{x} - 2}{x - 8}$$",
+      "answer": "1/12",
+      "alternatives": [
+        "1/12"
+      ],
+      "placeholder": "Ej: 1/12",
+      "whyCorrect": "Con el cambio $u = \\sqrt[3]{x}$ ($u \\to 2$, $x = u^3$), el límite pasa a $\\lim_{u \\to 2} \\frac{u - 2}{u^3 - 8} = \\lim_{u \\to 2} \\frac{1}{u^2 + 2u + 4} = \\frac{1}{12}$.",
+      "reviewTip": "El cambio de variable $u = \\sqrt[3]{x}$ elimina la raíz cúbica y convierte $x - 8$ en la diferencia de cubos $u^3 - 2^3$.",
+      "hints": [
+        "Define el cambio de variable $u = \\sqrt[3]{x}$, de modo que $x = u^3$ y cuando $x \\to 8$, entonces $u \\to 2$.",
+        "Reescribe el límite como $\\lim_{u \\to 2} \\frac{u - 2}{u^3 - 8}$ y factoriza $u^3 - 8 = (u - 2)(u^2 + 2u + 4)$.",
+        "Cancela $(u - 2)$ y evalúa $\\frac{1}{u^2 + 2u + 4}$ en $u = 2$."
+      ],
+      "solutionSteps": [
+        "Hacemos el cambio de variable $u = \\sqrt[3]{x}$, por lo que $x = u^3$ y $x \\to 8 \\iff u \\to 2$.",
+        "Sustituimos y factorizamos la diferencia de cubos: $\\lim_{u \\to 2} \\frac{u - 2}{u^3 - 8} = \\lim_{u \\to 2} \\frac{u - 2}{(u - 2)(u^2 + 2u + 4)}$.",
+        "Cancelamos $(u - 2)$ y evaluamos en $u = 2$: $\\frac{1}{2^2 + 2(2) + 4} = \\frac{1}{4 + 4 + 4} = \\frac{1}{12}$."
+      ],
+      "methodId": "lim-cambio-variable",
+      "hintsByMethod": {
+        "lim-cambio-variable": [
+          "Haz $u = \\sqrt[3]{x} \\implies x = u^3$ con $u \\to 2$.",
+          "Factoriza $u^3 - 8 = (u - 2)(u^2 + 2u + 4)$ y cancela $(u - 2)$.",
+          "Evalúa $\\frac{1}{2^2 + 2(2) + 4} = \\frac{1}{12}$."
+        ],
+        "lim-factorizacion-ruffini": [
+          "Escribe $x - 8 = (\\sqrt[3]{x})^3 - 2^3 = (\\sqrt[3]{x} - 2)(\\sqrt[3]{x^2} + 2\\sqrt[3]{x} + 4)$.",
+          "Cancela el factor común $(\\sqrt[3]{x} - 2)$.",
+          "Evalúa en $x = 8$: $\\frac{1}{4 + 4 + 4} = \\frac{1}{12}$."
+        ],
+        "lim-lhopital-vista": [
+          "Aplica L'Hôpital derivando arriba y abajo respecto a $x$: $\\frac{\\frac{1}{3}x^{-2/3}}{1}$.",
+          "Evalúa en $x = 8$ usando $8^{2/3} = 4$.",
+          "Obtienes $\\frac{1}{3 \\cdot 4} = \\frac{1}{12}$."
+        ]
+      }
     }
   ],
   "quiz": [

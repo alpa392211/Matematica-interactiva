@@ -754,6 +754,108 @@
             'Calcula $A = \\frac{1}{2} \\cdot \\sqrt{40} \\cdot \\frac{22}{\\sqrt{10}} = \\frac{1}{2}(2)(22) = 22$.'
           ]
         }
+      },
+      {
+        id: 'ga-1-ex6',
+        level: 'basico',
+        style: 'directo',
+        statement: 'Calcula la ordenada $y$ del punto $P(x, y)$ que divide al segmento de $A(-2, 1)$ a $B(10, 13)$ en la razón $r = 3$.',
+        answer: '10',
+        alternatives: ['10', 'y = 10'],
+        placeholder: 'Valor de y...',
+        whyCorrect: 'Aplicando la fórmula de división en razón $r = 3$: $y = \\frac{y_1 + r y_2}{1 + r} = \\frac{1 + 3(13)}{1 + 3} = \\frac{40}{4} = 10$.',
+        reviewTip: 'Multiplica la ordenada del punto final $B(10, 13)$ por $r = 3$, súmale $y_1 = 1$ y divide entre $1 + r = 4$.',
+        hints: [
+          'Identifica $y_1 = 1$, $y_2 = 13$ y la razón $r = 3$.',
+          'Sustituye en $y = \\frac{y_1 + r y_2}{1 + r} = \\frac{1 + 3(13)}{1 + 3}$.',
+          'Calcula $\\frac{1 + 39}{4}$.'
+        ],
+        solutionSteps: [
+          'Identificamos las ordenadas extremas $y_1 = 1$, $y_2 = 13$ y la razón $r = 3$.',
+          'Sustituimos en la fórmula de división de segmentos: $y = \\frac{1 + 3(13)}{1 + 3} = \\frac{1 + 39}{4}$.',
+          'Simplificamos el cociente: $y = \\frac{40}{4} = 10$.'
+        ],
+        methodId: 'division-segmento-razon',
+        hintsByMethod: {
+          'division-segmento-razon': [
+            'Identifica $y_1 = 1$, $y_2 = 13$ y la razón $r = 3$.',
+            'Sustituye en $y = \\frac{y_1 + r y_2}{1 + r} = \\frac{1 + 3(13)}{1 + 3}$.',
+            'Calcula $\\frac{1 + 39}{4} = 10$.'
+          ],
+          'lugar-geometrico-ecuacion': [
+            'La condición $\\frac{y - y_1}{y_2 - y} = r$ equivale a $\\frac{y - 1}{13 - y} = 3$.',
+            'Multiplica ambos lados por $(13 - y)$: $y - 1 = 39 - 3y$.',
+            'Despeja $4y = 40 \\implies y = 10$.'
+          ]
+        }
+      },
+      {
+        id: 'ga-1-ex7',
+        level: 'intermedio',
+        style: 'directo',
+        statement: 'Determina la distancia $p$ desde el origen a la recta $5x - 12y + 39 = 0$ mediante su forma normal de Hesse.',
+        answer: '3',
+        alternatives: ['3', 'p = 3'],
+        placeholder: 'Valor de p...',
+        whyCorrect: 'La norma del vector normal es $\\sqrt{5^2 + (-12)^2} = 13$; al dividir entre $-13$ queda $-\\frac{5}{13}x + \\frac{12}{13}y - 3 = 0$, de donde $p = 3$.',
+        reviewTip: 'En la forma normal $x\\cos\\omega + y\\sin\\omega - p = 0$, el término $p = \\frac{|C|}{\\sqrt{A^2 + B^2}}$ es siempre no negativo.',
+        hints: [
+          'Calcula el factor normalizador $\\sqrt{A^2 + B^2} = \\sqrt{5^2 + (-12)^2}$.',
+          'Como $C = +39 > 0$, divide la ecuación entre $-13$ para obtener el término $-p$.',
+          'Lee $p$ en $-\\frac{5}{13}x + \\frac{12}{13}y - 3 = 0$.'
+        ],
+        solutionSteps: [
+          'Calculamos la norma del vector normal $(5, -12)$: $\\sqrt{5^2 + (-12)^2} = \\sqrt{25 + 144} = \\sqrt{169} = 13$.',
+          'Como $C = 39 > 0$, elegimos el signo opuesto ($-13$) y dividimos toda la ecuación: $-\\frac{5}{13}x + \\frac{12}{13}y - \\frac{39}{13} = 0$.',
+          'Simplificamos a $-\\frac{5}{13}x + \\frac{12}{13}y - 3 = 0$ e identificamos $p = 3$.'
+        ],
+        methodId: 'forma-normal-hessiana',
+        hintsByMethod: {
+          'forma-normal-hessiana': [
+            'Calcula el factor normalizador $\\sqrt{5^2 + (-12)^2} = 13$.',
+            'Divide $5x - 12y + 39 = 0$ entre $-13$ para dejar $-p \\le 0$.',
+            'Obtienes $p = \\frac{39}{13} = 3$.'
+          ],
+          'lugar-geometrico-ecuacion': [
+            'Usa la fórmula de distancia de un punto $(x_0, y_0)$ a una recta con $(x_0, y_0) = (0, 0)$.',
+            'Sustituye en $p = \\frac{|5(0) - 12(0) + 39|}{\\sqrt{5^2 + (-12)^2}}$.',
+            'Evalúa $\\frac{39}{13} = 3$.'
+          ]
+        }
+      },
+      {
+        id: 'ga-1-ex8',
+        level: 'avanzado',
+        style: 'directo',
+        statement: 'Halla la pendiente $m_2$ de la recta $L_2$ que se obtiene al girar $L_1: y = \\frac{1}{2}x + 3$ un ángulo de $45^\\circ$ en sentido antihorario.',
+        answer: '3',
+        alternatives: ['3', 'm = 3'],
+        placeholder: 'Valor de m₂...',
+        whyCorrect: 'Con $m_1 = \\frac{1}{2}$ y $\\tan 45^\\circ = 1$, se cumple $1 = \\frac{m_2 - 1/2}{1 + m_2/2} \\implies 1 + \\frac{m_2}{2} = m_2 - \\frac{1}{2} \\implies m_2 = 3$.',
+        reviewTip: 'Al girar en sentido antihorario desde $L_1$ hacia $L_2$, usa $\\tan\\theta = \\frac{m_2 - m_1}{1 + m_1 m_2}$ con $m_1$ como recta inicial.',
+        hints: [
+          'Identifica $m_1 = \\frac{1}{2}$ y $\\tan 45^\\circ = 1$.',
+          'Plantea la ecuación $1 = \\frac{m_2 - \\frac{1}{2}}{1 + \\frac{1}{2}m_2}$.',
+          'Multiplica ambos lados por $1 + \\frac{1}{2}m_2$ y despeja $m_2$.'
+        ],
+        solutionSteps: [
+          'Identificamos la pendiente inicial $m_1 = \\frac{1}{2}$ y el ángulo dirigido $\\theta = 45^\\circ$, cuya tangente es $\\tan 45^\\circ = 1$.',
+          'Aplicamos la fórmula del ángulo dirigido: $1 = \\frac{m_2 - \\frac{1}{2}}{1 + \\frac{1}{2}m_2} = \\frac{2m_2 - 1}{2 + m_2}$.',
+          'Resolvemos la ecuación lineal: $2 + m_2 = 2m_2 - 1 \\implies m_2 = 3$.'
+        ],
+        methodId: 'angulo-entre-rectas',
+        hintsByMethod: {
+          'angulo-entre-rectas': [
+            'Identifica $m_1 = \\frac{1}{2}$ y $\\tan 45^\\circ = 1$.',
+            'Sustituye en $\\tan\\theta = \\frac{m_2 - m_1}{1 + m_1 m_2}$ para obtener $1 = \\frac{2m_2 - 1}{2 + m_2}$.',
+            'Despeja $2 + m_2 = 2m_2 - 1 \\implies m_2 = 3$.'
+          ],
+          'familias-de-rectas': [
+            'Toda recta que forma $45^\\circ$ antihorario con $L_1$ tiene pendiente $m_2$ dada por $\\tan(\\alpha_1 + 45^\\circ)$.',
+            'Usa $\\tan(\\alpha_1 + 45^\\circ) = \\frac{\\tan\\alpha_1 + 1}{1 - \\tan\\alpha_1}$ con $\\tan\\alpha_1 = \\frac{1}{2}$.',
+            'Evalúa $\\frac{\\frac{1}{2} + 1}{1 - \\frac{1}{2}} = \\frac{3/2}{1/2} = 3$.'
+          ]
+        }
       }
     ],
     quiz: [

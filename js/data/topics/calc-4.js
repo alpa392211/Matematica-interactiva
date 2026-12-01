@@ -787,6 +787,108 @@
         ],
         "reviewTip": "Verifica tanto los valores $x(2) = 4, y(2) = 3$ como las derivadas $x'(2) = 2, y'(2) = 4$.",
         "whyCorrect": "¡Impecable! Ambas ramas aportan $16 + 24 = 40$, coincidiendo con $w'(t) = 4t^3 + 4t$ evaluado en $t = 2$."
+      },
+      {
+        "id": "calc-4-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Dada $f(x, y) = 4x^2 y - 3y^2 + 2x$, calcula $$\\frac{\\partial f}{\\partial y}(2, 1)$$",
+        "answer": "10",
+        "alternatives": ["10", "10.0"],
+        "placeholder": "Ej: 10",
+        "whyCorrect": "¡Correcto! Al derivar respecto a $y$ tratando $x$ como constante resulta $f_y(x, y) = 4x^2 - 6y$, que en $(2, 1)$ vale $16 - 6 = 10$.",
+        "reviewTip": "Al derivar respecto a $y$, el término $+2x$ se comporta como una constante y su derivada parcial es $0$.",
+        "hints": [
+          "Mantén $x$ constante y deriva cada término respecto a $y$.",
+          "Obtienes $f_y(x, y) = 4x^2(1) - 6y + 0 = 4x^2 - 6y$.",
+          "Sustituye $x = 2$ e $y = 1$: $4(2)^2 - 6(1)$."
+        ],
+        "solutionSteps": [
+          "Derivamos $f(x, y) = 4x^2 y - 3y^2 + 2x$ parcialmente respecto a $y$ (con $x$ constante).",
+          "Obtenemos $f_y(x, y) = 4x^2 - 6y$.",
+          "Evaluamos en $(2, 1)$: $f_y(2, 1) = 4(4) - 6(1) = 16 - 6 = 10$."
+        ],
+        "methodId": "derivadas-parciales",
+        "hintsByMethod": {
+          "derivadas-parciales": [
+            "Congela $x$ como constante y deriva respecto a $y$.",
+            "Resulta $f_y(x, y) = 4x^2 - 6y$ (el término $2x$ se anula).",
+            "Evalúa en $(2, 1)$: $4(4) - 6(1) = 10$."
+          ],
+          "gradiente-derivada-direccional": [
+            "Calcula la segunda componente del gradiente $\\nabla f = \\langle f_x, f_y \\rangle$.",
+            "La componente en $y$ es $f_y = 4x^2 - 6y$.",
+            "En $(2, 1)$ equivale a $D_{\\mathbf{j}} f(2, 1) = 10$."
+          ]
+        }
+      },
+      {
+        "id": "calc-4-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Dada $f(x, y) = x^2 y + 4y^2 + x$, calcula la razón máxima de crecimiento $$\\|\\nabla f(2, 1)\\|$$",
+        "answer": "13",
+        "alternatives": ["13", "13.0"],
+        "placeholder": "Ej: 13",
+        "whyCorrect": "¡Excelente! El gradiente en $(2, 1)$ es $\\nabla f(2, 1) = \\langle 5, 12 \\rangle$, cuya norma euclidiana es $\\sqrt{5^2 + 12^2} = 13$.",
+        "reviewTip": "La razón máxima de crecimiento en un punto es siempre la norma del gradiente $\\sqrt{f_x^2 + f_y^2}$ evaluado en ese punto.",
+        "hints": [
+          "Calcula las dos derivadas parciales: $f_x = 2xy + 1$ y $f_y = x^2 + 8y$.",
+          "Evalúa el gradiente en $(2, 1)$: $\\nabla f(2, 1) = \\langle 5, 12 \\rangle$.",
+          "Calcula su norma: $\\|\\nabla f(2, 1)\\| = \\sqrt{5^2 + 12^2}$."
+        ],
+        "solutionSteps": [
+          "Calculamos el vector gradiente: $f_x(x, y) = 2xy + 1$ y $f_y(x, y) = x^2 + 8y$.",
+          "Evaluamos en $(2, 1)$: $\\nabla f(2, 1) = \\langle 2(2)(1) + 1,\\; 2^2 + 8(1) \\rangle = \\langle 5, 12 \\rangle$.",
+          "Calculamos la razón máxima de crecimiento: $\\|\\nabla f(2, 1)\\| = \\sqrt{5^2 + 12^2} = \\sqrt{25 + 144} = \\sqrt{169} = 13$."
+        ],
+        "methodId": "gradiente-derivada-direccional",
+        "hintsByMethod": {
+          "gradiente-derivada-direccional": [
+            "Halla $\\nabla f(x, y) = \\langle 2xy + 1,\\; x^2 + 8y \\rangle$.",
+            "Evalúa en $(2, 1)$ para obtener $\\langle 5, 12 \\rangle$.",
+            "Calcula la norma $\\sqrt{5^2 + 12^2} = 13$."
+          ],
+          "derivadas-parciales": [
+            "Calcula por separado $f_x(2, 1) = 2(2)(1) + 1 = 5$.",
+            "Calcula $f_y(2, 1) = 2^2 + 8(1) = 12$.",
+            "Combina ambas componentes en $\\sqrt{f_x^2 + f_y^2} = \\sqrt{169} = 13$."
+          ]
+        }
+      },
+      {
+        "id": "calc-4-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Dada la relación implícita $x^2 + xy + y^2 = 7$, calcula $\\dfrac{dy}{dx}$ en el punto $(1, 2)$.",
+        "answer": "-4/5",
+        "alternatives": ["-4/5", "-0.8", "-\\frac{4}{5}"],
+        "placeholder": "Ej: -4/5",
+        "whyCorrect": "¡Impecable! Con $F(x, y) = x^2 + xy + y^2 - 7$, tenemos $F_x(1, 2) = 4$ y $F_y(1, 2) = 5$, luego $\\frac{dy}{dx} = -\\frac{F_x}{F_y} = -\\frac{4}{5}$.",
+        "reviewTip": "No olvides el signo menos delante del cociente en la fórmula implícita $\\frac{dy}{dx} = -\\frac{F_x}{F_y}$.",
+        "hints": [
+          "Define $F(x, y) = x^2 + xy + y^2 - 7 = 0$ y calcula $F_x = 2x + y$ y $F_y = x + 2y$.",
+          "Evalúa ambas parciales en $(1, 2)$: $F_x(1, 2) = 4$ y $F_y(1, 2) = 5$.",
+          "Aplica la fórmula de derivación implícita $\\frac{dy}{dx} = -\\frac{F_x(1, 2)}{F_y(1, 2)}$."
+        ],
+        "solutionSteps": [
+          "Definimos $F(x, y) = x^2 + xy + y^2 - 7$ y calculamos sus derivadas parciales: $F_x = 2x + y$ y $F_y = x + 2y$.",
+          "Evaluamos en el punto $(1, 2)$: $F_x(1, 2) = 2(1) + 2 = 4$ y $F_y(1, 2) = 1 + 2(2) = 5$.",
+          "Aplicamos $\\frac{dy}{dx} = -\\frac{F_x}{F_y} = -\\frac{4}{5}$."
+        ],
+        "methodId": "regla-cadena-implicita",
+        "hintsByMethod": {
+          "regla-cadena-implicita": [
+            "Escribe $F(x, y) = x^2 + xy + y^2 - 7 = 0$ y halla $F_x = 2x + y$, $F_y = x + 2y$.",
+            "Evalúa en $(1, 2)$: $F_x = 4$ y $F_y = 5$.",
+            "Sustituye en $\\frac{dy}{dx} = -\\frac{F_x}{F_y} = -\\frac{4}{5}$."
+          ],
+          "derivadas-parciales": [
+            "Deriva término a término respecto a $x$: $2x + y + xy' + 2yy' = 0$.",
+            "Sustituye $(x, y) = (1, 2)$: $2 + 2 + (1 + 4)y' = 0 \\implies 4 + 5y' = 0$.",
+            "Despeja $y' = -\\frac{4}{5}$."
+          ]
+        }
       }
     ],
     "quiz": [

@@ -632,3 +632,21 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
     - Nuevos modos nativos en `js/tools/lesson-graphs.js` para cónicas (`conic`), curvas polares (`polar`) y paramétricas (`parametric`).
     - Ampliación de `js/tools/formula-sheets.js` a 12 módulos completos.
 - **Verificación**: `node scripts/update-precache.mjs` y suite completa `node --test tests/*.test.js` (incluyendo `tests/printable-worksheets.test.js`, compilación estricta KaTeX sobre los 53 temas y 390 ejercicios generados, y pruebas de versión, marca, cero peticiones externas y PWA offline).
+
+---
+
+## Versión 1.13.0 (2026-12-01) — Ejercicios Puramente Matemáticos en los 53 Temas, Hojas Milimétricas Configurables (Carta/A4/Oficio y Cobertura) y Hoja de Procedimiento Estructurada
+
+- **Qué cambió**:
+  - **Ejercicios puramente matemáticos en TODOS los 53 temas (`+159` ejercicios nuevos, `424` en total)**:
+    - Conservando intactos todos los ejercicios aplicados y contextuales originales (`ex1..ex5`) y sus IDs en `localStorage`, se agregaron 3 ejercicios de resolución matemática directa (`ex6` básico, `ex7` intermedio, `ex8` avanzado con `style: "directo"`, sin planteamiento verbal) en cada uno de los 53 archivos de `js/data/topics/*.js`.
+    - En `js/views/topic-practice.js`, `js/app.js` y `css/components.css`: se añadió filtro rápido por enfoque (`Todos`, `∑ Puramente matemáticos`, `🌍 Aplicados / contextuales`) e insignias claras (`∑ Directo` / `🌍 Aplicado`) en cada tarjeta de ejercicio.
+    - En `js/engine/worksheet-engine.js` y `js/tools/printable-worksheets.js`: se añadieron plantillas de cálculo directo y el filtro `styleFilter` (`todos` / `directo` / `aplicado`) en la generación de series de 30 ejercicios a lápiz.
+  - **Configuración avanzada de Hojas Milimétricas (`js/engine/worksheet-engine.js`, `js/tools/printable-worksheets.js`, `css/print.css`)**:
+    - Conservando las 5 plantillas técnicas existentes (`classic`, `cartesian`, `quad-cartesian`, `polar`, `isometric`), se agregó selector de **tamaño de página** (**Carta**, **A4** y **Oficio**) con inyección dinámica de `@page` al imprimir (`syncDynamicPageSizeStyle`) y preservación de escala física exacta en milímetros.
+    - Se agregó selector de **adaptación de la cuadrícula**: **Hoja completa (respetando margen/borde)** o **Área específica** con 4 distribuciones (`Mitad superior`, `Mitad inferior`, `Recuadro central 12 × 12 cm` y `Dimensiones personalizadas en cm`) acompañadas de espacio de notas y tabulación.
+  - **Nueva Hoja de Procedimiento Estructurada (`📋 4. Hoja de Procedimiento`)**:
+    - 4.ª pestaña independiente en **Cuaderno Imprimible** (`js/engine/worksheet-engine.js`, `js/tools/printable-worksheets.js`, `css/print.css`) más tarjeta de acceso directo en el **Panel Principal** (`js/views/dashboard.js`).
+    - Plantilla ordenada para desarrollar a mano cualquier ejercicio o problema: encabezado con datos del alumno, planteamiento/expresión, datos e incógnita, fórmulas/teoremas, tabla de **4, 6 u 8 pasos numerados** con fondo configurable (`cuadrícula`, `renglones` o `blanco`), columna opcional de justificación, mini plano/boceto auxiliar opcional, caja de comprobación y recuadro de respuesta final; disponible en **Carta, A4 y Oficio** (1 bloque amplio o 2 bloques compactos por hoja).
+- **Verificación**: `node scripts/update-precache.mjs`, verificación sintáctica `node --check`, suite completa `node --test tests/*.test.js` (incluyendo validación estricta KaTeX y `MathParser.checkStudentAnswer` en los 424 ejercicios, tamaños Carta/A4/Oficio y cobertura de hojas milimétricas, y Hoja de Procedimiento) y comprobación visual E2E en Chromium headless.
+

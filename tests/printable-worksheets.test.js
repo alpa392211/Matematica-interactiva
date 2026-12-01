@@ -102,31 +102,115 @@ test('Paginación exacta: ejercicios soportan 1/2/4/6/8 por hoja y solucionario 
   assert.equal(engine.paginateSolutions(dummy30, 8).perPage, 2, 'El solucionario jamás debe exceder 2 por hoja');
 });
 
-test('Hojas milimétricas vectoriales SVG generan los 5 formatos con dimensiones exactas en mm y sin URLs externas', () => {
+test('Hojas milimétricas vectoriales SVG generan los 5 formatos en Carta, A4 y Oficio, tanto en hoja completa como en área específica', () => {
   const { engine } = loadWorksheetEnv();
-  for (const t of engine.MILLIMETER_TYPES) {
-    for (const color of Object.keys(engine.MILLIMETER_THEMES)) {
-      const svg = engine.buildMillimeterSheetSvg({ type: t.id, color });
-      assert.match(svg, /^<svg\b[^>]*width="190mm"[^>]*height="230mm"/, `Formato ${t.id}/${color} debe declarar medidas en mm`);
-      assert.match(svg, /<\/svg>$/);
-      assert.doesNotMatch(svg, /NaN|undefined/);
+  const expectedDims = {
+    letter: { withHeader: ['190mm', '230mm'], noHeader: ['190mm', '255mm'] },
+    a4: { withHeader: ['190mm', '245mm'], noHeader: ['190mm', '270mm'] },
+    oficio: { withHeader: ['190mm', '305mm'], noHeader: ['190mm', '330mm'] }
+  };
+
+  for (const [sizeId, dims] of Object.entries(expectedDims)) {
+    for (const t of engine.MILLIMETER_TYPES) {
+      const svgFull = engine.buildMillimeterSheetSvg({ type: t.id, color: 'verde', pageSize: sizeId, coverage: 'full', hasHeader: true });
+      assert.match(svgFull, new RegExp(`^<svg\\b[^>]*width="${dims.withHeader[0]}"[^>]*height="${dims.withHeader[1]}"`), `Formato ${t.id}/${sizeId} con encabezado`);
+      assert.match(svgFull, new RegExp(`data-page-size="${sizeId}"`));
+      assert.match(svgFull, /data-coverage="full"/);
+      assert.match(svgFull, /<\/svg>$/);
+      assert.doesNotMatch(svgFull, /NaN|undefined/);
+
+      const svgNoHdr = engine.buildMillimeterSheetSvg({ type: t.id, color: 'azul', pageSize: sizeId, coverage: 'full', hasHeader: false });
+      assert.match(svgNoHdr, new RegExp(`width="${dims.noHeader[0]}"[^>]*height="${dims.noHeader[1]}"`), `Formato ${t.id}/${sizeId} sin encabezado`);
+    }
+  }
+
+  // Cobertura de área específica (los 4 presets: half-top, half-bottom, centered-box, custom)
+  for (const reg of engine.MILLIMETER_REGIONS) {
+    const svgReg = engine.buildMillimeterSheetSvg({
+      type: 'cartesian',
+      color: 'grafito',
+      pageSize: 'a4',
+      coverage: 'region',
+      regionPreset: reg.id,
+      customWidthCm: 13.5,
+      customHeightCm: 11.5
+    });
+    assert.match(svgReg, /data-coverage="region"/);
+    assert.match(svgReg, /data-page-size="a4"/);
+    assert.doesNotMatch(svgReg, /NaN|undefined/);
+    if (reg.id === 'custom') {
+      assert.match(svgReg, /13\.5 cm × 11\.5 cm/);
     }
   }
 });
 
-test('UI e integración: menú lateral, índice multiperspectiva (3 vistas) e impresión separada existen en código y CSS', () => {
+test('WorksheetEngine soporta filtro de estilo directo/aplicado y genera Hojas de Procedimiento estructuradas en Carta, A4 y Oficio', () => {
+  const { engine, katex, mathRenderer } = loadWorksheetEnv();
+
+  const poolDirect = engine.generateWorksheetPool({ subjectId: 'todos', styleFilter: 'directo', seed: 1234, count: 30 });
+  assert.equal(poolDirect.exercises.length, 30);
+  assert.ok(poolDirect.exercises.every((e) => e.style === 'directo'), 'styleFilter="directo" debe devolver ejercicios directos');
+  for (const ex of poolDirect.exercises.slice(0, 10)) {
+    assertStrictRichKatex(ex.statement, `direct#${ex.index}.statement`, katex, mathRenderer);
+    assertStrictRichKatex(ex.finalAnswer, `direct#${ex.index}.finalAnswer`, katex, mathRenderer);
+  }
+
+  for (const sizeId of ['letter', 'a4', 'oficio']) {
+    const html1 = engine.buildProcedureSheetsHtml({
+      pageSize: sizeId,
+      perPage: 1,
+      stepsCount: 6,
+      workBg: 'grid',
+      showJustification: true,
+      showSketch: true,
+      showCheck: true,
+      copies: 2,
+      customTitle: 'Práctica de Cálculo'
+    });
+    assert.match(html1, new RegExp(`ws-size-${sizeId}`));
+    assert.equal((html1.match(/data-ws-proc-page="/g) || []).length, 2);
+    assert.equal((html1.match(/class="ws-proc-step-row/g) || []).length, 12);
+    assert.match(html1, /ws-mini-plane-svg/);
+    assert.match(html1, /5\. Comprobación/);
+    assert.match(html1, /Práctica de Cálculo/);
+
+    const html2 = engine.buildProcedureSheetsHtml({
+      pageSize: sizeId,
+      perPage: 2,
+      stepsCount: 8,
+      workBg: 'lined',
+      showJustification: false,
+      showSketch: false,
+      showCheck: false,
+      copies: 1
+    });
+    assert.equal((html2.match(/class="ws-proc-block is-compact"/g) || []).length, 2);
+    assert.equal((html2.match(/class="ws-proc-step-row no-just"/g) || []).length, 8);
+  }
+});
+
+test('UI e integración: menú lateral, índice multiperspectiva (3 vistas), filtro directo/aplicado y 4 pestañas de impresión existen en código y CSS', () => {
   const appCode = fs.readFileSync(path.join(ROOT_DIR, 'js/app.js'), 'utf8');
   const dashCode = fs.readFileSync(path.join(ROOT_DIR, 'js/views/dashboard.js'), 'utf8');
+  const practiceCode = fs.readFileSync(path.join(ROOT_DIR, 'js/views/topic-practice.js'), 'utf8');
+  const wsCode = fs.readFileSync(path.join(ROOT_DIR, 'js/tools/printable-worksheets.js'), 'utf8');
   const printCss = fs.readFileSync(path.join(ROOT_DIR, 'css/print.css'), 'utf8');
   const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
 
   assert.match(html, /js\/engine\/worksheet-engine\.js/);
   assert.match(html, /js\/tools\/printable-worksheets\.js/);
   assert.match(appCode, /id:\s*'cuaderno'/);
+  assert.match(appCode, /exerciseStyleFilter:\s*'todos'/);
   assert.match(appCode, /PrintableWorksheetsTool\.renderPrintableWorksheetsView/);
   assert.match(dashCode, /data-index-mode="classic"/);
   assert.match(dashCode, /data-index-mode="levels"/);
   assert.match(dashCode, /data-index-mode="catalog"/);
+  assert.match(dashCode, /data-dash-tool-tab="procedimiento"/);
+  assert.match(practiceCode, /data-ex-style="directo"/);
+  assert.match(practiceCode, /data-ex-style="aplicado"/);
+  assert.match(wsCode, /data-ws-tab="procedimiento"/);
+  assert.match(wsCode, /data-ws-milli-coverage="region"/);
+  assert.match(wsCode, /syncDynamicPageSizeStyle/);
   assert.match(printCss, /\.ws-grid-1/);
   assert.match(printCss, /\.ws-grid-2/);
   assert.match(printCss, /\.ws-grid-4/);
@@ -134,4 +218,6 @@ test('UI e integración: menú lateral, índice multiperspectiva (3 vistas) e im
   assert.match(printCss, /\.ws-grid-8/);
   assert.match(printCss, /\.ws-sol-grid-2/);
   assert.match(printCss, /\.ws-milli-svg/);
+  assert.match(printCss, /\.ws-proc-block/);
+  assert.match(printCss, /\.ws-size-oficio/);
 });

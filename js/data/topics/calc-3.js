@@ -700,6 +700,108 @@
             "Calcula $\\frac{1}{1 + 1/3} = \\frac{3}{4}$."
           ]
         }
+      },
+      {
+        "id": "calc-3-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Calcula la suma exacta $$\\sum_{n=0}^{\\infty} 5\\left(\\frac{1}{2}\\right)^n$$",
+        "answer": "10",
+        "alternatives": ["10", "10.0"],
+        "placeholder": "Ej: 10",
+        "whyCorrect": "¡Correcto! Con primer término $a = 5$ y razón $r = \\frac{1}{2}$ ($|r| < 1$), la suma geométrica vale $\\frac{5}{1 - 1/2} = 10$.",
+        "reviewTip": "Verifica que $|r| < 1$ y recuerda que dividir entre $\\frac{1}{2}$ equivale a multiplicar por $2$.",
+        "hints": [
+          "Identifica el primer término ($n = 0$): $a = 5\\left(\\frac{1}{2}\\right)^0 = 5$.",
+          "Identifica la razón geométrica $r = \\frac{1}{2}$ y verifica $|r| < 1$.",
+          "Aplica $S = \\frac{a}{1 - r} = \\frac{5}{1 - 1/2}$."
+        ],
+        "solutionSteps": [
+          "Reconocemos una serie geométrica con primer término $a = 5$ y razón $r = \\frac{1}{2}$.",
+          "Como $|r| = \\frac{1}{2} < 1$, la serie converge.",
+          "Aplicamos la fórmula exacta: $S = \\frac{a}{1 - r} = \\frac{5}{1 - \\frac{1}{2}} = \\frac{5}{\\frac{1}{2}} = 10$."
+        ],
+        "methodId": "geometricas-telescopicas",
+        "hintsByMethod": {
+          "geometricas-telescopicas": [
+            "Determina $a = 5$ (en $n = 0$) y $r = \\frac{1}{2}$.",
+            "Comprueba $|r| = \\frac{1}{2} < 1$ para asegurar convergencia.",
+            "Calcula $S = \\frac{5}{1 - 1/2} = 10$."
+          ],
+          "series-potencias-taylor": [
+            "Usa la serie $\\sum_{n=0}^{\\infty} x^n = \\frac{1}{1 - x}$ válida para $|x| < 1$.",
+            "Sustituye $x = \\frac{1}{2}$ y multiplica por $5$.",
+            "Obtienes $5 \\cdot \\frac{1}{1 - 1/2} = 10$."
+          ]
+        }
+      },
+      {
+        "id": "calc-3-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Calcula el límite $L = \\lim_{n \\to \\infty} \\sqrt[n]{|a_n|}$ del criterio de la raíz para la serie $$\\sum_{n=1}^{\\infty} \\left(\\frac{2n + 3}{5n + 1}\\right)^n$$",
+        "answer": "2/5",
+        "alternatives": ["2/5", "0.4", "\\frac{2}{5}"],
+        "placeholder": "Ej: 2/5",
+        "whyCorrect": "¡Excelente! La raíz $n$-ésima cancela el exponente $n$, dejando $\\lim_{n \\to \\infty} \\frac{2n + 3}{5n + 1} = \\frac{2}{5} < 1$ (converge absolutamente).",
+        "reviewTip": "Divide numerador y denominador entre $n$ para evaluar el límite al infinito de un cociente lineal.",
+        "hints": [
+          "Extrae la raíz $n$-ésima de $|a_n|$: $\\sqrt[n]{\\left(\\frac{2n + 3}{5n + 1}\\right)^n} = \\frac{2n + 3}{5n + 1}$.",
+          "Divide numerador y denominador entre $n$: $\\frac{2 + 3/n}{5 + 1/n}$.",
+          "Toma el límite cuando $n \\to \\infty$ sabiendo que $\\frac{3}{n} \\to 0$ y $\\frac{1}{n} \\to 0$."
+        ],
+        "solutionSteps": [
+          "Aplicamos la raíz $n$-ésima al término general positivo: $\\sqrt[n]{|a_n|} = \\frac{2n + 3}{5n + 1}$.",
+          "Dividimos numerador y denominador entre $n$: $L = \\lim_{n \\to \\infty} \\frac{2 + 3/n}{5 + 1/n}$.",
+          "Evaluamos el límite: $L = \\frac{2 + 0}{5 + 0} = \\frac{2}{5}$ (como $L < 1$, la serie converge absolutamente)."
+        ],
+        "methodId": "criterio-razon-raiz",
+        "hintsByMethod": {
+          "criterio-razon-raiz": [
+            "Cancela la potencia $n$ con la raíz $n$-ésima: $\\sqrt[n]{|a_n|} = \\frac{2n + 3}{5n + 1}$.",
+            "Evalúa el cociente de coeficientes líderes cuando $n \\to \\infty$.",
+            "Obtienes $L = \\frac{2}{5} = 0.4$."
+          ],
+          "criterio-integral-pseries": [
+            "Observa el comportamiento dominante de la base $\\frac{2n + 3}{5n + 1} \\approx \\frac{2}{5}$ para $n$ grande.",
+            "Esto indica que los términos decaen como la serie geométrica $\\left(\\frac{2}{5}\\right)^n$.",
+            "El límite exacto del criterio de la raíz es $L = \\frac{2}{5}$."
+          ]
+        }
+      },
+      {
+        "id": "calc-3-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Determina el radio de convergencia $R$ de la serie de potencias $$\\sum_{n=1}^{\\infty} \\frac{(x + 3)^n}{n \\cdot 5^n}$$",
+        "answer": "5",
+        "alternatives": ["5", "5.0"],
+        "placeholder": "Ej: 5",
+        "whyCorrect": "¡Impecable! Por el criterio de la razón resulta $\\frac{|x + 3|}{5} < 1 \\iff |x + 3| < 5$, luego el radio de convergencia es $R = 5$.",
+        "reviewTip": "No confundas el centro $a = -3$ con el radio $R = 5$; el radio sale de despejar $|x - a| < R$.",
+        "hints": [
+          "Plantea el criterio de la razón: $L = \\lim_{n \\to \\infty} \\left|\\frac{(x + 3)^{n+1}/[(n+1)5^{n+1}]}{(x + 3)^n/[n \\cdot 5^n]}\\right|$.",
+          "Simplifica el cociente: $\\lim_{n \\to \\infty} \\frac{n}{n + 1} \\cdot \\frac{|x + 3|}{5} = \\frac{|x + 3|}{5}$.",
+          "Impón la condición de convergencia $L < 1$ para despejar $|x + 3| < R$."
+        ],
+        "solutionSteps": [
+          "Formamos el cociente del criterio de la razón: $\\left|\\frac{a_{n+1}}{a_n}\\right| = \\frac{n}{n + 1} \\cdot \\frac{|x + 3|}{5}$.",
+          "Calculamos el límite cuando $n \\to \\infty$: $L = 1 \\cdot \\frac{|x + 3|}{5} = \\frac{|x + 3|}{5}$.",
+          "Exigiendo $L < 1$ obtenemos $|x + 3| < 5$, por lo que el radio de convergencia es $R = 5$."
+        ],
+        "methodId": "series-potencias-taylor",
+        "hintsByMethod": {
+          "series-potencias-taylor": [
+            "Aplica el criterio de la razón con $|x + 3|$ incluido.",
+            "Como $\\frac{n}{n + 1} \\to 1$, queda $\\frac{|x + 3|}{5} < 1$.",
+            "Despeja $|x + 3| < 5$ para leer el radio $R = 5$."
+          ],
+          "criterio-razon-raiz": [
+            "Usa el criterio de la raíz: $\\sqrt[n]{\\frac{|x + 3|^n}{n \\cdot 5^n}} = \\frac{|x + 3|}{5 \\cdot n^{1/n}}$.",
+            "Aplica el límite notable $\\lim_{n \\to \\infty} n^{1/n} = 1$.",
+            "De $\\frac{|x + 3|}{5} < 1$ concluyes $R = 5$."
+          ]
+        }
       }
     ],
     "quiz": [

@@ -788,6 +788,108 @@
         ],
         "reviewTip": "Si $k \\neq 6$, la fila $[0, 0 \\mid k - 6]$ produce contradicción; solo $k = 6$ produce infinitas soluciones.",
         "whyCorrect": "¡Impecable! Con $k = 6$ la segunda ecuación es exactamente el doble de la primera y $\\operatorname{rango}(A) = \\operatorname{rango}(A\\mid\\mathbf{b}) = 1 < 2$."
+      },
+      {
+        "id": "lin-2-ex6",
+        "level": "basico",
+        "style": "directo",
+        "statement": "Dadas $$A = \\begin{pmatrix} 3 & -2 \\\\ 1 & 4 \\end{pmatrix}, \\qquad B = \\begin{pmatrix} -1 & 5 \\\\ 2 & 3 \\end{pmatrix}$$ calcula la entrada $(2, 1)$ de la matriz $2A - B^T$.",
+        "answer": "-3",
+        "alternatives": ["-3", "-3.0"],
+        "placeholder": "Ej: -3",
+        "whyCorrect": "¡Correcto! Como $(2A)_{2,1} = 2(1) = 2$ y $(B^T)_{2,1} = B_{1,2} = 5$, la entrada pedida es $2 - 5 = -3$.",
+        "reviewTip": "Recuerda que la transposición intercambia índices: la entrada $(2, 1)$ de $B^T$ es la entrada $(1, 2)$ de $B$.",
+        "hints": [
+          "Calcula la transpuesta de $B$ intercambiando filas y columnas: $B^T = \\begin{pmatrix} -1 & 2 \\\\ 5 & 3 \\end{pmatrix}$.",
+          "Multiplica $A$ por $2$: $2A = \\begin{pmatrix} 6 & -4 \\\\ 2 & 8 \\end{pmatrix}$.",
+          "Resta en la posición fila $2$, columna $1$: $2 - 5$."
+        ],
+        "solutionSteps": [
+          "Calculamos $2A = \\begin{pmatrix} 6 & -4 \\\\ 2 & 8 \\end{pmatrix}$ y $B^T = \\begin{pmatrix} -1 & 2 \\\\ 5 & 3 \\end{pmatrix}$.",
+          "Restamos entrada a entrada: $2A - B^T = \\begin{pmatrix} 7 & -6 \\\\ -3 & 5 \\end{pmatrix}$.",
+          "Leemos la entrada en fila $2$, columna $1$: $(2A - B^T)_{2,1} = 2 - 5 = -3$."
+        ],
+        "methodId": "operaciones-basicas-transpuesta",
+        "hintsByMethod": {
+          "operaciones-basicas-transpuesta": [
+            "Usa la regla $(2A - B^T)_{2,1} = 2A_{2,1} - B_{1,2}$.",
+            "Identifica $A_{2,1} = 1$ y $B_{1,2} = 5$.",
+            "Evalúa $2(1) - 5 = -3$."
+          ],
+          "multiplicacion-matricial": [
+            "Forma primero $2A$ multiplicando todas las entradas de $A$ por el escalar $2$.",
+            "Transpón $B$ convirtiendo su primera fila $(-1, 5)$ en su primera columna.",
+            "Resta ambas matrices en la posición $(2, 1)$: $2 - 5 = -3$."
+          ]
+        }
+      },
+      {
+        "id": "lin-2-ex7",
+        "level": "intermedio",
+        "style": "directo",
+        "statement": "Dadas $$A = \\begin{pmatrix} 1 & 3 \\\\ -2 & 4 \\end{pmatrix}, \\qquad B = \\begin{pmatrix} 2 & -1 \\\\ 5 & 0 \\end{pmatrix}$$ calcula la traza $\\operatorname{tr}(AB)$.",
+        "answer": "19",
+        "alternatives": ["19", "19.0"],
+        "placeholder": "Ej: 19",
+        "whyCorrect": "¡Muy bien! Las entradas diagonales de $AB$ son $(AB)_{1,1} = 17$ y $(AB)_{2,2} = 2$, cuya suma es $\\operatorname{tr}(AB) = 19$.",
+        "reviewTip": "La traza es la suma de los elementos de la diagonal principal; no necesitas calcular las entradas fuera de la diagonal.",
+        "hints": [
+          "Calcula la entrada $(1, 1)$ de $AB$ (fila 1 de $A$ por columna 1 de $B$): $(1)(2) + (3)(5) = 17$.",
+          "Calcula la entrada $(2, 2)$ de $AB$ (fila 2 de $A$ por columna 2 de $B$): $(-2)(-1) + (4)(0) = 2$.",
+          "Suma ambos elementos diagonales: $17 + 2$."
+        ],
+        "solutionSteps": [
+          "Calculamos el producto fila $\\times$ columna para $(AB)_{1,1}$: $(1)(2) + (3)(5) = 2 + 15 = 17$.",
+          "Calculamos el producto fila $\\times$ columna para $(AB)_{2,2}$: $(-2)(-1) + (4)(0) = 2 + 0 = 2$.",
+          "Sumamos la diagonal principal: $\\operatorname{tr}(AB) = 17 + 2 = 19$."
+        ],
+        "methodId": "multiplicacion-matricial",
+        "hintsByMethod": {
+          "multiplicacion-matricial": [
+            "Calcula $(AB)_{1,1} = 1(2) + 3(5) = 17$.",
+            "Calcula $(AB)_{2,2} = (-2)(-1) + 4(0) = 2$.",
+            "Suma la diagonal: $17 + 2 = 19$."
+          ],
+          "operaciones-basicas-transpuesta": [
+            "Recuerda la propiedad cíclica $\\operatorname{tr}(AB) = \\operatorname{tr}(BA)$ para comprobar tu resultado.",
+            "En $BA$: $(BA)_{1,1} = 2(1) + (-1)(-2) = 4$ y $(BA)_{2,2} = 5(3) + 0(4) = 15$.",
+            "Suma $4 + 15 = 19$, confirmando el valor exacto."
+          ]
+        }
+      },
+      {
+        "id": "lin-2-ex8",
+        "level": "avanzado",
+        "style": "directo",
+        "statement": "Resuelve el sistema lineal $$\\begin{cases} x + y + z = 9 \\\\ 2x - y + z = 5 \\\\ x + 2y - z = 4 \\end{cases}$$ e indica el valor de $x$.",
+        "answer": "2",
+        "alternatives": ["2", "2.0"],
+        "placeholder": "Ej: 2",
+        "whyCorrect": "¡Impecable! La solución única del sistema es $(x, y, z) = (2, 3, 4)$, por lo que $x = 2$.",
+        "reviewTip": "Comprueba tu terna $(x, y, z) = (2, 3, 4)$ en las tres ecuaciones originales para garantizar cero errores de signo.",
+        "hints": [
+          "Elimina $z$ sumando la ecuación 1 con la 3 ($2x + 3y = 13$) y la ecuación 2 con la 3 ($3x + y = 9$).",
+          "Despeja $y = 9 - 3x$ de la segunda ecuación reducida.",
+          "Sustituye en $2x + 3(9 - 3x) = 13$ para hallar $x$."
+        ],
+        "solutionSteps": [
+          "Eliminamos $z$ sumando $E_1 + E_3$ y $E_2 + E_3$: obtenemos el sistema $2 \\times 2$ dado por $2x + 3y = 13$ y $3x + y = 9$.",
+          "Multiplicamos la segunda por $3$ ($9x + 3y = 27$) y restamos la primera: $(9x - 2x) = 27 - 13 \\implies 7x = 14 \\implies x = 2$.",
+          "Verificamos el resto de variables: $y = 9 - 3(2) = 3$ y $z = 9 - 2 - 3 = 4$ (cumple las tres ecuaciones)."
+        ],
+        "methodId": "eliminacion-gaussiana",
+        "hintsByMethod": {
+          "eliminacion-gaussiana": [
+            "Reduce la matriz aumentada con $R_2 \\leftarrow R_2 - 2R_1$ y $R_3 \\leftarrow R_3 - R_1$.",
+            "Obtienes $-3y - z = -13$ y $y - 2z = -5$, de donde $z = 4$ e $y = 3$.",
+            "Por sustitución regresiva en $x + y + z = 9$: $x = 9 - 3 - 4 = 2$."
+          ],
+          "gauss-jordan-rref": [
+            "Lleva la matriz aumentada hasta la forma escalonada reducida $I_3 \\mid \\mathbf{s}$.",
+            "Las tres filas finales leen directamente $x = 2$, $y = 3$ y $z = 4$.",
+            "Indica el valor de $x = 2$."
+          ]
+        }
       }
     ],
     "quiz": [

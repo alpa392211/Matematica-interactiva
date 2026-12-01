@@ -598,6 +598,118 @@
           "Extrae raíz cuadrada de $49$."
         ]
       }
+    },
+    {
+      "id": "trig-2-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Simplifica a una constante real para $\\cos(x) \\neq 0$: $$5\\sec^2(x) - 5\\tan^2(x)$$",
+      "answer": "5",
+      "alternatives": [
+        "5"
+      ],
+      "placeholder": "Número constante...",
+      "whyCorrect": "Al factorizar $5$ y aplicar la identidad pitagórica $\\sec^2(x) - \\tan^2(x) = 1$, la expresión se reduce a $5(1) = 5$.",
+      "reviewTip": "Extrae el factor común $5$ y recuerda que $1 + \\tan^2(x) = \\sec^2(x)$ implica $\\sec^2(x) - \\tan^2(x) = 1$.",
+      "hints": [
+        "Factoriza el coeficiente común $5$: $5\\left(\\sec^2(x) - \\tan^2(x)\\right)$.",
+        "Reescribe en senos y cosenos: $\\sec^2(x) - \\tan^2(x) = \\frac{1}{\\cos^2(x)} - \\frac{\\sin^2(x)}{\\cos^2(x)} = \\frac{1 - \\sin^2(x)}{\\cos^2(x)}$.",
+        "Usa $1 - \\sin^2(x) = \\cos^2(x)$ para obtener $\\frac{\\cos^2(x)}{\\cos^2(x)} = 1$, y multiplica por $5$."
+      ],
+      "solutionSteps": [
+        "Extraemos factor común $5$: $5\\left(\\sec^2(x) - \\tan^2(x)\\right)$.",
+        "Traducimos a senos y cosenos: $$5\\left(\\frac{1}{\\cos^2(x)} - \\frac{\\sin^2(x)}{\\cos^2(x)}\\right) = 5 \\cdot \\frac{1 - \\sin^2(x)}{\\cos^2(x)}$$",
+        "Aplicamos $1 - \\sin^2(x) = \\cos^2(x)$: $5 \\cdot \\frac{\\cos^2(x)}{\\cos^2(x)} = 5$."
+      ],
+      "methodId": "todo-senos-cosenos",
+      "hintsByMethod": {
+        "todo-senos-cosenos": [
+          "Factoriza el coeficiente común $5$: $5\\left(\\sec^2(x) - \\tan^2(x)\\right)$.",
+          "Reescribe en senos y cosenos: $\\sec^2(x) - \\tan^2(x) = \\frac{1}{\\cos^2(x)} - \\frac{\\sin^2(x)}{\\cos^2(x)} = \\frac{1 - \\sin^2(x)}{\\cos^2(x)}$.",
+          "Usa $1 - \\sin^2(x) = \\cos^2(x)$ para obtener $\\frac{\\cos^2(x)}{\\cos^2(x)} = 1$, y multiplica por $5$."
+        ],
+        "algebra-trigonometrica": [
+          "Parte de la identidad pitagórica $1 + \\tan^2(x) = \\sec^2(x)$.",
+          "Despeja $\\sec^2(x) - \\tan^2(x) = 1$.",
+          "Sustituye directamente en $5(\\sec^2(x) - \\tan^2(x)) = 5(1) = 5$."
+        ]
+      }
+    },
+    {
+      "id": "trig-2-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Si $\\sin(\\theta) = \\frac{3}{5}$ y $\\theta \\in \\left(0, \\frac{\\pi}{2}\\right)$, calcula el valor exacto de $\\sin(2\\theta)$.",
+      "answer": "24/25",
+      "alternatives": [
+        "24/25",
+        "0.96",
+        "\\frac{24}{25}"
+      ],
+      "placeholder": "Fracción exacta (ej. a/b)...",
+      "whyCorrect": "Como $\\theta$ está en el primer cuadrante, $\\cos(\\theta) = \\sqrt{1 - \\frac{9}{25}} = \\frac{4}{5}$, y por ángulo doble $\\sin(2\\theta) = 2\\left(\\frac{3}{5}\\right)\\left(\\frac{4}{5}\\right) = \\frac{24}{25}$.",
+      "reviewTip": "No confundas $\\sin(2\\theta)$ con $2\\sin(\\theta)$: debes usar la fórmula del ángulo doble $\\sin(2\\theta) = 2\\sin(\\theta)\\cos(\\theta)$.",
+      "hints": [
+        "Recuerda la identidad del ángulo doble: $\\sin(2\\theta) = 2\\sin(\\theta)\\cos(\\theta)$.",
+        "Calcula $\\cos(\\theta)$ usando $\\cos(\\theta) = +\\sqrt{1 - \\sin^2(\\theta)}$ (positivo por estar en el cuadrante I): $\\cos(\\theta) = \\frac{4}{5}$.",
+        "Sustituye en $2\\sin(\\theta)\\cos(\\theta) = 2 \\cdot \\frac{3}{5} \\cdot \\frac{4}{5}$."
+      ],
+      "solutionSteps": [
+        "Calculamos $\\cos(\\theta)$ en $\\left(0, \\frac{\\pi}{2}\\right)$: $$\\cos(\\theta) = \\sqrt{1 - \\left(\\frac{3}{5}\\right)^2} = \\sqrt{\\frac{16}{25}} = \\frac{4}{5}$$",
+        "Aplicamos la identidad del ángulo doble: $$\\sin(2\\theta) = 2\\sin(\\theta)\\cos(\\theta) = 2\\left(\\frac{3}{5}\\right)\\left(\\frac{4}{5}\\right)$$",
+        "Multiplicamos numeradores y denominadores: $\\sin(2\\theta) = \\frac{24}{25}$."
+      ],
+      "methodId": "suma-angulo-doble-producto",
+      "hintsByMethod": {
+        "suma-angulo-doble-producto": [
+          "Recuerda la identidad del ángulo doble: $\\sin(2\\theta) = 2\\sin(\\theta)\\cos(\\theta)$.",
+          "Calcula $\\cos(\\theta)$ usando $\\cos(\\theta) = +\\sqrt{1 - \\sin^2(\\theta)}$ (positivo por estar en el cuadrante I): $\\cos(\\theta) = \\frac{4}{5}$.",
+          "Sustituye en $2\\sin(\\theta)\\cos(\\theta) = 2 \\cdot \\frac{3}{5} \\cdot \\frac{4}{5}$."
+        ],
+        "todo-senos-cosenos": [
+          "Usa un triángulo rectángulo $3$-$4$-$5$ para leer $\\sin(\\theta) = \\frac{3}{5}$ y $\\cos(\\theta) = \\frac{4}{5}$.",
+          "Expande $\\sin(\\theta + \\theta) = \\sin(\\theta)\\cos(\\theta) + \\cos(\\theta)\\sin(\\theta) = 2\\sin(\\theta)\\cos(\\theta)$.",
+          "Evalúa $2 \\cdot \\frac{3}{5} \\cdot \\frac{4}{5} = \\frac{24}{25}$."
+        ]
+      }
+    },
+    {
+      "id": "trig-2-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Simplifica la expresión a una sola razón trigonométrica de $x$ (con $\\sin(2x) \\neq 0$): $$\\frac{1 - \\cos(2x)}{\\sin(2x)}$$",
+      "answer": "tan(x)",
+      "alternatives": [
+        "tan(x)",
+        "tg(x)",
+        "sin(x)/cos(x)"
+      ],
+      "placeholder": "Razón trigonométrica de x...",
+      "whyCorrect": "Usando $1 - \\cos(2x) = 2\\sin^2(x)$ y $\\sin(2x) = 2\\sin(x)\\cos(x)$, al cancelar $2\\sin(x)$ resulta $\\frac{\\sin(x)}{\\cos(x)} = \\tan(x)$.",
+      "reviewTip": "Elige la forma $\\cos(2x) = 1 - 2\\sin^2(x)$ para cancelar el $1$ en el numerador, y sustituye $\\sin(2x) = 2\\sin(x)\\cos(x)$ en el denominador.",
+      "hints": [
+        "En el numerador usa la identidad $\\cos(2x) = 1 - 2\\sin^2(x)$ para simplificar $1 - \\cos(2x) = 2\\sin^2(x)$.",
+        "En el denominador sustituye la identidad del ángulo doble: $\\sin(2x) = 2\\sin(x)\\cos(x)$.",
+        "Simplifica el cociente $\\frac{2\\sin^2(x)}{2\\sin(x)\\cos(x)}$ cancelando $2\\sin(x)$."
+      ],
+      "solutionSteps": [
+        "Aplicamos $\\cos(2x) = 1 - 2\\sin^2(x)$ en el numerador: $1 - \\cos(2x) = 1 - (1 - 2\\sin^2(x)) = 2\\sin^2(x)$.",
+        "Aplicamos $\\sin(2x) = 2\\sin(x)\\cos(x)$ en el denominador: $$\\frac{1 - \\cos(2x)}{\\sin(2x)} = \\frac{2\\sin^2(x)}{2\\sin(x)\\cos(x)}$$",
+        "Cancelamos el factor común $2\\sin(x)$ (válido pues $\\sin(2x) \\neq 0$): $$\\frac{\\sin(x)}{\\cos(x)} = \\tan(x)$$"
+      ],
+      "methodId": "algebra-trigonometrica",
+      "hintsByMethod": {
+        "algebra-trigonometrica": [
+          "En el numerador usa la identidad $\\cos(2x) = 1 - 2\\sin^2(x)$ para simplificar $1 - \\cos(2x) = 2\\sin^2(x)$.",
+          "En el denominador sustituye la identidad del ángulo doble: $\\sin(2x) = 2\\sin(x)\\cos(x)$.",
+          "Simplifica el cociente $\\frac{2\\sin^2(x)}{2\\sin(x)\\cos(x)}$ cancelando $2\\sin(x)$."
+        ],
+        "suma-angulo-doble-producto": [
+          "Recuerda la fórmula de reducción de potencia $\\sin^2(x) = \\frac{1 - \\cos(2x)}{2}$, es decir $1 - \\cos(2x) = 2\\sin^2(x)$.",
+          "Divide entre $\\sin(2x) = 2\\sin(x)\\cos(x)$: queda $\\frac{2\\sin^2(x)}{2\\sin(x)\\cos(x)}$.",
+          "Cancela $2\\sin(x)$ para llegar a $\\frac{\\sin(x)}{\\cos(x)} = \\tan(x)$."
+        ]
+      }
     }
   ],
   "quiz": [

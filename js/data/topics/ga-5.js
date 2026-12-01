@@ -754,6 +754,108 @@
             'Resulta $e = \\sqrt{1 + 1} = \\sqrt{2}$.'
           ]
         }
+      },
+      {
+        id: 'ga-5-ex6',
+        level: 'basico',
+        style: 'directo',
+        statement: 'Calcula la longitud del lado recto $LR$ de la hipérbola $$\\frac{x^2}{16} - \\frac{y^2}{36} = 1$$',
+        answer: '18',
+        alternatives: ['18', 'LR = 18'],
+        placeholder: 'Valor de LR...',
+        whyCorrect: 'De $a^2 = 16$ ($a = 4$) y $b^2 = 36$, el lado recto mide $LR = \\frac{2b^2}{a} = \\frac{2(36)}{4} = 18$.',
+        reviewTip: 'En la hipérbola, $a^2$ siempre es el denominador del término positivo (aunque sea menor que $b^2$), y $LR = \\frac{2b^2}{a}$.',
+        hints: [
+          'Identifica $a^2 = 16$ (término positivo) y $b^2 = 36$ (término negativo).',
+          'Obtén $a = \\sqrt{16} = 4$.',
+          'Sustituye en $LR = \\frac{2b^2}{a} = \\frac{2(36)}{4}$.'
+        ],
+        solutionSteps: [
+          'En $\\frac{x^2}{16} - \\frac{y^2}{36} = 1$, el término positivo define $a^2 = 16 \\implies a = 4$, y el negativo define $b^2 = 36$.',
+          'Aplicamos la fórmula del lado recto: $LR = \\frac{2b^2}{a} = \\frac{2(36)}{4}$.',
+          'Simplificamos: $LR = \\frac{72}{4} = 18$.'
+        ],
+        methodId: 'excentricidad-lado-recto-hiperbola',
+        hintsByMethod: {
+          'excentricidad-lado-recto-hiperbola': [
+            'Identifica $a = 4$ y $b^2 = 36$.',
+            'Sustituye en $LR = \\frac{2b^2}{a}$.',
+            'Calcula $\\frac{72}{4} = 18$.'
+          ],
+          'hiperbola-canonica-ejes': [
+            'Calcula $c^2 = a^2 + b^2 = 16 + 36 = 52$ y evalúa $x = c$ en la ecuación de la hipérbola.',
+            'Obtienes $\\frac{y^2}{36} = \\frac{52}{16} - 1 = \\frac{36}{16} = \\frac{9}{4} \\implies y^2 = 81 \\implies |y| = 9$.',
+            'El lado recto mide $2|y| = 2(9) = 18$.'
+          ]
+        }
+      },
+      {
+        id: 'ga-5-ex7',
+        level: 'intermedio',
+        style: 'directo',
+        statement: 'Halla la pendiente positiva $m$ de las asíntotas de la hipérbola vertical $$\\frac{(y + 1)^2}{49} - \\frac{(x - 2)^2}{16} = 1$$',
+        answer: '7/4',
+        alternatives: ['7/4', '1.75', 'm = 7/4'],
+        placeholder: 'Ej: 7/4 o 1.75',
+        whyCorrect: 'Al igualar a cero resulta $\\frac{(y + 1)^2}{49} = \\frac{(x - 2)^2}{16} \\implies y + 1 = \\pm\\frac{7}{4}(x - 2)$, luego $m = \\frac{7}{4}$.',
+        reviewTip: 'En una hipérbola vertical $\\frac{(y - k)^2}{a^2} - \\frac{(x - h)^2}{b^2} = 1$, las pendientes de las asíntotas son $\\pm\\frac{a}{b}$, no $\\pm\\frac{b}{a}$.',
+        hints: [
+          'Aplica el atajo de igualar a cero el miembro derecho: $\\frac{(y + 1)^2}{49} - \\frac{(x - 2)^2}{16} = 0$.',
+          'Extrae raíz cuadrada a ambos lados: $\\frac{y + 1}{7} = \\pm\\frac{x - 2}{4}$.',
+          'Despeja $y + 1$ para leer la pendiente positiva.'
+        ],
+        solutionSteps: [
+          'Sustituimos el $1$ por $0$ para obtener el par de asíntotas: $\\frac{(y + 1)^2}{49} = \\frac{(x - 2)^2}{16}$.',
+          'Sacamos raíz cuadrada en ambos lados: $\\frac{y + 1}{7} = \\pm\\frac{x - 2}{4}$.',
+          'Multiplicamos por $7$: $y + 1 = \\pm\\frac{7}{4}(x - 2)$, de donde la pendiente positiva es $m = \\frac{7}{4}$.'
+        ],
+        methodId: 'asintotas-rectangulo-fundamental',
+        hintsByMethod: {
+          'asintotas-rectangulo-fundamental': [
+            'Iguala a cero: $\\frac{(y + 1)^2}{49} = \\frac{(x - 2)^2}{16}$.',
+            'Despeja $y + 1 = \\pm\\frac{7}{4}(x - 2)$.',
+            'Lee directamente $m = \\frac{7}{4}$.'
+          ],
+          'hiperbola-canonica-ejes': [
+            'Reconoce que el término positivo es en $y$, así que $a = \\sqrt{49} = 7$ y $b = \\sqrt{16} = 4$.',
+            'Para hipérbolas verticales, las pendientes de las asíntotas son $\\pm\\frac{a}{b}$.',
+            'Sustituye $m = \\frac{7}{4}$.'
+          ]
+        }
+      },
+      {
+        id: 'ga-5-ex8',
+        level: 'avanzado',
+        style: 'directo',
+        statement: 'Reduce la hipérbola $9x^2 - 16y^2 - 36x - 64y - 172 = 0$ a su forma ordinaria y calcula su excentricidad $e$.',
+        answer: '5/4',
+        alternatives: ['5/4', '1.25', 'e = 5/4'],
+        placeholder: 'Ej: 5/4 o 1.25',
+        whyCorrect: 'Completando cuadrados queda $\\frac{(x - 2)^2}{16} - \\frac{(y + 2)^2}{9} = 1$, con $a = 4$, $b = 3$ y $c = \\sqrt{16 + 9} = 5$, luego $e = \\frac{5}{4}$.',
+        reviewTip: 'Al factorizar $-16$ de los términos en $y$, recuerda que sumar $+4$ dentro del paréntesis equivale a restar $64$ en el lado izquierdo.',
+        hints: [
+          'Agrupa y factoriza: $9(x^2 - 4x) - 16(y^2 + 4y) = 172$.',
+          'Completa cuadrados cuidando signos: $9(x - 2)^2 - 16(y + 2)^2 = 172 + 36 - 64 = 144$.',
+          'Divide entre $144$ para leer $a^2 = 16$, $b^2 = 9$ y calcula $e = \\frac{\\sqrt{a^2 + b^2}}{a}$.'
+        ],
+        solutionSteps: [
+          'Agrupamos por variable y factorizamos coeficientes: $9(x^2 - 4x) - 16(y^2 + 4y) = 172$.',
+          'Completamos cuadrados: $9(x^2 - 4x + 4) - 16(y^2 + 4y + 4) = 172 + 9(4) - 16(4) = 144$.',
+          'Dividimos entre $144$: $\\frac{(x - 2)^2}{16} - \\frac{(y + 2)^2}{9} = 1$, con $a = 4$, $b = 3$, $c = \\sqrt{16 + 9} = 5$ y $e = \\frac{5}{4}$.'
+        ],
+        methodId: 'hiperbola-trasladada-tcp',
+        hintsByMethod: {
+          'hiperbola-trasladada-tcp': [
+            'Factoriza $9(x^2 - 4x) - 16(y^2 + 4y) = 172$.',
+            'Completa cuadrados y divide entre $144$ para llegar a $\\frac{(x - 2)^2}{16} - \\frac{(y + 2)^2}{9} = 1$.',
+            'Calcula $c = \\sqrt{16 + 9} = 5$ y $e = \\frac{c}{a} = \\frac{5}{4}$.'
+          ],
+          'excentricidad-lado-recto-hiperbola': [
+            'Una vez en forma ordinaria $\\frac{(x - 2)^2}{16} - \\frac{(y + 2)^2}{9} = 1$, identifica $a^2 = 16$ y $b^2 = 9$.',
+            'Aplica $e = \\sqrt{1 + \\frac{b^2}{a^2}} = \\sqrt{1 + \\frac{9}{16}}$.',
+            'Simplifica $\\sqrt{\\frac{25}{16}} = \\frac{5}{4}$.'
+          ]
+        }
       }
     ],
     quiz: [

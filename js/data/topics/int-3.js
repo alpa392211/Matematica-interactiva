@@ -770,6 +770,117 @@
           "Evalúa $2\\left(27 - \\frac{27}{3}\\right) = 2(18)$."
         ]
       }
+    },
+    {
+      "id": "int-3-ex6",
+      "level": "basico",
+      "style": "directo",
+      "statement": "Evalúa $$\\int_{0}^{3} (2x + 1)\\,dx$$",
+      "answer": "12",
+      "alternatives": [
+        "12",
+        "12.0"
+      ],
+      "placeholder": "Ej: 12",
+      "whyCorrect": "La antiderivada es $F(x) = x^2 + x$; aplicando la Regla de Barrow, $F(3) - F(0) = (9 + 3) - 0 = 12$.",
+      "reviewTip": "Halla primero la antiderivada $F(x) = x^2 + x$ y resta $F(3) - F(0)$.",
+      "hints": [
+        "Encuentra una antiderivada de $2x + 1$: $F(x) = x^2 + x$.",
+        "Evalúa en el límite superior $x = 3$: $F(3) = 3^2 + 3 = 12$.",
+        "Evalúa en el límite inferior $x = 0$: $F(0) = 0$, y calcula $F(3) - F(0)$."
+      ],
+      "solutionSteps": [
+        "Hallamos la antiderivada: $F(x) = \\int (2x + 1)\\,dx = x^2 + x$.",
+        "Aplicamos la Regla de Barrow en $[0, 3]$: $\\left[x^2 + x\\right]_{0}^{3} = (3^2 + 3) - (0^2 + 0)$.",
+        "Operamos: $12 - 0 = 12$."
+      ],
+      "methodId": "regla-barrow",
+      "hintsByMethod": {
+        "regla-barrow": [
+          "Encuentra una antiderivada de $2x + 1$: $F(x) = x^2 + x$.",
+          "Evalúa $F(3) = 9 + 3 = 12$ y $F(0) = 0$.",
+          "Resta $F(3) - F(0) = 12$."
+        ],
+        "geometria-y-trapecio": [
+          "La gráfica de $y = 2x + 1$ sobre $[0, 3]$ forma un trapecio con base $h = 3$.",
+          "Sus alturas paralelas son $y(0) = 1$ e $y(3) = 7$.",
+          "Calcula el área del trapecio: $\\frac{1 + 7}{2} \\cdot 3 = 12$."
+        ]
+      }
+    },
+    {
+      "id": "int-3-ex7",
+      "level": "intermedio",
+      "style": "directo",
+      "statement": "Calcula $$\\int_{1}^{e} \\frac{3}{x}\\,dx$$",
+      "answer": "3",
+      "alternatives": [
+        "3",
+        "3.0"
+      ],
+      "placeholder": "Ej: 3",
+      "whyCorrect": "La antiderivada de $\\frac{3}{x}$ en $[1, e]$ es $3\\ln(x)$; al evaluar entre $1$ y $e$ resulta $3\\ln(e) - 3\\ln(1) = 3(1) - 0 = 3$.",
+      "reviewTip": "Recuerda los valores exactos $\\ln(e) = 1$ y $\\ln(1) = 0$.",
+      "hints": [
+        "Saca la constante $3$ fuera de la integral: $3\\int_{1}^{e} \\frac{1}{x}\\,dx$.",
+        "Usa que la antiderivada de $\\frac{1}{x}$ para $x > 0$ es $\\ln(x)$.",
+        "Evalúa $3[\\ln(e) - \\ln(1)]$ usando $\\ln(e) = 1$ y $\\ln(1) = 0$."
+      ],
+      "solutionSteps": [
+        "Extraemos la constante y antiderivamos: $3\\int_{1}^{e} \\frac{1}{x}\\,dx = 3\\left[\\ln(x)\\right]_{1}^{e}$.",
+        "Aplicamos la Regla de Barrow: $3(\\ln(e) - \\ln(1))$.",
+        "Sustituimos $\\ln(e) = 1$ y $\\ln(1) = 0$: $3(1 - 0) = 3$."
+      ],
+      "methodId": "regla-barrow",
+      "hintsByMethod": {
+        "regla-barrow": [
+          "Saca la constante $3$ fuera de la integral: $3\\int_{1}^{e} \\frac{1}{x}\\,dx$.",
+          "Antideriva con $\\ln(x)$: $3[\\ln(x)]_{1}^{e}$.",
+          "Evalúa $3(\\ln(e) - \\ln(1)) = 3(1 - 0) = 3$."
+        ],
+        "valor-promedio-integral": [
+          "Recuerda que $\\int_{1}^{e} \\frac{1}{x}\\,dx = 1$ por definición geométrica del número $e$.",
+          "Multiplica ese área unitaria por la constante $3$.",
+          "El resultado exacto es $3 \\cdot 1 = 3$."
+        ]
+      }
+    },
+    {
+      "id": "int-3-ex8",
+      "level": "avanzado",
+      "style": "directo",
+      "statement": "Evalúa $$\\int_{-2}^{2} (x^5 - 4x^3 + 3x^2)\\,dx$$",
+      "answer": "16",
+      "alternatives": [
+        "16",
+        "16.0"
+      ],
+      "placeholder": "Ej: 16",
+      "whyCorrect": "En el intervalo simétrico $[-2, 2]$, los términos impares $x^5$ y $-4x^3$ integran $0$, quedando $2\\int_{0}^{2} 3x^2\\,dx = 2[x^3]_{0}^{2} = 16$.",
+      "reviewTip": "En intervalos simétricos $[-a, a]$, toda función impar aporta $0$ y toda función par duplica la integral en $[0, a]$.",
+      "hints": [
+        "Observa que el intervalo $[-2, 2]$ es simétrico respecto al origen.",
+        "Como $x^5$ y $-4x^3$ son impares, sus integrales en $[-2, 2]$ valen $0$; solo sobrevive el término par $3x^2$.",
+        "Calcula $2\\int_{0}^{2} 3x^2\\,dx = 2\\left[x^3\\right]_{0}^{2}$."
+      ],
+      "solutionSteps": [
+        "Separamos por paridad en $[-2, 2]$: $\\int_{-2}^{2} (x^5 - 4x^3)\\,dx = 0$ por ser función impar.",
+        "Para el término par $3x^2$ aplicamos simetría: $\\int_{-2}^{2} 3x^2\\,dx = 2\\int_{0}^{2} 3x^2\\,dx$.",
+        "Evaluamos por Barrow: $2\\left[x^3\\right]_{0}^{2} = 2(2^3 - 0) = 2(8) = 16$."
+      ],
+      "methodId": "simetria-par-impar",
+      "hintsByMethod": {
+        "simetria-par-impar": [
+          "Observa que el intervalo $[-2, 2]$ es simétrico respecto al origen.",
+          "Los términos impares $x^5$ y $-4x^3$ aportan $0$; el término par $3x^2$ se duplica sobre $[0, 2]$.",
+          "Evalúa $2\\int_{0}^{2} 3x^2\\,dx = 2[x^3]_{0}^{2} = 16$."
+        ],
+        "regla-barrow": [
+          "Halla la antiderivada completa: $F(x) = \\frac{x^6}{6} - x^4 + x^3$.",
+          "Evalúa $F(2) = \\frac{64}{6} - 16 + 8$ y $F(-2) = \\frac{64}{6} - 16 - 8$.",
+          "Al restar $F(2) - F(-2)$, las potencias pares se cancelan y resulta $8 - (-8) = 16$."
+        ]
+      }
     }
   ],
   "quiz": [
