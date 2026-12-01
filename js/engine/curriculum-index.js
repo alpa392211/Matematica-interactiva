@@ -13,8 +13,9 @@ window.MatInteractiva = window.MatInteractiva || {};
   const BLOCKS = [
     { id: 'todos', label: 'Todos los bloques' },
     { id: 'fundamentos', label: 'Bloque I · Fundamentos' },
-    { id: 'precalculo', label: 'Bloque II · Geometría y Pre-Cálculo' },
-    { id: 'calculo', label: 'Bloque III · Cálculo Universitario' }
+    { id: 'precalculo', label: 'Bloque II · Geometría, Cónicas y Pre-Cálculo' },
+    { id: 'calculo', label: 'Bloque III · Cálculo Diferencial e Integral' },
+    { id: 'complementos', label: 'Bloque IV · Álgebra Lineal y Probabilidad' }
   ];
 
   const SUBJECT_META = {
@@ -34,52 +35,73 @@ window.MatInteractiva = window.MatInteractiva || {};
     },
     geometria: {
       blockId: 'precalculo',
-      blockLabel: 'Bloque II · Geometría y Pre-Cálculo',
+      blockLabel: 'Bloque II · Geometría, Cónicas y Pre-Cálculo',
       prerequisites: ['Aritmética', 'Álgebra'],
       baseMinutesPerTopic: 40,
       order: 3
     },
-    trigonometria: {
+    'geometria-analitica': {
       blockId: 'precalculo',
-      blockLabel: 'Bloque II · Geometría y Pre-Cálculo',
-      prerequisites: ['Geometría', 'Álgebra'],
-      baseMinutesPerTopic: 45,
+      blockLabel: 'Bloque II · Geometría, Cónicas y Pre-Cálculo',
+      prerequisites: ['Álgebra', 'Geometría Euclidiana'],
+      baseMinutesPerTopic: 50,
       order: 4
     },
-    funciones: {
+    trigonometria: {
       blockId: 'precalculo',
-      blockLabel: 'Bloque II · Geometría y Pre-Cálculo',
-      prerequisites: ['Álgebra', 'Trigonometría'],
+      blockLabel: 'Bloque II · Geometría, Cónicas y Pre-Cálculo',
+      prerequisites: ['Geometría', 'Álgebra'],
       baseMinutesPerTopic: 45,
       order: 5
     },
+    funciones: {
+      blockId: 'precalculo',
+      blockLabel: 'Bloque II · Geometría, Cónicas y Pre-Cálculo',
+      prerequisites: ['Álgebra', 'Trigonometría'],
+      baseMinutesPerTopic: 45,
+      order: 6
+    },
     limites: {
       blockId: 'calculo',
-      blockLabel: 'Bloque III · Cálculo Universitario',
+      blockLabel: 'Bloque III · Cálculo Diferencial e Integral',
       prerequisites: ['Álgebra (factorización)', 'Funciones'],
       baseMinutesPerTopic: 55,
-      order: 6
+      order: 7
     },
     derivadas: {
       blockId: 'calculo',
-      blockLabel: 'Bloque III · Cálculo Universitario',
+      blockLabel: 'Bloque III · Cálculo Diferencial e Integral',
       prerequisites: ['Límites', 'Funciones', 'Geometría Analítica'],
       baseMinutesPerTopic: 65,
-      order: 7
+      order: 8
     },
     integrales: {
       blockId: 'calculo',
-      blockLabel: 'Bloque III · Cálculo Universitario',
+      blockLabel: 'Bloque III · Cálculo Diferencial e Integral',
       prerequisites: ['Derivadas', 'Trigonometría'],
       baseMinutesPerTopic: 60,
-      order: 8
+      order: 9
     },
     calculo: {
       blockId: 'calculo',
-      blockLabel: 'Bloque III · Cálculo Universitario',
-      prerequisites: ['Derivadas', 'Integrales'],
-      baseMinutesPerTopic: 60,
-      order: 9
+      blockLabel: 'Bloque III · Cálculo Diferencial e Integral',
+      prerequisites: ['Derivadas', 'Integrales', 'Geometría Analítica'],
+      baseMinutesPerTopic: 65,
+      order: 10
+    },
+    'algebra-lineal': {
+      blockId: 'complementos',
+      blockLabel: 'Bloque IV · Álgebra Lineal y Probabilidad',
+      prerequisites: ['Álgebra', 'Geometría Analítica'],
+      baseMinutesPerTopic: 55,
+      order: 11
+    },
+    probabilidad: {
+      blockId: 'complementos',
+      blockLabel: 'Bloque IV · Álgebra Lineal y Probabilidad',
+      prerequisites: ['Aritmética (combinatoria)', 'Álgebra'],
+      baseMinutesPerTopic: 50,
+      order: 12
     }
   };
 
@@ -88,15 +110,29 @@ window.MatInteractiva = window.MatInteractiva || {};
       id: 'ruta-base',
       title: 'Ruta 1 · Base Matemática y Pre-Cálculo',
       badge: 'Secuencia Recomendada I',
-      description: 'Construye solidez en números reales, factorización, geometría analítica, trigonometría y funciones antes del Cálculo.',
-      subjectIds: ['aritmetica', 'algebra', 'geometria', 'trigonometria', 'funciones']
+      description: 'Construye solidez en números reales, factorización, geometría, cónicas, trigonometría y funciones antes del Cálculo.',
+      subjectIds: ['aritmetica', 'algebra', 'geometria', 'geometria-analitica', 'trigonometria', 'funciones']
     },
     {
       id: 'ruta-calculo',
       title: 'Ruta 2 · Cálculo Diferencial e Integral Universitario',
       badge: 'Secuencia Recomendada II',
-      description: 'Recorrido riguroso desde funciones y límites ε-δ hasta derivación, integración y ecuaciones diferenciales separables.',
+      description: 'Recorrido riguroso desde funciones y límites hasta derivación, técnicas de integración, series, multivariable y EDO.',
       subjectIds: ['funciones', 'limites', 'derivadas', 'integrales', 'calculo']
+    },
+    {
+      id: 'ruta-analitica-calculo',
+      title: 'Ruta 3 · Geometría Analítica, Cónicas y Cálculo Geométrico',
+      badge: 'Especialización Geométrica',
+      description: 'Domina recta, circunferencia, parábola, elipse, hipérbola, polares, paramétricas, tangentes implícitas, curvatura, áreas y vectores en ℝ³.',
+      subjectIds: ['geometria', 'geometria-analitica', 'derivadas', 'integrales', 'algebra-lineal']
+    },
+    {
+      id: 'ruta-ingenieria',
+      title: 'Ruta 4 · Ingeniería y Ciencia de Datos',
+      badge: 'Nivel Universitario',
+      description: 'Combina Álgebra Lineal, Cálculo Multivariable, Ecuaciones Diferenciales y Probabilidad/Estadística.',
+      subjectIds: ['algebra', 'algebra-lineal', 'calculo', 'probabilidad']
     }
   ];
 

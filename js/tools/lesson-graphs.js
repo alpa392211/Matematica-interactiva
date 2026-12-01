@@ -256,7 +256,15 @@ window.MatInteractiva = window.MatInteractiva || {};
       scale: config.scale || 44,
       centerX: config.centerX || 0,
       centerY: config.centerY || 0,
-      holeAt: config.holeAt !== undefined ? config.holeAt : null
+      holeAt: config.holeAt !== undefined ? config.holeAt : null,
+      conic: config.conic || null,
+      polar: config.polar || (config.rExpr ? { rExpr: config.rExpr, tMax: config.tMax || Math.PI * 2 } : null),
+      parametric: config.parametric || (config.xExpr && config.yExpr ? {
+        xExpr: config.xExpr,
+        yExpr: config.yExpr,
+        tMin: config.tMin !== undefined ? config.tMin : 0,
+        tMax: config.tMax !== undefined ? config.tMax : Math.PI * 2
+      } : null)
     };
 
     const state = {
@@ -274,6 +282,9 @@ window.MatInteractiva = window.MatInteractiva || {};
       centerX: defaults.centerX,
       centerY: defaults.centerY,
       holeAt: defaults.holeAt,
+      conic: defaults.conic,
+      polar: defaults.polar,
+      parametric: defaults.parametric,
       expanded: false,
       pointerMathX: null,
       pointerMathY: null
@@ -648,6 +659,18 @@ window.MatInteractiva = window.MatInteractiva || {};
         if (p.a !== undefined) state.intA = p.a;
         if (p.b !== undefined) state.intB = p.b;
         if (p.n !== undefined) state.riemannN = p.n;
+        if (p.conic !== undefined) state.conic = p.conic;
+        if (p.polar !== undefined) state.polar = p.polar;
+        if (p.rExpr !== undefined) state.polar = { rExpr: p.rExpr, tMax: p.tMax || Math.PI * 2 };
+        if (p.parametric !== undefined) state.parametric = p.parametric;
+        if (p.xExpr !== undefined && p.yExpr !== undefined) {
+          state.parametric = {
+            xExpr: p.xExpr,
+            yExpr: p.yExpr,
+            tMin: p.tMin !== undefined ? p.tMin : 0,
+            tMax: p.tMax !== undefined ? p.tMax : Math.PI * 2
+          };
+        }
         state.holeAt = p.holeAt !== undefined ? p.holeAt : null;
 
         if (fnController) {
@@ -997,6 +1020,271 @@ window.MatInteractiva = window.MatInteractiva || {};
     ctx.moveTo(0, oy); ctx.lineTo(width, oy);
     ctx.moveTo(ox, 0); ctx.lineTo(ox, height);
     ctx.stroke();
+
+    /* ------------------------------------------------------------------
+       MODOS ESPECIALES: CÓNICAS, POLARES Y PARAMÉTRICAS
+       ------------------------------------------------------------------ */
+    if (state.mode === 'conic' && state.conic) {
+      const c = state.conic;
+      const h = Number(c.h) || 0;
+      const k = Number(c.k) || 0;
+      const type = c.type || 'circle';
+      const orient = c.orientation || 'horizontal';
+      const angleDeg = Number(c.angleDeg) || 0;
+      const rad = (angleDeg * Math.PI) / 180;
+      const cosA = Math.cos(rad);
+      const sinA = Math.sin(rad);
+      const rotPt = (lx, ly) => ({
+        mx: h + lx * cosA - ly * sinA,
+        my: k + lx * sinA + ly * cosA
+      });
+
+      const plotDot = (mx, my, color, label) => {
+        const px = toScreenX(mx);
+        const py = toScreenY(my);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        if (label) {
+          ctx.font = 'bold 11px Inter, system-ui, sans-serif';
+          ctx.fillText(label, px + 7, py - 6);
+        }
+      };
+
+      ctx.strokeStyle = pal.curvePrimary;
+      ctx.lineWidth = 2.6;
+
+      let summaryHtml = '';
+      if (type === 'circle') {
+        const r = Math.max(0.2, Number(c.r) || 3);
+        ctx.beginPath();
+        for (let i = 0; i <= 240; i++) {
+          const th = (i / 240) * Math.PI * 2;
+          const pt = rotPt(r * Math.cos(th), r * Math.sin(th));
+          const sx = toScreenX(pt.mx);
+          const sy = toScreenY(pt.my);
+          if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+        plotDot(h, k, pal.tangent, `C(${h}, ${k})`);
+        summaryHtml = `
+          <div class="analysis-stat-box analysis-accent-blue"><strong>Circunferencia</strong>$(x - ${h})^2 + (y - ${k})^2 = ${Number((r * r).toFixed(2))}$</div>
+          <div class="analysis-stat-box"><strong>Centro y Radio</strong>$C(${h}, ${k})$, $r = ${r}$</div>
+        `;
+      } else if (type === 'ellipse') {
+        const a = Math.max(0.2, Number(c.a) || 4);
+        const b = Math.max(0.2, Number(c.b) || 2.5);
+        const rx = orient === 'vertical' ? b : a;
+        const ry = orient === 'vertical' ? a : b;
+        const focal = Math.sqrt(Math.max(0, a * a - b * b));
+        ctx.beginPath();
+        for (let i = 0; i <= 260; i++) {
+          const th = (i / 260) * Math.PI * 2;
+          const pt = rotPt(rx * Math.cos(th), ry * Math.sin(th));
+          const sx = toScreenX(pt.mx);
+          const sy = toScreenY(pt.my);
+          if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+        plotDot(h, k, pal.curveSecondary, `C(${h},${k})`);
+        const f1 = orient === 'vertical' ? rotPt(0, focal) : rotPt(focal, 0);
+        const f2 = orient === 'vertical' ? rotPt(0, -focal) : rotPt(-focal, 0);
+        plotDot(f1.mx, f1.my, pal.tangent, 'F₁');
+        plotDot(f2.mx, f2.my, pal.tangent, 'F₂');
+        const exc = (focal / a).toFixed(3);
+        summaryHtml = `
+          <div class="analysis-stat-box analysis-accent-blue"><strong>Elipse (${orient === 'vertical' ? 'Vertical' : 'Horizontal'}${angleDeg ? ` · rotada ${angleDeg}°` : ''})</strong>$a = ${a},\\; b = ${b},\\; c \\approx ${focal.toFixed(2)}$</div>
+          <div class="analysis-stat-box"><strong>Excentricidad</strong>$e = c/a \\approx ${exc}$</div>
+        `;
+      } else if (type === 'hyperbola') {
+        const a = Math.max(0.2, Number(c.a) || 2.5);
+        const b = Math.max(0.2, Number(c.b) || 2);
+        const focal = Math.sqrt(a * a + b * b);
+        const mAsym = orient === 'vertical' ? a / b : b / a;
+        // Asymptotes (with optional rotation)
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = pal.normal;
+        ctx.lineWidth = 1.4;
+        const span = Math.max(Math.abs(xMax - xMin), Math.abs(yMax - yMin)) + 6;
+        for (const sgn of [-1, 1]) {
+          const p1 = rotPt(-span, -sgn * mAsym * span);
+          const p2 = rotPt(span, sgn * mAsym * span);
+          ctx.beginPath();
+          ctx.moveTo(toScreenX(p1.mx), toScreenY(p1.my));
+          ctx.lineTo(toScreenX(p2.mx), toScreenY(p2.my));
+          ctx.stroke();
+        }
+        ctx.restore();
+        // Two branches
+        ctx.strokeStyle = pal.curvePrimary;
+        ctx.lineWidth = 2.6;
+        for (const branch of [-1, 1]) {
+          ctx.beginPath();
+          let started = false;
+          for (let i = -120; i <= 120; i++) {
+            const t = i * 0.025;
+            const lx = orient === 'vertical' ? b * Math.sinh(t) : branch * a * Math.cosh(t);
+            const ly = orient === 'vertical' ? branch * a * Math.cosh(t) : b * Math.sinh(t);
+            const pt = rotPt(lx, ly);
+            const sx = toScreenX(pt.mx);
+            const sy = toScreenY(pt.my);
+            if (!started) { ctx.moveTo(sx, sy); started = true; } else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+        }
+        plotDot(h, k, pal.curveSecondary, `C(${h},${k})`);
+        const f1 = orient === 'vertical' ? rotPt(0, focal) : rotPt(focal, 0);
+        const f2 = orient === 'vertical' ? rotPt(0, -focal) : rotPt(-focal, 0);
+        plotDot(f1.mx, f1.my, pal.tangent, 'F₁');
+        plotDot(f2.mx, f2.my, pal.tangent, 'F₂');
+        summaryHtml = `
+          <div class="analysis-stat-box analysis-accent-blue"><strong>Hipérbola (${orient === 'vertical' ? 'Vertical' : 'Horizontal'}${angleDeg ? ` · rotada ${angleDeg}°` : ''})</strong>$a = ${a},\\; b = ${b},\\; c \\approx ${focal.toFixed(2)}$</div>
+          <div class="analysis-stat-box analysis-accent-purple"><strong>Excentricidad y Asíntotas</strong>$e \\approx ${(focal / a).toFixed(3)}$, $m = \\pm ${mAsym.toFixed(2)}$</div>
+        `;
+      } else if (type === 'parabola') {
+        const p = Number(c.p) || 1.5;
+        ctx.beginPath();
+        for (let i = -200; i <= 200; i++) {
+          const u = i * 0.05;
+          const lx = orient === 'horizontal' ? (u * u) / (4 * p) : u;
+          const ly = orient === 'horizontal' ? u : (u * u) / (4 * p);
+          const pt = rotPt(lx, ly);
+          const sx = toScreenX(pt.mx);
+          const sy = toScreenY(pt.my);
+          if (i === -200) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+        // Directrix
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = pal.normal;
+        ctx.lineWidth = 1.5;
+        const dSpan = 16;
+        const d1 = orient === 'horizontal' ? rotPt(-p, -dSpan) : rotPt(-dSpan, -p);
+        const d2 = orient === 'horizontal' ? rotPt(-p, dSpan) : rotPt(dSpan, -p);
+        ctx.beginPath();
+        ctx.moveTo(toScreenX(d1.mx), toScreenY(d1.my));
+        ctx.lineTo(toScreenX(d2.mx), toScreenY(d2.my));
+        ctx.stroke();
+        ctx.restore();
+        plotDot(h, k, pal.curveSecondary, `V(${h},${k})`);
+        const foc = orient === 'horizontal' ? rotPt(p, 0) : rotPt(0, p);
+        plotDot(foc.mx, foc.my, pal.tangent, `F(${Number(foc.mx.toFixed(2))},${Number(foc.my.toFixed(2))})`);
+        summaryHtml = `
+          <div class="analysis-stat-box analysis-accent-blue"><strong>Parábola${angleDeg ? ` (rotada ${angleDeg}°)` : ''}</strong>Vértice $V(${h}, ${k})$, parámetro $p = ${p}$</div>
+          <div class="analysis-stat-box"><strong>Lado Recto</strong>$|4p| = ${Math.abs(4 * p)}$</div>
+        `;
+      }
+      if (liveBar) liveBar.textContent = `Cónica interactiva: ${type}${angleDeg ? ` (${angleDeg}°)` : ''} · Usa los presets para explorar parámetros.`;
+      readout.innerHTML = ns.MathRenderer.formatRichText(summaryHtml);
+      ctx.restore();
+      return;
+    }
+
+    if (state.mode === 'polar' && state.polar && state.polar.rExpr) {
+      let rFn;
+      try {
+        rFn = ns.MathParser.compileFunction(state.polar.rExpr.replace(/\bt\b/g, 'x'), 'RAD');
+      } catch (_) { rFn = null; }
+      if (rFn) {
+        // Subtle polar rings
+        ctx.save();
+        ctx.strokeStyle = pal.grid;
+        ctx.lineWidth = 1;
+        for (let r = 1; r <= 6; r++) {
+          ctx.beginPath();
+          ctx.arc(ox, oy, r * state.scale, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        const tMax = Number(state.polar.tMax) || Math.PI * 2;
+        ctx.strokeStyle = pal.curvePrimary;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        let started = false;
+        const steps = 420;
+        for (let i = 0; i <= steps; i++) {
+          const th = (i / steps) * tMax;
+          const rv = safeEval(rFn, th);
+          if (!isFinite(rv)) { started = false; continue; }
+          const sx = toScreenX(rv * Math.cos(th));
+          const sy = toScreenY(rv * Math.sin(th));
+          if (!started) { ctx.moveTo(sx, sy); started = true; } else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+
+        const th0 = Number(state.x0) || 0;
+        const r0 = safeEval(rFn, th0);
+        if (isFinite(r0)) {
+          const px = toScreenX(r0 * Math.cos(th0));
+          const py = toScreenY(r0 * Math.sin(th0));
+          ctx.strokeStyle = pal.tangent;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(ox, oy); ctx.lineTo(px, py);
+          ctx.stroke();
+          ctx.fillStyle = pal.tangent;
+          ctx.beginPath();
+          ctx.arc(px, py, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (liveBar) liveBar.textContent = `Curva polar r(θ) = ${state.polar.rExpr} | θ = ${th0.toFixed(2)} rad, r = ${ns.MathParser.formatNumber(r0, 3)}`;
+        readout.innerHTML = ns.MathRenderer.formatRichText(`
+          <div class="analysis-stat-box analysis-accent-blue"><strong>Coordenadas Polares</strong>$\\theta = ${th0.toFixed(2)}\\text{ rad},\\; r(\\theta) = ${ns.MathParser.formatNumber(r0, 3)}$</div>
+          <div class="analysis-stat-box"><strong>Equivalente Cartesiano</strong>$(x, y) = (${ns.MathParser.formatNumber((r0 || 0) * Math.cos(th0), 3)},\\; ${ns.MathParser.formatNumber((r0 || 0) * Math.sin(th0), 3)})$</div>
+        `);
+        ctx.restore();
+        return;
+      }
+    }
+
+    if (state.mode === 'parametric' && state.parametric && state.parametric.xExpr && state.parametric.yExpr) {
+      let xFn = null;
+      let yFn = null;
+      try {
+        xFn = ns.MathParser.compileFunction(state.parametric.xExpr.replace(/\bt\b/g, 'x'), 'RAD');
+        yFn = ns.MathParser.compileFunction(state.parametric.yExpr.replace(/\bt\b/g, 'x'), 'RAD');
+      } catch (_) {}
+      if (xFn && yFn) {
+        const tMin = Number(state.parametric.tMin) || 0;
+        const tMax = Number(state.parametric.tMax) || Math.PI * 2;
+        ctx.strokeStyle = pal.curvePrimary;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        let started = false;
+        const steps = 360;
+        for (let i = 0; i <= steps; i++) {
+          const t = tMin + (i / steps) * (tMax - tMin);
+          const mx = safeEval(xFn, t);
+          const my = safeEval(yFn, t);
+          if (!isFinite(mx) || !isFinite(my)) { started = false; continue; }
+          const sx = toScreenX(mx);
+          const sy = toScreenY(my);
+          if (!started) { ctx.moveTo(sx, sy); started = true; } else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+
+        const t0 = Math.max(tMin, Math.min(tMax, Number(state.x0) || tMin));
+        const mx0 = safeEval(xFn, t0);
+        const my0 = safeEval(yFn, t0);
+        if (isFinite(mx0) && isFinite(my0)) {
+          ctx.fillStyle = pal.tangent;
+          ctx.beginPath();
+          ctx.arc(toScreenX(mx0), toScreenY(my0), 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (liveBar) liveBar.textContent = `Paramétrica t = ${t0.toFixed(2)} | P(t) = (${ns.MathParser.formatNumber(mx0, 3)}, ${ns.MathParser.formatNumber(my0, 3)})`;
+        readout.innerHTML = ns.MathRenderer.formatRichText(`
+          <div class="analysis-stat-box analysis-accent-blue"><strong>Curva Paramétrica</strong>$x(t) = ${state.parametric.xExpr},\\; y(t) = ${state.parametric.yExpr}$</div>
+          <div class="analysis-stat-box"><strong>Posición en $t = ${t0.toFixed(2)}$</strong>$P(t) = (${ns.MathParser.formatNumber(mx0, 3)},\\; ${ns.MathParser.formatNumber(my0, 3)})$</div>
+        `);
+        ctx.restore();
+        return;
+      }
+    }
 
     let fn;
     try {

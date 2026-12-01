@@ -66,19 +66,19 @@ test('Fase 0: No existen copias fantasma (.js/.css) obsoletas en la raíz del re
   assert.equal(fs.existsSync(path.join(ROOT_DIR, 'INFORME_ANALISIS.md')), false, 'No duplicar INFORME_ANALISIS.md en raíz');
 });
 
-test('Fase 1: Los 24 temas autónomos cargan en orden canónico sin importar el orden de carga de archivos', () => {
+test('Fase 1: Los 53 temas autónomos cargan en orden canónico sin importar el orden de carga de archivos', () => {
   const forward = loadCurriculumInOrder(false).curriculum;
   const reversed = loadCurriculumInOrder(true).curriculum;
 
-  assert.equal(forward.length, 9);
-  assert.equal(reversed.length, 9);
+  assert.equal(forward.length, 12);
+  assert.equal(reversed.length, 12);
   assert.equal(
     JSON.stringify(forward.map((s) => ({ id: s.id, topics: s.topics.map((t) => t.id) }))),
     JSON.stringify(reversed.map((s) => ({ id: s.id, topics: s.topics.map((t) => t.id) })))
   );
 
   const totalTopics = forward.reduce((acc, s) => acc + s.topics.length, 0);
-  assert.equal(totalTopics, 24);
+  assert.equal(totalTopics, 53);
 });
 
 test('Fases 1, 7 y 8: Esquema unificado methods[], integridad de methodId, hintsByMethod y 4-5 preguntas de quiz con KaTeX válido', () => {

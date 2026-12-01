@@ -943,3 +943,907 @@
     page-break-inside: avoid;
   }
 }
+
+/* ==========================================================================
+   6. CUADERNO IMPRIMIBLE (A LÁPIZ + SOLUCIONARIO SEPARADO + MILIMÉTRICAS)
+   ========================================================================== */
+.ws-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.ws-tabs-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.ws-tab-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  text-align: left;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.ws-tab-btn:hover {
+  border-color: var(--primary-400);
+  color: var(--text-main);
+  transform: translateY(-1px);
+}
+
+.ws-tab-btn.active {
+  background: linear-gradient(135deg, var(--primary-700) 0%, var(--primary-600) 100%);
+  border-color: var(--primary-700);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-blue);
+}
+
+.ws-tab-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.ws-tab-sub {
+  font-size: 0.75rem;
+  opacity: 0.88;
+}
+
+.ws-controls-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ws-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.85rem;
+}
+
+.ws-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ws-control-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.ws-input-control {
+  width: 100%;
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-medium);
+  background: var(--bg-surface-solid);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+}
+
+.ws-controls-row-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border-light);
+}
+
+.ws-density-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ws-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.75rem;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-surface-solid);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.ws-pill-btn:hover {
+  border-color: var(--primary-400);
+  color: var(--primary-700);
+}
+
+.ws-pill-btn.active {
+  background: var(--primary-600);
+  border-color: var(--primary-600);
+  color: #FFFFFF;
+}
+
+.ws-color-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.ws-control-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.ws-checkbox-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.ws-milli-header-opt {
+  justify-content: flex-end;
+}
+
+/* Selector manual de 30 ejercicios */
+.ws-selector-panel {
+  padding: 0;
+  overflow: hidden;
+}
+
+.ws-selector-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.ws-selector-summary::-webkit-details-marker {
+  display: none;
+}
+
+.ws-selector-meta {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.ws-selector-body {
+  padding: 0 1.25rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  border-top: 1px solid var(--border-light);
+  padding-top: 1rem;
+}
+
+.ws-selector-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ws-selector-toolbar .ws-input-control {
+  flex: 1 1 260px;
+}
+
+.ws-quick-select-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ws-manual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0.65rem;
+  max-height: 410px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.ws-manual-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-surface-solid);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.ws-manual-item.is-checked {
+  border-color: var(--primary-500);
+  background: color-mix(in srgb, var(--primary-500) 7%, var(--bg-surface-solid));
+}
+
+.ws-manual-checkbox {
+  margin-top: 0.2rem;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary-600);
+  flex-shrink: 0;
+}
+
+.ws-manual-item-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.ws-manual-item-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.25rem;
+}
+
+.ws-manual-item-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.2rem;
+}
+
+.ws-manual-item-preview {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  max-height: 4.5em;
+  overflow: hidden;
+}
+
+/* Vista previa de Hojas Tamaño Carta (Blanco puro en pantalla) */
+.ws-printable-mount {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  align-items: center;
+}
+
+.ws-paper-sheet {
+  width: 100%;
+  max-width: 860px;
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 1px solid #CBD5E1;
+  border-radius: var(--radius-lg);
+  padding: 1.5rem 1.75rem;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.ws-sheet-header {
+  border-bottom: 2px solid #1E3A8A;
+  padding-bottom: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.ws-sheet-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.ws-sheet-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.ws-sheet-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  background: #1E3A8A;
+  color: #FFFFFF;
+  font-family: var(--font-math);
+  font-weight: 700;
+  font-size: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ws-sheet-org {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #1E40AF;
+}
+
+.ws-sheet-title {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0F172A;
+}
+
+.ws-sheet-meta {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.ws-meta-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: #EFF6FF;
+  color: #1E40AF;
+  border: 1px solid #BFDBFE;
+}
+
+.ws-student-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.78rem;
+  color: #334155;
+}
+
+.ws-field-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35rem;
+  flex: 2 1 200px;
+}
+
+.ws-field-sm {
+  flex: 1 1 100px;
+}
+
+.ws-field-xs {
+  flex: 0.7 1 75px;
+}
+
+.ws-blank-line {
+  flex: 1;
+  border-bottom: 1px solid #64748B;
+  min-width: 45px;
+  height: 1.1em;
+}
+
+/* Cuadrículas por densidad (1, 2, 4, 6, 8 por hoja) */
+.ws-exercises-grid {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ws-grid-1 {
+  grid-template-columns: 1fr;
+}
+
+.ws-grid-1 .ws-exercise-box {
+  min-height: 620px;
+}
+
+.ws-grid-2 {
+  grid-template-columns: 1fr;
+}
+
+.ws-grid-2 .ws-exercise-box {
+  min-height: 360px;
+}
+
+.ws-grid-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ws-grid-4 .ws-exercise-box {
+  min-height: 340px;
+}
+
+.ws-grid-6 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ws-grid-6 .ws-exercise-box {
+  min-height: 235px;
+}
+
+.ws-grid-8 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ws-grid-8 .ws-exercise-box {
+  min-height: 175px;
+}
+
+.ws-exercise-box {
+  border: 1.2px solid #94A3B8;
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  background: #FFFFFF;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.ws-ex-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  border-bottom: 1px solid #E2E8F0;
+  padding-bottom: 0.3rem;
+}
+
+.ws-ex-num {
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  background: #1E3A8A;
+  color: #FFFFFF;
+}
+
+.ws-ex-topic {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.ws-ex-lvl {
+  margin-left: auto;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+}
+
+.ws-lvl-basico {
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.ws-lvl-intermedio {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.ws-lvl-avanzado {
+  background: #EDE9FE;
+  color: #5B21B6;
+}
+
+.ws-ex-statement {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: #0F172A;
+}
+
+.ws-ex-statement .katex-display {
+  margin: 0.35rem 0 !important;
+}
+
+.ws-ex-workspace {
+  flex: 1;
+  min-height: 70px;
+  border: 1px dashed #CBD5E1;
+  border-radius: 6px;
+  position: relative;
+  padding: 0.35rem;
+}
+
+.ws-workarea-grid,
+.ws-workarea-grid-plane {
+  background-image:
+    linear-gradient(to right, #E2E8F0 1px, transparent 1px),
+    linear-gradient(to bottom, #E2E8F0 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.ws-workarea-lined {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 21px,
+    #CBD5E1 21px,
+    #CBD5E1 22px
+  );
+}
+
+.ws-mini-plane-wrap {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 96px;
+  height: 96px;
+  background: #FFFFFF;
+}
+
+.ws-mini-plane-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ws-ex-answer-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #334155;
+  padding-top: 0.15rem;
+}
+
+.ws-answer-blank {
+  flex: 1;
+  border-bottom: 1.2px solid #475569;
+  height: 1.15em;
+}
+
+/* Solucionario Paso a Paso Separado (Máx. 1 o 2 por hoja) */
+.ws-solutions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ws-solution-card {
+  border: 1.3px solid #94A3B8;
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.ws-solution-card.is-collapsed .ws-sol-body {
+  display: none;
+}
+
+.ws-sol-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #E2E8F0;
+  padding-bottom: 0.45rem;
+}
+
+.ws-sol-head-left {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.ws-sol-title {
+  font-size: 0.92rem;
+  color: #0F172A;
+}
+
+.ws-sol-problem {
+  font-size: 0.85rem;
+  background: #F8FAFC;
+  border-left: 3px solid #2563EB;
+  padding: 0.45rem 0.7rem;
+  border-radius: 0 6px 6px 0;
+  line-height: 1.45;
+}
+
+.ws-sol-given {
+  font-size: 0.8rem;
+  color: #334155;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 6px;
+  padding: 0.45rem 0.75rem;
+}
+
+.ws-sol-given ul {
+  margin: 0.25rem 0 0 1.15rem;
+  padding: 0;
+}
+
+.ws-atomic-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ws-atomic-step {
+  border: 1px solid #E2E8F0;
+  border-radius: 6px;
+  padding: 0.5rem 0.7rem;
+  background: #FFFFFF;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.ws-step-header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.ws-step-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 0.1rem 0.42rem;
+  border-radius: 4px;
+  background: #DBEAFE;
+  color: #1E40AF;
+  flex-shrink: 0;
+}
+
+.ws-step-action {
+  font-size: 0.83rem;
+  color: #0F172A;
+}
+
+.ws-step-why {
+  margin: 0.25rem 0 0.3rem;
+  font-size: 0.78rem;
+  color: #475569;
+  line-height: 1.4;
+}
+
+.ws-step-math {
+  background: #F8FAFC;
+  border-radius: 4px;
+  padding: 0.3rem 0.5rem;
+  overflow-x: auto;
+  font-size: 0.92rem;
+}
+
+.ws-step-math .katex-display {
+  margin: 0.15rem 0 !important;
+}
+
+.ws-sol-verify {
+  font-size: 0.79rem;
+  background: #F0FDF4;
+  border-left: 3px solid #16A34A;
+  padding: 0.4rem 0.65rem;
+  color: #14532D;
+  border-radius: 0 6px 6px 0;
+}
+
+.ws-sol-final {
+  font-size: 0.88rem;
+  background: #EFF6FF;
+  border: 1.5px solid #2563EB;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  color: #0F172A;
+}
+
+/* Hojas Milimétricas Aparte */
+.ws-milli-page {
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.ws-milli-header {
+  width: 100%;
+  border-bottom: 1.5px solid #334155;
+  padding-bottom: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ws-milli-header-brand {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: #0F172A;
+}
+
+.ws-milli-svg-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.ws-milli-svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ws-sheet-footer {
+  margin-top: auto;
+  border-top: 1px solid #CBD5E1;
+  padding-top: 0.4rem;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.7rem;
+  color: #475569;
+}
+
+.ws-empty-state {
+  width: 100%;
+  max-width: 720px;
+  padding: 2rem;
+  text-align: center;
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-medium);
+  border-radius: var(--radius-lg);
+  color: var(--text-secondary);
+}
+
+@media (max-width: 820px) {
+  .ws-tabs-bar {
+    grid-template-columns: 1fr;
+  }
+  .ws-grid-4,
+  .ws-grid-6,
+  .ws-grid-8 {
+    grid-template-columns: 1fr;
+  }
+  .ws-paper-sheet {
+    padding: 1rem;
+  }
+}
+
+/* Motor @media print específico para Cuaderno Imprimible, Solucionario y Milimétricas */
+@media print {
+  .ws-tabs-bar,
+  .ws-controls-panel,
+  .ws-selector-panel,
+  .ws-sol-toggle-btn {
+    display: none !important;
+  }
+
+  .ws-workspace,
+  .ws-printable-mount {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+
+  .ws-paper-sheet {
+    width: 100% !important;
+    max-width: 100% !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: 24.4cm !important;
+    display: flex !important;
+    flex-direction: column !important;
+    break-after: page;
+    page-break-after: always;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .ws-paper-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  /* Altura exacta por densidad en hoja Carta */
+  .ws-exercises-grid {
+    flex: 1 !important;
+    gap: 0.3cm !important;
+  }
+
+  .ws-grid-1 {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: 1fr !important;
+  }
+  .ws-grid-1 .ws-exercise-box { min-height: 20.5cm !important; }
+
+  .ws-grid-2 {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: repeat(2, 1fr) !important;
+  }
+  .ws-grid-2 .ws-exercise-box { min-height: 10.1cm !important; }
+
+  .ws-grid-4 {
+    grid-template-columns: repeat(2, 1fr) !important;
+    grid-template-rows: repeat(2, 1fr) !important;
+  }
+  .ws-grid-4 .ws-exercise-box { min-height: 10.1cm !important; }
+
+  .ws-grid-6 {
+    grid-template-columns: repeat(2, 1fr) !important;
+    grid-template-rows: repeat(3, 1fr) !important;
+  }
+  .ws-grid-6 .ws-exercise-box { min-height: 6.6cm !important; }
+
+  .ws-grid-8 {
+    grid-template-columns: repeat(2, 1fr) !important;
+    grid-template-rows: repeat(4, 1fr) !important;
+  }
+  .ws-grid-8 .ws-exercise-box { min-height: 4.85cm !important; }
+
+  .ws-grid-8 .ws-ex-statement { font-size: 8.3pt !important; }
+
+  .ws-workarea-grid,
+  .ws-workarea-grid-plane,
+  .ws-workarea-lined {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Solucionario siempre expandido al imprimir y máximo 1 o 2 por hoja */
+  .ws-solution-card.is-collapsed .ws-sol-body {
+    display: block !important;
+  }
+
+  .ws-solutions-stack {
+    gap: 0.4cm !important;
+  }
+
+  .ws-solution-card {
+    border: 0.9pt solid #475569 !important;
+    padding: 0.32cm 0.4cm !important;
+    gap: 0.18cm !important;
+  }
+
+  .ws-sol-grid-2 .ws-solution-card {
+    font-size: 8.6pt !important;
+  }
+
+  .ws-sol-grid-2 .ws-step-math {
+    font-size: 9pt !important;
+    padding: 0.12cm 0.2cm !important;
+  }
+
+  /* Hojas milimétricas exactas en mm */
+  .ws-milli-svg {
+    width: 190mm !important;
+    height: 230mm !important;
+    max-width: 100% !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+

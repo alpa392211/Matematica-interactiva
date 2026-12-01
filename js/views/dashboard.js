@@ -48,6 +48,10 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
 
     const isCompactViewport = typeof window !== 'undefined' && window.innerWidth < 768;
 
+    if (!appState.dashboardIndexMode) {
+      appState.dashboardIndexMode = 'classic'; // 'classic' | 'levels' | 'catalog'
+    }
+
     function renderMapCardsHtml() {
       const filtered = idxHelper
         ? idxHelper.filterCurriculumEntries(allEntries, {
@@ -62,6 +66,98 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           </div>
         `;
       }
+
+      const mode = appState.dashboardIndexMode || 'classic';
+
+      /* Perspectiva 2: Mapa Visual por Bloques y Niveles */
+      if (mode === 'levels') {
+        const grouped = new Map();
+        for (const entry of filtered) {
+          const bKey = entry.blockId || 'otros';
+          if (!grouped.has(bKey)) {
+            grouped.set(bKey, { label: entry.blockLabel || 'Bloque', items: [] });
+          }
+          grouped.get(bKey).items.push(entry);
+        }
+        return `
+          <div class="idx-levels-stack">
+            ${Array.from(grouped.entries()).map(([bKey, group]) => {
+              const bTopics = group.items.reduce((acc, e) => acc + e.topics.length, 0);
+              return `
+                <div class="idx-level-band" data-level-block="${bKey}">
+                  <div class="idx-level-band-head">
+                    <h3 class="idx-level-band-title">${group.label}</h3>
+                    <span class="map-meta-pill">${group.items.length} materias · ${bTopics} temas</span>
+                  </div>
+                  <div class="idx-level-cards-grid">
+                    ${group.items.map((entry) => `
+                      <article class="idx-level-card" style="--module-color: ${entry.color}">
+                        <div class="idx-level-card-top">
+                          <span class="module-map-symbol" aria-hidden="true">${entry.symbol}</span>
+                          <div class="idx-level-card-titles">
+                            <strong>${entry.name}</strong>
+                            <small>${entry.levelTag} · ${entry.stats.percentage || 0}% avance</small>
+                          </div>
+                          <button type="button" class="btn btn-outline btn-sm" data-map-open-subj="${entry.id}" data-map-open-topic="${entry.topics[0] ? entry.topics[0].id : ''}" data-map-open-tab="teoria">
+                            Entrar →
+                          </button>
+                        </div>
+                        <div class="idx-level-topic-chips">
+                          ${entry.topics.map((t) => `
+                            <button type="button" class="idx-topic-chip ${t.studied ? 'is-done' : ''}" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="teoria">
+                              <span class="idx-chip-num">${t.orderNum}</span>
+                              <span class="idx-chip-text">${t.title}</span>
+                              ${t.studied ? '<span class="idx-chip-check" aria-hidden="true">✓</span>' : ''}
+                            </button>
+                          `).join('')}
+                        </div>
+                      </article>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      /* Perspectiva 3: Catálogo / Tabla Rápida Escaneable */
+      if (mode === 'catalog') {
+        const rows = [];
+        for (const entry of filtered) {
+          for (const t of entry.topics) {
+            rows.push({ entry, t });
+          }
+        }
+        return `
+          <div class="idx-catalog-wrap content-card">
+            <div class="idx-catalog-meta">
+              Mostrando <strong>${rows.length} temas</strong> en <strong>${filtered.length} materias</strong>
+            </div>
+            <div class="idx-catalog-list">
+              ${rows.map(({ entry, t }) => `
+                <div class="idx-catalog-row" style="--module-color: ${entry.color}">
+                  <div class="idx-catalog-main">
+                    <span class="idx-catalog-subj-pill" style="background: ${entry.color};">${entry.symbol} ${entry.name}</span>
+                    <button type="button" class="idx-catalog-topic-btn" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="teoria">
+                      ${t.orderNum}. ${t.title}
+                    </button>
+                    <span class="map-topic-status ${t.studied ? 'done' : ''}">${t.studied ? '✓ Estudiado' : `~${t.estMinutes} min`}</span>
+                  </div>
+                  <div class="idx-catalog-actions">
+                    <button type="button" class="map-topic-link-btn" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="teoria">📖 Teoría</button>
+                    <button type="button" class="map-topic-link-btn" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="ejemplos">🔍 Ej. (${t.examplesCount})</button>
+                    <button type="button" class="map-topic-link-btn" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="ejercicios">✏️ Práctica (${t.exercisesCount})</button>
+                    <button type="button" class="map-topic-link-btn" data-map-print-subj="${entry.id}" data-map-print-topic="${t.id}">🖨️ A lápiz</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      /* Perspectiva 1 (Predeterminada): Vista Clásica Actual por Materia */
       const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 1024;
       const forceOpen = Boolean(appState.dashboardMapQuery.trim()) || appState.dashboardBlockFilter !== 'todos';
 
@@ -162,6 +258,9 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                   <button type="button" class="btn btn-glass" id="btn-hero-map">
                     🗺️ Mapa Curricular (${curriculum.length} materias · ${stats.totalTopics} temas)
                   </button>
+                  <button type="button" class="btn btn-glass" id="btn-hero-cuaderno">
+                    🖨️ Cuaderno a Lápiz (30 ej.)
+                  </button>
                   <button type="button" class="btn btn-glass" id="btn-hero-solver">
                     🧭 Solucionador Simbólico
                   </button>
@@ -247,10 +346,21 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
 
       <!-- Mapa Completo de Materias y Temas -->
       <section id="dash-curriculum-map" aria-label="Mapa curricular de materias y temas">
-        <div class="section-header">
+        <div class="section-header idx-section-header-flex">
           <div>
-            <h2 class="section-title">🗺️ Índice Completo de Materias y Temas (${curriculum.length} Módulos · ${stats.totalTopics} Temas)</h2>
-            <p class="section-subtitle">Abre solo el módulo que necesitas: cada tema permite elegir primero el método de resolución.</p>
+            <h2 class="section-title">🗺️ Índice Completo de Materias y Temas (${curriculum.length} Materias · ${stats.totalTopics} Temas)</h2>
+            <p class="section-subtitle">Conserva el índice clásico o cambia de perspectiva para explorar por bloques/niveles o catálogo rápido.</p>
+          </div>
+          <div class="idx-perspective-switch" role="group" aria-label="Cambiar perspectiva del índice">
+            <button type="button" class="idx-view-btn ${appState.dashboardIndexMode === 'classic' ? 'active' : ''}" data-index-mode="classic" aria-pressed="${appState.dashboardIndexMode === 'classic'}">
+              🗂️ Clásico
+            </button>
+            <button type="button" class="idx-view-btn ${appState.dashboardIndexMode === 'levels' ? 'active' : ''}" data-index-mode="levels" aria-pressed="${appState.dashboardIndexMode === 'levels'}">
+              🧭 Por Niveles
+            </button>
+            <button type="button" class="idx-view-btn ${appState.dashboardIndexMode === 'catalog' ? 'active' : ''}" data-index-mode="catalog" aria-pressed="${appState.dashboardIndexMode === 'catalog'}">
+              📋 Catálogo Rápido
+            </button>
           </div>
         </div>
 
@@ -261,7 +371,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
               id="dash-map-filter"
               class="map-filter-input"
               value="${appState.dashboardMapQuery.replace(/"/g, '&quot;')}"
-              placeholder="Filtrar materias o temas en el índice (ej. límite, derivada, racionalización, normal)..."
+              placeholder="Filtrar materias o temas en el índice (ej. cónicas, elipse, polar, curvatura, series, matrices)..."
               aria-label="Filtrar materias y temas del índice" />
           </div>
           <div class="map-filter-blocks" role="group" aria-label="Filtrar por bloque formativo">
@@ -276,7 +386,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           </div>
         </div>
 
-        <div class="modules-map-grid" id="dash-modules-map-grid">
+        <div class="${appState.dashboardIndexMode === 'classic' ? 'modules-map-grid' : 'modules-map-alt-wrap'}" id="dash-modules-map-grid">
           ${renderMapCardsHtml()}
         </div>
       </section>
@@ -284,7 +394,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       <!-- Laboratorio de Herramientas Interactivas -->
       <section class="content-card dash-section-card">
         <h2>🛠️ Laboratorio de Herramientas Interactivas</h2>
-        <p class="theory-paragraph">Instrumentos matemáticos organizados por propósito para estudiar, resolver simbólicamente, graficar y evaluar:</p>
+        <p class="theory-paragraph">Instrumentos matemáticos organizados por propósito para estudiar, resolver simbólicamente, imprimir a lápiz, graficar y evaluar:</p>
 
         <button type="button" class="dash-prepmat-spotlight" data-dash-tool="prepmat">
           <div class="dash-prepmat-spotlight-main">
@@ -302,7 +412,40 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
 
         <div class="dash-tools-group">
           <div class="dash-tools-group-header">
-            <span class="dash-tools-group-title">📐 Gráficas, Fórmulas y Notación</span>
+            <span class="dash-tools-group-title">🖨️ Impresión a Lápiz, Hojas Milimétricas y Referencia</span>
+            <span class="dash-tools-group-line" aria-hidden="true"></span>
+          </div>
+          <div class="dash-tools-grid">
+            <div class="concept-box dash-tool-box" data-dash-tool="cuaderno">
+              <div class="dash-tool-head">
+                <span class="dash-tool-icon" aria-hidden="true">🖨️</span>
+                <div class="concept-box-title">Cuaderno Imprimible (A Lápiz)</div>
+              </div>
+              <div class="concept-box-body">Selector manual de 30 ejercicios (1, 2, 4, 6 u 8 por hoja Carta) + solucionario paso a paso impreso por separado (máx. 2/hoja).</div>
+              <span class="dash-tool-cta">Abrir cuaderno ›</span>
+            </div>
+            <div class="concept-box dash-tool-box" data-dash-tool="cuaderno" data-dash-tool-tab="milimetrica">
+              <div class="dash-tool-head">
+                <span class="dash-tool-icon" aria-hidden="true">📐</span>
+                <div class="concept-box-title">Hojas Milimétricas Imprimibles</div>
+              </div>
+              <div class="concept-box-body">Imprime aparte hojas milimétricas exactas en mm: clásica, plano cartesiano, 4 planos (2×2), polar e isométrica 3D.</div>
+              <span class="dash-tool-cta">Imprimir milimétricas ›</span>
+            </div>
+            <div class="concept-box dash-tool-box" data-dash-tool="formularios">
+              <div class="dash-tool-head">
+                <span class="dash-tool-icon" aria-hidden="true">📄</span>
+                <div class="concept-box-title">Formularios Matemáticos</div>
+              </div>
+              <div class="concept-box-body">Hojas de referencia por tema y compendio general listas para imprimir en tamaño carta o PDF.</div>
+              <span class="dash-tool-cta">Abrir herramienta ›</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-tools-group">
+          <div class="dash-tools-group-header">
+            <span class="dash-tools-group-title">📈 Gráficas y Notación Matemática</span>
             <span class="dash-tools-group-line" aria-hidden="true"></span>
           </div>
           <div class="dash-tools-grid">
@@ -312,14 +455,6 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                 <div class="concept-box-title">Graficador de Funciones</div>
               </div>
               <div class="concept-box-body">Traza curvas múltiples, rectas tangentes, derivadas e integrales definidas sombreadas.</div>
-              <span class="dash-tool-cta">Abrir herramienta ›</span>
-            </div>
-            <div class="concept-box dash-tool-box" data-dash-tool="formularios">
-              <div class="dash-tool-head">
-                <span class="dash-tool-icon" aria-hidden="true">📄</span>
-                <div class="concept-box-title">Formularios Matemáticos</div>
-              </div>
-              <div class="concept-box-body">Hojas de referencia por tema y compendio general listas para imprimir en tamaño carta o PDF.</div>
               <span class="dash-tool-cta">Abrir herramienta ›</span>
             </div>
             <div class="concept-box dash-tool-box" data-dash-tool="editor">
@@ -498,6 +633,14 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           openSubject(sId, tId, tTab);
         });
       });
+      mapGrid.querySelectorAll('[data-map-print-subj]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          haptic('light');
+          const sId = btn.getAttribute('data-map-print-subj');
+          const tId = btn.getAttribute('data-map-print-topic') || 'todos';
+          openTool('cuaderno', { subjectId: sId, topicId: tId, tab: 'ejercicios' });
+        });
+      });
       mapGrid.querySelectorAll('details.module-map-card > summary').forEach((sum) => {
         sum.addEventListener('click', () => haptic('confirm'));
       });
@@ -511,6 +654,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       haptic('light');
       document.getElementById('dash-curriculum-map')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+    main.querySelector('#btn-hero-cuaderno')?.addEventListener('click', () => openTool('cuaderno'));
     main.querySelector('#btn-hero-prepmat')?.addEventListener('click', () => openTool('prepmat'));
     main.querySelector('#btn-hero-solver')?.addEventListener('click', () => openTool('solucionador'));
     main.querySelector('#btn-hero-graph')?.addEventListener('click', () => openTool('graficador'));
@@ -537,6 +681,24 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       });
     }
 
+    main.querySelectorAll('[data-index-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        const nextMode = btn.getAttribute('data-index-mode') || 'classic';
+        appState.dashboardIndexMode = nextMode;
+        main.querySelectorAll('[data-index-mode]').forEach((b) => {
+          const isAct = b.getAttribute('data-index-mode') === nextMode;
+          b.classList.toggle('active', isAct);
+          b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+        });
+        if (mapGridEl) {
+          mapGridEl.className = nextMode === 'classic' ? 'modules-map-grid' : 'modules-map-alt-wrap';
+          mapGridEl.innerHTML = renderMapCardsHtml();
+          bindMapEvents();
+        }
+      });
+    });
+
     main.querySelectorAll('[data-map-block]').forEach((btn) => {
       btn.addEventListener('click', () => {
         haptic('light');
@@ -560,7 +722,9 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
 
     main.querySelectorAll('[data-dash-tool]').forEach((box) => {
       box.addEventListener('click', () => {
-        openTool(box.getAttribute('data-dash-tool'));
+        const toolId = box.getAttribute('data-dash-tool');
+        const tabPreset = box.getAttribute('data-dash-tool-tab');
+        openTool(toolId, tabPreset ? { tab: tabPreset } : null);
       });
     });
     makeKeyboardClickable(main, '.dash-tool-box[data-dash-tool]');

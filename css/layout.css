@@ -1086,3 +1086,253 @@ body.has-welcome-tour {
     display: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Selector de Perspectivas del Índice (Clásico / Por Niveles / Catálogo)
+   -------------------------------------------------------------------------- */
+.idx-section-header-flex {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.idx-perspective-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-light);
+}
+
+.idx-view-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.idx-view-btn:hover {
+  color: var(--text-main);
+}
+
+.idx-view-btn.active {
+  background: var(--primary-600);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-xs);
+}
+
+.modules-map-alt-wrap {
+  width: 100%;
+}
+
+/* Perspectiva 2: Mapa por Niveles y Bloques */
+.idx-levels-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.idx-level-band {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.idx-level-band-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border-light);
+  padding-bottom: 0.6rem;
+}
+
+.idx-level-band-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.idx-level-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 0.85rem;
+}
+
+.idx-level-card {
+  background: var(--bg-surface-solid);
+  border: 1px solid var(--border-light);
+  border-left: 4px solid var(--module-color, var(--primary-600));
+  border-radius: var(--radius-lg);
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.idx-level-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.idx-level-card-titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.idx-level-card-titles strong {
+  font-size: 0.92rem;
+  color: var(--text-main);
+}
+
+.idx-level-card-titles small {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.idx-level-topic-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.idx-topic-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.42rem 0.6rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface-alt);
+  color: var(--text-main);
+  font-size: 0.79rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.idx-topic-chip:hover {
+  border-color: var(--module-color, var(--primary-500));
+  transform: translateX(2px);
+}
+
+.idx-topic-chip.is-done {
+  border-color: rgba(22, 163, 74, 0.35);
+}
+
+.idx-chip-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--module-color, var(--primary-600));
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.idx-chip-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.idx-chip-check {
+  color: #16A34A;
+  font-weight: 800;
+}
+
+/* Perspectiva 3: Catálogo Rápido Escaneable */
+.idx-catalog-wrap {
+  padding: 1rem 1.15rem;
+}
+
+.idx-catalog-meta {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+.idx-catalog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.idx-catalog-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  border-left: 3.5px solid var(--module-color, var(--primary-600));
+  background: var(--bg-surface-solid);
+}
+
+.idx-catalog-main {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  flex: 1 1 320px;
+}
+
+.idx-catalog-subj-pill {
+  font-size: 0.71rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  padding: 0.16rem 0.5rem;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.idx-catalog-topic-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+}
+
+.idx-catalog-topic-btn:hover {
+  color: var(--primary-600);
+  text-decoration: underline;
+}
+
+.idx-catalog-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+

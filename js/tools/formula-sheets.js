@@ -1777,6 +1777,158 @@ window.MatInteractiva = window.MatInteractiva || {};
           ]
         }
       ]
+    },
+    /* ======================================================================
+       10. FORMULARIO DE GEOMETRÍA ANALÍTICA, CÓNICAS Y CÁLCULO GEOMÉTRICO
+       ====================================================================== */
+    {
+      id: 'geometria-analitica',
+      moduleNumber: 10,
+      name: 'Formulario de Geometría Analítica, Cónicas y Cálculo Geométrico',
+      shortName: 'Geom. Analítica',
+      symbol: '⊕',
+      color: '#0369A1',
+      levelTag: 'Coordenadas y Cónicas',
+      description: 'Recta avanzada, circunferencia, parábola, elipse, hipérbola, ecuación general de 2.º grado, rotación de ejes, coordenadas polares, curvas paramétricas, curvatura y áreas polares.',
+      sections: [
+        {
+          id: 'ga-sec-1',
+          title: '10.1 Secciones Cónicas Canónicas y Trasladadas',
+          formulas: [
+            {
+              code: '10.1.1',
+              name: 'Circunferencia y Parábola con Centro/Vértice en (h, k)',
+              latex: '(x - h)^2 + (y - k)^2 = r^2 \\qquad (x - h)^2 = 4p(y - k) \\qquad (y - k)^2 = 4p(x - h)',
+              variables: 'Centro o vértice $(h, k)$, radio $r > 0$, parámetro focal $p$ (distancia dirigida del vértice al foco); lado recto $LR = |4p|$.',
+              conditions: 'En la parábola vertical el foco es $(h, k+p)$ y la directriz $y = k-p$; en la horizontal el foco es $(h+p, k)$ y la directriz $x = h-p$.'
+            },
+            {
+              code: '10.1.2',
+              name: 'Elipse e Hipérbola con Centro en (h, k) y Excentricidad',
+              latex: '\\frac{(x-h)^2}{a^2} + \\frac{(y-k)^2}{b^2} = 1 \\; (a^2 = b^2 + c^2) \\qquad \\frac{(x-h)^2}{a^2} - \\frac{(y-k)^2}{b^2} = 1 \\; (c^2 = a^2 + b^2)',
+              variables: 'Semiejes $a, b > 0$, distancia semifocal $c > 0$, excentricidad $e = \\frac{c}{a}$ y asíntotas de la hipérbola horizontal $y - k = \\pm \\frac{b}{a}(x - h)$.',
+              conditions: 'Para toda elipse $0 < e < 1$; para toda hipérbola $e > 1$; en la circunferencia $e = 0$ y en la parábola $e = 1$.'
+            },
+            {
+              code: '10.1.3',
+              name: 'Discriminante de la Ecuación General de 2.º Grado y Rotación de Ejes',
+              latex: 'Ax^2 + Bxy + Cy^2 + Dx + Ey + F = 0 \\qquad I = B^2 - 4AC \\qquad \\cot(2\\theta) = \\frac{A - C}{B}',
+              variables: '$I < 0$ identifica elipse/circunferencia, $I = 0$ parábola e $I > 0$ hipérbola (salvo casos degenerados).',
+              conditions: 'Si $B \\neq 0$, el giro de ejes $x = x\'\\cos\\theta - y\'\\sin\\theta$, $y = x\'\\sin\\theta + y\'\\cos\\theta$ elimina el término mixto $xy$.'
+            }
+          ]
+        },
+        {
+          id: 'ga-sec-2',
+          title: '10.2 Polares, Paramétricas y Geometría Analítica con Cálculo',
+          formulas: [
+            {
+              code: '10.2.1',
+              name: 'Transformación Cartesiana ↔ Polar y Ecuación Polar de Cónicas',
+              latex: 'x = r\\cos\\theta, \\quad y = r\\sin\\theta, \\quad r^2 = x^2 + y^2 \\qquad r = \\frac{e\\,d}{1 \\pm e\\cos\\theta}',
+              variables: 'Radio vector $r$, ángulo polar $\\theta$, excentricidad $e$ y distancia $d$ del foco a la directriz.',
+              conditions: 'El signo y la función ($\\cos\\theta$ o $\\sin\\theta$) determinan la orientación horizontal o vertical de la cónica.'
+            },
+            {
+              code: '10.2.2',
+              name: 'Derivadas Paramétricas, Longitud de Arco y Curvatura',
+              latex: '\\frac{dy}{dx} = \\frac{y\'(t)}{x\'(t)}, \\quad \\frac{d^2y}{dx^2} = \\frac{\\frac{d}{dt}(dy/dx)}{x\'(t)}, \\quad L = \\int_{t_1}^{t_2} \\sqrt{[x\'(t)]^2 + [y\'(t)]^2}\\,dt, \\quad \\kappa = \\frac{|y\'\'|}{(1 + (y\')^2)^{3/2}}',
+              variables: 'Curva suave $(x(t), y(t))$ con $x\'(t) \\neq 0$; curvatura $\\kappa$ y radio de curvatura $R = 1/\\kappa$.',
+              conditions: 'En coordenadas polares el área encerrada es $A = \\frac{1}{2}\\int_{\\alpha}^{\\beta} [r(\\theta)]^2\\,d\\theta$ y la longitud $L = \\int_{\\alpha}^{\\beta} \\sqrt{r^2 + (r\')^2}\\,d\\theta$.'
+            }
+          ]
+        }
+      ]
+    },
+    /* ======================================================================
+       11. FORMULARIO DE ÁLGEBRA LINEAL Y VECTORES
+       ====================================================================== */
+    {
+      id: 'algebra-lineal',
+      moduleNumber: 11,
+      name: 'Formulario de Álgebra Lineal y Vectores en ℝ³',
+      shortName: 'Álgebra Lineal',
+      symbol: '𝕄',
+      color: '#6D28D9',
+      levelTag: 'Espacios y Matrices',
+      description: 'Vectores en ℝ² y ℝ³, producto punto, producto cruz, rectas y planos en el espacio, matrices, Gauss-Jordan, determinantes, Regla de Cramer y valores propios.',
+      sections: [
+        {
+          id: 'lin-sec-1',
+          title: '11.1 Vectores, Rectas y Planos en ℝ³',
+          formulas: [
+            {
+              code: '11.1.1',
+              name: 'Producto Punto, Ángulo entre Vectores y Proyección Ortogonal',
+              latex: '\\vec{u} \\cdot \\vec{v} = \\sum u_i v_i = \\|\\vec{u}\\|\\|\\vec{v}\\|\\cos\\theta \\qquad \\operatorname{proy}_{\\vec{v}}\\vec{u} = \\frac{\\vec{u}\\cdot\\vec{v}}{\\|\\vec{v}\\|^2}\\vec{v}',
+              variables: 'Vectores $\\vec{u}, \\vec{v} \\in \\mathbb{R}^n$ y ángulo $\\theta \\in [0, \\pi]$ entre ellos.',
+              conditions: 'Dos vectores no nulos son ortogonales si y solo si $\\vec{u} \\cdot \\vec{v} = 0$.'
+            },
+            {
+              code: '11.1.2',
+              name: 'Producto Cruz, Ecuación del Plano y Distancia Punto-Plano',
+              latex: '\\vec{n} = \\vec{u} \\times \\vec{v} \\qquad A(x-x_0) + B(y-y_0) + C(z-z_0) = 0 \\qquad d = \\frac{|Ax_1+By_1+Cz_1+D|}{\\sqrt{A^2+B^2+C^2}}',
+              variables: 'Vector normal $\\vec{n} = \\langle A, B, C \\rangle$, punto del plano $(x_0, y_0, z_0)$ y punto externo $(x_1, y_1, z_1)$.',
+              conditions: 'El área del paralelogramo generado por $\\vec{u}$ y $\\vec{v}$ es $\\|\\vec{u} \\times \\vec{v}\\|$.'
+            }
+          ]
+        },
+        {
+          id: 'lin-sec-2',
+          title: '11.2 Matrices, Determinantes y Valores Propios',
+          formulas: [
+            {
+              code: '11.2.1',
+              name: 'Regla de Cramer y Ecuación Característica (Eigenvalores)',
+              latex: 'x_i = \\frac{\\det(A_i)}{\\det(A)} \\qquad \\det(A - \\lambda I) = 0',
+              variables: '$A_i$ sustituye la columna $i$ de $A$ por el vector de términos independientes $\\vec{b}$; $\\lambda$ es un valor propio.',
+              conditions: 'Cramer requiere $\\det(A) \\neq 0$. Todo vector propio $\\vec{v} \\neq \\vec{0}$ satisface $(A - \\lambda I)\\vec{v} = \\vec{0}$.'
+            }
+          ]
+        }
+      ]
+    },
+    /* ======================================================================
+       12. FORMULARIO DE PROBABILIDAD Y ESTADÍSTICA
+       ====================================================================== */
+    {
+      id: 'probabilidad',
+      moduleNumber: 12,
+      name: 'Formulario de Probabilidad y Estadística',
+      shortName: 'Probabilidad',
+      symbol: 'P(A)',
+      color: '#047857',
+      levelTag: 'Datos e Incertidumbre',
+      description: 'Medidas de tendencia central, varianza y desviación estándar, probabilidad condicional, Teorema de Bayes, distribución Binomial y estandarización Normal Z.',
+      sections: [
+        {
+          id: 'prob-sec-1',
+          title: '12.1 Estadística Descriptiva, Bayes y Distribuciones',
+          formulas: [
+            {
+              code: '12.1.1',
+              name: 'Media, Varianza y Desviación Estándar',
+              latex: '\\mu = \\frac{1}{N}\\sum_{i=1}^{N} x_i \\qquad \\sigma^2 = \\frac{1}{N}\\sum_{i=1}^{N}(x_i - \\mu)^2 \\qquad s^2 = \\frac{1}{n-1}\\sum_{i=1}^{n}(x_i - \\bar{x})^2',
+              variables: '$\\sigma^2$ varianza poblacional ($N$ datos); $s^2$ varianza muestral insesgada ($n - 1$ grados de libertad).',
+              conditions: 'La desviación estándar es la raíz positiva $\\sigma = \\sqrt{\\sigma^2}$ y conserva las unidades originales.'
+            },
+            {
+              code: '12.1.2',
+              name: 'Probabilidad Condicional y Teorema de Bayes',
+              latex: 'P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)} \\qquad P(A_k \\mid B) = \\frac{P(B \\mid A_k)\\,P(A_k)}{\\sum_i P(B \\mid A_i)\\,P(A_i)}',
+              variables: '$\\{A_i\\}$ es una partición del espacio muestral con $P(A_i) > 0$ y $P(B) > 0$.',
+              conditions: 'Si $A$ y $B$ son independientes, $P(A \\cap B) = P(A)\\,P(B)$ y $P(A \\mid B) = P(A)$.'
+            },
+            {
+              code: '12.1.3',
+              name: 'Distribución Binomial y Puntaje Z de la Distribución Normal',
+              latex: 'P(X = k) = \\binom{n}{k} p^k (1-p)^{n-k} \\qquad Z = \\frac{X - \\mu}{\\sigma} \\sim N(0, 1)',
+              variables: '$n$ ensayos independientes, probabilidad de éxito $p$, media binomial $\\mu = np$, varianza $\\sigma^2 = np(1-p)$.',
+              conditions: 'Válida la Binomial para ensayos Bernoulli independientes; la estandarización $Z$ requiere $\\sigma > 0$.'
+            }
+          ]
+        }
+      ]
     }
   ];
 
@@ -1916,10 +2068,10 @@ window.MatInteractiva = window.MatInteractiva || {};
     const isGeneral = sheetState.modality === 'all';
 
     const docTitle = isGeneral
-      ? 'Compendio General de Fórmulas y Métodos Matemáticos (9 Módulos)'
+      ? `Compendio General de Fórmulas y Métodos Matemáticos (${FORMULA_SHEETS_DATA.length} Módulos)`
       : activeMod.name;
     const docSubtitle = isGeneral
-      ? 'Referencia académica unificada de fórmulas y métodos de resolución desde Aritmética, Álgebra, Geometría y Trigonometría hasta Cálculo Diferencial, Integral, EDO y Álgebra Lineal.'
+      ? 'Referencia académica unificada de fórmulas y métodos de resolución desde Aritmética, Álgebra, Geometría Analítica y Cónicas hasta Cálculo Diferencial, Integral, Multivariable, Álgebra Lineal y Probabilidad.'
       : activeMod.description;
 
     if (filteredModules.length === 0) {
@@ -1927,7 +2079,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         <div class="content-card" style="text-align:center; padding:2.5rem 1.5rem;">
           <div style="font-size:2.2rem; margin-bottom:0.5rem;">🔍</div>
           <h3 style="margin-bottom:0.35rem;">No se encontraron fórmulas ni métodos que coincidan con "${sheetState.searchQuery}"</h3>
-          <p class="theory-paragraph" style="margin-bottom:1rem;">Prueba con otro término (ej. Ruffini, Cramer, Pitágoras, sándwich, Taylor, partes, Simpson, EDO) o cambia al Compendio General.</p>
+          <p class="theory-paragraph" style="margin-bottom:1rem;">Prueba con otro término (ej. cónica, elipse, Ruffini, Cramer, Pitágoras, Taylor, partes, Bayes, EDO) o cambia al Compendio General.</p>
           <button type="button" class="btn btn-outline btn-sm" id="btn-fs-clear-search-empty">Limpiar filtro de búsqueda</button>
         </div>
       `;
@@ -1950,7 +2102,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               </div>
             </div>
             <div class="fs-letterhead-meta">
-              <span class="fs-meta-pill">${isGeneral ? 'Modalidad B · Compendio Completo' : `Modalidad A · Módulo ${activeMod.moduleNumber} de 9`}</span>
+              <span class="fs-meta-pill">${isGeneral ? 'Modalidad B · Compendio Completo' : `Modalidad A · Módulo ${activeMod.moduleNumber} de ${FORMULA_SHEETS_DATA.length}`}</span>
               <span class="fs-meta-count">${totalShown} ${totalShown === 1 ? 'ficha seleccionada' : 'fórmulas y métodos'}</span>
             </div>
           </div>

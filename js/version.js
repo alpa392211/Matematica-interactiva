@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '1.11.0';
-  const APP_RELEASE_DATE = '2026-11-27';
+  const APP_VERSION = '1.12.0';
+  const APP_RELEASE_DATE = '2026-12-01';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '1.12.0',
+      date: '2026-12-01',
+      items: [
+        '12 Materias en el menú lateral organizadas en 4 bloques claros: incorporamos Geometría Analítica y Cónicas, Álgebra Lineal y Vectores, y Probabilidad y Estadística con acceso directo en un clic.',
+        'Currículo ampliado de 24 a 53 temas (+29 temas nuevos): profunda cobertura en Secciones Cónicas (circunferencia, parábola, elipse, hipérbola, ecuación general y rotación de ejes), Coordenadas Polares y Paramétricas, Geometría Analítica con Cálculo Diferencial e Integral (tangentes implícitas, curvatura, longitud de arco, volúmenes y áreas polares), L\'Hôpital, Series, Multivariable, EDO de 2.º orden, Vectores en ℝ³, Matrices y Probabilidad.',
+        'Nuevo apartado Cuaderno Imprimible (a lápiz): genera series reproducibles de 30 ejercicios con selector manual individual y elige exactamente cuántos ejercicios caben por hoja tamaño Carta (1, 2, 4, 6 u 8 por hoja) con espacios en blanco, cuadrícula, renglones o mini plano cartesiano.',
+        'Solucionario Paso a Paso impreso por separado: procedimiento exhaustivo sin saltarse ni un paso algebraico, explicando qué se hace y por qué en cada paso con comprobación final, y límite estricto de máximo 1 o 2 ejercicios por hoja Carta para lectura impecable.',
+        'Impresión independiente de Hojas Milimétricas vectoriales: 5 plantillas exactas en milímetros reales (milimétrica clásica 1 mm/5 mm/1 cm, plano cartesiano centrado, 4 planos cartesianos 2×2, hoja polar milimétrica e isométrica 3D) en 4 colores técnicos.',
+        'Índice principal multiperspectiva: conserva íntegro el índice clásico actual y añade un selector para cambiar entre Vista Clásica, Mapa por Niveles/Bloques y Catálogo Rápido con salto directo a teoría, práctica o impresión a lápiz.',
+        'Gráficas interactivas de cónicas, polares y paramétricas en las lecciones, 3 nuevos módulos de Formularios Matemáticos (12 módulos completos) y caché sin conexión (PWA) actualizado.'
+      ]
+    },
     {
       version: '1.11.0',
       date: '2026-11-27',

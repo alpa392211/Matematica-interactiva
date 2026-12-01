@@ -9,19 +9,22 @@ const { loadCurriculumIntoGlobal } = require('./helpers/load-curriculum.js');
 global.window = global.window || { MatInteractiva: {} };
 const curriculum = loadCurriculumIntoGlobal();
 
-test('Fase 5: El currículo completo carga las 9 materias sin errores', () => {
-  assert.equal(curriculum.length, 9);
+test('Fase 5: El currículo completo carga las 12 materias sin errores', () => {
+  assert.equal(curriculum.length, 12);
   const ids = curriculum.map(s => s.id);
   assert.deepEqual(ids, [
     'aritmetica',
     'algebra',
     'geometria',
+    'geometria-analitica',
     'trigonometria',
     'funciones',
     'limites',
     'derivadas',
     'integrales',
-    'calculo'
+    'calculo',
+    'algebra-lineal',
+    'probabilidad'
   ]);
 });
 
@@ -48,7 +51,7 @@ test('Fase 5: Verificación de rigor didáctico y enlaces al graficador en Lími
   assert.ok(der1.examples.every(ex => Boolean(ex.graphPayload)));
 });
 
-test('Fase 9: CurriculumIndex genera el índice completo de las 9 materias, sus 24 temas, rutas y filtros', () => {
+test('Fase 9: CurriculumIndex genera el índice completo de las 12 materias, sus 53 temas, rutas y filtros', () => {
   require(path.resolve(__dirname, '../js/engine/curriculum-index.js'));
   const idx = global.window.MatInteractiva.CurriculumIndex;
   assert.ok(idx, 'Debe existir MatInteractiva.CurriculumIndex');
@@ -58,7 +61,7 @@ test('Fase 9: CurriculumIndex genera el índice completo de las 9 materias, sus 
   const totalIndexedTopics = entries.reduce((acc, e) => acc + e.topics.length, 0);
   const totalCurriculumTopics = curriculum.reduce((acc, s) => acc + s.topics.length, 0);
   assert.equal(totalIndexedTopics, totalCurriculumTopics);
-  assert.ok(totalIndexedTopics >= 24);
+  assert.equal(totalIndexedTopics, 53);
 
   for (const entry of entries) {
     assert.ok(entry.blockId && entry.blockLabel, `Falta bloque en ${entry.id}`);
@@ -67,7 +70,7 @@ test('Fase 9: CurriculumIndex genera el índice completo de las 9 materias, sus 
   }
 
   const routes = idx.buildSuggestedRoutes(curriculum, {});
-  assert.ok(routes.length >= 2);
+  assert.ok(routes.length >= 4);
   const validIds = new Set(curriculum.map(s => s.id));
   for (const r of routes) {
     assert.ok(r.steps.length >= 4);
@@ -79,6 +82,9 @@ test('Fase 9: CurriculumIndex genera el índice completo de las 9 materias, sus 
 
   const filtered = idx.filterCurriculumEntries(entries, { query: 'racionalización', blockId: 'todos' });
   assert.ok(filtered.some(e => e.id === 'algebra' || e.id === 'limites'));
+
+  const conicsFiltered = idx.filterCurriculumEntries(entries, { query: 'elipse', blockId: 'todos' });
+  assert.ok(conicsFiltered.some(e => e.id === 'geometria-analitica'));
 
   const calcOnly = idx.filterCurriculumEntries(entries, { query: '', blockId: 'calculo' });
   assert.ok(calcOnly.every(e => e.blockId === 'calculo'));

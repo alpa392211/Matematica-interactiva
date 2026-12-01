@@ -369,12 +369,13 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           </p>
         </div>
 
-        <div class="difficulty-pills">
-          <button class="diff-pill ${appState.difficultyFilter === 'todos' ? 'active' : ''}" data-diff="todos">Todos (${topic.exercises.length})</button>
-          <button class="diff-pill ${appState.difficultyFilter === 'basico' ? 'active' : ''}" data-diff="basico">Básico</button>
-          <button class="diff-pill ${appState.difficultyFilter === 'intermedio' ? 'active' : ''}" data-diff="intermedio">Intermedio</button>
-          <button class="diff-pill ${appState.difficultyFilter === 'avanzado' ? 'active' : ''}" data-diff="avanzado">Avanzado</button>
-        </div>
+          <div class="difficulty-pills">
+            <button class="diff-pill ${appState.difficultyFilter === 'todos' ? 'active' : ''}" data-diff="todos">Todos (${topic.exercises.length})</button>
+            <button class="diff-pill ${appState.difficultyFilter === 'basico' ? 'active' : ''}" data-diff="basico">Básico</button>
+            <button class="diff-pill ${appState.difficultyFilter === 'intermedio' ? 'active' : ''}" data-diff="intermedio">Intermedio</button>
+            <button class="diff-pill ${appState.difficultyFilter === 'avanzado' ? 'active' : ''}" data-diff="avanzado">Avanzado</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-topic-print-worksheet">🖨️ Imprimir 30 ejercicios a lápiz</button>
+          </div>
       </div>
 
       <div class="content-card exercise-method-filter-card">
@@ -792,6 +793,14 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       });
     });
 
+    box.querySelector('#btn-topic-print-worksheet')?.addEventListener('click', (ev) => {
+      haptic('confirm');
+      guardNavigation(
+        { view: 'tool', toolId: 'cuaderno' },
+        () => openTool('cuaderno', { subjectId: subj.id, topicId: topic.id, tab: 'ejercicios' }),
+        ev.currentTarget
+      );
+    });
     box.querySelector('#btn-back-examples')?.addEventListener('click', (ev) => onSwitchTab('ejemplos', ev.currentTarget));
     box.querySelector('#btn-go-quiz')?.addEventListener('click', (ev) => onSwitchTab('evaluacion', ev.currentTarget));
   }

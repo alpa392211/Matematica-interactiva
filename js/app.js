@@ -32,7 +32,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     examplesShowAllOverride: false,
     exercisesShowAllMethods: false,
     dashboardMapQuery: '',
-    dashboardBlockFilter: 'todos'
+    dashboardBlockFilter: 'todos',
+    dashboardIndexMode: 'classic'
   };
 
   function getSystemPrefersDark() {
@@ -820,6 +821,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   const NAV_TOOL_LABELS = {
     prepmat: 'PrepMat · Exámenes',
+    cuaderno: 'Cuaderno Imprimible (A Lápiz)',
     formularios: 'Formularios Matemáticos',
     graficador: 'Graficador de Funciones',
     calculadora: 'Calculadora Científica',
@@ -1658,8 +1660,9 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (!navContainer) return;
 
     const visualToolsList = [
-      { id: 'graficador', name: 'Graficador de funciones', icon: '📈' },
+      { id: 'cuaderno', name: 'Cuaderno imprimible (a lápiz)', icon: '🖨️' },
       { id: 'formularios', name: 'Formularios matemáticos', icon: '📄' },
+      { id: 'graficador', name: 'Graficador de funciones', icon: '📈' },
       { id: 'editor', name: 'Editor de expresiones', icon: '∑' }
     ];
     const calcToolsList = [
@@ -1681,6 +1684,42 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     const isPrepMatActive = appState.currentView === 'tool' && appState.activeToolId === 'prepmat';
 
+    const idxHelper = ns.CurriculumIndex;
+    const sidebarSubjectGroups = [
+      { id: 'fundamentos', label: 'Fundamentos' },
+      { id: 'precalculo', label: 'Geometría, Cónicas y Pre-Cálculo' },
+      { id: 'calculo', label: 'Cálculo Diferencial e Integral' },
+      { id: 'complementos', label: 'Álgebra Lineal y Probabilidad' }
+    ];
+
+    const renderSubjectItem = (subj) => {
+      const subjStat = stats.bySubject[subj.id] || { percentage: 0 };
+      const isActive = appState.currentView === 'subject' && appState.activeSubjectId === subj.id;
+      return `
+        <li>
+          <button class="nav-item ${isActive ? 'active' : ''}" data-nav-subject="${subj.id}">
+            <span class="nav-icon">${subj.symbol}</span>
+            <span class="nav-label">${subj.name}</span>
+            <span class="nav-badge ${subjStat.percentage === 100 ? 'completed' : ''}">${subjStat.percentage}%</span>
+          </button>
+        </li>
+      `;
+    };
+
+    const groupedSubjectsHtml = sidebarSubjectGroups.map((grp) => {
+      const items = curriculum.filter((s) => {
+        const meta = idxHelper ? idxHelper.getSubjectMeta(s.id) : null;
+        return (meta ? meta.blockId : 'calculo') === grp.id;
+      });
+      if (!items.length) return '';
+      return `
+        <div class="nav-subsection-label">${grp.label}</div>
+        <ul class="nav-list">
+          ${items.map(renderSubjectItem).join('')}
+        </ul>
+      `;
+    }).join('');
+
     navContainer.innerHTML = `
       <div>
         <div class="nav-section-title">Inicio</div>
@@ -1695,22 +1734,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       </div>
 
       <div>
-        <div class="nav-section-title">Materias (${curriculum.length} Módulos)</div>
-        <ul class="nav-list">
-          ${curriculum.map(subj => {
-            const subjStat = stats.bySubject[subj.id] || { percentage: 0 };
-            const isActive = appState.currentView === 'subject' && appState.activeSubjectId === subj.id;
-            return `
-              <li>
-                <button class="nav-item ${isActive ? 'active' : ''}" data-nav-subject="${subj.id}">
-                  <span class="nav-icon">${subj.symbol}</span>
-                  <span class="nav-label">${subj.name}</span>
-                  <span class="nav-badge ${subjStat.percentage === 100 ? 'completed' : ''}">${subjStat.percentage}%</span>
-                </button>
-              </li>
-            `;
-          }).join('')}
-        </ul>
+        <div class="nav-section-title">Materias (${curriculum.length} Módulos · ${stats.totalTopics} Temas)</div>
+        ${groupedSubjectsHtml}
       </div>
 
       <div class="nav-tools-section">
@@ -1723,7 +1748,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           </button>
         </div>
 
-        <div class="nav-subsection-label">Gráficas y Referencia</div>
+        <div class="nav-subsection-label">Impresión, Gráficas y Referencia</div>
         <ul class="nav-list">
           ${visualToolsList.map(renderToolNavBtn).join('')}
         </ul>
@@ -2112,6 +2137,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     const toolNames = {
       prepmat: 'PrepMat · Exámenes',
+      cuaderno: 'Cuaderno Imprimible (Ejercicios a Lápiz · Solucionario · Milimétricas)',
       formularios: 'Formularios Matemáticos de Estudio e Impresión',
       graficador: 'Graficador Interactivo de Funciones',
       calculadora: 'Calculadora Científica',
@@ -2135,6 +2161,8 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     if (toolId === 'prepmat' && ns.PrepMatTool) {
       ns.PrepMatTool.renderPrepMatView(main, presetExpr);
+    } else if (toolId === 'cuaderno' && ns.PrintableWorksheetsTool) {
+      ns.PrintableWorksheetsTool.renderPrintableWorksheetsView(main, presetExpr);
     } else if (toolId === 'formularios') {
       ns.FormulaSheetsTool.renderFormulaSheetsView(main, presetExpr);
     } else if (toolId === 'graficador') {

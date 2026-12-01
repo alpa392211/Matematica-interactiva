@@ -612,3 +612,23 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 
 
 
+
+---
+
+## Versión 1.12.0 (2026-12-01) — Expansión Curricular (12 Materias · 53 Temas), Índice Multiperspectiva y Cuaderno Imprimible (A Lápiz + Solucionario Separado + Hojas Milimétricas)
+
+- **Qué cambió**:
+  - **12 Materias en el menú lateral y 53 Temas autónomos (`+29` nuevos)**:
+    - Conservando íntegras las 9 materias y 24 temas originales para compatibilidad total con `localStorage`, se añadieron 3 materias dedicadas en el menú lateral agrupado por 4 bloques: **Geometría Analítica y Cónicas** (`ga-1` a `ga-7`), **Álgebra Lineal y Vectores** (`lin-1` a `lin-3`) y **Probabilidad y Estadística** (`prob-1` a `prob-3`).
+    - Se ampliaron también Aritmética (`arit-3`), Álgebra (`alg-4`, `alg-5`), Geometría Euclidiana (`geo-3`), Trigonometría (`trig-3`), Funciones (`func-3`), Límites (`lim-5`), Derivadas (`der-5`, `der-6` — *Geometría Analítica con Cálculo Diferencial*), Integrales (`int-4`, `int-5`, `int-6` — *Geometría Analítica con Cálculo Integral*) y Cálculo Avanzado (`calc-3`, `calc-4`, `calc-5`, `calc-6`).
+  - **Nuevo apartado `🖨️ Cuaderno Imprimible` (`js/engine/worksheet-engine.js`, `js/tools/printable-worksheets.js`, `css/print.css`)**:
+    - Impresión estrictamente separada en 3 pestañas independientes:
+      1. **Hojas de Ejercicios a Lápiz**: series reproducibles por semilla de **30 ejercicios** con selector manual individual, densidad configurable de **1, 2, 4 (defecto), 6 u 8 ejercicios por hoja tamaño Carta**, estilos de escritura (blanco, cuadrícula, renglones, cuadrícula + mini plano cartesiano) y membrete de alumno.
+      2. **Solucionario Paso a Paso Separado**: procedimiento atómico sin saltarse pasos (*Acción*, *¿Qué hacemos y por qué?*, bloque KaTeX, *Comprobación* y *Respuesta Final*) con límite estricto de **máximo 1 o 2 ejercicios por hoja Carta**.
+      3. **Hojas Milimétricas Vectoriales Aparte**: 5 plantillas SVG exactas en milímetros reales (`clásica`, `cartesiana`, `4 planos 2×2`, `polar` e `isométrica 3D`) en 4 colores técnicos y copias configurables.
+  - **Índice Principal Multiperspectiva (`js/views/dashboard.js`, `css/layout.css`, `js/engine/curriculum-index.js`)**:
+    - Conserva intacta la **Vista Clásica** por materia y agrega selector para cambiar a **Mapa por Niveles/Bloques** y **Catálogo Rápido** (con salto directo a teoría, práctica o impresión a lápiz), más 2 nuevas rutas sugeridas.
+  - **Gráficas Interactivas y Formularios**:
+    - Nuevos modos nativos en `js/tools/lesson-graphs.js` para cónicas (`conic`), curvas polares (`polar`) y paramétricas (`parametric`).
+    - Ampliación de `js/tools/formula-sheets.js` a 12 módulos completos.
+- **Verificación**: `node scripts/update-precache.mjs` y suite completa `node --test tests/*.test.js` (incluyendo `tests/printable-worksheets.test.js`, compilación estricta KaTeX sobre los 53 temas y 390 ejercicios generados, y pruebas de versión, marca, cero peticiones externas y PWA offline).

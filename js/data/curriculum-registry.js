@@ -1,7 +1,7 @@
 /* ==========================================================================
-   MATETIC - Registro Unificado del Currículo (9 Materias, 24 Temas)
+   MATETIC - Registro Unificado del Currículo (12 Materias, 53 Temas)
    Archivo: js/data/curriculum-registry.js
-   Define los metadatos canónicos de las 9 materias y expone registerTopic()
+   Define los metadatos canónicos de las 12 materias y expone registerTopic()
    para que cada archivo en js/data/topics/<id>.js sea autónomo e independiente
    del orden de carga.
    ========================================================================== */
@@ -18,8 +18,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       symbol: '÷',
       levelTag: 'Fundamentos',
       color: '#2563EB',
-      shortDesc: 'Propiedades de los números reales, jerarquía de operaciones, leyes de exponentes, radicales, divisibilidad y fracciones.',
-      topicOrder: ['arit-1', 'arit-2']
+      shortDesc: 'Propiedades de los números reales, jerarquía de operaciones, leyes de exponentes, radicales, divisibilidad, fracciones, sucesiones, sumatorias y combinatoria.',
+      topicOrder: ['arit-1', 'arit-2', 'arit-3']
     },
     {
       id: 'algebra',
@@ -27,17 +27,26 @@ window.MatInteractiva = window.MatInteractiva || {};
       symbol: 'x²',
       levelTag: 'Preparación al Cálculo',
       color: '#1D4ED8',
-      shortDesc: 'Factorización completa, racionalización con conjugado aplicada a límites, ecuaciones, desigualdades y sistemas.',
-      topicOrder: ['alg-1', 'alg-2', 'alg-3']
+      shortDesc: 'Factorización completa, racionalización con conjugado, ecuaciones, sistemas, desigualdades con valor absoluto, polinomios de grado superior y números complejos.',
+      topicOrder: ['alg-1', 'alg-2', 'alg-3', 'alg-4', 'alg-5']
     },
     {
       id: 'geometria',
-      name: 'Geometría',
+      name: 'Geometría Euclidiana',
       symbol: '△',
-      levelTag: 'Espacio y Plano',
+      levelTag: 'Plano y Espacio',
       color: '#0284C7',
-      shortDesc: 'Geometría plana euclidiana, Teorema de Pitágoras, áreas, vectores y Geometría Analítica de recta tangente, normal y cónicas.',
-      topicOrder: ['geo-1', 'geo-2']
+      shortDesc: 'Triángulos, Pitágoras, áreas, volúmenes, circunferencia euclidiana, semejanza, sólidos 3D y puente hacia la recta tangente y normal.',
+      topicOrder: ['geo-1', 'geo-2', 'geo-3']
+    },
+    {
+      id: 'geometria-analitica',
+      name: 'Geometría Analítica y Cónicas',
+      symbol: '⊕',
+      levelTag: 'Coordenadas y Cónicas',
+      color: '#0369A1',
+      shortDesc: 'Lugares geométricos, recta avanzada, circunferencia, parábola, elipse, hipérbola, ecuación general de 2.º grado, rotación de ejes, coordenadas polares y curvas paramétricas.',
+      topicOrder: ['ga-1', 'ga-2', 'ga-3', 'ga-4', 'ga-5', 'ga-6', 'ga-7']
     },
     {
       id: 'trigonometria',
@@ -45,8 +54,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       symbol: 'θ',
       levelTag: 'Relaciones Angulares',
       color: '#0D9488',
-      shortDesc: 'Razones trigonométricas, radianes, círculo unitario, identidades fundamentales, ecuaciones y leyes de senos y cosenos.',
-      topicOrder: ['trig-1', 'trig-2']
+      shortDesc: 'Razones trigonométricas, radianes, círculo unitario, identidades fundamentales, leyes de senos y cosenos, ecuaciones trigonométricas y funciones inversas.',
+      topicOrder: ['trig-1', 'trig-2', 'trig-3']
     },
     {
       id: 'funciones',
@@ -54,8 +63,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       symbol: 'f(x)',
       levelTag: 'Modelación',
       color: '#4F46E5',
-      shortDesc: 'Dominio y rango, simetrías, transformaciones, funciones racionales, exponenciales, logarítmicas, composición e inversa.',
-      topicOrder: ['func-1', 'func-2']
+      shortDesc: 'Dominio y rango, composición, inversa, funciones exponenciales, logarítmicas, polinomiales, racionales, a trozos y transformaciones gráficas.',
+      topicOrder: ['func-1', 'func-2', 'func-3']
     },
     {
       id: 'limites',
@@ -63,8 +72,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       symbol: 'lím',
       levelTag: 'Análisis y Continuidad',
       color: '#4338CA',
-      shortDesc: 'Definición de límite, límites laterales, indeterminaciones 0/0, L\'Hôpital, Taylor, límites al infinito, asíntotas y continuidad.',
-      topicOrder: ['lim-1', 'lim-2', 'lim-3', 'lim-4']
+      shortDesc: 'Definición ε-δ, límites laterales, indeterminaciones 0/0, límites al infinito, asíntotas, continuidad, Regla de L\'Hôpital y formas indeterminadas avanzadas.',
+      topicOrder: ['lim-1', 'lim-2', 'lim-3', 'lim-4', 'lim-5']
     },
     {
       id: 'derivadas',
@@ -72,8 +81,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       symbol: "f'(x)",
       levelTag: 'Cambio Instantáneo',
       color: '#1E40AF',
-      shortDesc: 'Definición por límite, derivación simbólica, recta tangente y normal, cadena, implícita, paramétrica, extremos, razones relacionadas y optimización.',
-      topicOrder: ['der-1', 'der-2', 'der-3', 'der-4']
+      shortDesc: 'Definición por límite, reglas de derivación, implícita, extremos, optimización, razones relacionadas, Taylor y Geometría Analítica con Cálculo Diferencial (cónicas, paramétricas, polares y curvatura).',
+      topicOrder: ['der-1', 'der-2', 'der-3', 'der-4', 'der-5', 'der-6']
     },
     {
       id: 'integrales',
@@ -81,8 +90,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       symbol: '∫',
       levelTag: 'Acumulación y Área',
       color: '#1E3A8A',
-      shortDesc: 'Antiderivadas, sustitución, partes, fracciones parciales, sustitución trigonométrica, integral definida, impropias y volúmenes.',
-      topicOrder: ['int-1', 'int-2', 'int-3']
+      shortDesc: 'Antiderivadas, sustitución, partes, fracciones parciales, sustitución trigonométrica, volúmenes de revolución, longitud de arco, áreas polares e integrales impropias.',
+      topicOrder: ['int-1', 'int-2', 'int-3', 'int-4', 'int-5', 'int-6']
     },
     {
       id: 'calculo',
@@ -90,8 +99,26 @@ window.MatInteractiva = window.MatInteractiva || {};
       symbol: '∫∂',
       levelTag: 'Síntesis Avanzada',
       color: '#0F172A',
-      shortDesc: 'Área entre dos curvas, cinemática diferencial e integral, integración numérica y ecuaciones diferenciales ordinarias.',
-      topicOrder: ['calc-1', 'calc-2']
+      shortDesc: 'Área entre curvas, cinemática, series numéricas y de potencias, cálculo multivariable y superficies cuádricas, integrales múltiples y EDO de 1.º y 2.º orden.',
+      topicOrder: ['calc-1', 'calc-2', 'calc-3', 'calc-4', 'calc-5', 'calc-6']
+    },
+    {
+      id: 'algebra-lineal',
+      name: 'Álgebra Lineal y Vectores',
+      symbol: '𝕄',
+      levelTag: 'Espacios y Matrices',
+      color: '#6D28D9',
+      shortDesc: 'Vectores en ℝ² y ℝ³, producto punto y cruz, rectas y planos en el espacio, matrices, eliminación de Gauss-Jordan, determinantes, inversa, Cramer y eigenvalores.',
+      topicOrder: ['lin-1', 'lin-2', 'lin-3']
+    },
+    {
+      id: 'probabilidad',
+      name: 'Probabilidad y Estadística',
+      symbol: 'P(A)',
+      levelTag: 'Datos e Incertidumbre',
+      color: '#047857',
+      shortDesc: 'Estadística descriptiva, medidas de tendencia central y dispersión, probabilidad condicional, Teorema de Bayes y distribuciones Binomial y Normal.',
+      topicOrder: ['prob-1', 'prob-2', 'prob-3']
     }
   ];
 
