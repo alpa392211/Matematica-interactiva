@@ -19,6 +19,13 @@ window.MatInteractiva = window.MatInteractiva || {};
   ];
 
   const SUBJECT_META = {
+    'notacion-matematica': {
+      blockId: 'fundamentos',
+      blockLabel: 'Bloque I · Fundamentos',
+      prerequisites: ['Lectura de expresiones algebraicas elementales'],
+      baseMinutesPerTopic: 35,
+      order: 0
+    },
     aritmetica: {
       blockId: 'fundamentos',
       blockLabel: 'Bloque I · Fundamentos',
@@ -110,8 +117,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       id: 'ruta-base',
       title: 'Ruta 1 · Base Matemática y Pre-Cálculo',
       badge: 'Secuencia Recomendada I',
-      description: 'Construye solidez en números reales, factorización, geometría, cónicas, trigonometría y funciones antes del Cálculo.',
-      subjectIds: ['aritmetica', 'algebra', 'geometria', 'geometria-analitica', 'trigonometria', 'funciones']
+      description: 'Construye solidez en notación formal, números reales, factorización, geometría, cónicas, trigonometría y funciones antes del Cálculo.',
+      subjectIds: ['notacion-matematica', 'aritmetica', 'algebra', 'geometria', 'geometria-analitica', 'trigonometria', 'funciones']
     },
     {
       id: 'ruta-calculo',

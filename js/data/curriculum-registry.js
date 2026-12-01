@@ -1,7 +1,7 @@
 /* ==========================================================================
-   MATETIC - Registro Unificado del Currículo (12 Materias, 53 Temas)
+   MATETIC - Registro Unificado del Currículo (13 Materias, 54 Temas)
    Archivo: js/data/curriculum-registry.js
-   Define los metadatos canónicos de las 12 materias y expone registerTopic()
+   Define los metadatos canónicos de las 13 materias y expone registerTopic()
    para que cada archivo en js/data/topics/<id>.js sea autónomo e independiente
    del orden de carga.
    ========================================================================== */
@@ -12,6 +12,15 @@ window.MatInteractiva = window.MatInteractiva || {};
   'use strict';
 
   const SUBJECT_SPECS = [
+    {
+      id: 'notacion-matematica',
+      name: 'Expresiones y Notación Matemática',
+      symbol: '∴',
+      levelTag: 'Lenguaje Formal',
+      color: '#0F766E',
+      shortDesc: 'Cómo redactar respuestas y demostraciones matemáticas correctamente: conectores lógicos (⇒ entonces, ⇔ si y solo si, ∴ por lo tanto, ∵ porque), cuantificadores, conjuntos e intervalos.',
+      topicOrder: ['not-1']
+    },
     {
       id: 'aritmetica',
       name: 'Aritmética',

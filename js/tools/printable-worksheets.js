@@ -32,6 +32,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     solutionPerPage: 2,      // 1 | 2 (estrictamente máximo 2 para legibilidad)
     paperStyle: 'grid-plane',// 'blank' | 'grid' | 'lined' | 'grid-plane'
     showStudentHeader: true,
+    showAllMethods: true,    // mostrar todos los métodos en cada solución del cuadernillo
+    showMethodHints: true,   // sugerir métodos disponibles en la hoja de ejercicios
     customTitle: '',
     expandedSolutions: new Set(), // para vista en pantalla; al imprimir siempre salen todos
     // Pestaña 3: Hojas milimétricas
@@ -87,6 +89,29 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (lvl === 'basico') return 'Básico';
     if (lvl === 'intermedio') return 'Intermedio';
     return 'Avanzado';
+  }
+
+  function renderNotationLegendStripHtml() {
+    const engine = ns.WorksheetEngine;
+    const legend = (engine && Array.isArray(engine.FORMAL_NOTATION_LEGEND) && engine.FORMAL_NOTATION_LEGEND.length)
+      ? engine.FORMAL_NOTATION_LEGEND
+      : [
+          { symbol: '⇒', meaning: 'entonces (implica)' },
+          { symbol: '⇔', meaning: 'si y solo si (equivale)' },
+          { symbol: '∴', meaning: 'por lo tanto (conclusión)' },
+          { symbol: '∵', meaning: 'porque / puesto que' },
+          { symbol: '→', meaning: 'tiende a / asigna' },
+          { symbol: '≈', meaning: 'aproximadamente' },
+          { symbol: '■', meaning: 'fin de demostración' }
+        ];
+    return `
+      <div class="ws-notation-strip" aria-label="Guía de expresiones y conectores matemáticos formales">
+        <span class="ws-notation-strip-title">Notación formal:</span>
+        ${legend.map((item) => `
+          <span class="ws-notation-chip"><strong>${escapeHtml(item.symbol)}</strong> ${escapeHtml(item.meaning)}</span>
+        `).join('')}
+      </div>
+    `;
   }
 
   function syncDynamicPageSizeStyle(sizeId) {
@@ -206,11 +231,22 @@ window.MatInteractiva = window.MatInteractiva || {};
     return pages.map((pageItems, pIdx) => `
       <section class="ws-paper-sheet ws-paper-exercises ws-size-${sizeSpec.id}" data-ws-page="${pIdx + 1}" data-page-size="${sizeSpec.id}">
         ${buildStudentHeaderHtml('Cuaderno de Ejercicios (A Lápiz)', pIdx + 1, totalPages)}
+        ${pIdx === 0 ? renderNotationLegendStripHtml() : ''}
         <div class="ws-exercises-grid ws-grid-${perPage}">
           ${pageItems.map((ex) => {
             const showMiniPlane = wsState.paperStyle === 'grid-plane' && ex.needsPlane && perPage <= 6;
             const styleBadge = ex.style === 'directo'
               ? '<span class="ws-ex-style-tag ws-style-directo">∑ Directo</span>'
+              : '';
+            const methodNames = [];
+            if (ex.primaryMethodName) methodNames.push(ex.primaryMethodName.replace(/^Método\s+\d+\s*:\s*/i, ''));
+            if (Array.isArray(ex.alternativeMethods)) {
+              ex.alternativeMethods.forEach((am) => {
+                if (am && am.methodName) methodNames.push(am.methodName.replace(/^Método\s+\d+\s*:\s*/i, ''));
+              });
+            }
+            const methodsHintHtml = (wsState.showMethodHints && methodNames.length && perPage <= 6)
+              ? `<div class="ws-ex-methods-hint"><strong>Métodos:</strong> ${escapeHtml(methodNames.join(' · '))}</div>`
               : '';
             return `
               <article class="ws-exercise-box">
@@ -221,11 +257,12 @@ window.MatInteractiva = window.MatInteractiva || {};
                   <span class="ws-ex-lvl ws-lvl-${ex.level}">${getLevelLabel(ex.level)}</span>
                 </div>
                 <div class="ws-ex-statement">${renderRich(ex.statement)}</div>
+                ${methodsHintHtml}
                 <div class="ws-ex-workspace ${styleClass}">
                   ${showMiniPlane ? `<div class="ws-mini-plane-wrap">${engine.buildMiniPlaneSvg()}</div>` : ''}
                 </div>
                 <div class="ws-ex-answer-line">
-                  <span>Respuesta final:</span>
+                  <span>∴ Respuesta final:</span>
                   <span class="ws-answer-blank"></span>
                 </div>
               </article>
@@ -234,7 +271,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         </div>
         <footer class="ws-sheet-footer">
           <span>${escapeHtml(getAppName())} · Hoja para resolver a lápiz (${perPage}/hoja · ${escapeHtml(sizeSpec.label)})</span>
-          <span>${escapeHtml(wsState.pool.seriesCode)} · Solucionario paso a paso impreso por separado</span>
+          <span>${escapeHtml(wsState.pool.seriesCode)} · Redacta tus pasos con ⇒, ⇔ y concluye con ∴</span>
         </footer>
       </section>
     `).join('');
@@ -260,10 +297,13 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     return pages.map((pageItems, pIdx) => `
       <section class="ws-paper-sheet ws-paper-solutions ws-size-${sizeSpec.id}" data-ws-sol-page="${pIdx + 1}" data-page-size="${sizeSpec.id}">
-        ${buildStudentHeaderHtml('Solucionario Paso a Paso (Impresión Separada)', pIdx + 1, totalPages)}
+        ${buildStudentHeaderHtml('Solucionario Paso a Paso (Todos los Métodos)', pIdx + 1, totalPages)}
+        ${renderNotationLegendStripHtml()}
         <div class="ws-solutions-stack ws-sol-grid-${perPage}">
           ${pageItems.map((ex) => {
             const isOpen = wsState.expandedSolutions.has(ex.id);
+            const altMethods = Array.isArray(ex.alternativeMethods) ? ex.alternativeMethods : [];
+            const totalMethods = 1 + altMethods.length;
             return `
               <article class="ws-solution-card ${isOpen ? 'is-expanded' : 'is-collapsed'}" data-sol-id="${ex.id}">
                 <div class="ws-sol-head">
@@ -271,6 +311,7 @@ window.MatInteractiva = window.MatInteractiva || {};
                     <span class="ws-ex-num">Solución #${ex.index}</span>
                     <strong class="ws-sol-title">${escapeHtml(ex.title)}</strong>
                     ${ex.style === 'directo' ? '<span class="ws-ex-style-tag ws-style-directo">∑ Directo</span>' : ''}
+                    <span class="ws-ex-style-tag ws-style-methods">🧭 ${totalMethods} ${totalMethods === 1 ? 'método' : 'métodos'}</span>
                     <span class="ws-ex-lvl ws-lvl-${ex.level}">${getLevelLabel(ex.level)}</span>
                   </div>
                   <button type="button" class="btn btn-outline btn-sm no-print ws-sol-toggle-btn" data-ws-toggle-sol="${ex.id}">
@@ -292,6 +333,13 @@ window.MatInteractiva = window.MatInteractiva || {};
                     </div>
                   ` : ''}
 
+                  ${ex.primaryMethodName ? `
+                    <div class="ws-sol-primary-method-bar">
+                      <strong>🧭 ${escapeHtml(ex.primaryMethodName)}</strong>
+                      <span>Desarrollo paso a paso con conectores formales (⇒, ⇔, ∵, ∴)</span>
+                    </div>
+                  ` : ''}
+
                   <ol class="ws-atomic-steps">
                     ${ex.detailedSteps.map((st) => `
                       <li class="ws-atomic-step">
@@ -305,6 +353,25 @@ window.MatInteractiva = window.MatInteractiva || {};
                     `).join('')}
                   </ol>
 
+                  ${wsState.showAllMethods && altMethods.length ? `
+                    <div class="ws-sol-alt-methods">
+                      <div class="ws-sol-alt-heading">🔄 Otras formas de resolver este mismo problema (${altMethods.length})</div>
+                      <div class="ws-sol-alt-list">
+                        ${altMethods.map((am) => `
+                          <div class="ws-sol-alt-card">
+                            <div class="ws-sol-alt-head">
+                              <strong>${escapeHtml(am.methodName)}</strong>
+                              ${am.whenToUse ? `<span class="ws-sol-alt-when">${renderRich(am.whenToUse)}</span>` : ''}
+                            </div>
+                            <ol class="ws-sol-alt-steps">
+                              ${(am.steps || []).map((stepText) => `<li>${renderRich(stepText)}</li>`).join('')}
+                            </ol>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+
                   ${ex.verification ? `
                     <div class="ws-sol-verify">
                       <strong>✓ Comprobación:</strong> ${renderRich(ex.verification)}
@@ -312,7 +379,7 @@ window.MatInteractiva = window.MatInteractiva || {};
                   ` : ''}
 
                   <div class="ws-sol-final">
-                    <strong>Respuesta Final:</strong> ${renderRich(ex.finalAnswer)}
+                    <strong>Conclusión / Respuesta Final:</strong> ${renderRich(ex.finalAnswer)}
                   </div>
                 </div>
               </article>
@@ -657,6 +724,17 @@ window.MatInteractiva = window.MatInteractiva || {};
               `}
 
               <div class="ws-control-actions-right">
+                ${wsState.activeTab === 'ejercicios' ? `
+                  <label class="ws-checkbox-inline">
+                    <input type="checkbox" id="ws-toggle-method-hints" ${wsState.showMethodHints ? 'checked' : ''} />
+                    <span>Sugerir métodos</span>
+                  </label>
+                ` : `
+                  <label class="ws-checkbox-inline">
+                    <input type="checkbox" id="ws-toggle-all-methods" ${wsState.showAllMethods ? 'checked' : ''} />
+                    <span>Incluir todos los métodos</span>
+                  </label>
+                `}
                 <label class="ws-checkbox-inline">
                   <input type="checkbox" id="ws-toggle-student-header" ${wsState.showStudentHeader ? 'checked' : ''} />
                   <span>Datos del alumno</span>
@@ -968,6 +1046,16 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     container.querySelector('#ws-toggle-student-header')?.addEventListener('change', (ev) => {
       wsState.showStudentHeader = Boolean(ev.target.checked);
+      refreshMountOnly(container);
+    });
+
+    container.querySelector('#ws-toggle-method-hints')?.addEventListener('change', (ev) => {
+      wsState.showMethodHints = Boolean(ev.target.checked);
+      refreshMountOnly(container);
+    });
+
+    container.querySelector('#ws-toggle-all-methods')?.addEventListener('change', (ev) => {
+      wsState.showAllMethods = Boolean(ev.target.checked);
       refreshMountOnly(container);
     });
 

@@ -168,9 +168,9 @@ test('Fase 12: Verificación numérica de los ejemplos nuevos en Aritmética, Á
   approxEq(MP.evaluate('sqrt(x^2 + 16)', { x: 3 }), 5, 1e-9);
 });
 
-test('Fase 12: Cobertura mínima de teoremas, ejemplos y respuestas válidas en los 53 temas', () => {
-  assert.equal(curriculum.length, 12);
-  const minThreeSubjects = new Set(['algebra', 'geometria-analitica', 'limites', 'derivadas', 'integrales', 'calculo', 'algebra-lineal', 'probabilidad']);
+test('Fase 12: Cobertura mínima de teoremas, ejemplos y respuestas válidas en los 54 temas', () => {
+  assert.equal(curriculum.length, 13);
+  const minThreeSubjects = new Set(['notacion-matematica', 'algebra', 'geometria-analitica', 'limites', 'derivadas', 'integrales', 'calculo', 'algebra-lineal', 'probabilidad']);
   let totalTopics = 0;
 
   for (const subj of curriculum) {
@@ -186,5 +186,5 @@ test('Fase 12: Cobertura mínima de teoremas, ejemplos y respuestas válidas en 
       }
     }
   }
-  assert.equal(totalTopics, 53);
+  assert.equal(totalTopics, 54);
 });

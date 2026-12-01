@@ -102,12 +102,12 @@ function assertValidRichLatex(str, label, katex, mathRenderer) {
   }
 }
 
-test('Todos los 53 temas tienen explicaciones en palabras sencillas y múltiples formas de resolver', () => {
+test('Todos los 54 temas tienen explicaciones en palabras sencillas y múltiples formas de resolver', () => {
   const { curriculum } = loadEnrichedCurriculumAndRenderer();
-  assert.equal(curriculum.length, 12);
+  assert.equal(curriculum.length, 13);
 
   const allTopics = curriculum.flatMap((s) => s.topics.map((t) => ({ subject: s, topic: t })));
-  assert.equal(allTopics.length, 53);
+  assert.equal(allTopics.length, 54);
 
   const calcSubjects = new Set(['limites', 'derivadas', 'integrales', 'calculo']);
 

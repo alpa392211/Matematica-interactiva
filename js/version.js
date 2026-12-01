@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '1.13.0';
+  const APP_VERSION = '1.14.0';
   const APP_RELEASE_DATE = '2026-12-01';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '1.14.0',
+      date: '2026-12-01',
+      items: [
+        'Nuevo tema individual dedicado: ∴ Expresiones y Notación Matemática (13 materias · 54 temas) accesible directamente desde el menú lateral y el índice, enfocado en cómo escribir respuestas y procedimientos matemáticos correctamente.',
+        'Guía completa de conectores lógicos y simbología formal: uso correcto de ⇒ (entonces / implicación) frente a → (límite / función), ⇔ (si y solo si / equivalencia), ∴ (por lo tanto / conclusión), ∵ (porque / justificación), ≈ (aproximación), ≡ (identidad), cuantificadores (∀, ∃, ∈) y cierre formal ■, con 5 métodos, ejemplos Antes vs. Después, 8 ejercicios (incluidos 3 directos) y 5 preguntas de evaluación.',
+        'Todos los métodos de solución en el Cuaderno Imprimible: cada ejercicio del solucionario paso a paso muestra su método principal detallado más todas las formas alternativas completas de resolver ese mismo problema (p. ej. Fórmula General + Factorización + TCP; Reducción + Sustitución + Cramer; Factorización/Racionalización + L’Hôpital; Sustitución + Partes/Tabular DI; TCP + Fórmulas directas en cónicas).',
+        'Soluciones del cuadernillo redactadas con notación matemática formal: todas las plantillas y sus métodos alternativos emplean correctamente ⇒, ⇔, ∵, ∴ y ■ sin encadenamientos falsos de signos =.',
+        'Guía de referencia rápida de notación formal integrada en las hojas del Cuaderno Imprimible (Ejercicios, Solucionario y Hoja de Procedimiento), junto con controles para activar o desactivar sugerencias de métodos y métodos alternativos.',
+        'Nuevo 13.º módulo en Formularios Matemáticos (Notación y Redacción Matemática Formal) listo para consultar o imprimir en Carta/PDF.',
+        'Suite completa de pruebas automatizadas, validación estricta KaTeX, equivalencia simbólica del parser y precaché sin conexión (PWA) actualizados.'
+      ]
+    },
     {
       version: '1.13.0',
       date: '2026-12-01',

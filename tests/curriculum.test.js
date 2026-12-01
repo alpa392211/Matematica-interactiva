@@ -9,10 +9,11 @@ const { loadCurriculumIntoGlobal } = require('./helpers/load-curriculum.js');
 global.window = global.window || { MatInteractiva: {} };
 const curriculum = loadCurriculumIntoGlobal();
 
-test('Fase 5: El currículo completo carga las 12 materias sin errores', () => {
-  assert.equal(curriculum.length, 12);
+test('Fase 5: El currículo completo carga las 13 materias sin errores', () => {
+  assert.equal(curriculum.length, 13);
   const ids = curriculum.map(s => s.id);
   assert.deepEqual(ids, [
+    'notacion-matematica',
     'aritmetica',
     'algebra',
     'geometria',
@@ -51,7 +52,7 @@ test('Fase 5: Verificación de rigor didáctico y enlaces al graficador en Lími
   assert.ok(der1.examples.every(ex => Boolean(ex.graphPayload)));
 });
 
-test('Fase 9: CurriculumIndex genera el índice completo de las 12 materias, sus 53 temas, rutas y filtros', () => {
+test('Fase 9: CurriculumIndex genera el índice completo de las 13 materias, sus 54 temas, rutas y filtros', () => {
   require(path.resolve(__dirname, '../js/engine/curriculum-index.js'));
   const idx = global.window.MatInteractiva.CurriculumIndex;
   assert.ok(idx, 'Debe existir MatInteractiva.CurriculumIndex');
@@ -61,7 +62,7 @@ test('Fase 9: CurriculumIndex genera el índice completo de las 12 materias, sus
   const totalIndexedTopics = entries.reduce((acc, e) => acc + e.topics.length, 0);
   const totalCurriculumTopics = curriculum.reduce((acc, s) => acc + s.topics.length, 0);
   assert.equal(totalIndexedTopics, totalCurriculumTopics);
-  assert.equal(totalIndexedTopics, 53);
+  assert.equal(totalIndexedTopics, 54);
 
   for (const entry of entries) {
     assert.ok(entry.blockId && entry.blockLabel, `Falta bloque en ${entry.id}`);

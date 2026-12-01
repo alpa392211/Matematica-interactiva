@@ -72,7 +72,11 @@ test('WorksheetEngine genera series reproducibles de 30 ejercicios con pasos at�
       assertStrictRichKatex(ex.verification, `${tag}.verification`, katex, mathRenderer);
       assert.ok(Array.isArray(ex.givenData) && ex.givenData.length >= 1, `${tag}: falta givenData`);
       ex.givenData.forEach((g, gi) => assertStrictRichKatex(g, `${tag}.givenData[${gi}]`, katex, mathRenderer));
+      assert.ok(typeof ex.primaryMethodName === 'string' && ex.primaryMethodName.trim().length > 2, `${tag}: falta primaryMethodName`);
+      assert.ok(Array.isArray(ex.alternativeMethods) && ex.alternativeMethods.length >= 1, `${tag}: debe incluir >= 1 método alternativo en alternativeMethods`);
+      assert.match(ex.finalAnswer, /\\therefore|∴/, `${tag}.finalAnswer debe usar notación formal de conclusión (\\therefore)`);
       assert.ok(Array.isArray(ex.detailedSteps) && ex.detailedSteps.length >= 4, `${tag}: se requieren >= 4 pasos atómicos (tiene ${ex.detailedSteps.length})`);
+      let hasDeductiveConnector = /\\implies|\\iff|⇒|⇔/.test(ex.verification || '') || /\\implies|\\iff|⇒|⇔/.test(ex.finalAnswer || '');
       for (const st of ex.detailedSteps) {
         assertStrictRichKatex(st.action, `${tag}.step${st.stepNum}.action`, katex, mathRenderer);
         assertStrictRichKatex(st.why, `${tag}.step${st.stepNum}.why`, katex, mathRenderer);
@@ -80,9 +84,24 @@ test('WorksheetEngine genera series reproducibles de 30 ejercicios con pasos at�
           () => katex.renderToString(st.math, { displayMode: true, throwOnError: true }),
           `${tag}.step${st.stepNum}.math KaTeX inválido -> ${st.math}`
         );
+        if (/\\implies|\\iff|⇒|⇔/.test(st.math) || /\\implies|\\iff|⇒|⇔/.test(st.action)) {
+          hasDeductiveConnector = true;
+        }
       }
+      for (const [amIdx, am] of ex.alternativeMethods.entries()) {
+        assert.ok(typeof am.methodName === 'string' && am.methodName.trim().length > 2, `${tag}.alt[${amIdx}]: falta methodName`);
+        assert.ok(Array.isArray(am.steps) && am.steps.length >= 2, `${tag}.alt[${amIdx}]: debe tener >= 2 pasos`);
+        if (am.whenToUse) assertStrictRichKatex(am.whenToUse, `${tag}.alt[${amIdx}].whenToUse`, katex, mathRenderer);
+        am.steps.forEach((sText, si) => {
+          assertStrictRichKatex(sText, `${tag}.alt[${amIdx}].steps[${si}]`, katex, mathRenderer);
+          if (/\\implies|\\iff|⇒|⇔/.test(sText)) hasDeductiveConnector = true;
+        });
+      }
+      assert.ok(hasDeductiveConnector, `${tag}: debe usar conectores formales (\\implies o \\iff) en su desarrollo`);
     }
   }
+  assert.ok(Array.isArray(engine.FORMAL_NOTATION_LEGEND) && engine.FORMAL_NOTATION_LEGEND.length >= 5, 'Debe exportar FORMAL_NOTATION_LEGEND');
+  assert.ok(engine.SUBJECT_LABELS['notacion-matematica'], 'SUBJECT_LABELS debe incluir notacion-matematica');
 });
 
 test('Paginación exacta: ejercicios soportan 1/2/4/6/8 por hoja y solucionario restringe estrictamente a máximo 2 por hoja', () => {

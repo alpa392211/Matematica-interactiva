@@ -1749,6 +1749,135 @@
   color: var(--text-secondary);
 }
 
+/* Guía compacta de conectores matemáticos formales (⇒, ⇔, ∴, ∵, ■) */
+.ws-notation-strip,
+.ws-proc-notation-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.6rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  background: #F0FDFA;
+  border: 1px solid #99F6E4;
+  font-size: 0.7rem;
+  color: #115E59;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.ws-notation-strip-title {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #0F766E;
+}
+
+.ws-notation-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2rem;
+}
+
+.ws-notation-chip strong {
+  font-size: 0.78rem;
+  color: #0F172A;
+}
+
+.ws-ex-style-tag.ws-style-methods {
+  background: #F0FDFA;
+  color: #0F766E;
+}
+
+.ws-ex-methods-hint {
+  font-size: 0.71rem;
+  color: #475569;
+  background: #F8FAFC;
+  border-left: 2.5px solid #0F766E;
+  padding: 0.2rem 0.45rem;
+  border-radius: 0 4px 4px 0;
+}
+
+.ws-sol-primary-method-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.32rem 0.6rem;
+  border-radius: 6px;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  font-size: 0.76rem;
+  color: #1E3A8A;
+}
+
+.ws-sol-primary-method-bar span {
+  font-size: 0.7rem;
+  color: #475569;
+}
+
+.ws-sol-alt-methods {
+  border: 1px solid #99F6E4;
+  background: #F0FDFA;
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.ws-sol-alt-heading {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #0F766E;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.ws-sol-alt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.ws-sol-alt-card {
+  background: #FFFFFF;
+  border: 1px solid #CCFBF1;
+  border-radius: 6px;
+  padding: 0.42rem 0.58rem;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.ws-sol-alt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.78rem;
+  color: #0F172A;
+}
+
+.ws-sol-alt-when {
+  font-size: 0.72rem;
+  color: #475569;
+}
+
+.ws-sol-alt-steps {
+  margin: 0 0 0 1.15rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  font-size: 0.77rem;
+  line-height: 1.45;
+  color: #1E293B;
+}
+
 /* Vista previa proporcional según tamaño de hoja (Carta / A4 / Oficio) */
 .ws-paper-sheet.ws-size-letter {
   max-width: 850px;

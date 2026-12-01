@@ -1929,6 +1929,63 @@ window.MatInteractiva = window.MatInteractiva || {};
           ]
         }
       ]
+    },
+    /* ======================================================================
+       13. FORMULARIO DE EXPRESIONES Y NOTACIÓN MATEMÁTICA FORMAL
+       ====================================================================== */
+    {
+      id: 'notacion-matematica',
+      moduleNumber: 13,
+      name: 'Formulario de Expresiones y Notación Matemática Formal',
+      shortName: 'Notación Formal',
+      symbol: '∴',
+      color: '#0F766E',
+      levelTag: 'Lenguaje Formal',
+      description: 'Conectores lógicos de implicación, equivalencia, conclusión y justificación (⇒, ⇔, ∴, ∵), cuantificadores, conjuntos e intervalos para redactar soluciones impecables.',
+      sections: [
+        {
+          id: 'not-sec-1',
+          title: '13.1 Conectores Lógicos, Relaciones y Protocolo de Redacción',
+          formulas: [
+            {
+              code: '13.1.1',
+              name: 'Conectores Deductivos Fundamentales (Entonces, Si y solo si, Por lo tanto, Porque)',
+              latex: 'P \\implies Q \\qquad P \\iff Q \\qquad \\therefore\\; R \\qquad \\because\\; H',
+              variables: '$\\implies$ «entonces / implica»; $\\iff$ «si y solo si / equivale a»; $\\therefore$ «por lo tanto / en conclusión»; $\\because$ «porque / puesto que».',
+              conditions: 'Usa $\\iff$ entre ecuaciones con el mismo conjunto solución y $\\implies$ en pasos deductivos unidireccionales (como elevar al cuadrado). Nunca encadenes signos $=$ falsos entre ecuaciones.'
+            },
+            {
+              code: '13.1.2',
+              name: 'Símbolos de Relación, Precisión y Tendencia',
+              latex: 'a = b \\qquad x \\approx 3.1416 \\qquad f(x) \\equiv g(x) \\qquad x \\to a \\qquad f: A \\to B',
+              variables: '$=$ igualdad exacta; $\\approx$ valor aproximado; $\\equiv$ identidad válida para todo valor; $\\to$ flecha de límite o asignación de función (distinta de $\\implies$).',
+              conditions: 'Reserva $=$ para expresiones idénticas en valor exacto; al redondear decimales cambia obligatoriamente a $\\approx$.'
+            },
+            {
+              code: '13.1.3',
+              name: 'Cuantificadores, Pertenencia y Cierre Formal de Solución',
+              latex: '\\forall x \\in \\mathbb{R},\\; \\exists y \\in \\mathbb{R} : y = x^2 \\ge 0 \\quad \\blacksquare',
+              variables: '$\\forall$ «para todo»; $\\exists$ «existe al menos uno»; $\\exists!$ «existe un único»; $\\in$ «pertenece a»; $\\mid$ o $:$ «tal que»; $\\blacksquare$ fin de demostración o resolución.',
+              conditions: 'Declara siempre restricciones de dominio ($x \\neq 0$, $x \\ge 0$) y la constante $+C$ en integrales indefinidas.'
+            },
+            {
+              code: '13.1.4',
+              kind: 'method',
+              name: 'Método de Redacción Formal de Respuestas en 5 Bloques',
+              latex: '\\text{Datos} \\;\\to\\; \\text{Fórmula} \\;\\to\\; (\\text{Ecuación}_1 \\iff \\text{Ecuación}_2 \\implies x = r) \\;\\to\\; \\therefore\\; x = r \\;\\blacksquare',
+              variables: 'Estructura estándar para exámenes, tareas a lápiz y demostraciones paso a paso.',
+              steps: [
+                'Anota los datos conocidos, las incógnitas y las restricciones de dominio ($x \\neq a$).',
+                'Escribe la fórmula, teorema o identidad general antes de sustituir números.',
+                'Conecta cada transformación de ecuación con $\\iff$ o $\\implies$ (jamás encadenes $=$ entre ecuaciones distintas).',
+                'Justifica pasos clave con $\\because$ (puesto que) y verifica la solución sustituyendo en el enunciado original.',
+                'Enuncia la conclusión final precedida por $\\therefore$ (por lo tanto), incluyendo unidades o $+C$, y cierra con $\\blacksquare$.'
+              ],
+              conditions: 'Si un paso no es reversible (por ejemplo, elevar ambos lados al cuadrado), usa $\\implies$ y comprueba obligatoriamente si aparecieron raíces extrañas.'
+            }
+          ]
+        }
+      ]
     }
   ];
 

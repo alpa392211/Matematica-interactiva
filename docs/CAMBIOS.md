@@ -650,3 +650,20 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
     - Plantilla ordenada para desarrollar a mano cualquier ejercicio o problema: encabezado con datos del alumno, planteamiento/expresión, datos e incógnita, fórmulas/teoremas, tabla de **4, 6 u 8 pasos numerados** con fondo configurable (`cuadrícula`, `renglones` o `blanco`), columna opcional de justificación, mini plano/boceto auxiliar opcional, caja de comprobación y recuadro de respuesta final; disponible en **Carta, A4 y Oficio** (1 bloque amplio o 2 bloques compactos por hoja).
 - **Verificación**: `node scripts/update-precache.mjs`, verificación sintáctica `node --check`, suite completa `node --test tests/*.test.js` (incluyendo validación estricta KaTeX y `MathParser.checkStudentAnswer` en los 424 ejercicios, tamaños Carta/A4/Oficio y cobertura de hojas milimétricas, y Hoja de Procedimiento) y comprobación visual E2E en Chromium headless.
 
+---
+
+## Versión 1.14.0 (2026-12-01) — Tema Individual de Expresiones y Notación Matemática Formal + Todos los Métodos y Conectores Formales ($\implies, \iff, \therefore, \because$) en el Cuaderno Imprimible
+
+- **Qué cambió**:
+  - **Nuevo tema individual `∴ Expresiones y Notación Matemática` (`js/data/topics/not-1.js`, `js/data/curriculum-registry.js`, `js/engine/curriculum-index.js`, `index.html`)**:
+    - Integrado como 13.ª materia individual en el bloque *Fundamentos* del menú lateral y en el Índice Principal (`13` materias · `54` temas autónomos · `432` ejercicios interactivos).
+    - Enseña cómo redactar y estructurar respuestas matemáticas correctamente: implicación/entonces ($\implies$) vs. flecha de función/límite ($\to$), equivalencia ($\iff$), conclusión/por lo tanto ($\therefore$), justificación/porque ($\because$), igualdad vs. aproximación ($\approx$) e identidad ($\equiv$), cuantificadores ($\forall, \exists, \in$), intervalos y cierre formal ($\blacksquare$), evitando el encadenamiento falso de signos `=`.
+    - Incluye `5` métodos estructurados, `4` ejemplos resueltos comparando redacción incorrecta vs. formal, errores frecuentes, `8` ejercicios verificados (`5` aplicados + `3` directos con `style: "directo"`) y `5` preguntas de evaluación.
+    - Incorporado el **13.º módulo** en **Formularios Matemáticos** (`js/tools/formula-sheets.js`) con fichas de conectores deductivos, símbolos de relación y protocolo formal en 5 bloques.
+  - **Todos los métodos de solución y notación formal en el Cuaderno Imprimible (`js/engine/worksheet-engine.js`, `js/tools/printable-worksheets.js`, `css/print.css`)**:
+    - Todas las plantillas del Cuaderno Imprimible (`47` plantillas, incluidas `2` nuevas para `notacion-matematica`) exponen `primaryMethodName` y `alternativeMethods[]` con el desarrollo completo de las distintas formas de resolver cada problema usando los mismos parámetros generados.
+    - Todas las soluciones (pasos principales, métodos alternativos, comprobación y respuesta final) utilizan notación formal con $\implies$, $\iff$, $\because$, $\therefore$ y $\blacksquare$.
+    - Añadida la cinta de referencia de notación formal (`FORMAL_NOTATION_LEGEND`) en las hojas de Ejercicios, Solucionario y Hoja de Procedimiento, junto con los controles `Sugerir métodos` y `Incluir todos los métodos`.
+- **Verificación**: `node scripts/update-precache.mjs`, `node --check`, suite completa `node --test tests/*.test.js` y verificación E2E en Chromium headless.
+
+
