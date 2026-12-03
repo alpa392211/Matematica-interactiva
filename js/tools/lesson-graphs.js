@@ -786,7 +786,9 @@ window.MatInteractiva = window.MatInteractiva || {};
         dragging = true;
         updateFromPointer(e.clientX, e.clientY);
       });
-      window.addEventListener('mouseup', () => { dragging = false; });
+      // Sin listener global por widget (evita fugas en APK): se libera en el propio lienzo
+      canvas.addEventListener('mouseup', () => { dragging = false; });
+      canvas.addEventListener('mouseleave', () => { dragging = false; });
       canvas.addEventListener('mousemove', (e) => {
         const rect = canvas.getBoundingClientRect();
         const m = screenToMath(e.clientX - rect.left, e.clientY - rect.top, state.centerX, state.centerY, state.scale, rect.width, rect.height);

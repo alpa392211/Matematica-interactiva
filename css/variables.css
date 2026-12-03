@@ -575,6 +575,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* Fondo ambiental dinámico con halos radiales suaves (detrás de toda la interfaz) */

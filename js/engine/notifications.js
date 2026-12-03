@@ -216,6 +216,17 @@ window.MatInteractiva = window.MatInteractiva || {};
     return false;
   }
 
+  /** APK: programa la notificación diaria con @capacitor/local-notifications (si existe). */
+  function syncNativeDailyNotification() {
+    if (!ns.Native || typeof ns.Native.scheduleDailyNotification !== 'function') return Promise.resolve(false);
+    if (!ns.Native.hasNativeNotifications()) return Promise.resolve(false);
+    const cfg = getSettings();
+    if (!cfg.enabled) return Promise.resolve(false);
+    const { hour, minute } = parseMorningTime(cfg.time);
+    const msg = getDailyMessage();
+    return ns.Native.scheduleDailyNotification({ hour, minute, title: msg && msg.title, body: msg && String(msg.body || '').replace(/\$/g, '') });
+  }
+
   async function setEnabled(enabled) {
     const nextVal = Boolean(enabled);
     let permission = getPermissionStatus();
@@ -231,10 +242,19 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
     if (nextVal) {
       registerPeriodicSyncIfAvailable();
+      syncNativeDailyNotification();
       scheduleNextMorningCheck();
-    } else if (scheduledTimer) {
-      clearTimeout(scheduledTimer);
-      scheduledTimer = null;
+    } else {
+      if (scheduledTimer) {
+        clearTimeout(scheduledTimer);
+        scheduledTimer = null;
+      }
+      if (ns.Native && typeof ns.Native.cancelDailyNotification === 'function') {
+        ns.Native.cancelDailyNotification();
+      }
+    }
+    if (ns.Native && ns.Native.hasNativeNotifications && ns.Native.hasNativeNotifications()) {
+      permission = 'native';
     }
     return { enabled: nextVal, permission };
   }
@@ -245,6 +265,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (ns.Preferences && typeof ns.Preferences.setPreference === 'function') {
       ns.Preferences.setPreference('morningNotifTime', normalized);
     }
+    syncNativeDailyNotification();
     scheduleNextMorningCheck();
     return normalized;
   }
@@ -307,6 +328,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   ns.MorningNotifications = {
+    syncNativeDailyNotification,
     ALL_MORNING_MESSAGES,
     getDailyMessage,
     parseMorningTime,

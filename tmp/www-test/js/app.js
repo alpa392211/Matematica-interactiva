@@ -1,0 +1,2374 @@
+/* ==========================================================================
+   MATETIC - Controlador Principal de la Aplicación
+   Archivo: js/app.js
+   Implementa la estructura didáctica de 9 etapas por tema, gráficas
+   interactivas integradas en cada lección, ejercicios con vista previa
+   matemática en vivo y retroalimentación diagnóstica, y panel de progreso.
+   ========================================================================== */
+
+window.MatInteractiva = window.MatInteractiva || {};
+
+(function (ns) {
+  'use strict';
+
+  const THEME_STORAGE_KEY = 'matematica_interactiva_tema_v1';
+
+  const appState = {
+    currentView: 'dashboard', // 'dashboard' | 'subject' | 'tool'
+    activeSubjectId: 'aritmetica',
+    activeTopicId: 'arit-1',
+    activeTab: 'teoria',      // 'teoria' | 'ejemplos' | 'ejercicios' | 'evaluacion'
+    difficultyFilter: 'todos',// 'todos' | 'basico' | 'intermedio' | 'avanzado'
+    exerciseStyleFilter: 'todos', // 'todos' | 'directo' | 'aplicado'
+    activeToolId: 'graficador',
+    toolPresetExpr: null,
+    exampleStepProgress: {},  // { [exampleKey]: visibleStepCount }
+    exerciseFeedback: {},     // { [exerciseId]: { type, message, reviewTip, whyCorrect, showSolution, lastInput } }
+    exerciseShowGraph: {},    // { [exerciseId]: boolean }
+    exerciseShowKeyboard: {}, // { [exerciseId]: boolean }
+    quizSelections: {},       // { [topicId]: { [qIdx]: optionIdx } }
+    quizSubmitted: {},        // { [topicId]: boolean }
+    activeMethodByTopic: {},  // { [topicId]: methodId | 'todos' }
+    prepDismissedTopics: {},  // { [topicId]: boolean }
+    examplesShowAllOverride: false,
+    exercisesShowAllMethods: false,
+    dashboardMapQuery: '',
+    dashboardBlockFilter: 'todos',
+    dashboardIndexMode: 'classic'
+  };
+
+  function getSystemPrefersDark() {
+    return typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+
+  function getActiveTheme() {
+    const explicit = document.documentElement.getAttribute('data-theme');
+    if (explicit === 'dark' || explicit === 'light') return explicit;
+    return getSystemPrefersDark() ? 'dark' : 'light';
+  }
+
+  function getSavedThemeMode() {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch (_) {
+      // Ignorar si localStorage no está disponible
+    }
+    return 'auto';
+  }
+
+  function applyThemeVisualRefresh() {
+    syncThemeButton();
+    syncThemeSegmentedControl();
+    applySavedBgPresets();
+    if (ns.DemoAnimations && typeof ns.DemoAnimations.refreshAllThemes === 'function') {
+      ns.DemoAnimations.refreshAllThemes();
+    }
+    if (ns.GrapherTool && typeof ns.GrapherTool.drawGraph === 'function') {
+      ns.GrapherTool.drawGraph();
+    }
+    if (ns.LessonGraphs && typeof ns.LessonGraphs.redrawAllVisible === 'function') {
+      ns.LessonGraphs.redrawAllVisible();
+    }
+  }
+
+  function setThemeMode(mode) {
+    const normalized = mode === 'dark' || mode === 'light' ? mode : 'auto';
+    if (normalized === 'auto') {
+      document.documentElement.removeAttribute('data-theme');
+      try {
+        window.localStorage.removeItem(THEME_STORAGE_KEY);
+      } catch (_) {}
+    } else {
+      document.documentElement.setAttribute('data-theme', normalized);
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, normalized);
+      } catch (_) {}
+    }
+    applyThemeVisualRefresh();
+  }
+
+  function syncThemeButton() {
+    const btn = document.getElementById('btn-theme-toggle');
+    if (!btn) return;
+    const isDark = getActiveTheme() === 'dark';
+    btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    btn.setAttribute('title', isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+    const iconEl = btn.querySelector('.theme-toggle-icon');
+    const textEl = btn.querySelector('.theme-toggle-text');
+    if (iconEl) iconEl.textContent = isDark ? '☀️' : '🌙';
+    if (textEl) textEl.textContent = isDark ? 'Claro' : 'Oscuro';
+  }
+
+  function syncThemeSegmentedControl() {
+    const activeMode = getSavedThemeMode();
+    document.querySelectorAll('[data-theme-choice]').forEach(btn => {
+      const choice = btn.getAttribute('data-theme-choice');
+      btn.setAttribute('aria-pressed', choice === activeMode ? 'true' : 'false');
+    });
+  }
+
+  function flashBgNotice(noticeEl) {
+    if (!noticeEl || noticeEl.hidden) return;
+    noticeEl.classList.remove('is-notice-flash');
+    void noticeEl.offsetWidth;
+    noticeEl.classList.add('is-notice-flash');
+  }
+
+  function applySavedBgPresets() {
+    const prefs = (ns.Preferences && typeof ns.Preferences.getPreferences === 'function')
+      ? ns.Preferences.getPreferences()
+      : { lightBgPreset: 'cristal', darkBgPreset: 'cosmos' };
+    const lightPreset = prefs.lightBgPreset || 'cristal';
+    const darkPreset = prefs.darkBgPreset || 'cosmos';
+    if (typeof document !== 'undefined') {
+      document.documentElement.setAttribute('data-bg-light', lightPreset);
+      document.documentElement.setAttribute('data-bg-dark', darkPreset);
+
+      const savedMode = getSavedThemeMode();
+      const activeTheme = getActiveTheme();
+      const lightLocked = savedMode === 'dark';
+      const darkLocked = savedMode === 'light';
+
+      const lightRow = document.getElementById('settings-row-bg-light');
+      const darkRow = document.getElementById('settings-row-bg-dark');
+      const lightNotice = document.getElementById('settings-bg-light-notice');
+      const darkNotice = document.getElementById('settings-bg-dark-notice');
+
+      document.querySelectorAll('[data-bg-light-choice]').forEach(btn => {
+        btn.setAttribute('aria-pressed', btn.getAttribute('data-bg-light-choice') === lightPreset ? 'true' : 'false');
+        btn.disabled = lightLocked;
+        btn.setAttribute('aria-disabled', lightLocked ? 'true' : 'false');
+      });
+      document.querySelectorAll('[data-bg-dark-choice]').forEach(btn => {
+        btn.setAttribute('aria-pressed', btn.getAttribute('data-bg-dark-choice') === darkPreset ? 'true' : 'false');
+        btn.disabled = darkLocked;
+        btn.setAttribute('aria-disabled', darkLocked ? 'true' : 'false');
+      });
+
+      if (lightRow) lightRow.classList.toggle('is-locked-bg-row', lightLocked);
+      if (darkRow) darkRow.classList.toggle('is-locked-bg-row', darkLocked);
+
+      if (lightNotice) {
+        lightNotice.classList.remove('is-locked', 'is-auto-notice');
+        if (lightLocked) {
+          lightNotice.hidden = false;
+          lightNotice.classList.add('is-locked');
+          lightNotice.textContent = '🔒 Bloqueado en modo Oscuro. Cambia a Claro o Automático para editarlo.';
+        } else if (savedMode === 'auto' && activeTheme === 'dark') {
+          lightNotice.hidden = false;
+          lightNotice.classList.add('is-auto-notice');
+          lightNotice.textContent = 'ℹ️ Modo automático: solo se verá cuando el dispositivo cambie a modo claro.';
+        } else {
+          lightNotice.hidden = true;
+          lightNotice.textContent = '';
+        }
+      }
+
+      if (darkNotice) {
+        darkNotice.classList.remove('is-locked', 'is-auto-notice');
+        if (darkLocked) {
+          darkNotice.hidden = false;
+          darkNotice.classList.add('is-locked');
+          darkNotice.textContent = '🔒 Bloqueado en modo Claro. Cambia a Oscuro o Automático para editarlo.';
+        } else if (savedMode === 'auto' && activeTheme === 'light') {
+          darkNotice.hidden = false;
+          darkNotice.classList.add('is-auto-notice');
+          darkNotice.textContent = 'ℹ️ Modo automático: solo se verá cuando el dispositivo cambie a modo oscuro.';
+        } else {
+          darkNotice.hidden = true;
+          darkNotice.textContent = '';
+        }
+      }
+    }
+    if (ns.AmbientBackground && typeof ns.AmbientBackground.refreshTheme === 'function') {
+      ns.AmbientBackground.refreshTheme();
+    }
+  }
+
+  function applySavedFont() {
+    const prefs = (ns.Preferences && typeof ns.Preferences.getPreferences === 'function')
+      ? ns.Preferences.getPreferences()
+      : { fontFamily: 'moderna' };
+    const fontId = prefs.fontFamily || 'moderna';
+    if (typeof document !== 'undefined') {
+      if (fontId === 'moderna') {
+        document.documentElement.removeAttribute('data-font');
+      } else {
+        document.documentElement.setAttribute('data-font', fontId);
+      }
+      document.querySelectorAll('[data-font-choice]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', btn.getAttribute('data-font-choice') === fontId ? 'true' : 'false');
+      });
+    }
+  }
+
+  function applySavedTheme() {
+    const mode = getSavedThemeMode();
+    if (mode === 'dark' || mode === 'light') {
+      document.documentElement.setAttribute('data-theme', mode);
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    syncThemeButton();
+    syncThemeSegmentedControl();
+    applySavedBgPresets();
+    applySavedFont();
+  }
+
+  function haptic(kind) {
+    if (ns.Haptics && typeof ns.Haptics[kind] === 'function') {
+      ns.Haptics[kind]();
+    }
+  }
+
+  function syncSettingsMetadata() {
+    const v = ns.Version || {};
+    const appName = v.APP_NAME || 'MateTic';
+    const appVersion = v.APP_VERSION || '';
+    const studioName = v.STUDIO_NAME || 'ALPA Studio';
+    const studioMeaning = String(v.STUDIO_MEANING || '').trim();
+
+    const verEl = document.getElementById('settings-app-version');
+    if (verEl) {
+      verEl.textContent = appVersion ? `${appName} v${appVersion}` : appName;
+    }
+
+    const studioEl = document.getElementById('settings-app-studio');
+    if (studioEl) {
+      studioEl.textContent = studioMeaning
+        ? `${studioName} — ${studioMeaning}`
+        : studioName;
+    }
+  }
+
+  function syncPreferenceSwitches() {
+    const prefs = (ns.Preferences && typeof ns.Preferences.getPreferences === 'function')
+      ? ns.Preferences.getPreferences()
+      : { hapticsEnabled: true, ambientBgEnabled: true, showThemeButton: true, fontFamily: 'moderna' };
+
+    const hapticsSupported = ns.Haptics && typeof ns.Haptics.isSupported === 'function'
+      ? ns.Haptics.isSupported()
+      : false;
+
+    const btnHaptics = document.getElementById('btn-toggle-haptics');
+    const hapticsNote = document.getElementById('haptics-support-note');
+    if (btnHaptics) {
+      const on = Boolean(prefs.hapticsEnabled) && hapticsSupported;
+      btnHaptics.disabled = !hapticsSupported;
+      btnHaptics.setAttribute('aria-checked', on ? 'true' : 'false');
+      btnHaptics.classList.toggle('is-on', Boolean(prefs.hapticsEnabled) && hapticsSupported);
+    }
+    if (hapticsNote) {
+      hapticsNote.textContent = hapticsSupported
+        ? 'Retroalimentación táctil breve al interactuar'
+        : 'No disponible en este dispositivo';
+    }
+
+    const btnAmbient = document.getElementById('btn-toggle-ambient');
+    if (btnAmbient) {
+      const on = Boolean(prefs.ambientBgEnabled);
+      btnAmbient.setAttribute('aria-checked', on ? 'true' : 'false');
+      btnAmbient.classList.toggle('is-on', on);
+    }
+
+    const btnShowTheme = document.getElementById('btn-toggle-show-theme-btn');
+    if (btnShowTheme) {
+      const showBtn = prefs.showThemeButton !== false;
+      btnShowTheme.setAttribute('aria-checked', showBtn ? 'true' : 'false');
+      btnShowTheme.classList.toggle('is-on', showBtn);
+    }
+
+    const headerThemeBtn = document.getElementById('btn-theme-toggle');
+    if (headerThemeBtn) {
+      headerThemeBtn.classList.toggle('is-hidden-by-pref', prefs.showThemeButton === false);
+    }
+
+    const btnMorning = document.getElementById('btn-toggle-morning-notif');
+    const timeMorning = document.getElementById('settings-morning-time');
+    const styleMorning = document.getElementById('settings-morning-style');
+    const noteMorning = document.getElementById('settings-morning-status');
+    const morningOn = Boolean(prefs.morningNotifEnabled);
+    if (btnMorning) {
+      btnMorning.setAttribute('aria-checked', morningOn ? 'true' : 'false');
+      btnMorning.classList.toggle('is-on', morningOn);
+    }
+    if (timeMorning) timeMorning.value = prefs.morningNotifTime || '08:00';
+    if (styleMorning) styleMorning.value = prefs.morningNotifStyle || 'mixto';
+    if (noteMorning) {
+      const perm = (ns.MorningNotifications && ns.MorningNotifications.getPermissionStatus)
+        ? ns.MorningNotifications.getPermissionStatus()
+        : 'default';
+      if (!morningOn) {
+        noteMorning.textContent = 'Desactivado · Actívalo para recibir una frase o micro-reto cada mañana (sin servidores externos).';
+      } else if (perm === 'denied') {
+        noteMorning.textContent = `Activo en app (${prefs.morningNotifTime || '08:00'}) · Permiso del sistema bloqueado; se mostrará aviso matutino dentro de MateTic.`;
+      } else {
+        noteMorning.textContent = `Activo cada mañana a las ${prefs.morningNotifTime || '08:00'} (local y desactivable en un clic).`;
+      }
+    }
+
+    syncThemeSegmentedControl();
+    applySavedBgPresets();
+    applySavedFont();
+    syncSettingsMetadata();
+  }
+
+  const activeDialogStack = [];
+  let whatsNewShownThisSession = false;
+  let pendingAutoWhatsNew = false;
+  let devOldNoticesUnlocked = false;
+
+  function clearExpandedGraphState() {
+    if (typeof document === 'undefined') return;
+    document.body.classList.remove('has-expanded-graph');
+    document.querySelectorAll('.is-graph-expanded').forEach((el) => {
+      el.classList.remove('is-graph-expanded');
+    });
+  }
+
+  function isWelcomeTourActive() {
+    return Boolean(ns.WelcomeTour && typeof ns.WelcomeTour.isActive === 'function' && ns.WelcomeTour.isActive());
+  }
+
+  function scrollPageToTop() {
+    if (typeof window === 'undefined' || typeof window.scrollTo !== 'function') return;
+    if (isWelcomeTourActive()) {
+      const htmlEl = typeof document !== 'undefined' ? document.documentElement : null;
+      const prev = htmlEl ? htmlEl.style.scrollBehavior : '';
+      if (htmlEl) htmlEl.style.scrollBehavior = 'auto';
+      try {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      } catch (_) {
+        window.scrollTo(0, 0);
+      }
+      if (htmlEl) {
+        htmlEl.scrollTop = 0;
+        if (prev) htmlEl.style.scrollBehavior = prev;
+        else htmlEl.style.removeProperty('scroll-behavior');
+      }
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function syncFloatingMenuButton() {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return;
+    const menuBtn = document.getElementById('btn-floating-open-sidebar');
+    const calcBtn = document.getElementById('btn-floating-open-quick-calc');
+    if (!menuBtn && !calcBtn) return;
+
+    const isMobile = window.innerWidth <= 900;
+    const sidebarOpen = Boolean(document.getElementById('app-sidebar')?.classList.contains('open'));
+    const expandedGraph = Boolean(document.body.classList.contains('has-expanded-graph'));
+    let hasBlockingVkb = false;
+    if (window.innerWidth <= 767) {
+      hasBlockingVkb = Boolean(document.querySelector('.exercise-card.has-vkb-open, .exercise-vkb-drawer.is-open'));
+      if (!hasBlockingVkb) {
+        const vh = window.innerHeight || 0;
+        const panels = document.querySelectorAll('.mvk-panel');
+        for (const panel of panels) {
+          const r = panel.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0 && r.top < vh && r.bottom > vh - 84) {
+            hasBlockingVkb = true;
+            break;
+          }
+        }
+      }
+    }
+    const hasOverlay = activeDialogStack.length > 0 || sidebarOpen || expandedGraph || hasBlockingVkb || isWelcomeTourActive() || document.documentElement.classList.contains('has-open-overlay');
+
+    let scrolledPastHeader = false;
+    if (isMobile && !hasOverlay) {
+      const topHeader = document.querySelector('.top-header');
+      const mainContent = document.querySelector('.main-content');
+      const winScroll = window.scrollY || window.pageYOffset || 0;
+      const mainScroll = mainContent ? mainContent.scrollTop : 0;
+      if (topHeader && typeof topHeader.getBoundingClientRect === 'function') {
+        const rect = topHeader.getBoundingClientRect();
+        scrolledPastHeader = rect.height > 0 ? rect.bottom <= 10 : (winScroll > 75 || mainScroll > 75);
+      } else {
+        scrolledPastHeader = winScroll > 75 || mainScroll > 75;
+      }
+    }
+
+    const shouldShow = isMobile && !hasOverlay && scrolledPastHeader;
+    [menuBtn, calcBtn].forEach((el) => {
+      if (!el) return;
+      el.classList.toggle('is-visible', shouldShow);
+      el.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
+      el.tabIndex = shouldShow ? 0 : -1;
+    });
+  }
+
+  function getFocusableInside(container) {
+    if (!container) return [];
+    return [...container.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'
+    )].filter(el => !el.hasAttribute('hidden') && el.getClientRects().length > 0);
+  }
+
+  let lockedScrollY = 0;
+
+  function syncModalScrollLock() {
+    if (typeof document === 'undefined') return;
+    const sidebarOpen = Boolean(document.getElementById('app-sidebar')?.classList.contains('open'));
+    const calcFnSheetOpen = Boolean(document.getElementById('calc-fn-mobile-sheet-backdrop'));
+    const expandedGraph = Boolean(document.body.classList.contains('has-expanded-graph'));
+    const tourActive = isWelcomeTourActive();
+    const hasOverlay = activeDialogStack.length > 0 || sidebarOpen || calcFnSheetOpen || expandedGraph || tourActive;
+    const wasLocked = document.documentElement.classList.contains('has-open-overlay');
+
+    if (tourActive) {
+      // Durante el recorrido, welcome-tour.js gestiona el bloqueo de scroll sin fijar body con offset stale
+      if (wasLocked) {
+        const htmlEl = document.documentElement;
+        const prevScrollBehavior = htmlEl.style.scrollBehavior;
+        htmlEl.style.scrollBehavior = 'auto';
+        htmlEl.classList.remove('has-open-overlay');
+        document.body.classList.remove('has-open-overlay');
+        htmlEl.style.removeProperty('--scroll-lock-top');
+        if (prevScrollBehavior) {
+          htmlEl.style.scrollBehavior = prevScrollBehavior;
+        } else {
+          htmlEl.style.removeProperty('scroll-behavior');
+        }
+      }
+      syncFloatingMenuButton();
+      return;
+    }
+
+    if (hasOverlay && !wasLocked) {
+      lockedScrollY = (typeof window !== 'undefined' ? (window.scrollY || window.pageYOffset || 0) : 0);
+      document.documentElement.style.setProperty('--scroll-lock-top', `-${lockedScrollY}px`);
+      document.documentElement.classList.add('has-open-overlay');
+      document.body.classList.add('has-open-overlay');
+    } else if (!hasOverlay && wasLocked) {
+      const htmlEl = document.documentElement;
+      const prevScrollBehavior = htmlEl.style.scrollBehavior;
+      htmlEl.style.scrollBehavior = 'auto';
+      htmlEl.classList.remove('has-open-overlay');
+      document.body.classList.remove('has-open-overlay');
+      htmlEl.style.removeProperty('--scroll-lock-top');
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        window.scrollTo(0, lockedScrollY);
+      }
+      if (prevScrollBehavior) {
+        htmlEl.style.scrollBehavior = prevScrollBehavior;
+      } else {
+        htmlEl.style.removeProperty('scroll-behavior');
+      }
+    }
+    syncFloatingMenuButton();
+  }
+
+  const SCROLL_STRIP_SELECTOR = [
+    '.topics-bar',
+    '.learning-tabs',
+    '.mvk-tabs-bar',
+    '.calc-fn-tabs',
+    '.map-filter-blocks',
+    '.lesson-toc-links'
+  ].join(', ');
+
+  function syncScrollStripArrows(shell, strip) {
+    if (!shell || !strip) return;
+    const maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
+    const canLeft = strip.scrollLeft > 4;
+    const canRight = maxScroll > 6 && (strip.scrollLeft < maxScroll - 4);
+    shell.classList.toggle('can-scroll-left', canLeft);
+    shell.classList.toggle('can-scroll-right', canRight);
+  }
+
+  function enhanceHorizontalScrollStrips(root) {
+    if (typeof document === 'undefined') return;
+    const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
+    const strips = scope.querySelectorAll(SCROLL_STRIP_SELECTOR);
+    strips.forEach((strip) => {
+      if (!strip || !strip.parentElement) return;
+      let shell = strip.parentElement;
+      if (!shell.classList.contains('hscroll-shell')) {
+        shell = document.createElement('div');
+        shell.className = 'hscroll-shell';
+        if (strip.classList.contains('learning-tabs')) {
+          shell.classList.add('is-learning-tabs');
+        }
+        strip.parentElement.insertBefore(shell, strip);
+        shell.appendChild(strip);
+
+        const leftBtn = document.createElement('button');
+        leftBtn.type = 'button';
+        leftBtn.className = 'hscroll-arrow is-left';
+        leftBtn.setAttribute('aria-label', 'Deslizar opciones a la izquierda');
+        leftBtn.tabIndex = -1;
+        leftBtn.innerHTML = '‹';
+
+        const rightBtn = document.createElement('button');
+        rightBtn.type = 'button';
+        rightBtn.className = 'hscroll-arrow is-right';
+        rightBtn.setAttribute('aria-label', 'Deslizar opciones a la derecha');
+        rightBtn.tabIndex = -1;
+        rightBtn.innerHTML = '›';
+
+        leftBtn.addEventListener('click', () => {
+          haptic('light');
+          const step = Math.max(140, Math.round(strip.clientWidth * 0.65));
+          if (typeof strip.scrollBy === 'function') {
+            strip.scrollBy({ left: -step, behavior: 'smooth' });
+          } else {
+            strip.scrollLeft = Math.max(0, strip.scrollLeft - step);
+          }
+        });
+
+        rightBtn.addEventListener('click', () => {
+          haptic('light');
+          const step = Math.max(140, Math.round(strip.clientWidth * 0.65));
+          if (typeof strip.scrollBy === 'function') {
+            strip.scrollBy({ left: step, behavior: 'smooth' });
+          } else {
+            strip.scrollLeft += step;
+          }
+        });
+
+        shell.appendChild(leftBtn);
+        shell.appendChild(rightBtn);
+
+        strip.addEventListener('scroll', () => syncScrollStripArrows(shell, strip), { passive: true });
+        if (typeof ResizeObserver === 'function') {
+          const ro = new ResizeObserver(() => {
+            if (!document.body.contains(strip)) {
+              ro.disconnect();
+              return;
+            }
+            syncScrollStripArrows(shell, strip);
+          });
+          ro.observe(strip);
+          ro.observe(shell);
+        }
+      }
+
+      syncScrollStripArrows(shell, strip);
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => syncScrollStripArrows(shell, strip));
+      }
+    });
+  }
+
+  let overlayListenersBound = false;
+
+  function bindGlobalButtonPhysicsAndScrollGuard() {
+    if (overlayListenersBound || typeof document === 'undefined') return;
+    overlayListenersBound = true;
+
+    const BTN_SELECTOR = [
+      'button',
+      '[role="button"]',
+      '[role="tab"]',
+      '[role="switch"]',
+      'summary',
+      '.btn',
+      '.nav-item',
+      '.topic-selector-btn',
+      '.learning-tab-btn',
+      '.diff-pill',
+      '.lesson-toc-btn',
+      '.calc-key',
+      '.calc-fn-tab',
+      '.calc-fn-chip',
+      '.quick-tool-btn',
+      '.theme-toggle-btn',
+      '.sidebar-settings-btn',
+      '.kofi-support-btn',
+      '.prepmat-option-btn',
+      '.prepmat-card-btn',
+      '.prepmat-mode-tab',
+      '.settings-bg-swatch-btn',
+      '.numerus-module-btn',
+      '.mvk-tab-btn',
+      '.mvk-key-btn',
+      '.mvk-close-btn',
+      '.keypad-chip',
+      '.solver-op-btn',
+      '.solver-example-chip',
+      '.editor-mode-btn',
+      '.editor-chip',
+      '.symbol-insert-btn',
+      '.map-topic-name',
+      '.map-topic-link-btn',
+      '.route-step-btn',
+      '.fs-nav-btn',
+      '.graph-gesture-dismiss',
+      '.hscroll-arrow'
+    ].join(', ');
+
+    const triggerSpringRebound = (el) => {
+      if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+      if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+      el.classList.remove('is-spring-pressed');
+      void el.offsetWidth;
+      el.classList.add('is-spring-pressed');
+      if (el._springTimer) clearTimeout(el._springTimer);
+      el._springTimer = setTimeout(() => {
+        el.classList.remove('is-spring-pressed');
+      }, 410);
+    };
+
+    document.addEventListener('pointerdown', (ev) => {
+      const btn = ev.target && typeof ev.target.closest === 'function'
+        ? ev.target.closest(BTN_SELECTOR)
+        : null;
+      if (btn) triggerSpringRebound(btn);
+    }, { passive: true });
+
+    document.addEventListener('click', (ev) => {
+      const btn = ev.target && typeof ev.target.closest === 'function'
+        ? ev.target.closest(BTN_SELECTOR)
+        : null;
+      if (!btn || btn.disabled || btn.getAttribute('aria-disabled') === 'true') return;
+      // Cubre activaciones por teclado (Enter / Espacio) o pruebas programáticas
+      if (ev.detail === 0) {
+        triggerSpringRebound(btn);
+      }
+      // Garantiza respuesta háptica uniforme en todo botón/control interactivo sin duplicar
+      if (!ns.Haptics || typeof ns.Haptics.wasRecentlyTriggered !== 'function' || !ns.Haptics.wasRecentlyTriggered(110)) {
+        haptic('light');
+      }
+    });
+
+    // Impide que deslizar sobre el fondo oscuro o cabeceras fijas haga scroll en la vista de abajo
+    document.addEventListener('touchmove', (ev) => {
+      if (!document.documentElement.classList.contains('has-open-overlay')) return;
+      if (document.body.classList.contains('has-expanded-graph')) {
+        const insideExpandedGraph = ev.target && typeof ev.target.closest === 'function'
+          ? ev.target.closest('.is-graph-expanded')
+          : null;
+        if (!insideExpandedGraph) {
+          ev.preventDefault();
+        }
+        return;
+      }
+      const target = ev.target;
+      if (!target || typeof target.closest !== 'function') {
+        ev.preventDefault();
+        return;
+      }
+      const insideScrollable = target.closest(
+        '.sheet-modal-body, .quick-modal-body, .sidebar-scroll, .calc-fn-sheet, math-field'
+      );
+      if (!insideScrollable) {
+        ev.preventDefault();
+      }
+    }, { passive: false });
+  }
+
+  function openAccessibleDialog(modalEl, options = {}) {
+    if (!modalEl) return;
+    if (activeDialogStack.some(d => d.el === modalEl)) return;
+    const returnFocusEl = options.returnFocusEl || document.activeElement;
+    modalEl.classList.remove('open');
+    modalEl.hidden = false;
+    void modalEl.offsetWidth; // Reinicia limpiamente la animación CSS al abrir
+    modalEl.classList.add('open');
+
+    const entry = {
+      el: modalEl,
+      returnFocusEl,
+      onClose: typeof options.onClose === 'function' ? options.onClose : null
+    };
+    activeDialogStack.push(entry);
+    syncModalScrollLock();
+
+    const focusables = getFocusableInside(modalEl);
+    const firstFocus = options.initialFocusEl || focusables[0];
+    if (firstFocus && typeof firstFocus.focus === 'function') {
+      requestAnimationFrame(() => firstFocus.focus());
+    }
+  }
+
+  function closeAccessibleDialog(modalEl) {
+    if (!modalEl) return;
+    const idx = activeDialogStack.findIndex(d => d.el === modalEl);
+    const entry = idx >= 0 ? activeDialogStack.splice(idx, 1)[0] : null;
+    modalEl.classList.remove('open');
+    if (modalEl.id === 'quick-tool-modal') {
+      document.getElementById('calc-fn-mobile-sheet-backdrop')?.remove();
+    } else {
+      modalEl.hidden = true;
+    }
+    syncModalScrollLock();
+    if (entry && entry.onClose) {
+      entry.onClose();
+    }
+    if (entry && entry.returnFocusEl && typeof entry.returnFocusEl.focus === 'function' && document.contains(entry.returnFocusEl)) {
+      entry.returnFocusEl.focus();
+    }
+    if (activeDialogStack.length === 0 && pendingAutoWhatsNew && !whatsNewShownThisSession) {
+      setTimeout(() => maybeAutoShowWhatsNew(), 60);
+    }
+  }
+
+  function handleDialogTabTrap(ev) {
+    if (ev.key !== 'Tab' || activeDialogStack.length === 0) return;
+    const topDialog = activeDialogStack[activeDialogStack.length - 1];
+    const focusables = getFocusableInside(topDialog.el);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (ev.shiftKey && (document.activeElement === first || !topDialog.el.contains(document.activeElement))) {
+      ev.preventDefault();
+      last.focus();
+    } else if (!ev.shiftKey && (document.activeElement === last || !topDialog.el.contains(document.activeElement))) {
+      ev.preventDefault();
+      first.focus();
+    }
+  }
+
+  let pendingConfirmCallback = null;
+  let confirmModalEventsBound = false;
+
+  function closeConfirmModal() {
+    pendingConfirmCallback = null;
+    closeAccessibleDialog(document.getElementById('app-confirm-modal'));
+  }
+
+  function openAppConfirmDialog({
+    title = 'Confirmar acción',
+    message = '',
+    confirmText = 'Confirmar',
+    cancelText = 'Cancelar',
+    danger = false,
+    returnFocusEl = null,
+    onConfirm = null
+  } = {}) {
+    const confirmModal = document.getElementById('app-confirm-modal');
+    if (!confirmModal) {
+      if (typeof window !== 'undefined' && typeof window.confirm === 'function' && window.confirm(message)) {
+        if (typeof onConfirm === 'function') onConfirm();
+      }
+      return;
+    }
+    const confirmTitleEl = document.getElementById('app-confirm-title');
+    const confirmMsgEl = document.getElementById('app-confirm-message');
+    const confirmOkBtn = document.getElementById('btn-app-confirm-ok');
+    const confirmCancelBtn = document.getElementById('btn-app-confirm-cancel');
+
+    if (confirmTitleEl) confirmTitleEl.textContent = title;
+    if (confirmMsgEl) confirmMsgEl.textContent = message;
+    if (confirmOkBtn) {
+      confirmOkBtn.textContent = confirmText;
+      confirmOkBtn.classList.toggle('btn-danger-solid', Boolean(danger));
+      confirmOkBtn.classList.toggle('btn-primary', !danger);
+    }
+    if (confirmCancelBtn) confirmCancelBtn.textContent = cancelText;
+    pendingConfirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
+    haptic('confirm');
+    openAccessibleDialog(confirmModal, {
+      returnFocusEl: returnFocusEl || document.activeElement,
+      initialFocusEl: confirmCancelBtn || confirmOkBtn
+    });
+  }
+
+  function bindConfirmModalEvents() {
+    if (confirmModalEventsBound || typeof document === 'undefined') return;
+    confirmModalEventsBound = true;
+    const confirmModal = document.getElementById('app-confirm-modal');
+    const confirmOkBtn = document.getElementById('btn-app-confirm-ok');
+    const confirmCancelBtn = document.getElementById('btn-app-confirm-cancel');
+    const confirmCloseBtn = document.getElementById('btn-close-confirm-modal');
+
+    confirmCancelBtn?.addEventListener('click', () => {
+      haptic('light');
+      closeConfirmModal();
+    });
+    confirmCloseBtn?.addEventListener('click', () => {
+      haptic('light');
+      closeConfirmModal();
+    });
+    confirmModal?.addEventListener('click', (ev) => {
+      if (ev.target === confirmModal) {
+        haptic('light');
+        closeConfirmModal();
+      }
+    });
+    confirmOkBtn?.addEventListener('click', () => {
+      const cb = pendingConfirmCallback;
+      closeConfirmModal();
+      if (typeof cb === 'function') cb();
+    });
+  }
+
+  function refreshCurrentView() {
+    updateHeaderStats();
+    renderSidebar();
+    if (appState.currentView === 'dashboard') {
+      navigateToDashboard();
+    } else if (appState.currentView === 'subject') {
+      openSubject(appState.activeSubjectId, appState.activeTopicId, appState.activeTab);
+    } else if (appState.currentView === 'tool') {
+      openTool(appState.activeToolId, appState.toolPresetExpr);
+    }
+  }
+
+  function resetDeveloperSessionState() {
+    devOldNoticesUnlocked = false;
+    const devInput = document.getElementById('dev-code-input');
+    const devFeedback = document.getElementById('settings-dev-feedback');
+    const devDetails = document.getElementById('settings-dev-details');
+    if (devInput) devInput.value = '';
+    if (devFeedback) {
+      devFeedback.textContent = '';
+      devFeedback.hidden = true;
+      devFeedback.classList.remove('is-success', 'is-error');
+    }
+    if (devDetails) devDetails.open = false;
+  }
+
+  function wipeAllAppData() {
+    if (ns.Storage && typeof ns.Storage.resetAllProgress === 'function') {
+      ns.Storage.resetAllProgress();
+    }
+    if (ns.PrepMatTool && ns.PrepMatTool.Storage && typeof ns.PrepMatTool.Storage.resetData === 'function') {
+      ns.PrepMatTool.Storage.resetData();
+    }
+    try {
+      window.localStorage.removeItem('mat_interactiva_editor_guide_seen_v1');
+    } catch (_) {}
+    if (ns.Preferences && typeof ns.Preferences.resetPreferences === 'function') {
+      ns.Preferences.resetPreferences({ includeUpdateNotice: true });
+    }
+    setThemeMode('auto');
+    if (ns.AmbientBackground && typeof ns.AmbientBackground.setEnabled === 'function') {
+      ns.AmbientBackground.setEnabled(true);
+    }
+    resetDeveloperSessionState();
+    syncPreferenceSwitches();
+    refreshCurrentView();
+    closeAccessibleDialog(document.getElementById('settings-modal'));
+    haptic('confirm');
+  }
+
+  const NAV_TOOL_LABELS = {
+    prepmat: 'PrepMat · Exámenes',
+    cuaderno: 'Cuaderno Imprimible (A Lápiz)',
+    formularios: 'Formularios Matemáticos',
+    graficador: 'Graficador de Funciones',
+    calculadora: 'Calculadora Científica',
+    editor: 'Editor de Expresiones',
+    solucionador: 'Resolución Guiada'
+  };
+
+  function hasActivePrepMatExam() {
+    return Boolean(
+      appState.currentView === 'tool' &&
+      appState.activeToolId === 'prepmat' &&
+      ns.PrepMatTool &&
+      typeof ns.PrepMatTool.hasActiveExam === 'function' &&
+      ns.PrepMatTool.hasActiveExam()
+    );
+  }
+
+  function hasActiveSubjectQuiz() {
+    return Boolean(
+      appState.currentView === 'subject' &&
+      appState.activeTab === 'evaluacion' &&
+      appState.activeTopicId &&
+      !appState.quizSubmitted[appState.activeTopicId]
+    );
+  }
+
+  function isSameStudySection(target = {}) {
+    return Boolean(
+      appState.currentView === 'subject' &&
+      target.view === 'subject' &&
+      (!target.subjectId || target.subjectId === appState.activeSubjectId) &&
+      (!target.topicId || target.topicId === appState.activeTopicId)
+    );
+  }
+
+  function willTargetChangeContext(target = {}) {
+    if (target.view === 'dashboard') {
+      return appState.currentView !== 'dashboard';
+    }
+    if (target.view === 'tool') {
+      if (hasActivePrepMatExam()) return true;
+      return appState.currentView !== 'tool' || (target.toolId && target.toolId !== appState.activeToolId);
+    }
+    if (target.view === 'subject') {
+      if (appState.currentView !== 'subject') return true;
+      if (target.subjectId && target.subjectId !== appState.activeSubjectId) return true;
+      if (target.topicId && target.topicId !== appState.activeTopicId) return true;
+      if (target.tab && target.tab !== appState.activeTab) return true;
+      return false;
+    }
+    return true;
+  }
+
+  function guardNavigation(target, onProceed, returnFocusEl = null) {
+    if (typeof onProceed !== 'function') return;
+    if (ns.WelcomeTour && typeof ns.WelcomeTour.isActive === 'function' && ns.WelcomeTour.isActive()) {
+      onProceed();
+      return;
+    }
+    if (!willTargetChangeContext(target) || isSameStudySection(target)) {
+      onProceed();
+      return;
+    }
+
+    if (hasActivePrepMatExam()) {
+      openAppConfirmDialog({
+        title: 'Examen en curso',
+        message: 'Estás realizando un examen en PrepMat. Si cambias de menú o sección ahora, perderás el avance de la sesión actual. ¿Deseas salir del examen?',
+        confirmText: 'Sí, salir y cambiar',
+        cancelText: 'Seguir en el examen',
+        danger: true,
+        returnFocusEl,
+        onConfirm: () => {
+          if (ns.PrepMatTool && typeof ns.PrepMatTool.abandonActiveExam === 'function') {
+            ns.PrepMatTool.abandonActiveExam();
+          }
+          onProceed();
+        }
+      });
+      return;
+    }
+
+    if (hasActiveSubjectQuiz()) {
+      openAppConfirmDialog({
+        title: 'Evaluación en curso',
+        message: 'Estás realizando la evaluación final de este tema. Si cambias de sección antes de calificar, dejarás esta evaluación sin terminar. ¿Deseas cambiar?',
+        confirmText: 'Sí, cambiar',
+        cancelText: 'Seguir en la evaluación',
+        danger: true,
+        returnFocusEl,
+        onConfirm: onProceed
+      });
+      return;
+    }
+
+    if (appState.currentView === 'subject') {
+      let destDesc = 'otra sección';
+      if (target.view === 'dashboard') {
+        destDesc = 'el Panel Principal';
+      } else if (target.view === 'tool') {
+        destDesc = NAV_TOOL_LABELS[target.toolId] || 'otra herramienta';
+      } else if (target.view === 'subject') {
+        destDesc = 'otro tema o materia de estudio';
+      }
+
+      openAppConfirmDialog({
+        title: 'Cambiar de sección de estudio',
+        message: `Estás estudiando actualmente en esta sección. ¿Seguro que deseas cambiar a ${destDesc}?`,
+        confirmText: 'Sí, cambiar',
+        cancelText: 'Seguir estudiando',
+        danger: false,
+        returnFocusEl,
+        onConfirm: onProceed
+      });
+      return;
+    }
+
+    onProceed();
+  }
+
+  function bindSettingsEvents() {
+    const settingsModal = document.getElementById('settings-modal');
+    const btnOpenSettings = document.getElementById('btn-open-settings');
+    const btnCloseSettings = document.getElementById('btn-close-settings');
+
+    bindConfirmModalEvents();
+
+    btnOpenSettings?.addEventListener('click', () => {
+      closeMobileSidebar();
+      syncPreferenceSwitches();
+      syncPwaAndOfflineUI();
+      haptic('confirm');
+      openAccessibleDialog(settingsModal, { returnFocusEl: btnOpenSettings });
+    });
+
+    btnCloseSettings?.addEventListener('click', () => {
+      haptic('confirm');
+      closeAccessibleDialog(settingsModal);
+    });
+
+    settingsModal?.addEventListener('click', (ev) => {
+      if (ev.target === settingsModal) {
+        closeAccessibleDialog(settingsModal);
+      }
+    });
+
+    const btnHaptics = document.getElementById('btn-toggle-haptics');
+    btnHaptics?.addEventListener('click', () => {
+      if (!ns.Preferences || btnHaptics.disabled) return;
+      const cur = ns.Preferences.getPreferences();
+      const next = !cur.hapticsEnabled;
+      ns.Preferences.setPreference('hapticsEnabled', next);
+      syncPreferenceSwitches();
+      if (next) haptic('confirm');
+    });
+
+    const btnAmbient = document.getElementById('btn-toggle-ambient');
+    btnAmbient?.addEventListener('click', () => {
+      if (!ns.Preferences) return;
+      const cur = ns.Preferences.getPreferences();
+      const next = !cur.ambientBgEnabled;
+      ns.Preferences.setPreference('ambientBgEnabled', next);
+      syncPreferenceSwitches();
+      haptic('light');
+      if (ns.AmbientBackground && typeof ns.AmbientBackground.setEnabled === 'function') {
+        ns.AmbientBackground.setEnabled(next);
+      }
+    });
+
+    const btnShowTheme = document.getElementById('btn-toggle-show-theme-btn');
+    btnShowTheme?.addEventListener('click', () => {
+      if (!ns.Preferences) return;
+      const cur = ns.Preferences.getPreferences();
+      const next = cur.showThemeButton === false;
+      ns.Preferences.setPreference('showThemeButton', next);
+      syncPreferenceSwitches();
+      haptic('light');
+    });
+
+    document.querySelectorAll('[data-theme-choice]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        const choice = btn.getAttribute('data-theme-choice') || 'auto';
+        setThemeMode(choice);
+      });
+    });
+
+    document.querySelectorAll('[data-bg-light-choice]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.disabled) return;
+        haptic('light');
+        const bgId = btn.getAttribute('data-bg-light-choice') || 'cristal';
+        if (ns.Preferences && typeof ns.Preferences.setPreference === 'function') {
+          ns.Preferences.setPreference('lightBgPreset', bgId);
+        }
+        applySavedBgPresets();
+        flashBgNotice(document.getElementById('settings-bg-light-notice'));
+      });
+    });
+
+    document.querySelectorAll('[data-bg-dark-choice]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.disabled) return;
+        haptic('light');
+        const bgId = btn.getAttribute('data-bg-dark-choice') || 'cosmos';
+        if (ns.Preferences && typeof ns.Preferences.setPreference === 'function') {
+          ns.Preferences.setPreference('darkBgPreset', bgId);
+        }
+        applySavedBgPresets();
+        flashBgNotice(document.getElementById('settings-bg-dark-notice'));
+      });
+    });
+
+    document.querySelectorAll('[data-font-choice]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        const fontId = btn.getAttribute('data-font-choice') || 'moderna';
+        if (ns.Preferences && typeof ns.Preferences.setPreference === 'function') {
+          ns.Preferences.setPreference('fontFamily', fontId);
+        }
+        applySavedFont();
+      });
+    });
+
+    const numerusModal = document.getElementById('numerus-cas-modal');
+    const closeNumerusModal = () => {
+      haptic('light');
+      closeAccessibleDialog(numerusModal);
+    };
+    document.getElementById('btn-close-numerus-cas')?.addEventListener('click', closeNumerusModal);
+    numerusModal?.addEventListener('click', (ev) => {
+      if (ev.target === numerusModal) closeNumerusModal();
+    });
+
+    const CAS_MODULES_INFO = {
+      calculadora: {
+        title: 'Calculadora Simbólica CAS',
+        desc: 'Motor de simplificación exacta, radicales, fracciones racionales y expresiones paso a paso.'
+      },
+      calculo: {
+        title: 'Cálculo Simbólico Diferencial e Integral',
+        desc: 'Derivadas de orden superior, integrales indefinidas/definidas exactas, límites y series de Taylor.'
+      },
+      graficas: {
+        title: 'Graficador Científico Avanzado',
+        desc: 'Trazado interactivo con múltiples curvas, intersecciones, extremos locales, tangentes e integrales.'
+      },
+      ecuaciones: {
+        title: 'Solucionador de Ecuaciones y Sistemas',
+        desc: 'Resolución simbólica exacta de ecuaciones algebraicas, exponenciales, trigonométricas y sistemas lineales.'
+      },
+      matrices: {
+        title: 'Álgebra Matricial y Eigenvalores',
+        desc: 'Operaciones con matrices, determinantes, inversas, eliminación gaussiana y descomposición espectral.'
+      },
+      estadistica: {
+        title: 'Estadística Descriptiva e Inferencial',
+        desc: 'Medidas de dispersión, regresiones polinómicas, intervalos de confianza y pruebas de hipótesis.'
+      },
+      tablas: {
+        title: 'Tablas Numéricas Dinámicas',
+        desc: 'Evaluación tabular de funciones $f(x)$, $f\'(x)$ y diferencias finitas con paso personalizable.'
+      },
+      probabilidad: {
+        title: 'Distribuciones y Probabilidad',
+        desc: 'Combinatoria avanzada y distribuciones Binomial, Poisson, Normal, t-Student y Chi-cuadrada.'
+      }
+    };
+
+    numerusModal?.querySelectorAll('[data-cas-mod]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        numerusModal.querySelectorAll('[data-cas-mod]').forEach(b => b.classList.remove('is-selected'));
+        btn.classList.add('is-selected');
+        const info = CAS_MODULES_INFO[btn.getAttribute('data-cas-mod')] || CAS_MODULES_INFO.calculadora;
+        const preview = document.getElementById('numerus-module-preview');
+        if (preview) {
+          preview.innerHTML = `<strong>${info.title}</strong><span>${ns.MathRenderer ? ns.MathRenderer.formatRichText(info.desc) : info.desc}</span>`;
+        }
+      });
+    });
+
+    document.getElementById('btn-reset-preferences')?.addEventListener('click', (ev) => {
+      openAppConfirmDialog({
+        title: 'Restablecer preferencias',
+        message: '¿Restablecer preferencias de interfaz (vibración, fondo animado, tema automático, tipografía moderna y botón de tema)? Tu progreso y XP permanecerán intactos.',
+        confirmText: 'Sí, restablecer',
+        cancelText: 'Cancelar',
+        danger: false,
+        returnFocusEl: ev.currentTarget,
+        onConfirm: () => {
+          if (ns.Preferences && typeof ns.Preferences.resetPreferences === 'function') {
+            ns.Preferences.resetPreferences();
+          }
+          setThemeMode('auto');
+          if (ns.AmbientBackground && typeof ns.AmbientBackground.setEnabled === 'function') {
+            ns.AmbientBackground.setEnabled(true);
+          }
+          syncPreferenceSwitches();
+          haptic('confirm');
+        }
+      });
+    });
+
+    document.getElementById('btn-open-whats-new')?.addEventListener('click', () => {
+      haptic('confirm');
+      closeAccessibleDialog(settingsModal);
+      openWhatsNewModal({
+        manual: true,
+        returnFocusEl: document.getElementById('btn-open-settings')
+      });
+    });
+
+    document.getElementById('btn-start-welcome-tour')?.addEventListener('click', () => {
+      haptic('confirm');
+      closeAccessibleDialog(settingsModal);
+      startWelcomeTour({ manual: true });
+    });
+
+    document.getElementById('btn-open-legal-settings')?.addEventListener('click', (ev) => {
+      haptic('confirm');
+      closeAccessibleDialog(settingsModal);
+      guardNavigation({ view: 'tool', toolId: 'legal' }, () => openTool('legal'), ev.currentTarget);
+    });
+
+    document.getElementById('btn-open-legal-sidebar')?.addEventListener('click', (ev) => {
+      haptic('confirm');
+      closeMobileSidebar();
+      guardNavigation({ view: 'tool', toolId: 'legal' }, () => openTool('legal'), ev.currentTarget);
+    });
+
+    document.getElementById('btn-toggle-morning-notif')?.addEventListener('click', async () => {
+      haptic('light');
+      const cur = (ns.MorningNotifications && ns.MorningNotifications.getSettings)
+        ? ns.MorningNotifications.getSettings().enabled
+        : false;
+      if (ns.MorningNotifications && typeof ns.MorningNotifications.setEnabled === 'function') {
+        await ns.MorningNotifications.setEnabled(!cur);
+      }
+      syncPreferenceSwitches();
+      if (appState.currentView === 'dashboard') navigateToDashboard();
+    });
+
+    document.getElementById('settings-morning-time')?.addEventListener('change', (ev) => {
+      if (ns.MorningNotifications && typeof ns.MorningNotifications.setTime === 'function') {
+        ns.MorningNotifications.setTime(ev.target.value);
+      }
+      syncPreferenceSwitches();
+    });
+
+    document.getElementById('settings-morning-style')?.addEventListener('change', (ev) => {
+      if (ns.MorningNotifications && typeof ns.MorningNotifications.setStyle === 'function') {
+        ns.MorningNotifications.setStyle(ev.target.value);
+      }
+      syncPreferenceSwitches();
+    });
+
+    document.getElementById('btn-test-morning-notif')?.addEventListener('click', async () => {
+      haptic('confirm');
+      const noteMorning = document.getElementById('settings-morning-status');
+      if (ns.MorningNotifications && typeof ns.MorningNotifications.sendTestNotification === 'function') {
+        const res = await ns.MorningNotifications.sendTestNotification();
+        if (noteMorning) {
+          const preview = ns.MorningNotifications.stripLatexForSystemNotif(res.message.body);
+          noteMorning.textContent = res.sentNative
+            ? `✓ Notificación enviada: "${preview}"`
+            : `☀️ Vista previa matutina: "${preview}" (si el navegador bloquea avisos del sistema, la verás en el Panel Principal).`;
+        }
+      }
+    });
+
+    const whatsNewModal = document.getElementById('whats-new-modal');
+    const closeWhatsNew = () => {
+      haptic('confirm');
+      closeAccessibleDialog(whatsNewModal);
+    };
+    document.getElementById('btn-close-whats-new')?.addEventListener('click', closeWhatsNew);
+    document.getElementById('btn-ack-whats-new')?.addEventListener('click', closeWhatsNew);
+    whatsNewModal?.addEventListener('click', (ev) => {
+      if (ev.target === whatsNewModal) closeWhatsNew();
+    });
+
+    document.getElementById('btn-install-pwa')?.addEventListener('click', async () => {
+      if (!pwaState.deferredPrompt) return;
+      haptic('confirm');
+      try {
+        await pwaState.deferredPrompt.prompt();
+        const choice = await pwaState.deferredPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          pwaState.deferredPrompt = null;
+          pwaState.isInstalled = true;
+        }
+      } catch (_) {}
+      syncPwaAndOfflineUI();
+    });
+
+    document.getElementById('btn-wipe-all-data')?.addEventListener('click', (ev) => {
+      openAppConfirmDialog({
+        title: 'Borrar todos los datos',
+        message: 'Se eliminarán de este dispositivo tu XP, rachas, temas estudiados, ejercicios, estadísticas de PrepMat y preferencias. Esta acción no se puede deshacer.',
+        confirmText: 'Sí, borrar todo',
+        cancelText: 'Cancelar',
+        danger: true,
+        returnFocusEl: ev.currentTarget,
+        onConfirm: wipeAllAppData
+      });
+    });
+
+    const devCodeInput = document.getElementById('dev-code-input');
+    const devFeedbackEl = document.getElementById('settings-dev-feedback');
+
+    function showDevFeedback(msg, isSuccess) {
+      if (!devFeedbackEl) return;
+      devFeedbackEl.textContent = msg;
+      devFeedbackEl.hidden = false;
+      devFeedbackEl.classList.toggle('is-success', Boolean(isSuccess));
+      devFeedbackEl.classList.toggle('is-error', !isSuccess);
+    }
+
+    function applyDeveloperCode() {
+      const code = String(devCodeInput ? devCodeInput.value : '').trim();
+      if (!code) {
+        showDevFeedback('Ingresa un código numérico.', false);
+        haptic('incorrect');
+        return;
+      }
+
+      if (code === '06092109') {
+        devOldNoticesUnlocked = true;
+        if (devCodeInput) devCodeInput.value = '';
+        showDevFeedback('Código aceptado: se desbloquearon todos los avisos de actualizaciones anteriores para esta sesión.', true);
+        haptic('achievement');
+        return;
+      }
+
+      if (code === '23410908') {
+        let boosted = { xp: 0, streakDays: 1, globalPercentage: 0 };
+        if (ns.Storage && typeof ns.Storage.applyDeveloperBoost === 'function') {
+          boosted = ns.Storage.applyDeveloperBoost(ns.Curriculum || []);
+        }
+        if (ns.PrepMatTool && ns.PrepMatTool.Storage && typeof ns.PrepMatTool.Storage.applyDeveloperBoost === 'function') {
+          ns.PrepMatTool.Storage.applyDeveloperBoost(boosted.streakDays);
+        }
+        if (devCodeInput) devCodeInput.value = '';
+        refreshCurrentView();
+        showDevFeedback(
+          `Código aceptado: XP a ${boosted.xp} XP, racha a ${boosted.streakDays} días y dominio a ${boosted.globalPercentage}%.`,
+          true
+        );
+        haptic('achievement');
+        return;
+      }
+
+      showDevFeedback('Código no válido.', false);
+      haptic('incorrect');
+    }
+
+    document.getElementById('btn-apply-dev-code')?.addEventListener('click', applyDeveloperCode);
+    devCodeInput?.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        applyDeveloperCode();
+      }
+    });
+
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('pagehide', () => {
+        devOldNoticesUnlocked = false;
+      });
+    }
+  }
+
+  const pwaState = {
+    deferredPrompt: null,
+    swStatus: 'preparing', // 'preparing' | 'ready' | 'unsupported'
+    isInstalled: false
+  };
+
+  function isStandaloneApp() {
+    try {
+      return (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator?.standalone === true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function isIosSafariDevice() {
+    try {
+      const ua = window.navigator?.userAgent || '';
+      return /iphone|ipad|ipod/i.test(ua) && !window.MSStream;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function isNativePackagedWebView() {
+    try {
+      const proto = String(window.location?.protocol || '').toLowerCase();
+      return (
+        proto === 'capacitor:' ||
+        proto === 'ionic:' ||
+        proto === 'file:' ||
+        Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) ||
+        Boolean(window.cordova)
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function isSecureSwOrigin() {
+    try {
+      if (isNativePackagedWebView()) return false;
+      return Boolean(
+        window.isSecureContext ||
+        window.location?.hostname === 'localhost' ||
+        window.location?.hostname === '127.0.0.1'
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function syncPwaAndOfflineUI() {
+    const statusEl = document.getElementById('settings-offline-status');
+    const badgeEl = document.getElementById('settings-offline-badge');
+    const installRow = document.getElementById('settings-install-row');
+    const installNote = document.getElementById('settings-install-note');
+    const installBtn = document.getElementById('btn-install-pwa');
+
+    if (statusEl) {
+      if (pwaState.swStatus === 'ready') {
+        statusEl.textContent = 'Disponible sin conexión';
+      } else if (pwaState.swStatus === 'unsupported') {
+        statusEl.textContent = 'No disponible en este navegador';
+      } else {
+        statusEl.textContent = 'Preparando uso sin conexión…';
+      }
+    }
+    if (badgeEl) {
+      badgeEl.classList.toggle('is-offline-ready', pwaState.swStatus === 'ready');
+      badgeEl.textContent = pwaState.swStatus === 'ready'
+        ? 'Listo'
+        : pwaState.swStatus === 'unsupported' ? 'N/D' : 'Cargando';
+    }
+
+    if (!installRow || !installBtn) return;
+    const standalone = pwaState.isInstalled || isStandaloneApp();
+    if (standalone) {
+      installRow.hidden = false;
+      installBtn.hidden = false;
+      installBtn.disabled = true;
+      installBtn.textContent = '✓ Aplicación instalada';
+      if (installNote) installNote.textContent = 'Ejecutándose en modo aplicación independiente';
+    } else if (pwaState.deferredPrompt) {
+      installRow.hidden = false;
+      installBtn.hidden = false;
+      installBtn.disabled = false;
+      installBtn.textContent = '📲 Instalar aplicación';
+      if (installNote) installNote.textContent = 'Acceso directo e inicio rápido sin internet';
+    } else if (isIosSafariDevice()) {
+      installRow.hidden = false;
+      installBtn.hidden = true;
+      if (installNote) installNote.textContent = 'En iOS/Safari: pulsa Compartir > Añadir a pantalla de inicio';
+    } else {
+      installRow.hidden = true;
+    }
+  }
+
+  function initPwaSupport() {
+    const nativeBundled = isNativePackagedWebView();
+    pwaState.isInstalled = nativeBundled || isStandaloneApp();
+
+    if (nativeBundled) {
+      pwaState.swStatus = 'ready';
+      syncPwaAndOfflineUI();
+      return;
+    }
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('beforeinstallprompt', (ev) => {
+        ev.preventDefault();
+        pwaState.deferredPrompt = ev;
+        syncPwaAndOfflineUI();
+      });
+      window.addEventListener('appinstalled', () => {
+        pwaState.deferredPrompt = null;
+        pwaState.isInstalled = true;
+        syncPwaAndOfflineUI();
+      });
+    }
+
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator) || !isSecureSwOrigin()) {
+      pwaState.swStatus = 'unsupported';
+      syncPwaAndOfflineUI();
+      return;
+    }
+
+    const updateFromRegistration = (reg) => {
+      if (navigator.serviceWorker.controller || (reg && reg.active && reg.active.state === 'activated')) {
+        pwaState.swStatus = 'ready';
+        syncPwaAndOfflineUI();
+        return;
+      }
+      const tracked = reg && (reg.installing || reg.waiting);
+      if (tracked) {
+        tracked.addEventListener('statechange', () => {
+          if (tracked.state === 'activated' || navigator.serviceWorker.controller) {
+            pwaState.swStatus = 'ready';
+            syncPwaAndOfflineUI();
+          }
+        });
+      }
+    };
+
+    try {
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        pwaState.swStatus = 'ready';
+        syncPwaAndOfflineUI();
+      });
+      navigator.serviceWorker.register('./sw.js', { scope: './' })
+        .then((reg) => {
+          updateFromRegistration(reg);
+          return navigator.serviceWorker.ready.then(() => {
+            pwaState.swStatus = 'ready';
+            syncPwaAndOfflineUI();
+          });
+        })
+        .catch(() => {
+          pwaState.swStatus = 'unsupported';
+          syncPwaAndOfflineUI();
+        });
+    } catch (_) {
+      pwaState.swStatus = 'unsupported';
+      syncPwaAndOfflineUI();
+    }
+
+    syncPwaAndOfflineUI();
+  }
+
+  function escapeSimpleHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function classifyWhatsNewItem(itemText) {
+    const raw = String(itemText || '').trim();
+    let icon = '✨';
+    let defaultTitle = 'Mejora de la plataforma';
+
+    if (/resoluci[oó]n guiada|tutor|difuminado|paso a paso/i.test(raw)) {
+      icon = '🧭';
+      defaultTitle = 'Resolución Guiada y Tutor Progresivo';
+    } else if (/liquid glass|cristal l[ií]quido|transiciones|animaci[oó]n|dise[nñ]o|interlineado|espacio|tema/i.test(raw)) {
+      icon = '💎';
+      defaultTitle = 'Diseño y Animaciones Liquid Glass';
+    } else if (/sin conexi[oó]n|offline|pwa|instalable|katex|mathlive/i.test(raw)) {
+      icon = '📴';
+      defaultTitle = 'Modo Offline y Motor Matemático Local';
+    } else if (/ajustes|preferencias|vibraci[oó]n|h[aá]ptic/i.test(raw)) {
+      icon = '⚙️';
+      defaultTitle = 'Panel de Ajustes y Preferencias';
+    } else if (/calculadora|grados|tokens|cat[aá]logo/i.test(raw)) {
+      icon = '🧮';
+      defaultTitle = 'Calculadora Científica';
+    } else if (/gr[aá]fica|gestos|pantalla completa|precisi[oó]n|huecos/i.test(raw)) {
+      icon = '📈';
+      defaultTitle = 'Gráficas Interactivas y Precisión';
+    } else if (/teorema|demostraci[oó]n|c[aá]lculo|curr[ií]culo|ejemplos|m[oó]dulos|índice|mapa/i.test(raw)) {
+      icon = '📐';
+      defaultTitle = 'Contenido Académico y Rigor';
+    }
+
+    const colonIdx = raw.indexOf(':');
+    if (colonIdx > 3 && colonIdx < 48) {
+      return {
+        icon,
+        title: raw.slice(0, colonIdx).trim(),
+        desc: raw.slice(colonIdx + 1).trim()
+      };
+    }
+
+    return { icon, title: defaultTitle, desc: raw };
+  }
+
+  function renderWhatsNewNotesHtml(notes, isManual, isFirstInstall) {
+    const v = ns.Version || {};
+    const appName = v.APP_NAME || 'MateTic';
+    const appTagline = v.APP_TAGLINE || 'Matemáticas Interactivas';
+    const introText = isManual
+      ? `Historial organizado de mejoras y lanzamientos en ${appName} (${appTagline}).`
+      : isFirstInstall
+        ? `Te damos la bienvenida a ${appName} (${appTagline}). Explora las novedades clave de esta versión:`
+        : `Tu aplicación se actualizó correctamente. Estas son las mejoras organizadas de ${appName}:`;
+
+    return `
+      <p class="whats-new-intro">${introText}</p>
+      <div class="whats-new-release-list">
+        ${notes.map((entry, idx) => {
+          const items = Array.isArray(entry.items) ? entry.items : [];
+          return `
+            <article class="whats-new-release-card ${idx === 0 ? 'is-current' : ''}">
+              <div class="whats-new-release-head">
+                <div class="whats-new-head-left">
+                  <span class="whats-new-ver-badge">v${entry.version}</span>
+                  ${idx === 0 ? '<span class="whats-new-latest-pill">Última versión</span>' : ''}
+                </div>
+                <div class="whats-new-head-right">
+                  <span class="whats-new-count-badge">${items.length} cambios</span>
+                  <span class="whats-new-date">${entry.date || ''}</span>
+                </div>
+              </div>
+              <ul class="whats-new-items whats-new-items-grid">
+                ${items.map((item, itemIdx) => {
+                  const parsed = classifyWhatsNewItem(item);
+                  return `
+                    <li class="whats-new-item-card" data-item-index="${itemIdx}">
+                      <span class="whats-new-item-icon" aria-hidden="true">${parsed.icon}</span>
+                      <div class="whats-new-item-content">
+                        <strong class="whats-new-item-title">${escapeSimpleHtml(parsed.title)}</strong>
+                        <span class="whats-new-item-desc">${escapeSimpleHtml(parsed.desc)}</span>
+                      </div>
+                    </li>
+                  `;
+                }).join('')}
+              </ul>
+            </article>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function openWhatsNewModal({ manual = false, returnFocusEl = null, notesOverride = null, hasMore = false, isFirstInstall = false } = {}) {
+    const whatsNewModal = document.getElementById('whats-new-modal');
+    const titleEl = document.getElementById('whats-new-title');
+    const bodyEl = document.getElementById('whats-new-body');
+    const ackBtn = document.getElementById('btn-ack-whats-new');
+    if (!whatsNewModal || !bodyEl) return;
+
+    const v = ns.Version || {};
+    const appName = v.APP_NAME || 'MateTic';
+    const currentVer = v.APP_VERSION || '';
+    const allNotes = Array.isArray(v.RELEASE_NOTES) ? v.RELEASE_NOTES : [];
+    const notesToShow = devOldNoticesUnlocked
+      ? allNotes
+      : (allNotes.length ? [allNotes[0]] : (notesOverride ? notesOverride.slice(0, 1) : []));
+
+    if (titleEl) {
+      titleEl.textContent = manual
+        ? `✨ Novedades de ${appName}`
+        : `🎉 Novedades de ${appName} v${currentVer}`;
+    }
+
+    bodyEl.innerHTML = renderWhatsNewNotesHtml(notesToShow, manual, isFirstInstall);
+    if (bodyEl && typeof bodyEl.scrollTo === 'function') {
+      bodyEl.scrollTop = 0;
+    }
+
+    haptic('confirm');
+    openAccessibleDialog(whatsNewModal, {
+      returnFocusEl: returnFocusEl || document.activeElement,
+      initialFocusEl: ackBtn,
+      onClose: () => {
+        whatsNewShownThisSession = true;
+        pendingAutoWhatsNew = false;
+        if (currentVer && ns.Preferences && typeof ns.Preferences.setPreference === 'function') {
+          try {
+            ns.Preferences.setPreference('lastSeenVersion', currentVer);
+          } catch (_) {
+            // Ya quedó marcada la bandera de sesión para evitar bucle si falla localStorage
+          }
+        }
+      }
+    });
+  }
+
+  function maybeAutoShowWhatsNew() {
+    const v = ns.Version;
+    if (!v || typeof v.resolveUpdateNoticeState !== 'function') return false;
+    const prefs = (ns.Preferences && typeof ns.Preferences.getPreferences === 'function')
+      ? ns.Preferences.getPreferences()
+      : { lastSeenVersion: '' };
+
+    const notice = v.resolveUpdateNoticeState({
+      currentVersion: v.APP_VERSION,
+      lastSeenVersion: prefs.lastSeenVersion,
+      releaseNotes: v.RELEASE_NOTES,
+      maxNotes: 3,
+      alreadyShownInSession: whatsNewShownThisSession
+    });
+    if (!notice.shouldShow) return false;
+
+    if (activeDialogStack.length > 0) {
+      pendingAutoWhatsNew = true;
+      return false;
+    }
+
+    whatsNewShownThisSession = true;
+    openWhatsNewModal({
+      manual: false,
+      notesOverride: notice.notes,
+      hasMore: notice.hasMore,
+      isFirstInstall: notice.isFirstInstall
+    });
+    return true;
+  }
+
+  function toggleTheme() {
+    haptic('light');
+    const nextTheme = getActiveTheme() === 'dark' ? 'light' : 'dark';
+    setThemeMode(nextTheme);
+  }
+
+  function getAppName() {
+    return (ns.Version && ns.Version.APP_NAME) || 'MateTic';
+  }
+
+  function getAppTagline() {
+    return (ns.Version && ns.Version.APP_TAGLINE) || 'Matemáticas Interactivas';
+  }
+
+  function syncAppBrand() {
+    const appName = getAppName();
+    const appTagline = getAppTagline();
+    if (typeof document === 'undefined') return;
+    document.title = `${appName} | ${appTagline}`;
+    const brandTitleEl = document.querySelector('.sidebar-brand .brand-title');
+    if (brandTitleEl) brandTitleEl.textContent = appName;
+    const brandSubtitleEl = document.querySelector('.sidebar-brand .brand-subtitle');
+    if (brandSubtitleEl) brandSubtitleEl.textContent = appTagline;
+    syncSettingsMetadata();
+  }
+
+  function openSettingsForTour() {
+    const settingsModal = document.getElementById('settings-modal');
+    if (!settingsModal) return;
+    closeMobileSidebar();
+    syncPreferenceSwitches();
+    syncPwaAndOfflineUI();
+    openAccessibleDialog(settingsModal);
+  }
+
+  function closeSettingsForTour() {
+    const settingsModal = document.getElementById('settings-modal');
+    if (!settingsModal || settingsModal.hidden) return;
+    closeAccessibleDialog(settingsModal);
+  }
+
+  function startWelcomeTour(options = {}) {
+    if (!ns.WelcomeTour || typeof ns.WelcomeTour.start !== 'function') return false;
+    closeMobileSidebar();
+    return ns.WelcomeTour.start({
+      autoPlay: Boolean(options.autoPlay),
+      onComplete: (meta) => {
+        if (options.isFirstVisit) {
+          const v = ns.Version;
+          const prefs = (ns.Preferences && typeof ns.Preferences.getPreferences === 'function')
+            ? ns.Preferences.getPreferences()
+            : { lastSeenVersion: '' };
+          if (v && v.APP_VERSION && !prefs.lastSeenVersion && ns.Preferences && typeof ns.Preferences.setPreference === 'function') {
+            try {
+              ns.Preferences.setPreference('lastSeenVersion', v.APP_VERSION);
+              whatsNewShownThisSession = true;
+            } catch (_) {}
+          }
+        }
+        if (typeof options.onComplete === 'function') {
+          options.onComplete(meta);
+        }
+      }
+    });
+  }
+
+  function init() {
+    syncAppBrand();
+    applySavedTheme();
+    syncPreferenceSwitches();
+    bindSettingsEvents();
+    bindGlobalButtonPhysicsAndScrollGuard();
+    initPwaSupport();
+    if (ns.AmbientBackground && typeof ns.AmbientBackground.init === 'function') {
+      ns.AmbientBackground.init();
+    }
+    ns.refreshGlobalHeaderStats = () => {
+      renderSidebar();
+      updateHeaderStats();
+    };
+    if (ns.MorningNotifications && typeof ns.MorningNotifications.initMorningScheduler === 'function') {
+      ns.MorningNotifications.initMorningScheduler(() => {
+        if (appState.currentView === 'dashboard') navigateToDashboard();
+      });
+    }
+    renderSidebar();
+    updateHeaderStats();
+    bindGlobalHeaderEvents();
+    navigateToDashboard();
+
+    const prefs = (ns.Preferences && typeof ns.Preferences.getPreferences === 'function')
+      ? ns.Preferences.getPreferences()
+      : { welcomeTourCompleted: true };
+
+    if (!prefs.welcomeTourCompleted && ns.WelcomeTour && typeof ns.WelcomeTour.start === 'function') {
+      startWelcomeTour({ isFirstVisit: true });
+    } else {
+      maybeAutoShowWhatsNew();
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     1. Menú Lateral y Cabecera Superior
+     ------------------------------------------------------------------------ */
+  function renderSidebar() {
+    const curriculum = ns.Curriculum || [];
+    const stats = ns.Storage.computeProgressStats(curriculum);
+    const navContainer = document.getElementById('sidebar-nav-container');
+    if (!navContainer) return;
+
+    const visualToolsList = [
+      { id: 'cuaderno', name: 'Cuaderno imprimible (a lápiz)', icon: '🖨️' },
+      { id: 'formularios', name: 'Formularios matemáticos', icon: '📄' },
+      { id: 'graficador', name: 'Graficador de funciones', icon: '📈' },
+      { id: 'editor', name: 'Editor de expresiones', icon: '∑' }
+    ];
+    const calcToolsList = [
+      { id: 'calculadora', name: 'Calculadora científica', icon: '🧮' },
+      { id: 'solucionador', name: 'Resolución guiada', icon: '🧭' }
+    ];
+
+    const renderToolNavBtn = (t) => {
+      const isActive = appState.currentView === 'tool' && appState.activeToolId === t.id;
+      return `
+        <li>
+          <button class="nav-item ${isActive ? 'active' : ''}" data-nav-tool="${t.id}">
+            <span class="nav-icon">${t.icon}</span>
+            <span class="nav-label">${t.name}</span>
+          </button>
+        </li>
+      `;
+    };
+
+    const isPrepMatActive = appState.currentView === 'tool' && appState.activeToolId === 'prepmat';
+
+    const idxHelper = ns.CurriculumIndex;
+    const sidebarSubjectGroups = [
+      { id: 'fundamentos', label: 'Fundamentos' },
+      { id: 'precalculo', label: 'Geometría, Cónicas y Pre-Cálculo' },
+      { id: 'calculo', label: 'Cálculo Diferencial e Integral' },
+      { id: 'complementos', label: 'Álgebra Lineal y Probabilidad' }
+    ];
+
+    const renderSubjectItem = (subj) => {
+      const subjStat = stats.bySubject[subj.id] || { percentage: 0 };
+      const isActive = appState.currentView === 'subject' && appState.activeSubjectId === subj.id;
+      return `
+        <li>
+          <button class="nav-item ${isActive ? 'active' : ''}" data-nav-subject="${subj.id}">
+            <span class="nav-icon">${subj.symbol}</span>
+            <span class="nav-label">${subj.name}</span>
+            <span class="nav-badge ${subjStat.percentage === 100 ? 'completed' : ''}">${subjStat.percentage}%</span>
+          </button>
+        </li>
+      `;
+    };
+
+    const groupedSubjectsHtml = sidebarSubjectGroups.map((grp) => {
+      const items = curriculum.filter((s) => {
+        const meta = idxHelper ? idxHelper.getSubjectMeta(s.id) : null;
+        return (meta ? meta.blockId : 'calculo') === grp.id;
+      });
+      if (!items.length) return '';
+      return `
+        <div class="nav-subsection-label">${grp.label}</div>
+        <ul class="nav-list">
+          ${items.map(renderSubjectItem).join('')}
+        </ul>
+      `;
+    }).join('');
+
+    navContainer.innerHTML = `
+      <div>
+        <div class="nav-section-title">Inicio</div>
+        <ul class="nav-list">
+          <li>
+            <button class="nav-item ${appState.currentView === 'dashboard' ? 'active' : ''}" data-nav-dashboard="true">
+              <span class="nav-icon">📊</span>
+              <span class="nav-label">Panel Principal</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-item nav-item-daily ${appState.currentView === 'tool' && appState.activeToolId === 'practica-diaria' ? 'active' : ''}" data-nav-tool="practica-diaria">
+              <span class="nav-icon">🔥</span>
+              <span class="nav-label">Práctica Diaria Rápida</span>
+              <span class="nav-badge nav-badge-daily">${stats.xpToday || 0}/${stats.dailyGoalXp || 60}</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="nav-section-title">Materias (${curriculum.length} Módulos · ${stats.totalTopics} Temas)</div>
+        ${groupedSubjectsHtml}
+      </div>
+
+      <div class="nav-tools-section">
+        <div class="nav-section-title">Herramientas Interactivas</div>
+        <div class="nav-prepmat-featured-wrap">
+          <button class="nav-item nav-item-prepmat ${isPrepMatActive ? 'active' : ''}" data-nav-tool="prepmat">
+            <span class="nav-icon">🎓</span>
+            <span class="nav-label">PrepMat · Exámenes</span>
+            <span class="nav-badge nav-badge-prepmat">PRO</span>
+          </button>
+        </div>
+
+        <div class="nav-subsection-label">Impresión, Gráficas y Referencia</div>
+        <ul class="nav-list">
+          ${visualToolsList.map(renderToolNavBtn).join('')}
+        </ul>
+
+        <div class="nav-subsection-label">Cálculo y Resolución</div>
+        <ul class="nav-list">
+          ${calcToolsList.map(renderToolNavBtn).join('')}
+          <li>
+            <button class="nav-item nav-item-cas" id="btn-sidebar-numerus-cas" type="button">
+              <span class="nav-icon">⚛️</span>
+              <span class="nav-label">Calculadora con Álgebra Computacional</span>
+              <span class="nav-badge nav-badge-cas">CAS</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    `;
+
+    const pctText = document.getElementById('sidebar-global-pct');
+    const pctFill = document.getElementById('sidebar-global-fill');
+    if (pctText) pctText.textContent = `${stats.globalPercentage}%`;
+    if (pctFill) pctFill.style.width = `${stats.globalPercentage}%`;
+
+    navContainer.querySelector('#btn-sidebar-numerus-cas')?.addEventListener('click', () => {
+      haptic('confirm');
+      const triggerEl = document.getElementById('btn-sidebar-numerus-cas');
+      closeMobileSidebar();
+      openAccessibleDialog(document.getElementById('numerus-cas-modal'), {
+        returnFocusEl: triggerEl
+      });
+    });
+
+    navContainer.querySelector('[data-nav-dashboard]')?.addEventListener('click', (ev) => {
+      closeMobileSidebar();
+      guardNavigation({ view: 'dashboard' }, () => navigateToDashboard(), ev.currentTarget);
+    });
+
+    navContainer.querySelectorAll('[data-nav-subject]').forEach(btn => {
+      btn.addEventListener('click', (ev) => {
+        const subjId = btn.getAttribute('data-nav-subject');
+        const subjObj = curriculum.find(s => s.id === subjId);
+        const firstTopicId = subjObj && subjObj.topics[0] ? subjObj.topics[0].id : null;
+        closeMobileSidebar();
+        guardNavigation(
+          { view: 'subject', subjectId: subjId, topicId: firstTopicId, tab: 'teoria' },
+          () => openSubject(subjId),
+          ev.currentTarget
+        );
+      });
+    });
+
+    navContainer.querySelectorAll('[data-nav-tool]').forEach(btn => {
+      btn.addEventListener('click', (ev) => {
+        const toolId = btn.getAttribute('data-nav-tool');
+        closeMobileSidebar();
+        guardNavigation({ view: 'tool', toolId }, () => openTool(toolId), ev.currentTarget);
+      });
+    });
+  }
+
+  function updateHeaderStats() {
+    const stats = ns.Storage.computeProgressStats(ns.Curriculum || []);
+    const xpEl = document.getElementById('header-xp-pill');
+    const streakEl = document.getElementById('header-streak-pill');
+    const lvl = stats.levelInfo ? stats.levelInfo.level : 1;
+    if (xpEl) {
+      xpEl.innerHTML = `${stats.rank.badge} Nv.${lvl} · ${stats.xp} XP`;
+      xpEl.setAttribute('title', `${stats.rank.title} · Hoy: ${stats.xpToday || 0}/${stats.dailyGoalXp || 60} XP`);
+    }
+    if (streakEl) {
+      const shieldPart = (stats.streakFreezes || 0) > 0 ? ` · 🛡️${stats.streakFreezes}` : '';
+      streakEl.innerHTML = `🔥 ${stats.streakDays} ${stats.streakDays === 1 ? 'día' : 'días'}${shieldPart}`;
+    }
+  }
+
+  function setBreadcrumb(html) {
+    const bc = document.getElementById('header-breadcrumb');
+    if (bc) bc.innerHTML = html;
+    const backBtn = document.getElementById('btn-header-back');
+    if (backBtn) {
+      backBtn.hidden = /Panel Principal/i.test(String(html));
+    }
+  }
+
+  function makeKeyboardClickable(container, selector) {
+    if (!container) return;
+    container.querySelectorAll(selector).forEach(el => {
+      const tag = el.tagName;
+      if (tag !== 'BUTTON' && tag !== 'A') {
+        if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+        if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+        el.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            el.click();
+          }
+        });
+      }
+    });
+  }
+
+  function openMobileSidebar() {
+    haptic('confirm');
+    document.getElementById('app-sidebar')?.classList.add('open');
+    document.getElementById('sidebar-overlay')?.classList.add('active');
+    document.getElementById('btn-open-sidebar')?.setAttribute('aria-expanded', 'true');
+    document.getElementById('btn-floating-open-sidebar')?.setAttribute('aria-expanded', 'true');
+    syncModalScrollLock();
+  }
+
+  function closeMobileSidebar() {
+    document.getElementById('app-sidebar')?.classList.remove('open');
+    document.getElementById('sidebar-overlay')?.classList.remove('active');
+    document.getElementById('btn-open-sidebar')?.setAttribute('aria-expanded', 'false');
+    document.getElementById('btn-floating-open-sidebar')?.setAttribute('aria-expanded', 'false');
+    syncModalScrollLock();
+  }
+
+  function bindGlobalHeaderEvents() {
+    const sidebar = document.getElementById('app-sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    const btnOpenSidebar = document.getElementById('btn-open-sidebar');
+    const btnFloatingSidebar = document.getElementById('btn-floating-open-sidebar');
+    const searchInp = document.getElementById('global-search-input');
+    const dropdown = document.getElementById('global-search-dropdown');
+    const modal = document.getElementById('quick-tool-modal');
+    const modalBody = document.getElementById('quick-tool-modal-body');
+
+    function closeSearchDropdown() {
+      dropdown?.classList.remove('open');
+      searchInp?.setAttribute('aria-expanded', 'false');
+    }
+
+    function closeQuickModal() {
+      closeAccessibleDialog(modal);
+    }
+
+    btnOpenSidebar?.addEventListener('click', openMobileSidebar);
+    btnFloatingSidebar?.addEventListener('click', openMobileSidebar);
+
+    document.getElementById('btn-close-sidebar')?.addEventListener('click', () => {
+      haptic('confirm');
+      closeMobileSidebar();
+    });
+    overlay?.addEventListener('click', closeMobileSidebar);
+    document.getElementById('btn-theme-toggle')?.addEventListener('click', toggleTheme);
+    if (typeof window.matchMedia === 'function') {
+      const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+      if (typeof darkMedia.addEventListener === 'function') {
+        darkMedia.addEventListener('change', () => {
+          let hasManual = false;
+          try {
+            hasManual = Boolean(window.localStorage.getItem(THEME_STORAGE_KEY));
+          } catch (_) {
+            hasManual = false;
+          }
+          if (!hasManual) {
+            applyThemeVisualRefresh();
+          }
+        });
+      }
+    }
+    document.getElementById('btn-header-back')?.addEventListener('click', (ev) => {
+      closeMobileSidebar();
+      guardNavigation({ view: 'dashboard' }, () => navigateToDashboard(), ev.currentTarget);
+    });
+    window.addEventListener('scroll', syncFloatingMenuButton, { passive: true });
+    document.querySelector('.main-content')?.addEventListener('scroll', syncFloatingMenuButton, { passive: true });
+    const MOBILE_ONLY_DETAILS_SEL = '.topic-actions-collapsible, .lesson-toc-details, .grapher-mobile-details, .fs-subject-details';
+    document.addEventListener('click', (ev) => {
+      if (window.innerWidth < 768) return;
+      const summary = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('summary') : null;
+      if (summary && summary.parentElement && summary.parentElement.matches(MOBILE_ONLY_DETAILS_SEL)) {
+        ev.preventDefault();
+        summary.parentElement.open = true;
+      }
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (window.innerWidth < 768) return;
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      const summary = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('summary') : null;
+      if (summary && summary.parentElement && summary.parentElement.matches(MOBILE_ONLY_DETAILS_SEL)) {
+        ev.preventDefault();
+        summary.parentElement.open = true;
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 900) closeMobileSidebar();
+      if (window.innerWidth >= 768) {
+        document.querySelectorAll(MOBILE_ONLY_DETAILS_SEL).forEach((el) => {
+          el.open = true;
+        });
+      }
+      syncFloatingMenuButton();
+      enhanceHorizontalScrollStrips(document);
+    });
+    syncFloatingMenuButton();
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Tab') {
+        handleDialogTabTrap(ev);
+        return;
+      }
+      if (ev.key === 'Escape') {
+        if (activeDialogStack.length > 0) {
+          const topDialog = activeDialogStack[activeDialogStack.length - 1];
+          closeAccessibleDialog(topDialog.el);
+          return;
+        }
+        closeMobileSidebar();
+        closeSearchDropdown();
+      }
+    });
+
+    if (searchInp && dropdown) {
+      let globalSearchTimer = null;
+      const runGlobalSearch = () => {
+        const q = searchInp.value.trim().toLowerCase();
+        if (!q) {
+          closeSearchDropdown();
+          return;
+        }
+
+        const results = [];
+        for (const subj of (ns.Curriculum || [])) {
+          for (const topic of subj.topics) {
+            if (
+              topic.title.toLowerCase().includes(q) ||
+              topic.summary.toLowerCase().includes(q) ||
+              subj.name.toLowerCase().includes(q)
+            ) {
+              results.push({ subjId: subj.id, subjName: subj.name, topicId: topic.id, topicTitle: topic.title });
+            }
+          }
+        }
+
+        if (!results.length) {
+          dropdown.innerHTML = `<div class="search-result-item" role="option" aria-selected="false"><span class="search-result-title">Sin resultados para "${searchInp.value}"</span></div>`;
+        } else {
+          dropdown.innerHTML = results.slice(0, 8).map(r => `
+            <div class="search-result-item" role="option" aria-selected="false" data-search-subj="${r.subjId}" data-search-topic="${r.topicId}">
+              <span class="search-result-title">${r.topicTitle}</span>
+              <span class="search-result-meta">Módulo: ${r.subjName}</span>
+            </div>
+          `).join('');
+
+          makeKeyboardClickable(dropdown, '[data-search-subj]');
+          dropdown.querySelectorAll('[data-search-subj]').forEach(item => {
+            item.addEventListener('click', () => {
+              const sId = item.getAttribute('data-search-subj');
+              const tId = item.getAttribute('data-search-topic');
+              closeSearchDropdown();
+              guardNavigation(
+                { view: 'subject', subjectId: sId, topicId: tId, tab: 'teoria' },
+                () => {
+                  searchInp.value = '';
+                  openSubject(sId, tId);
+                },
+                searchInp
+              );
+            });
+          });
+        }
+        dropdown.classList.add('open');
+        searchInp.setAttribute('aria-expanded', 'true');
+      };
+
+      searchInp.addEventListener('input', () => {
+        if (globalSearchTimer) clearTimeout(globalSearchTimer);
+        if (!searchInp.value.trim()) {
+          closeSearchDropdown();
+          return;
+        }
+        globalSearchTimer = setTimeout(runGlobalSearch, 140);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!searchInp.contains(e.target) && !dropdown.contains(e.target)) {
+          closeSearchDropdown();
+        }
+      });
+    }
+
+    function handleOpenQuickCalc(ev) {
+      if (!modal || !modalBody) return;
+      haptic('confirm');
+      openAccessibleDialog(modal, { returnFocusEl: ev.currentTarget });
+      ns.CalculatorTool.renderCalculatorView(modalBody);
+    }
+
+    document.getElementById('btn-open-quick-calc')?.addEventListener('click', handleOpenQuickCalc);
+    document.getElementById('btn-floating-open-quick-calc')?.addEventListener('click', handleOpenQuickCalc);
+
+    document.getElementById('btn-close-quick-modal')?.addEventListener('click', () => {
+      haptic('confirm');
+      closeQuickModal();
+    });
+
+    modal?.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeQuickModal();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     2. Vista del Panel Principal (Dashboard de Aprendizaje y Progreso)
+     ------------------------------------------------------------------------ */
+  function getViewContext() {
+    return {
+      appState,
+      getAppName,
+      haptic,
+      guardNavigation,
+      openSubject,
+      openTool,
+      startWelcomeTour,
+      openAppConfirmDialog,
+      makeKeyboardClickable,
+      enhanceHorizontalScrollStrips,
+      scrollPageToTop,
+      clearExpandedGraphState,
+      syncModalScrollLock,
+      renderSidebar,
+      updateHeaderStats,
+      syncFloatingMenuButton,
+      onRefreshDashboard: navigateToDashboard
+    };
+  }
+
+  function navigateToDashboard() {
+    clearExpandedGraphState();
+    syncModalScrollLock();
+    appState.currentView = 'dashboard';
+    renderSidebar();
+    updateHeaderStats();
+    setBreadcrumb(`<span>Inicio</span> <span>›</span> <strong>Panel Principal de Aprendizaje</strong>`);
+
+    if (ns.Views && ns.Views.Dashboard && typeof ns.Views.Dashboard.renderDashboardView === 'function') {
+      ns.Views.Dashboard.renderDashboardView(getViewContext());
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     3. Vista de Materia y Estudio por Métodos (Delegada a js/views/*)
+     ------------------------------------------------------------------------ */
+  function openSubject(subjectId, topicId = null, tab = 'teoria', options = {}) {
+    clearExpandedGraphState();
+    syncModalScrollLock();
+    const curriculum = ns.Curriculum || [];
+    const subj = curriculum.find(s => s.id === subjectId) || curriculum[0];
+    const topic = (topicId && subj.topics.find(t => t.id === topicId)) || subj.topics[0];
+
+    appState.currentView = 'subject';
+    appState.activeSubjectId = subj.id;
+    appState.activeTopicId = topic.id;
+    appState.activeTab = tab;
+    appState.examplesShowAllOverride = false;
+    appState.exercisesShowAllMethods = false;
+
+    if (options && options.methodId && ns.Views && ns.Views.Subject) {
+      ns.Views.Subject.setActiveTopicMethod(appState, topic.id, options.methodId);
+    }
+
+    // Durante el recorrido guiado (previewOnly) mantener la preparación compacta para encuadrar pestañas
+    if (options && options.previewOnly) {
+      appState.prepDismissedTopics[topic.id] = true;
+    }
+
+    if (!options || !options.previewOnly) {
+      ns.Storage.markTopicStudied(subj.id, topic.id, topic.title);
+    }
+    renderSidebar();
+    updateHeaderStats();
+    setBreadcrumb(`
+      <button type="button" class="breadcrumb-home-btn" id="bc-home">Inicio</button>
+      <span aria-hidden="true">›</span>
+      <span>${subj.name}</span>
+      <span aria-hidden="true">›</span>
+      <strong>${topic.title}</strong>
+    `);
+    document.getElementById('bc-home')?.addEventListener('click', (ev) => {
+      guardNavigation({ view: 'dashboard' }, () => navigateToDashboard(), ev.currentTarget);
+    });
+
+    if (ns.Views && ns.Views.Subject && typeof ns.Views.Subject.renderSubjectWorkspace === 'function') {
+      ns.Views.Subject.renderSubjectWorkspace(getViewContext(), subj, topic);
+    }
+    scrollPageToTop();
+  }
+
+  /* ------------------------------------------------------------------------
+     4. Vista de Herramientas Interactivas
+     ------------------------------------------------------------------------ */
+  function openTool(toolId, presetExpr = null) {
+    clearExpandedGraphState();
+    syncModalScrollLock();
+    appState.currentView = 'tool';
+    appState.activeToolId = toolId;
+    appState.toolPresetExpr = presetExpr;
+
+    renderSidebar();
+    updateHeaderStats();
+
+    const toolNames = {
+      'practica-diaria': 'Práctica Diaria Rápida (Modo Duolingo)',
+      prepmat: 'PrepMat · Exámenes',
+      cuaderno: 'Cuaderno Imprimible (Ejercicios a Lápiz · Solucionario · Milimétricas · Procedimiento)',
+      formularios: 'Formularios Matemáticos de Estudio e Impresión',
+      graficador: 'Graficador Interactivo de Funciones',
+      calculadora: 'Calculadora Científica',
+      editor: 'Editor de Expresiones Matemáticas',
+      solucionador: 'Resolución Guiada por Métodos',
+      legal: 'Aviso y Responsabilidades Legales'
+    };
+
+    setBreadcrumb(`
+      <button type="button" class="breadcrumb-home-btn" id="bc-home-tool">Inicio</button>
+      <span aria-hidden="true">›</span>
+      <span>${toolId === 'legal' ? 'Información Legal' : 'Herramientas Interactivas'}</span>
+      <span aria-hidden="true">›</span>
+      <strong>${toolNames[toolId] || toolId}</strong>
+    `);
+    document.getElementById('bc-home-tool')?.addEventListener('click', (ev) => {
+      guardNavigation({ view: 'dashboard' }, () => navigateToDashboard(), ev.currentTarget);
+    });
+
+    const main = document.getElementById('main-view-container');
+    if (!main) return;
+
+    if (toolId === 'practica-diaria' && ns.DailyPracticeTool) {
+      ns.DailyPracticeTool.renderDailyPracticeView(main, presetExpr);
+    } else if (toolId === 'legal' && ns.Views && ns.Views.Legal) {
+      ns.Views.Legal.renderLegalView(main);
+    } else if (toolId === 'prepmat' && ns.PrepMatTool) {
+      ns.PrepMatTool.renderPrepMatView(main, presetExpr);
+    } else if (toolId === 'cuaderno' && ns.PrintableWorksheetsTool) {
+      ns.PrintableWorksheetsTool.renderPrintableWorksheetsView(main, presetExpr);
+    } else if (toolId === 'formularios') {
+      ns.FormulaSheetsTool.renderFormulaSheetsView(main, presetExpr);
+    } else if (toolId === 'graficador') {
+      ns.GrapherTool.renderGrapherView(main, presetExpr);
+    } else if (toolId === 'calculadora') {
+      ns.CalculatorTool.renderCalculatorView(main);
+    } else if (toolId === 'editor') {
+      ns.ExpressionEditorTool.renderExpressionEditorView(main);
+    } else if (toolId === 'solucionador') {
+      ns.GuidedSolverTool.renderGuidedSolverView(main, presetExpr);
+    }
+
+    enhanceHorizontalScrollStrips(main);
+    scrollPageToTop();
+  }
+
+  function openQuickCalculator(returnFocusEl = null) {
+    const modal = document.getElementById('quick-tool-modal');
+    const modalBody = document.getElementById('quick-tool-modal-body');
+    if (!modal || !modalBody || !ns.CalculatorTool) return;
+    haptic('confirm');
+    openAccessibleDialog(modal, { returnFocusEl: returnFocusEl || document.activeElement });
+    ns.CalculatorTool.renderCalculatorView(modalBody);
+  }
+
+  function handleNativeBack() {
+    if (activeDialogStack.length > 0) {
+      const topDialog = activeDialogStack[activeDialogStack.length - 1];
+      closeAccessibleDialog(topDialog.el);
+      return true;
+    }
+    const sidebar = document.getElementById('app-sidebar');
+    if (sidebar && sidebar.classList.contains('open')) {
+      closeMobileSidebar();
+      return true;
+    }
+    if (appState.currentView !== 'dashboard') {
+      guardNavigation({ view: 'dashboard' }, () => navigateToDashboard(), null);
+      return true;
+    }
+    return false;
+  }
+
+  ns.App = {
+    init,
+    navigateToDashboard,
+    openSubject,
+    openTool,
+    openQuickCalculator,
+    openMobileSidebar,
+    closeMobileSidebar,
+    openSettingsForTour,
+    closeSettingsForTour,
+    startWelcomeTour,
+    applySavedFont,
+    syncModalScrollLock,
+    confirmAction: openAppConfirmDialog,
+    refreshScrollStrips: enhanceHorizontalScrollStrips,
+    guardNavigation,
+    handleNativeBack
+  };
+
+  document.addEventListener('DOMContentLoaded', init);
+})(window.MatInteractiva);

@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.1.0';
+  const APP_VERSION = '2.2.0';
   const APP_RELEASE_DATE = '2026-12-03';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.2.0',
+      date: '2026-12-03',
+      items: [
+        'Listo para APK Android: nuevo puente nativo opcional que detecta Capacitor/Cordova y usa impresión nativa, navegador del sistema, notificaciones locales y vibración del teléfono cuando los plugins están instalados (en navegador todo funciona igual que antes).',
+        'Imprimir y guardar PDF de hojas y formularios ahora funciona también dentro del APK mediante el plugin de impresión nativo.',
+        'Las notificaciones matutinas se programan de forma nativa en el APK y llegan aunque la app esté cerrada; se cancelan o reprograman al cambiar la preferencia o la hora.',
+        'El enlace de apoyo (Ko-fi) se abre en el navegador del sistema dentro del APK, sin atrapar al usuario en la app; el botón Atrás de Android queda conectado automáticamente.',
+        'Menos consumo de memoria: corregidas fugas de eventos en el graficador, las gráficas de lección y las tiras deslizables al navegar entre vistas.',
+        'Tu progreso se guarda al instante cuando la app pasa a segundo plano, evitando pérdidas si Android la cierra; alturas de pantalla estables con el teclado (100dvh) y aviso del cuestionario integrado sin ventanas nativas.',
+        'Nuevo script scripts/build-mobile-www.mjs que genera una carpeta www/ limpia (y minificada opcionalmente) para el APK, más el informe docs/AUDITORIA_APK.md con el análisis de las mejoras pendientes.'
+      ]
+    },
     {
       version: '2.1.0',
       date: '2026-12-03',

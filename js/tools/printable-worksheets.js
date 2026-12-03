@@ -980,7 +980,8 @@ window.MatInteractiva = window.MatInteractiva || {};
   function bindWorksheetEvents(container) {
     container.querySelector('#btn-ws-print-active')?.addEventListener('click', () => {
       syncDynamicPageSizeStyle(wsState.pageSize);
-      window.print();
+      if (ns.Native && typeof ns.Native.print === 'function') ns.Native.print({ title: 'MateTic · Hoja imprimible' });
+      else window.print();
     });
 
     container.querySelector('#btn-ws-toggle-ink-saver')?.addEventListener('click', () => {

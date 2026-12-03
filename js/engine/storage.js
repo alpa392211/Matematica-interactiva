@@ -716,7 +716,18 @@ window.MatInteractiva = window.MatInteractiva || {};
     };
   }
 
+  // APK/móvil: Android puede matar la WebView en segundo plano; se guarda al ocultarse.
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('pagehide', () => saveState());
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') saveState();
+      });
+    }
+  }
+
   ns.Storage = {
+    flush: saveState,
     getState: () => state,
     saveState,
     markTopicStudied,

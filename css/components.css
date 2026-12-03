@@ -5272,6 +5272,7 @@ html[data-theme="dark"] .approach-more-summary {
   z-index: 4205;
   width: min(404px, calc(100vw - 24px));
   max-height: calc(100vh - 28px);
+  max-height: calc(100dvh - 28px);
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;

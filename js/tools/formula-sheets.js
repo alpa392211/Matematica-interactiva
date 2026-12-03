@@ -3304,7 +3304,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     // Botón principal de Impresión / Guardar como PDF
     container.querySelector('#btn-fs-print-main')?.addEventListener('click', () => {
       syncFormulaPageSizeStyle(sheetState.pageSize);
-      window.print();
+      if (ns.Native && typeof ns.Native.print === 'function') ns.Native.print({ title: 'MateTic · Formulario' });
+      else window.print();
     });
 
     // Cambio entre Modalidad A (single) y Modalidad B (all)

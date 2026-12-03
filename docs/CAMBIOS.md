@@ -709,3 +709,12 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 
 
 
+
+## Fase APK — Auditoría Android WebView y puente nativo (v2.2.0)
+- **Qué cambió**:
+  - Nuevo `js/engine/native-bridge.js` (`ns.Native`): impresión nativa, enlaces externos al navegador del sistema, notificación diaria con `@capacitor/local-notifications`, vibración con `@capacitor/haptics` y botón Atrás/`pause` conectados. Todo opcional, con respaldo web idéntico.
+  - `printable-worksheets.js` y `formula-sheets.js` usan `ns.Native.print()`; `notifications.js` programa/cancela la notificación nativa; `haptics.js` prefiere vibración nativa.
+  - Fugas corregidas: `mouseup` global en `grapher.js` y `lesson-graphs.js`, `ResizeObserver` de tiras en `app.js`.
+  - `ns.Storage.flush()` y guardado en `pagehide`/`visibilitychange`; `100dvh` de respaldo en CSS; `alert()` del cuestionario reemplazado por aviso en línea.
+  - `scripts/build-mobile-www.mjs` (carpeta `www/` limpia, `--minify` con esbuild opcional), `.gitignore` con `www/`, `docs/AUDITORIA_APK.md` (estado + análisis de pendientes: carga diferida de temas, MathLive y herramientas, fuentes duplicadas, ahorro de batería, bundling).
+- **Archivos**: `js/engine/native-bridge.js`, `index.html`, `js/app.js`, `js/engine/{haptics,notifications,storage}.js`, `js/tools/{grapher,lesson-graphs,formula-sheets,printable-worksheets}.js`, `js/views/quiz.js`, `css/{layout,variables,components}.css`, `scripts/build-mobile-www.mjs`, `docs/AUDITORIA_APK.md`, `docs/EMPAQUETADO_MOVIL.md`, `tests/native-bridge.test.js`, `js/version.js`, `js/precache-manifest.js`.

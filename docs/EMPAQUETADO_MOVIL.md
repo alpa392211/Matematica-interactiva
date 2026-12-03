@@ -56,3 +56,23 @@ Si publicas MateTic en HTTPS (por ejemplo, GitHub Pages):
    npx @bubblewrap/cli build
    ```
 2. Gracias al Service Worker con estrategia *Cache-First* para recursos versionados (`js/`, `css/`, `vendor/`, `icons/`), las aperturas posteriores serán instantáneas y 100 % funcionales sin internet.
+
+
+---
+
+## Puente nativo integrado (`js/engine/native-bridge.js`)
+
+MateTic detecta automáticamente Capacitor/Cordova y, si los plugins están instalados, usa:
+- **Atrás de Android** → `@capacitor/app` (ya conectado a `ns.App.handleNativeBack()`; no hace falta el snippet manual).
+- **Imprimir / PDF** → plugin de impresión nativo (`Printer`) o `cordova.plugins.printer`.
+- **Enlaces externos (Ko-fi)** → `@capacitor/browser` (navegador del sistema).
+- **Notificación diaria** → `@capacitor/local-notifications` (programada a la hora elegida, incluso con la app cerrada).
+- **Vibración** → `@capacitor/haptics`.
+
+```bash
+npm i @capacitor/app @capacitor/browser @capacitor/local-notifications @capacitor/haptics
+node scripts/build-mobile-www.mjs --minify   # genera www/ limpia (sin tests/docs)
+npx cap sync android
+```
+
+Consulta `docs/AUDITORIA_APK.md` para el estado de cada optimización y las mejoras pendientes.

@@ -1,0 +1,2381 @@
+/* ==========================================================================
+   MATETIC - Estilos de Formularios Matemáticos y Motor @media print
+   Archivo: css/print.css
+   Fase 5A: Diseño en pantalla de Formularios Matemáticos + Impresión Tamaño Carta
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Panel de Control y Selector de Modalidades (Pantalla)
+   -------------------------------------------------------------------------- */
+.fs-header-print-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.fs-controls-panel {
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.fs-controls-top-row {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 1rem;
+  align-items: end;
+}
+
+.fs-modality-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.fs-modality-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.18rem;
+  padding: 0.7rem 0.95rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-surface-alt);
+  color: var(--text-secondary);
+  text-align: left;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.fs-modality-btn:hover {
+  border-color: var(--primary-400);
+  background: var(--primary-50);
+  color: var(--primary-800);
+}
+
+.fs-modality-btn.active {
+  background: linear-gradient(135deg, var(--primary-700) 0%, var(--primary-600) 100%);
+  border-color: var(--primary-700);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-blue);
+}
+
+.fs-mod-btn-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.fs-mod-btn-sub {
+  font-size: 0.74rem;
+  opacity: 0.88;
+  line-height: 1.2;
+}
+
+.fs-search-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.fs-search-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.fs-search-input {
+  width: 100%;
+  padding: 0.58rem 0.85rem;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  border-radius: var(--radius-md);
+}
+
+/* Selector de los 9 Módulos */
+.fs-subject-selector-wrap {
+  border-top: 1px solid var(--border-light);
+  padding-top: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.fs-subject-selector-header {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.fs-subject-pills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 0.55rem;
+}
+
+.fs-subject-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-surface-solid);
+  cursor: pointer;
+  text-align: left;
+  transition: all var(--transition-fast);
+}
+
+.fs-subject-pill:hover {
+  border-color: var(--pill-color, var(--primary-500));
+  background: var(--bg-surface-alt);
+  transform: translateY(-1px);
+}
+
+.fs-subject-pill.active {
+  border-color: var(--pill-color, var(--primary-600));
+  background: var(--primary-50);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+}
+
+.fs-pill-symbol {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  color: #FFFFFF;
+  font-family: var(--font-math);
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fs-pill-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fs-pill-name {
+  font-size: 0.81rem;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fs-pill-count {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   2. Hoja Académica Imprimible y Membrete (Pantalla: sin vidrio, blur ni fondos oscuros)
+   -------------------------------------------------------------------------- */
+.fs-printable-sheet {
+  --bg-surface: #FFFFFF;
+  --bg-surface-solid: #FFFFFF;
+  --bg-surface-alt: #F8FAFC;
+  --text-main: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --primary-900: #1E3A8A;
+  --primary-800: #1E40AF;
+  --primary-700: #1D4ED8;
+  --primary-600: #2563EB;
+  --primary-200: #BFDBFE;
+  --primary-50: #EFF6FF;
+  --border-light: #E2E8F0;
+  --border-medium: #CBD5E1;
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 1px solid #CBD5E1;
+  border-radius: var(--radius-xl);
+  padding: 2rem 2.25rem;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  display: flex;
+  flex-direction: column;
+  gap: 1.65rem;
+}
+
+.fs-print-letterhead {
+  border-bottom: 2px solid var(--primary-800);
+  padding-bottom: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.fs-letterhead-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.fs-letterhead-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.fs-letterhead-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-800);
+  color: #FFFFFF;
+  font-family: var(--font-math);
+  font-size: 1.25rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fs-letterhead-org {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--primary-800);
+}
+
+.fs-letterhead-doc-type {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+.fs-letterhead-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.fs-meta-pill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-full);
+  background: var(--primary-50);
+  color: var(--primary-800);
+  border: 1px solid var(--primary-200);
+}
+
+.fs-meta-count {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface-alt);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-light);
+}
+
+.fs-document-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.25rem;
+}
+
+.fs-document-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+   3. Índice General por Secciones (Modalidad B) y Chips de Sección (Modalidad A)
+   -------------------------------------------------------------------------- */
+.fs-general-toc {
+  background: #F8FAFC;
+  border: 1px solid #CBD5E1;
+  border-radius: var(--radius-lg);
+  padding: 1.15rem 1.25rem;
+}
+
+.fs-toc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 0.92rem;
+  color: var(--primary-900);
+}
+
+.fs-toc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.65rem;
+}
+
+.fs-toc-module-card {
+  display: block;
+  background: #FFFFFF;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 0.65rem 0.8rem;
+  text-decoration: none;
+  color: var(--text-main);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.fs-toc-module-card:hover {
+  border-color: var(--primary-500);
+  box-shadow: var(--shadow-xs);
+}
+
+.fs-toc-mod-title {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  color: var(--primary-800);
+  margin-bottom: 0.3rem;
+}
+
+.fs-toc-mod-num {
+  font-weight: 800;
+}
+
+.fs-toc-mod-count {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.fs-toc-sec-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.fs-module-toc {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  padding: 0.65rem 0.9rem;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+}
+
+.fs-module-toc-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-right: 0.25rem;
+}
+
+.fs-module-toc-chip {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-full);
+  background: #FFFFFF;
+  border: 1px solid var(--border-light);
+  color: var(--primary-700);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.fs-module-toc-chip:hover {
+  background: var(--primary-50);
+  border-color: var(--primary-400);
+}
+
+/* --------------------------------------------------------------------------
+   4. Bloques de Módulo, Subsecciones y Fichas de Fórmulas
+   -------------------------------------------------------------------------- */
+.fs-modules-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.fs-module-block {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.fs-module-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1.1rem;
+  background: linear-gradient(90deg, #F8FAFC 0%, #FFFFFF 100%);
+  border: 1px solid var(--border-light);
+  border-left: 5px solid var(--fs-mod-color, var(--primary-600));
+  border-radius: var(--radius-md);
+}
+
+.fs-module-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.fs-module-symbol {
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  color: #FFFFFF;
+  font-family: var(--font-math);
+  font-weight: 700;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fs-module-kicker {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+}
+
+.fs-module-heading {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.fs-section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.fs-section-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--primary-900);
+  padding: 0.35rem 0.65rem;
+  background: var(--primary-50);
+  border-left: 3.5px solid var(--primary-600);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin: 0;
+}
+
+.fs-formulas-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.fs-formula-card {
+  border: 1px solid #CBD5E1;
+  border-radius: var(--radius-md);
+  background: #FFFFFF;
+  padding: 0.95rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.fs-formula-card-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.55rem;
+  border-bottom: 1px solid #F1F5F9;
+  padding-bottom: 0.45rem;
+}
+
+.fs-card-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.fs-card-action-btn {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.55rem;
+}
+
+.fs-formula-code {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.14rem 0.48rem;
+  border-radius: 4px;
+  background: var(--primary-50);
+  color: var(--primary-800);
+  border: 1px solid var(--primary-200);
+  flex-shrink: 0;
+}
+
+.fs-formula-name {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.fs-formula-equation-box {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.12rem;
+  color: #0F172A;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.fs-formula-equation-box .katex-display {
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+.fs-formula-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 0.55rem 1rem;
+  font-size: 0.81rem;
+  line-height: 1.45;
+}
+
+.fs-formula-meta-item {
+  color: var(--text-secondary);
+}
+
+.fs-meta-label {
+  font-weight: 700;
+  color: var(--text-main);
+  margin-right: 0.25rem;
+}
+
+.fs-meta-condition {
+  background: #FFFBEB;
+  border-left: 3px solid #F59E0B;
+  padding: 0.28rem 0.55rem;
+  border-radius: 0 4px 4px 0;
+}
+
+.fs-formula-kind-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fs-accent, #2563EB) 10%, #FFFFFF);
+  color: var(--fs-accent, #1D4ED8);
+  border: 1px solid color-mix(in srgb, var(--fs-accent, #2563EB) 28%, #CBD5E1);
+  flex-shrink: 0;
+  line-height: 1.3;
+}
+
+.fs-meta-steps {
+  grid-column: 1 / -1;
+  background: #F8FAFC;
+  border-left: 3px solid var(--fs-accent, #2563EB);
+  padding: 0.42rem 0.7rem;
+  border-radius: 0 4px 4px 0;
+}
+
+.fs-method-steps {
+  list-style: decimal;
+  margin: 0.28rem 0 0 1.25rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+}
+
+.fs-method-steps li {
+  color: var(--text-secondary);
+}
+
+.fs-print-footer {
+  border-top: 1px solid var(--border-light);
+  padding-top: 0.85rem;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* Adaptación móvil en pantalla para la vista de Formularios */
+@media (max-width: 900px) {
+  .fs-controls-top-row {
+    grid-template-columns: 1fr;
+  }
+  .fs-printable-sheet {
+    padding: 1.15rem 1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .fs-controls-panel {
+    gap: 0.75rem;
+    padding: 0.85rem;
+  }
+  .fs-modality-switch {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+  .fs-modality-btn {
+    padding: 0.55rem 0.65rem;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .fs-mod-btn-title {
+    font-size: 0.8rem;
+    line-height: 1.25;
+  }
+  .fs-mod-btn-sub {
+    display: none;
+  }
+  .fs-subject-pills-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+  .fs-subject-pill {
+    padding: 0.45rem 0.5rem;
+    min-height: 44px;
+  }
+  .fs-printable-sheet {
+    padding: 0.9rem 0.75rem;
+    border-radius: var(--radius-md);
+  }
+  .fs-print-letterhead {
+    padding-bottom: 0.7rem;
+    gap: 0.45rem;
+  }
+  .fs-document-title {
+    font-size: 1.15rem;
+  }
+  .fs-formula-card {
+    padding: 0.8rem;
+  }
+  .fs-card-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-end;
+    padding-top: 0.2rem;
+  }
+  .fs-card-action-btn {
+    min-height: 44px;
+    padding: 0.4rem 0.75rem;
+  }
+  .fs-formula-equation-box {
+    justify-content: flex-start;
+    font-size: 0.98rem;
+  }
+}
+
+/* ==========================================================================
+   5. MOTOR DE IMPRESIÓN OFICIAL (@page Tamaño Carta y @media print)
+   ========================================================================== */
+@page {
+  size: letter portrait;
+  margin: 1.5cm;
+}
+
+@media print {
+  /* Ocultar absolutamente toda la interfaz de navegación, controles y atmósfera ambiental */
+  body::before,
+  .ambient-math-canvas,
+  .sidebar,
+  .sidebar-overlay,
+  .sidebar-prefs-card,
+  .sidebar-settings-btn,
+  .kofi-support-btn,
+  .demo-anim-section,
+  .top-header,
+  .mobile-menu-btn,
+  .header-back-btn,
+  .quick-modal-backdrop,
+  .sheet-modal-backdrop,
+  #numerus-cas-modal,
+  #settings-install-row,
+  #btn-install-pwa,
+  .precision-notice,
+  .graph-gesture-hint,
+  .grapher-zoom-actions,
+  .lesson-graph-toolbar,
+  .chart-fullscreen-modal,
+  .no-print,
+  .fs-controls-panel,
+  .fs-module-banner-right,
+  .fs-module-toc,
+  .subject-header-card,
+  .learning-tabs,
+  .topics-bar {
+    display: none !important;
+  }
+
+  * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Restablecer contenedores principales para flujo multipágina en papel */
+  html,
+  body,
+  .app-layout,
+  .main-wrapper,
+  .main-content,
+  #main-view-container,
+  #fs-document-mount {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+  }
+
+  .fs-printable-sheet {
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    background: #FFFFFF !important;
+    gap: 1rem !important;
+  }
+
+  /* Membrete impreso limpio y sobrio */
+  .fs-print-letterhead {
+    border-bottom: 1.5pt solid #0F172A !important;
+    padding-bottom: 0.35cm !important;
+    margin-bottom: 0.4cm !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .fs-letterhead-logo {
+    border: 1pt solid #0F172A !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  .fs-document-title {
+    font-size: 15pt !important;
+    color: #000000 !important;
+  }
+
+  .fs-document-subtitle {
+    font-size: 9.5pt !important;
+    color: #1E293B !important;
+  }
+
+  /* Índice General en papel */
+  .fs-general-toc {
+    background: #FFFFFF !important;
+    border: 1pt solid #94A3B8 !important;
+    padding: 0.35cm !important;
+    margin-bottom: 0.45cm !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .fs-toc-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 0.25cm !important;
+  }
+
+  .fs-toc-module-card {
+    border: 0.5pt solid #CBD5E1 !important;
+    padding: 0.2cm !important;
+  }
+
+  /* Encabezados de módulo y subsección: evitar quedar huérfanos al final de página */
+  .fs-module-banner {
+    background: #FFFFFF !important;
+    border: 1pt solid #64748B !important;
+    border-left: 4pt solid #0F172A !important;
+    padding: 0.25cm 0.35cm !important;
+    margin-top: 0.3cm !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .fs-module-symbol {
+    border: 1pt solid #0F172A !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  .fs-section-title {
+    background: #F8FAFC !important;
+    color: #000000 !important;
+    border-left: 3pt solid #0F172A !important;
+    border-bottom: 0.5pt solid #CBD5E1 !important;
+    font-size: 10.5pt !important;
+    padding: 0.15cm 0.25cm !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  /* Fichas de fórmula: jamás partir una fórmula a la mitad entre dos páginas */
+  .fs-formula-card {
+    background: #FFFFFF !important;
+    border: 0.75pt solid #94A3B8 !important;
+    border-radius: 4pt !important;
+    padding: 0.28cm 0.35cm !important;
+    margin-bottom: 0.22cm !important;
+    gap: 0.18cm !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .fs-formula-card-header {
+    border-bottom: 0.5pt solid #E2E8F0 !important;
+    padding-bottom: 0.1cm !important;
+  }
+
+  .fs-formula-code {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    border: 0.75pt solid #475569 !important;
+    font-size: 8pt !important;
+  }
+
+  .fs-formula-name {
+    font-size: 10pt !important;
+    color: #000000 !important;
+  }
+
+  .fs-formula-equation-box {
+    background: #FFFFFF !important;
+    border: 0.5pt solid #CBD5E1 !important;
+    padding: 0.2cm 0.3cm !important;
+    font-size: 11pt !important;
+    color: #000000 !important;
+    overflow: visible !important;
+  }
+
+  .fs-formula-meta-grid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 0.25cm !important;
+    font-size: 8.5pt !important;
+    color: #1E293B !important;
+  }
+
+  .fs-meta-condition {
+    background: #FFFFFF !important;
+    border-left: 2pt solid #475569 !important;
+    padding-left: 0.2cm !important;
+  }
+
+  .fs-formula-kind-badge {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    border: 0.6pt solid #475569 !important;
+    font-size: 7.5pt !important;
+  }
+
+  .fs-meta-steps {
+    grid-column: 1 / -1 !important;
+    background: #FFFFFF !important;
+    border-left: 2pt solid #0F172A !important;
+    padding: 0.12cm 0.2cm !important;
+  }
+
+  .fs-method-steps {
+    margin: 0.1cm 0 0 0.45cm !important;
+    gap: 0.06cm !important;
+  }
+
+  .fs-method-steps li {
+    color: #1E293B !important;
+  }
+
+  .fs-print-footer {
+    margin-top: 0.5cm !important;
+    border-top: 0.75pt solid #94A3B8 !important;
+    padding-top: 0.2cm !important;
+    font-size: 8pt !important;
+    color: #334155 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
+/* ==========================================================================
+   6. CUADERNO IMPRIMIBLE (A LÁPIZ + SOLUCIONARIO SEPARADO + MILIMÉTRICAS)
+   ========================================================================== */
+.ws-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.ws-tabs-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 1080px) {
+  .ws-tabs-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ws-custom-dims-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.ws-dim-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.ws-dim-input-wrap .ws-input-control {
+  width: 78px;
+  padding: 0.42rem 0.55rem;
+}
+
+.ws-ex-style-tag {
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 0.08rem 0.4rem;
+  border-radius: 999px;
+  background: #E0F2FE;
+  color: #0369A1;
+}
+
+.ws-tab-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  text-align: left;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.ws-tab-btn:hover {
+  border-color: var(--primary-400);
+  color: var(--text-main);
+  transform: translateY(-1px);
+}
+
+.ws-tab-btn.active {
+  background: linear-gradient(135deg, var(--primary-700) 0%, var(--primary-600) 100%);
+  border-color: var(--primary-700);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-blue);
+}
+
+.ws-tab-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.ws-tab-sub {
+  font-size: 0.75rem;
+  opacity: 0.88;
+}
+
+.ws-controls-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ws-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.85rem;
+}
+
+.ws-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ws-control-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.ws-input-control {
+  width: 100%;
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-medium);
+  background: var(--bg-surface-solid);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+}
+
+.ws-controls-row-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border-light);
+}
+
+.ws-density-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ws-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.75rem;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-surface-solid);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.ws-pill-btn:hover {
+  border-color: var(--primary-400);
+  color: var(--primary-700);
+}
+
+.ws-pill-btn.active {
+  background: var(--primary-600);
+  border-color: var(--primary-600);
+  color: #FFFFFF;
+}
+
+.ws-color-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.ws-control-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.ws-checkbox-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.ws-milli-header-opt {
+  justify-content: flex-end;
+}
+
+/* Selector manual de 30 ejercicios */
+.ws-selector-panel {
+  padding: 0;
+  overflow: hidden;
+}
+
+.ws-selector-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.ws-selector-summary::-webkit-details-marker {
+  display: none;
+}
+
+.ws-selector-meta {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.ws-selector-body {
+  padding: 0 1.25rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  border-top: 1px solid var(--border-light);
+  padding-top: 1rem;
+}
+
+.ws-selector-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ws-selector-toolbar .ws-input-control {
+  flex: 1 1 260px;
+}
+
+.ws-quick-select-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ws-manual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0.65rem;
+  max-height: 410px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.ws-manual-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-surface-solid);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.ws-manual-item.is-checked {
+  border-color: var(--primary-500);
+  background: color-mix(in srgb, var(--primary-500) 7%, var(--bg-surface-solid));
+}
+
+.ws-manual-checkbox {
+  margin-top: 0.2rem;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary-600);
+  flex-shrink: 0;
+}
+
+.ws-manual-item-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.ws-manual-item-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.25rem;
+}
+
+.ws-manual-item-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.2rem;
+}
+
+.ws-manual-item-preview {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  max-height: 4.5em;
+  overflow: hidden;
+}
+
+/* Vista previa de Hojas Tamaño Carta (Blanco puro en pantalla) */
+.ws-printable-mount {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  align-items: center;
+}
+
+.ws-paper-sheet {
+  width: 100%;
+  max-width: 860px;
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 1px solid #CBD5E1;
+  border-radius: var(--radius-lg);
+  padding: 1.5rem 1.75rem;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.ws-sheet-header {
+  border-bottom: 2px solid #1E3A8A;
+  padding-bottom: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.ws-sheet-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.ws-sheet-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.ws-sheet-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  background: #1E3A8A;
+  color: #FFFFFF;
+  font-family: var(--font-math);
+  font-weight: 700;
+  font-size: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ws-sheet-org {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #1E40AF;
+}
+
+.ws-sheet-title {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0F172A;
+}
+
+.ws-sheet-meta {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.ws-meta-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: #EFF6FF;
+  color: #1E40AF;
+  border: 1px solid #BFDBFE;
+}
+
+.ws-student-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.78rem;
+  color: #334155;
+}
+
+.ws-field-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35rem;
+  flex: 2 1 200px;
+}
+
+.ws-field-sm {
+  flex: 1 1 100px;
+}
+
+.ws-field-xs {
+  flex: 0.7 1 75px;
+}
+
+.ws-blank-line {
+  flex: 1;
+  border-bottom: 1px solid #64748B;
+  min-width: 45px;
+  height: 1.1em;
+}
+
+/* Cuadrículas por densidad (1, 2, 4, 6, 8 por hoja) */
+.ws-exercises-grid {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ws-grid-1 {
+  grid-template-columns: 1fr;
+}
+
+.ws-grid-1 .ws-exercise-box {
+  min-height: 620px;
+}
+
+.ws-grid-2 {
+  grid-template-columns: 1fr;
+}
+
+.ws-grid-2 .ws-exercise-box {
+  min-height: 360px;
+}
+
+.ws-grid-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ws-grid-4 .ws-exercise-box {
+  min-height: 340px;
+}
+
+.ws-grid-6 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ws-grid-6 .ws-exercise-box {
+  min-height: 235px;
+}
+
+.ws-grid-8 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ws-grid-8 .ws-exercise-box {
+  min-height: 175px;
+}
+
+.ws-exercise-box {
+  border: 1.2px solid #94A3B8;
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  background: #FFFFFF;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.ws-ex-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  border-bottom: 1px solid #E2E8F0;
+  padding-bottom: 0.3rem;
+}
+
+.ws-ex-num {
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  background: #1E3A8A;
+  color: #FFFFFF;
+}
+
+.ws-ex-topic {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.ws-ex-lvl {
+  margin-left: auto;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+}
+
+.ws-lvl-basico {
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.ws-lvl-intermedio {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.ws-lvl-avanzado {
+  background: #EDE9FE;
+  color: #5B21B6;
+}
+
+.ws-ex-statement {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: #0F172A;
+}
+
+.ws-ex-statement .katex-display {
+  margin: 0.35rem 0 !important;
+}
+
+.ws-ex-workspace {
+  flex: 1;
+  min-height: 70px;
+  border: 1px dashed #CBD5E1;
+  border-radius: 6px;
+  position: relative;
+  padding: 0.35rem;
+}
+
+.ws-workarea-grid,
+.ws-workarea-grid-plane {
+  background-image:
+    linear-gradient(to right, #E2E8F0 1px, transparent 1px),
+    linear-gradient(to bottom, #E2E8F0 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.ws-workarea-lined {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 21px,
+    #CBD5E1 21px,
+    #CBD5E1 22px
+  );
+}
+
+.ws-mini-plane-wrap {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 96px;
+  height: 96px;
+  background: #FFFFFF;
+}
+
+.ws-mini-plane-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ws-ex-answer-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #334155;
+  padding-top: 0.15rem;
+}
+
+.ws-answer-blank {
+  flex: 1;
+  border-bottom: 1.2px solid #475569;
+  height: 1.15em;
+}
+
+/* Solucionario Paso a Paso Separado (Máx. 1 o 2 por hoja) */
+.ws-solutions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ws-solution-card {
+  border: 1.3px solid #94A3B8;
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.ws-solution-card.is-collapsed .ws-sol-body {
+  display: none;
+}
+
+.ws-sol-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #E2E8F0;
+  padding-bottom: 0.45rem;
+}
+
+.ws-sol-head-left {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.ws-sol-title {
+  font-size: 0.92rem;
+  color: #0F172A;
+}
+
+.ws-sol-problem {
+  font-size: 0.85rem;
+  background: #F8FAFC;
+  border-left: 3px solid #2563EB;
+  padding: 0.45rem 0.7rem;
+  border-radius: 0 6px 6px 0;
+  line-height: 1.45;
+}
+
+.ws-sol-given {
+  font-size: 0.8rem;
+  color: #334155;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 6px;
+  padding: 0.45rem 0.75rem;
+}
+
+.ws-sol-given ul {
+  margin: 0.25rem 0 0 1.15rem;
+  padding: 0;
+}
+
+.ws-atomic-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ws-atomic-step {
+  border: 1px solid #E2E8F0;
+  border-radius: 6px;
+  padding: 0.5rem 0.7rem;
+  background: #FFFFFF;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.ws-step-header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.ws-step-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 0.1rem 0.42rem;
+  border-radius: 4px;
+  background: #DBEAFE;
+  color: #1E40AF;
+  flex-shrink: 0;
+}
+
+.ws-step-action {
+  font-size: 0.83rem;
+  color: #0F172A;
+}
+
+.ws-step-why {
+  margin: 0.25rem 0 0.3rem;
+  font-size: 0.78rem;
+  color: #475569;
+  line-height: 1.4;
+}
+
+.ws-step-math {
+  background: #F8FAFC;
+  border-radius: 4px;
+  padding: 0.3rem 0.5rem;
+  overflow-x: auto;
+  font-size: 0.92rem;
+}
+
+.ws-step-math .katex-display {
+  margin: 0.15rem 0 !important;
+}
+
+.ws-sol-verify {
+  font-size: 0.79rem;
+  background: #F0FDF4;
+  border-left: 3px solid #16A34A;
+  padding: 0.4rem 0.65rem;
+  color: #14532D;
+  border-radius: 0 6px 6px 0;
+}
+
+.ws-sol-final {
+  font-size: 0.88rem;
+  background: #EFF6FF;
+  border: 1.5px solid #2563EB;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  color: #0F172A;
+}
+
+/* Hojas Milimétricas Aparte */
+.ws-milli-page {
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.ws-milli-header {
+  width: 100%;
+  border-bottom: 1.5px solid #334155;
+  padding-bottom: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ws-milli-header-brand {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: #0F172A;
+}
+
+.ws-milli-svg-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.ws-milli-svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ws-sheet-footer {
+  margin-top: auto;
+  border-top: 1px solid #CBD5E1;
+  padding-top: 0.4rem;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.7rem;
+  color: #475569;
+}
+
+.ws-empty-state {
+  width: 100%;
+  max-width: 720px;
+  padding: 2rem;
+  text-align: center;
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-medium);
+  border-radius: var(--radius-lg);
+  color: var(--text-secondary);
+}
+
+/* Guía compacta de conectores matemáticos formales (⇒, ⇔, ∴, ∵, ■) */
+.ws-notation-strip,
+.ws-proc-notation-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.6rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  background: #F0FDFA;
+  border: 1px solid #99F6E4;
+  font-size: 0.7rem;
+  color: #115E59;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.ws-notation-strip-title {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #0F766E;
+}
+
+.ws-notation-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2rem;
+}
+
+.ws-notation-chip strong {
+  font-size: 0.78rem;
+  color: #0F172A;
+}
+
+.ws-ex-style-tag.ws-style-methods {
+  background: #F0FDFA;
+  color: #0F766E;
+}
+
+.ws-ex-methods-hint {
+  font-size: 0.71rem;
+  color: #475569;
+  background: #F8FAFC;
+  border-left: 2.5px solid #0F766E;
+  padding: 0.2rem 0.45rem;
+  border-radius: 0 4px 4px 0;
+}
+
+.ws-sol-primary-method-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.32rem 0.6rem;
+  border-radius: 6px;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  font-size: 0.76rem;
+  color: #1E3A8A;
+}
+
+.ws-sol-primary-method-bar span {
+  font-size: 0.7rem;
+  color: #475569;
+}
+
+.ws-sol-alt-methods {
+  border: 1px solid #99F6E4;
+  background: #F0FDFA;
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.ws-sol-alt-heading {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #0F766E;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.ws-sol-alt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.ws-sol-alt-card {
+  background: #FFFFFF;
+  border: 1px solid #CCFBF1;
+  border-radius: 6px;
+  padding: 0.42rem 0.58rem;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.ws-sol-alt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.78rem;
+  color: #0F172A;
+}
+
+.ws-sol-alt-when {
+  font-size: 0.72rem;
+  color: #475569;
+}
+
+.ws-sol-alt-steps {
+  margin: 0 0 0 1.15rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  font-size: 0.77rem;
+  line-height: 1.45;
+  color: #1E293B;
+}
+
+/* Vista previa proporcional según tamaño de hoja (Carta / A4 / Oficio) */
+.ws-paper-sheet.ws-size-letter {
+  max-width: 850px;
+}
+
+.ws-paper-sheet.ws-size-a4 {
+  max-width: 828px;
+}
+
+.ws-paper-sheet.ws-size-oficio {
+  max-width: 850px;
+  min-height: 1120px;
+}
+
+/* ==========================================================================
+   Hoja Estructurada de Procedimiento Paso a Paso (Pestaña 4)
+   ========================================================================== */
+.ws-proc-blocks-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  flex: 1;
+}
+
+.ws-proc-block {
+  border: 1.4px solid #64748B;
+  border-radius: 10px;
+  padding: 0.75rem 0.85rem;
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  flex: 1;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.ws-proc-block.is-compact {
+  padding: 0.55rem 0.7rem;
+  gap: 0.4rem;
+}
+
+.ws-proc-problem-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #E2E8F0;
+  padding-bottom: 0.35rem;
+}
+
+.ws-proc-inline-field {
+  flex: 1;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #334155;
+  min-width: 180px;
+}
+
+.ws-proc-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.ws-proc-sec-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #1E3A8A;
+}
+
+.ws-proc-enunciado-box {
+  min-height: 54px;
+  border: 1px solid #94A3B8;
+  border-radius: 6px;
+}
+
+.ws-proc-block.is-compact .ws-proc-enunciado-box {
+  min-height: 36px;
+}
+
+.ws-proc-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.ws-proc-small-box {
+  min-height: 62px;
+  border: 1px solid #94A3B8;
+  border-radius: 6px;
+}
+
+.ws-proc-block.is-compact .ws-proc-small-box {
+  min-height: 40px;
+}
+
+.ws-proc-steps-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.ws-proc-steps-head {
+  display: grid;
+  gap: 0.45rem;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  border-radius: 6px 6px 0 0;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #1E3A8A;
+}
+
+.ws-proc-steps-head.has-just,
+.ws-proc-step-row.has-just {
+  grid-template-columns: 64px minmax(0, 1.65fr) minmax(0, 1fr);
+}
+
+.ws-proc-steps-head.no-just,
+.ws-proc-step-row.no-just {
+  grid-template-columns: 64px minmax(0, 1fr);
+}
+
+.ws-proc-steps-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  border: 1px solid #94A3B8;
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  overflow: hidden;
+}
+
+.ws-proc-step-row {
+  display: grid;
+  gap: 0;
+  flex: 1;
+  min-height: 62px;
+  border-bottom: 1px solid #CBD5E1;
+}
+
+.ws-proc-block.is-compact .ws-proc-step-row {
+  min-height: 40px;
+}
+
+.ws-proc-step-row:last-child {
+  border-bottom: none;
+}
+
+.ws-proc-step-num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #1E40AF;
+  background: #F8FAFC;
+  border-right: 1px solid #CBD5E1;
+  padding: 0.25rem;
+}
+
+.ws-proc-step-work {
+  padding: 0.25rem;
+}
+
+.ws-proc-step-just {
+  border-left: 1px dashed #94A3B8;
+  padding: 0.25rem 0.4rem;
+  background: #FCFDFF;
+}
+
+.ws-proc-just-hint {
+  font-size: 0.64rem;
+  color: #94A3B8;
+  font-style: italic;
+}
+
+.ws-proc-bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.55rem;
+  align-items: stretch;
+}
+
+.ws-proc-bottom-grid.has-sketch {
+  grid-template-columns: 126px minmax(0, 1fr);
+}
+
+.ws-proc-sketch-box {
+  width: 118px;
+  height: 118px;
+  border: 1px solid #94A3B8;
+  border-radius: 6px;
+  padding: 3px;
+  background: #FFFFFF;
+}
+
+.ws-proc-bottom-right {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  justify-content: flex-end;
+}
+
+.ws-proc-verify-box {
+  min-height: 46px;
+  border: 1px solid #94A3B8;
+  border-radius: 6px;
+}
+
+.ws-proc-block.is-compact .ws-proc-verify-box {
+  min-height: 30px;
+}
+
+.ws-proc-final-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  border: 1.6px solid #1E3A8A;
+  background: #EFF6FF;
+  border-radius: 6px;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.8rem;
+  color: #0F172A;
+}
+
+.ws-proc-check-pills {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #334155;
+  white-space: nowrap;
+}
+
+@media (max-width: 820px) {
+  .ws-tabs-bar {
+    grid-template-columns: 1fr;
+  }
+  .ws-grid-4,
+  .ws-grid-6,
+  .ws-grid-8,
+  .ws-proc-two-col,
+  .ws-proc-bottom-grid.has-sketch {
+    grid-template-columns: 1fr;
+  }
+  .ws-paper-sheet {
+    padding: 1rem;
+  }
+}
+
+/* Motor @media print específico para Cuaderno Imprimible, Solucionario, Milimétricas y Procedimiento */
+@media print {
+  .ws-tabs-bar,
+  .ws-controls-panel,
+  .ws-selector-panel,
+  .ws-sol-toggle-btn {
+    display: none !important;
+  }
+
+  .ws-workspace,
+  .ws-printable-mount {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+
+  .ws-paper-sheet {
+    width: 100% !important;
+    max-width: 100% !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: 24.4cm !important;
+    display: flex !important;
+    flex-direction: column !important;
+    break-after: page;
+    page-break-after: always;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .ws-paper-sheet.ws-size-a4 {
+    min-height: 26.4cm !important;
+  }
+
+  .ws-paper-sheet.ws-size-oficio {
+    min-height: 32.2cm !important;
+  }
+
+  .ws-paper-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  /* Altura exacta por densidad en hoja */
+  .ws-exercises-grid {
+    flex: 1 !important;
+    gap: 0.3cm !important;
+  }
+
+  .ws-grid-1 {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: 1fr !important;
+  }
+  .ws-grid-1 .ws-exercise-box { min-height: 20.5cm !important; }
+
+  .ws-grid-2 {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: repeat(2, 1fr) !important;
+  }
+  .ws-grid-2 .ws-exercise-box { min-height: 10.1cm !important; }
+
+  .ws-grid-4 {
+    grid-template-columns: repeat(2, 1fr) !important;
+    grid-template-rows: repeat(2, 1fr) !important;
+  }
+  .ws-grid-4 .ws-exercise-box { min-height: 10.1cm !important; }
+
+  .ws-grid-6 {
+    grid-template-columns: repeat(2, 1fr) !important;
+    grid-template-rows: repeat(3, 1fr) !important;
+  }
+  .ws-grid-6 .ws-exercise-box { min-height: 6.6cm !important; }
+
+  .ws-grid-8 {
+    grid-template-columns: repeat(2, 1fr) !important;
+    grid-template-rows: repeat(4, 1fr) !important;
+  }
+  .ws-grid-8 .ws-exercise-box { min-height: 4.85cm !important; }
+
+  .ws-grid-8 .ws-ex-statement { font-size: 8.3pt !important; }
+
+  .ws-workarea-grid,
+  .ws-workarea-grid-plane,
+  .ws-workarea-lined {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Solucionario siempre expandido al imprimir y máximo 1 o 2 por hoja */
+  .ws-solution-card.is-collapsed .ws-sol-body {
+    display: block !important;
+  }
+
+  .ws-solutions-stack {
+    gap: 0.4cm !important;
+  }
+
+  .ws-solution-card {
+    border: 0.9pt solid #475569 !important;
+    padding: 0.32cm 0.4cm !important;
+    gap: 0.18cm !important;
+  }
+
+  .ws-sol-grid-2 .ws-solution-card {
+    font-size: 8.6pt !important;
+  }
+
+  .ws-sol-grid-2 .ws-step-math {
+    font-size: 9pt !important;
+    padding: 0.12cm 0.2cm !important;
+  }
+
+  /* Hojas milimétricas exactas en mm: centradas y respetando width/height intrínseco en mm de Carta, A4 u Oficio */
+  .ws-milli-svg-wrap {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 auto !important;
+  }
+
+  .ws-milli-svg {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    margin: 0 auto !important;
+    display: block !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hoja de Procedimiento en impresión */
+  .ws-proc-block {
+    border: 0.9pt solid #475569 !important;
+    padding: 0.28cm 0.35cm !important;
+    gap: 0.18cm !important;
+  }
+
+  .ws-proc-steps-head,
+  .ws-proc-step-num,
+  .ws-proc-final-box {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* En Formularios, siempre mostrar la fórmula real aunque esté activo el Modo Flashcards */
+  .fs-flashcard-hidden {
+    display: block !important;
+  }
+  .fs-flashcard-mask,
+  .fs-fav-btn {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   Rediseño Editorial y Modo Ahorro de Tinta / Alto Contraste B&N
+   ========================================================================== */
+.ws-paper-sheet {
+  border-top: 3.5px solid #1E3A8A;
+}
+
+.ws-milli-svg-wrap {
+  align-items: center;
+  margin: 0 auto;
+}
+
+.ws-milli-svg {
+  margin: 0 auto;
+}
+
+.ws-ink-saver .ws-paper-sheet {
+  border-top-color: #0F172A;
+}
+
+.ws-ink-saver .ws-sheet-header {
+  border-bottom-color: #0F172A;
+}
+
+.ws-ink-saver .ws-sheet-logo,
+.ws-ink-saver .ws-ex-num {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 1.5px solid #0F172A !important;
+}
+
+.ws-ink-saver .ws-sheet-org,
+.ws-ink-saver .ws-proc-sec-label,
+.ws-ink-saver .ws-sol-alt-heading,
+.ws-ink-saver .ws-notation-strip-title {
+  color: #0F172A !important;
+}
+
+.ws-ink-saver .ws-meta-tag,
+.ws-ink-saver .ws-step-badge,
+.ws-ink-saver .ws-ex-lvl,
+.ws-ink-saver .ws-ex-style-tag,
+.ws-ink-saver .ws-notation-strip,
+.ws-ink-saver .ws-sol-problem,
+.ws-ink-saver .ws-sol-given,
+.ws-ink-saver .ws-sol-primary-method-bar,
+.ws-ink-saver .ws-sol-alt-methods,
+.ws-ink-saver .ws-sol-verify,
+.ws-ink-saver .ws-sol-final,
+.ws-ink-saver .ws-proc-steps-head,
+.ws-ink-saver .ws-proc-step-num,
+.ws-ink-saver .ws-proc-final-box,
+.ws-ink-saver .ws-step-math {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #334155 !important;
+}
+
+.ws-ink-saver .ws-exercise-box,
+.ws-ink-saver .ws-solution-card,
+.ws-ink-saver .ws-proc-block {
+  border-color: #0F172A !important;
+}
+
+.ws-ink-saver .ws-milli-svg {
+  filter: grayscale(100%) contrast(1.2);
+}
+
+@media print {
+  .fs-module-block,
+  .fs-formula-card,
+  .ws-solution-card,
+  .ws-exercise-box,
+  .duo-unit-card,
+  .module-card,
+  .exercise-card {
+    content-visibility: visible !important;
+    contain-intrinsic-size: auto !important;
+  }
+}
+
+
+
+

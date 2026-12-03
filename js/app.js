@@ -536,7 +536,13 @@ window.MatInteractiva = window.MatInteractiva || {};
 
         strip.addEventListener('scroll', () => syncScrollStripArrows(shell, strip), { passive: true });
         if (typeof ResizeObserver === 'function') {
-          const ro = new ResizeObserver(() => syncScrollStripArrows(shell, strip));
+          const ro = new ResizeObserver(() => {
+            if (!document.body.contains(strip)) {
+              ro.disconnect();
+              return;
+            }
+            syncScrollStripArrows(shell, strip);
+          });
           ro.observe(strip);
           ro.observe(shell);
         }

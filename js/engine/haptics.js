@@ -297,6 +297,14 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
     const pattern = HAPTIC_PATTERNS[patternName];
     if (pattern === undefined) return false;
+    // APK: preferir @capacitor/haptics si está instalado (no requiere permiso VIBRATE)
+    if (ns.Native && typeof ns.Native.nativeVibrate === 'function' && ns.Native.isNative()) {
+      const ms = Array.isArray(pattern) ? pattern[0] : pattern;
+      if (ns.Native.nativeVibrate(Number(ms) || 15)) {
+        lastTriggeredAt = typeof Date === 'function' ? Date.now() : 0;
+        return true;
+      }
+    }
     try {
       const invoked = navigator.vibrate(pattern);
       if (invoked !== false) {

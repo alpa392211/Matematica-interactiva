@@ -1,0 +1,509 @@
+/* ==========================================================================
+   MATETIC (Matemáticas Interactivas) - Fuente Única de Versión y Metadatos
+   Archivo: js/version.js
+   Compatible con ventana de navegador (window) y Service Worker (self)
+   mediante globalThis. No editar versiones a mano en otros archivos.
+   ========================================================================== */
+
+(function (root) {
+  'use strict';
+
+  const APP_NAME = 'MateTic';
+  const APP_TAGLINE = 'Matemáticas Interactivas';
+  const APP_VERSION = '2.1.0';
+  const APP_RELEASE_DATE = '2026-12-03';
+  const STUDIO_NAME = 'ALPA Studio';
+  const STUDIO_MEANING = '';
+
+  const RELEASE_NOTES = [
+    {
+      version: '2.1.0',
+      date: '2026-12-03',
+      items: [
+        'Renderizado matemático mucho más veloz en móviles: nuevo caché LRU en el motor KaTeX y modo HTML optimizado que reduce aproximadamente a la mitad los nodos DOM generados en Formularios, Solucionarios y Lecciones sin cambiar ni un píxel visual.',
+        'Scroll y listas largas más fluidos en celulares y tabletas: añadida virtualización CSS (content-visibility: auto) en formularios, cuadernos, índice y tarjetas de ejercicios (manteniendo impresión completa al 100 %) y delegación de eventos en el Compendio General de 216 fichas.',
+        'Arranque más rápido y sin bloqueo: todos los scripts cargan con defer conservando su orden exacto, y el Service Worker sirve los archivos JS/CSS versionados directamente desde caché local para aperturas casi instantáneas sin conexión.',
+        'Ahorro de batería y GPU: el fondo matemático animado limita su refresco a 24 FPS, cachea su paleta de color y se pausa automáticamente mientras hay ventanas emergentes o gráficas ampliadas.',
+        'Búsquedas más suaves al escribir en móvil: añadido debounce de 140 ms en el buscador global, el índice curricular y el filtro de formularios.',
+        'Preparación integral para empaquetado móvil (Android/iOS con Capacitor o TWA): soporte viewport-fit=cover y zonas seguras (notch/gestos), overscroll-behavior-y: contain, touch-action: manipulation, detección automática de WebView local, hook nativo para el botón Atrás e íconos PNG comprimidos un 95 % (de 747 KB a 32 KB) manteniendo máxima nitidez.',
+        'Suite de pruebas de rendimiento y guía de empaquetado móvil actualizadas: 95 pruebas automatizadas aprobadas verificando caché KaTeX, virtualización CSS, ahorro de batería y compatibilidad sin conexión.'
+      ]
+    },
+    {
+      version: '2.0.0',
+      date: '2026-12-03',
+      items: [
+        'Dinámica de estudio diario tipo Duolingo: nueva herramienta 🔥 Práctica Diaria (3 min) con barra de progreso, rachas de combos, Modo Reto de 5 corazones o Modo Libre sin límite, repaso espaciado de errores, meta diaria configurable (30/60/100/150 XP), 3 misiones diarias, Escudos de Racha (🛡️) y nueva perspectiva 🛤️ Camino con coronas (0 a 3) en el Índice Principal.',
+        'Notificaciones matutinas de motivación matemática (100 % desactivables y locales): activa desde Ajustes un recordatorio cada mañana a tu hora favorita (05:00 a 11:30) con más de 60 mensajes y micro-retos matemáticos rotativos, notificación del sistema o tarjeta matutina dentro de la app y botón de prueba inmediata.',
+        'Sistema avanzado de XP, niveles y logros: progresión de Niveles 1 a 60+, 8 rangos académicos (de Aprendiz a Maestro de la Demostración), multiplicadores de combo (×1.25, ×1.5 y ×2.0), bonificaciones por responder sin pistas o al primer intento, 16 insignias desbloqueables y gráfica semanal de XP de los últimos 7 días.',
+        'Todos los 13 formularios mejorados: ampliados a fondo Geometría Analítica y Cónicas, Álgebra Lineal y Vectores, Probabilidad y Estadística, y Notación Formal con más fichas de fórmulas y métodos paso a paso; añadidos filtros (Todo, Fórmulas, Métodos, Favoritas), guardado local de favoritas, modo Flashcards interactivo e impresión en Carta, A4 y Oficio.',
+        'Más ejercicios y más plantillas de cuadernillo: +108 ejercicios interactivos nuevos en los 54 temas (ahora 540 ejercicios, 10 por tema incluyendo 4 directos) y 10 plantillas nuevas en el Cuaderno Imprimible (57 plantillas en total, con complejos, Taylor, derivación implícita, impropias, sustitución trigonométrica, Gauss-Jordan, eigenvalores y distribución normal).',
+        'Centrado geométrico exacto (0.00 mm de error) en hojas milimétricas con gráfica y rediseño editorial de impresión: corregido el desplazamiento de ejes en plano cartesiano y 4 planos 2×2 en Carta, A4 y Oficio (hoja completa y área específica), y añadido Modo Ahorro de Tinta / Alto Contraste B&N en todo el Cuaderno Imprimible.',
+        'Mayor rigor matemático: auditoría de valores absolutos en antiderivadas logarítmicas (ln|x| + C), dominios explícitos (x ≠ a, a ≥ 0), hipótesis de teoremas (L’Hôpital, Rolle/TVM, TFC) y consistencia formal entre ⇒ y ⇔ en lecciones, formularios y solucionarios.',
+        'Nuevo apartado ⚖️ Aviso y Responsabilidades Legales accesible desde el menú lateral y Ajustes, detallando alcance educativo, exención en cálculos críticos, privacidad 100 % local, notificaciones voluntarias y licencias MIT locales (KaTeX y MathLive).'
+      ]
+    },
+    {
+      version: '1.14.0',
+      date: '2026-12-01',
+      items: [
+        'Nuevo tema individual dedicado: ∴ Expresiones y Notación Matemática (13 materias · 54 temas) accesible directamente desde el menú lateral y el índice, enfocado en cómo escribir respuestas y procedimientos matemáticos correctamente.',
+        'Guía completa de conectores lógicos y simbología formal: uso correcto de ⇒ (entonces / implicación) frente a → (límite / función), ⇔ (si y solo si / equivalencia), ∴ (por lo tanto / conclusión), ∵ (porque / justificación), ≈ (aproximación), ≡ (identidad), cuantificadores (∀, ∃, ∈) y cierre formal ■, con 5 métodos, ejemplos Antes vs. Después, 8 ejercicios (incluidos 3 directos) y 5 preguntas de evaluación.',
+        'Todos los métodos de solución en el Cuaderno Imprimible: cada ejercicio del solucionario paso a paso muestra su método principal detallado más todas las formas alternativas completas de resolver ese mismo problema (p. ej. Fórmula General + Factorización + TCP; Reducción + Sustitución + Cramer; Factorización/Racionalización + L’Hôpital; Sustitución + Partes/Tabular DI; TCP + Fórmulas directas en cónicas).',
+        'Soluciones del cuadernillo redactadas con notación matemática formal: todas las plantillas y sus métodos alternativos emplean correctamente ⇒, ⇔, ∵, ∴ y ■ sin encadenamientos falsos de signos =.',
+        'Guía de referencia rápida de notación formal integrada en las hojas del Cuaderno Imprimible (Ejercicios, Solucionario y Hoja de Procedimiento), junto con controles para activar o desactivar sugerencias de métodos y métodos alternativos.',
+        'Nuevo 13.º módulo en Formularios Matemáticos (Notación y Redacción Matemática Formal) listo para consultar o imprimir en Carta/PDF.',
+        'Suite completa de pruebas automatizadas, validación estricta KaTeX, equivalencia simbólica del parser y precaché sin conexión (PWA) actualizados.'
+      ]
+    },
+    {
+      version: '1.13.0',
+      date: '2026-12-01',
+      items: [
+        'Ejercicios puramente matemáticos en los 53 temas (+159 reactivos nuevos, 424 en total): conservamos íntegros todos los problemas aplicados y sumamos 3 ejercicios directos sin planteamiento verbal (Básico, Intermedio y Avanzado) en cada tema de Aritmética, Álgebra, Geometría, Trigonometría, Geometría Analítica, Funciones, Límites, Derivadas, Integrales, Cálculo Aplicado, Álgebra Lineal y Probabilidad.',
+        'Filtro rápido de enfoque en la práctica y en el Cuaderno Imprimible: alterna con un clic entre Todos, ∑ Puramente matemáticos (cálculo directo) y 🌍 Aplicados/contextuales, con insignias claras en cada tarjeta.',
+        'Tamaños de hoja configurables (Carta, A4 y Oficio) en todo el Cuaderno Imprimible: inyección dinámica de @page al imprimir para que las hojas salgan a escala exacta según el papel seleccionado.',
+        'Hojas milimétricas con cobertura adaptable: conserva los 5 diseños técnicos (clásica, plano cartesiano, 4 planos 2×2, polar e isométrica 3D) y permite elegir entre cuadrícula en hoja completa (respetando márgenes y bordes) o en un área específica (mitad superior, mitad inferior, recuadro central 12×12 cm o dimensiones personalizadas en cm con zona de notas).',
+        'Nueva pestaña 📋 Hoja de Procedimiento Paso a Paso: plantilla estructurada y ordenada lista para imprimir y resolver cualquier ejercicio a mano (enunciado, datos/incógnita, fórmulas/teoremas, 4/6/8 pasos numerados con fondo en cuadrícula, renglones o blanco, columna opcional de justificación, mini plano/boceto, comprobación y caja de respuesta final).',
+        'Acceso directo desde el Panel Principal a la nueva Hoja de Procedimiento junto al Cuaderno a Lápiz y las Hojas Milimétricas.',
+        'Validación completa con KaTeX estricto, equivalencia simbólica del parser matemático en los 424 ejercicios y caché sin conexión (PWA) actualizado.'
+      ]
+    },
+    {
+      version: '1.12.0',
+      date: '2026-12-01',
+      items: [
+        '12 Materias en el menú lateral organizadas en 4 bloques claros: incorporamos Geometría Analítica y Cónicas, Álgebra Lineal y Vectores, y Probabilidad y Estadística con acceso directo en un clic.',
+        'Currículo ampliado de 24 a 53 temas (+29 temas nuevos): profunda cobertura en Secciones Cónicas (circunferencia, parábola, elipse, hipérbola, ecuación general y rotación de ejes), Coordenadas Polares y Paramétricas, Geometría Analítica con Cálculo Diferencial e Integral (tangentes implícitas, curvatura, longitud de arco, volúmenes y áreas polares), L\'Hôpital, Series, Multivariable, EDO de 2.º orden, Vectores en ℝ³, Matrices y Probabilidad.',
+        'Nuevo apartado Cuaderno Imprimible (a lápiz): genera series reproducibles de 30 ejercicios con selector manual individual y elige exactamente cuántos ejercicios caben por hoja tamaño Carta (1, 2, 4, 6 u 8 por hoja) con espacios en blanco, cuadrícula, renglones o mini plano cartesiano.',
+        'Solucionario Paso a Paso impreso por separado: procedimiento exhaustivo sin saltarse ni un paso algebraico, explicando qué se hace y por qué en cada paso con comprobación final, y límite estricto de máximo 1 o 2 ejercicios por hoja Carta para lectura impecable.',
+        'Impresión independiente de Hojas Milimétricas vectoriales: 5 plantillas exactas en milímetros reales (milimétrica clásica 1 mm/5 mm/1 cm, plano cartesiano centrado, 4 planos cartesianos 2×2, hoja polar milimétrica e isométrica 3D) en 4 colores técnicos.',
+        'Índice principal multiperspectiva: conserva íntegro el índice clásico actual y añade un selector para cambiar entre Vista Clásica, Mapa por Niveles/Bloques y Catálogo Rápido con salto directo a teoría, práctica o impresión a lápiz.',
+        'Gráficas interactivas de cónicas, polares y paramétricas en las lecciones, 3 nuevos módulos de Formularios Matemáticos (12 módulos completos) y caché sin conexión (PWA) actualizado.'
+      ]
+    },
+    {
+      version: '1.11.0',
+      date: '2026-11-27',
+      items: [
+        'Pantalla de Preparación por método: Cada tema permite elegir tu objetivo (Aprender, Ejemplos, Practicar o Evaluarte), el método de resolución preferido y el nivel, recordando tu elección automáticamente.',
+        'Teoría ligera («solo abrir lo necesario»): La Idea Principal y el método elegido aparecen al frente; Prerrequisitos, Teoría profunda, Gráfica interactiva y Errores comunes cargan solo al abrirse.',
+        'Motor simbólico de Cálculo: Derivadas simbólicas paso a paso (potencia, producto, cociente, cadena, trigonométricas, logarítmicas), derivación implícita (-Fx/Fy), orden superior y Rectas Tangente y Normal (incluyendo casos horizontal y vertical).',
+        'Motores simbólicos de Álgebra y Radicales: Factorización automática (factor común, diferencia de cuadrados, TCP, cubos, método ac y Ruffini con tabla de división sintética y Teorema del Residuo), completar el cuadrado y racionalización completa (monomio, binomio, cúbica y límites 0/0).',
+        'Solucionador Guiado por Problema → Método: Selecciona área, problema y método específico (cuadráticas por fórmula, TCP o factorización; sistemas 2×2 por Cramer, sustitución o reducción; fracciones por MCM o método cruzado) con acceso directo desde cada lección.',
+        '144 formas de resolver en las 9 materias: Ampliadas de 96 a 144 (5 a 7 métodos completos con ejemplos extra en cada uno de los 24 temas), conectando ejemplos, rutas alternativas, errores frecuentes y pistas con el método activo.',
+        'Evaluaciones ampliadas a 107 preguntas: De 40 a 107 reactivos (4 a 5 preguntas por tema con etiqueta de método y justificación) y pistas progresivas adaptadas al método elegido en los 120 ejercicios interactivos.',
+        'Arquitectura modular y auditoría completa: 24 archivos de temas autónomos, 6 vistas independientes, limpieza de 23 duplicados obsoletos, corrección de funciones en español (sen, tg) con MathLive y 79 pruebas automatizadas aprobadas.'
+      ]
+    },
+    {
+      version: '1.10.1',
+      date: '2026-11-20',
+      items: [
+        'Botón flotante de barra lateral (☰) reubicado en la esquina superior izquierda al desplazarse en teléfono.',
+        'Botón flotante de calculadora rápida (🧮) reubicado en la esquina superior derecha al desplazarse en teléfono.',
+        'Acceso permanente a ambos botones sin estorbar al teclado matemático ni a los controles inferiores.',
+        'Conservado el comportamiento de ocultar los botones flotantes cuando se expande una gráfica a pantalla completa.',
+        'Respetado el margen seguro superior (safe-area-inset-top) en teléfonos con muesca o isla dinámica.',
+        'Diseño de tableta y escritorio sin cambios.',
+        'Verificación visual en celular (360×800) y suite completa de 65 pruebas automatizadas aprobadas.'
+      ]
+    },
+    {
+      version: '1.10.0',
+      date: '2026-11-20',
+      items: [
+        'Formularios actualizados con todos los métodos de resolución de las 9 ramas matemáticas: ahora el compendio reúne 154 fichas (104 fórmulas y 50 métodos paso a paso) listas para estudiar o imprimir en tamaño Carta.',
+        'Aritmética y Álgebra ampliadas: incorporados PEMDAS, atajo «raíz primero», Algoritmo de Euclides y limpieza de fracciones complejas por MCM, proporcionalidad directa/inversa, congruencias y combinatoria, método ac, Ruffini, completar cuadrados (TCP), racionalización cúbica, sistemas 2×2 (reducción, sustitución, igualación y Cramer) e inecuaciones por tabla de signos.',
+        'Geometría, Trigonometría y Funciones completas: añadidas ternas pitagóricas, descomposición por altura, Tales y potencia de un punto, vector normal y excentricidad, triángulo auxiliar y ángulo de referencia por cuadrantes, demostración de identidades, ecuaciones trigonométricas, filtro de 3 semáforos para dominios, cálculo de inversas, división polinomial para asíntotas oblicuas y ecuaciones exponenciales/logarítmicas.',
+        'Límites y Derivadas con todos sus métodos: incluidos ε-δ (Cauchy-Weierstrass), cambio de variable racionalizador, traslación al origen, límites al infinito (términos dominantes, t = -x e inversión 1/x), test de asíntotas verticales, Teorema del Sándwich, protocolo de continuidad por partes, derivadas laterales, diferenciación numérica centrada, linealización, extremos absolutos en [a, b], optimización con MA-MG y polinomios de Taylor/Maclaurin.',
+        'Integrales, Cálculo Aplicado, EDO y Álgebra Lineal: agregados sustitución radical completa, método tabular (DI) de partes, coeficientes indeterminados, cambio de límites y simetría par/impar, área neta vs. total, Regla del Trapecio y de Simpson, integrales impropias, atajo de Arquímedes, cinemática, EDO separables (indefinida y definida), factor integrante de 1.º orden, EDO homogénea de 2.º orden, inversa 2×2, ortogonalidad y eigenvalores.',
+        'Nueva presentación de fichas de método con insignia ⚙️ Método, guía numerada paso a paso, renderizado KaTeX también en los títulos y búsqueda instantánea por pasos o palabra «método».',
+        'Validación estricta de las 1,448 expresiones KaTeX del formulario sin errores de sintaxis y compatibilidad total con impresión PDF en formato Carta.'
+      ]
+    },
+    {
+      version: '1.9.4',
+      date: '2026-11-20',
+      items: [
+        'Teclado matemático integrado en todas las gráficas interactivas: tanto el Graficador completo como las gráficas dentro de cada lección ahora usan el campo matemático y el teclado visual de 6 categorías en lugar de campos de texto simples.',
+        'Entrada matemática unificada en celular: bloqueado el despliegue del teclado convencional del teléfono en campos de ecuaciones y funciones para escribir siempre con los símbolos matemáticos de la app.',
+        'Botón ✕ Ocultar ajustado en la barra del teclado oscuro de MathLive: ahora cabe completo y sin recortes incluso en pantallas de 360 px.',
+        'Diálogo contextual de confirmación restaurado en celular: al cambiar de sección de estudio se muestra como tarjeta flotante compacta y centrada sobre el fondo difuminado, sin cubrir toda la pantalla.',
+        'Ocultación automática de los botones flotantes también al abrir el teclado matemático desde el Graficador o las gráficas de lección.',
+        'Conservado intacto el comportamiento de tableta y escritorio y el funcionamiento de todos los presets y controles de cálculo.',
+        'Verificación visual y funcional completa en celular y escritorio con las 65 pruebas automatizadas aprobadas.'
+      ]
+    },
+    {
+      version: '1.9.3',
+      date: '2026-11-20',
+      items: [
+        'Experiencia de estudio en celular más limpia y cómoda: reorganizado el CSS adaptable eliminando reglas contradictorias y mejorando la jerarquía visual sin alterar tableta ni computadora.',
+        'Pestañas de lección 2×2 en teléfonos: las 4 etapas (Teoría, Ejemplos, Ejercicios y Evaluación) permanecen siempre visibles para cambiar con un toque sin deslizamientos a ciegas.',
+        'Paneles secundarios contraíbles en celular: las herramientas del tema, el índice de la lección, las opciones avanzadas del graficador y el selector de módulos en formularios se contraen para priorizar el estudio y se despliegan en un toque.',
+        'Ejercicios y teclado matemático más cómodos: evita mostrar dos teclados simbólicos al mismo tiempo, agrupa acciones secundarias en dos columnas y presenta las categorías del teclado en una sola fila deslizable.',
+        'Graficador y Calculadora optimizados para pantallas pequeñas: los ejemplos rápidos del graficador van en una fila horizontal y la calculadora completa (incluido el botón =) cabe sin desplazarse, tanto en página como en el modal rápido.',
+        'Panel principal y Formularios más ordenados en celular: estadísticas en cuadrícula 2×2, botones de acceso lado a lado y selector de módulos contraíble mostrando la materia activa.',
+        'Botones flotantes de menú y calculadora reubicados en la parte inferior en celular para no tapar títulos ni insignias al desplazarse.'
+      ]
+    },
+    {
+      version: '1.9.2',
+      date: '2026-11-20',
+      items: [
+        'Alineación milimétrica de los cuadros luminosos (Spotlight) en todos los 12 pasos del recorrido en celular, tableta (vertical y horizontal) y escritorio.',
+        'Corregido el desplazamiento desfasado en Lecciones, PrepMat, Graficador, Formularios, Editor Visual y Resolución Guiada mediante encuadre estrictamente instantáneo (sin retraso de scroll suave).',
+        'Desactivada la animación de entrada vertical de vistas durante el recorrido para eliminar el corrimiento de 10 px al medir cada tarjeta.',
+        'Selectores corregidos para iluminar exclusivamente la cabecera de cada herramienta y el campo matemático visual, evitando marcos gigantes o recortados.',
+        'Radios de esquina adaptados automáticamente a cada elemento y margen seguro en bordes para no cortar el título del menú lateral en tableta.',
+        'Monitor continuo de ajuste con ResizeObserver para mantener la alineación exacta durante transiciones de menús laterales, Ajustes y carga de MathLive.',
+        'Verificación visual con capturas en los 12 pasos en celular (390×844) y tableta (768×1024 y 1024×768) con bloqueo de scroll comprobado.'
+      ]
+    },
+    {
+      version: '1.9.1',
+      date: '2026-11-20',
+      items: [
+        'Bloqueo estricto de scroll durante la animación de bienvenida: impide desplazar la página de fondo con rueda, gestos táctiles o teclas mientras el recorrido está activo.',
+        'Encuadre exacto del foco Spotlight en escritorio y celular: corrige el desfase en el panel principal, el recorte de tarjetas en pantallas cortas y el desplazamiento automático hacia el editor visual.',
+        'Recorrido de bienvenida rediseñado para celular: hoja inferior compacta, barra de progreso lineal limpia, textos más breves y botones táctiles amplios sin saturación visual.',
+        'Ajuste de tiempos al abrir el menú lateral y Ajustes durante el recorrido para que el foco enmarque el panel completo sin recortes.',
+        'Mejor contraste global en modo claro con paleta de tonos grises neutros: bordes más definidos, superficies secundarias diferenciadas y textos más legibles en celular.',
+        'Ocultación limpia del botón Anterior en la pantalla inicial del recorrido para mostrar un botón principal Comenzar a ancho completo.',
+        'Verificación visual en escritorio y celular (modo claro y oscuro) y suite completa de pruebas actualizada.'
+      ]
+    },
+    {
+      version: '1.9.0',
+      date: '2026-11-20',
+      items: [
+        'Animación de bienvenida y recorrido guiado menú por menú: presenta de forma dinámica con foco luminoso y diálogos progresivos la barra superior, el panel principal, el menú lateral, las lecciones, PrepMat, Graficador, Formularios, Editor, Resolución Guiada, Calculadora y Ajustes.',
+        'Modo automático e interactivo en el recorrido: avanza paso a paso o activa ▶ Auto para ver la explicación automática de cada menú, y repítelo en cualquier momento desde Ajustes o el menú rápido de inicio.',
+        'Botón ✕ Ocultar en el teclado matemático virtual oscuro: añadido un control visible y táctil en la barra superior de todas las pestañas (123, ∞≠∈, abc, αβγ) para cerrar el teclado de MathLive cuando quieras.',
+        'Tres tipos de letra adicionales en Ajustes: elige entre Moderna (predeterminada), Académica (Serif), Técnica (Monoespaciada) y Lectura Clara (abierta) con vista previa instantánea y guardado local.',
+        'Más ejemplos por cada forma de resolver: cada uno de los 96 métodos alternativos distribuidos en los 24 temas suma 2 nuevos ejemplos resueltos paso a paso (192 ejemplos adicionales en total, 3 por método).',
+        'Integración limpia sin alterar tu progreso: la vista previa de lecciones durante el recorrido de bienvenida no modifica tus XP ni marca temas como estudiados.',
+        'Pruebas matemáticas con compilación estricta KaTeX y caché sin conexión (PWA) actualizados.'
+      ]
+    },
+    {
+      version: '1.8.0',
+      date: '2026-11-18',
+      items: [
+        'Múltiples formas de resolver problemas en los 24 temas: cada lección incorpora estrategias alternativas y métodos distintos en ejemplos resueltos (con enfoque profundo en Límites, Derivadas e Integrales, incluyendo t - x cuando t → x).',
+        'Botón Explicar en palabras más sencillas en cada apunte: disponible en introducciones, conocimientos previos, conceptos, teoremas, fórmulas, errores frecuentes, estrategias y ejemplos.',
+        'Animaciones matemáticas reparadas: corregida la alineación exacta de la recta tangente sobre la curva en Velocidad Instantánea, la construcción de f\'(x), límites con asíntotas y el espaciado entre textos y marcadores.',
+        'Cabecera móvil más minimalista: barra superior compactada en una sola fila sin recuadro pesado y acceso cómodo con los botones laterales flotantes (☰ a la izquierda y 🧮 a la derecha) al desplazarse.',
+        'Flechas de desplazamiento lateral más amplias y nítidas: los controles ‹ y › en selectores de temas, pestañas e índices crecieron conservando proporción circular dentro de su contenedor.',
+        'Estilo de PrepMat equilibrado: suavizado en menú lateral, accesos rápidos y tarjeta principal para mantener un aspecto discreto similar al de NUMERUS CAS.',
+        'Validación visual, contraste claro/oscuro, fórmulas matemáticas y caché sin conexión actualizados.'
+      ]
+    },
+    {
+      version: '1.7.0',
+      date: '2026-11-18',
+      items: [
+        'Navegación fluida dentro de una misma sección de estudio: cambiar entre Teoría, Ejemplos, Práctica o usar los botones internos ya no muestra avisos de confirmación; el aviso aparece únicamente al cambiar de tema, materia, examen en curso o herramienta.',
+        'PrepMat con nuevo encabezado insignia: logotipo destacado con emblema, distintivo Simulador PRO, nivel académico y cápsulas informativas de sus 9 ramas matemáticas.',
+        'Panel principal con tarjeta estelar para PrepMat: bloque superior destacado con llamada directa al simulador de exámenes.',
+        'Herramientas interactivas mejor organizadas en el panel principal: divididas claramente en Gráficas, Fórmulas y Notación y en Cálculo y Resolución Guiada.',
+        'Menú lateral renovado: PrepMat resaltado arriba con insignia PRO dorada y herramientas separadas por categoría para ubicar cada utilidad de un vistazo.',
+        'Menú rápido de inicio mejorado: acceso destacado a PrepMat con borde dorado sobre los demás accesos rápidos.',
+        'Verificación completa de navegación, contraste en modo claro/oscuro y diseño adaptable en teléfonos y tabletas.'
+      ]
+    },
+    {
+      version: '1.6.1',
+      date: '2026-11-18',
+      items: [
+        'Eliminado todo el flujo redundante de salida de la app: quitado el botón Salir de Ajustes, la pantalla intermedia de despedida y la intercepción del gesto atrás o cierre de pestaña para evitar duplicaciones visuales al deslizar desde el borde en celular.',
+        'Botones de barras deslizables (‹ y ›) limpios y sin sombras encimadas: eliminadas las sombras y recuadros laterales que tapaban tarjetas y pastillas, usando ahora un desvanecido suave en el borde.',
+        'Pestañas de lección y selectores centrados: alineadas verticalmente las flechas laterales respecto a los temas y pestañas en modo claro y oscuro.',
+        'Derivadas: corregida la presentación de fórmulas y costos marginales para mostrar unidades monetarias limpias y expresiones matemáticas sin signos $ sueltos.',
+        'Fórmulas con paréntesis: evitado el recorte del último dígito en expresiones cortas dentro de botones y tarjetas (como a = 2 y a = 0).',
+        'Móvil horizontal: compactada la cabecera de gráficas expandidas para mostrar el plano cartesiano completo de inmediato sin necesidad de desplazarse.',
+        'Verificación visual e integral en teléfonos (vertical y horizontal) y tabletas sobre las 9 materias, 24 temas y 6 herramientas sin textos cortados ni desbordamientos.'
+      ]
+    },
+    {
+      version: '1.6.0',
+      date: '2026-11-18',
+      items: [
+        'Flechas indicadoras en barras deslizables: los selectores de temas, pestañas de lección, índices y teclados muestran una flecha hacia la derecha (›) cuando hay más opciones por deslizar.',
+        'Menú inicial más limpio: la pantalla de inicio destaca únicamente el botón Continuar y agrupa los demás accesos en un menú desplegable compacto.',
+        'Texto y fórmulas congruentes: los paréntesis y signos de puntuación junto a expresiones matemáticas permanecen unidos sin cortarse al saltar de renglón.',
+        'Gráficas ampliadas nítidas y sin recortes: reducida la transparencia en tarjetas, cabeceras, menús y gráficas expandidas (modo claro y oscuro) manteniendo todos los controles y etiquetas visibles.',
+        'Diseño adaptado a celular y tableta: ajustada la cabecera, barra lateral, botones flotantes y pestañas para pantallas medianas y móviles sin superposiciones ni desbordamientos.',
+        'Respuesta háptica universal: todos los botones, pestañas, interruptores y controles interactivos activan vibración táctil breve y uniforme cuando está disponible.',
+        'Avisos de confirmación al cambiar o salir: la aplicación solicita confirmación antes de cambiar durante un examen o sección de estudio activa y al intentar salir de MateTic.'
+      ]
+    },
+    {
+      version: '1.5.2',
+      date: '2026-11-18',
+      items: [
+        'Botón flotante de calculadora (🧮) en celular: al bajar por la página sale desde el lado derecho para tener acceso rápido en todo momento y se vuelve a ocultar al subir.',
+        'Acceso simétrico y cómodo en recorridos largos en móvil: menú lateral (☰) a la izquierda y calculadora rápida (🧮) a la derecha.',
+        'Al abrir un diálogo o el menú lateral, ambos botones flotantes se ocultan temporalmente para no estorbar.',
+        'Al volver al inicio de la página, ambos botones se repliegan suavemente hacia los bordes laterales.',
+        'Notas de actualización limpias y enfocadas únicamente en las mejoras visibles de la aplicación.',
+        'Mantiene el mismo estilo visual y respuesta táctil del botón principal de calculadora.',
+        'Sin cambios en el almacenamiento local ni en los motores matemáticos.'
+      ]
+    },
+    {
+      version: '1.5.1',
+      date: '2026-11-18',
+      items: [
+        'Menú lateral móvil sin desplazamiento brusco: al abrir y cerrar el menú desde abajo en la página, la pantalla permanece exactamente en el mismo lugar sin volver a bajar desde arriba.',
+        'Aviso de actualización más limpio: eliminado el botón \'Ver más en Ajustes\' del pie de las novedades.',
+        'Sincronización inmediata de XP, racha y Dominio Global en la barra lateral y el panel principal.',
+        'El botón flotante de las 3 líneas (☰) mantiene su posición exacta al cerrar el menú lateral.',
+        'Mejor respuesta táctil y visual al volver de la barra lateral en recorridos largos.',
+        'Estabilidad visual mejorada en desplazamientos largos en dispositivos móviles.',
+        'Sin cambios en los datos guardados ni en el funcionamiento de las herramientas matemáticas.'
+      ]
+    },
+    {
+      version: '1.5.0',
+      date: '2026-11-18',
+      items: [
+        'Botón flotante de menú (☰) en celular: al bajar por la página sale desde la izquierda para mantener el menú siempre accesible y vuelve a ocultarse al subir.',
+        'Cabeceras uniformes en menús y ventanas emergentes (Ajustes, Novedades, NUMERUS CAS y calculadora rápida): la barra superior ahora comparte el mismo color del panel.',
+        'Aviso de actualización simplificado y vertical: muestra únicamente la última versión en una sola columna vertical sin desplazamiento lateral en celular.',
+        'Nueva sección Datos y sesión en Ajustes con opción para borrar todos los datos guardados (incluyendo XP, rachas, progreso en materias, PrepMat y preferencias).',
+        'Nuevo botón Salir de la app en Ajustes con aviso de confirmación previo antes de cerrar la sesión.',
+        'Diálogo accesible de confirmación antes de ejecutar acciones críticas en Ajustes.',
+        'Pantalla de despedida segura al salir de la aplicación.'
+      ]
+    },
+    {
+      version: '1.4.3',
+      date: '2026-11-18',
+      items: [
+        'PrepMat: corregidos los enunciados, opciones y explicaciones que mostraban símbolos $ sueltos y texto matemático pegado (por ejemplo, edades, mezclas, engranajes y fuerzas).',
+        'Las cantidades con unidades ahora se muestran limpias y legibles dentro de cada enunciado.',
+        'Las ecuaciones ya no se cortan entre renglones: pasan completas al siguiente renglón y las largas se pueden deslizar horizontalmente.',
+        'Las fórmulas en bloque aparecen centradas en su propio renglón.',
+        'Los saltos de línea de los enunciados se respetan y las palabras fluyen con naturalidad alrededor de las fórmulas.',
+        'Corregidas funciones como sen, cos y tan que aparecían sin formato matemático en preguntas de ángulo doble.',
+        'Sin cambios en el almacenamiento local ni en las demás herramientas.'
+      ]
+    },
+    {
+      version: '1.4.2',
+      date: '2026-11-17',
+      items: [
+        'Eliminación total del recuadro azul táctil (-webkit-tap-highlight-color) al presionar botones, píldoras y controles en dispositivos móviles.',
+        'Limpieza global de resalte táctil en el menú lateral, selectores de PrepMat, botones del graficador y pestañas de estudio.',
+        'Supresión de contornos residuales de foco táctil en pantallas móviles (@media pointer: coarse) conservando intacta la navegación por teclado en escritorio.',
+        'Prevención de selección accidental de texto y menús emergentes táctiles (-webkit-touch-callout) al mantener pulsados botones interactivos.',
+        'Conservación íntegra de las animaciones Liquid Glass de presión (:active) y deslizadores líquidos sin interferencia del navegador móvil.',
+        'Compatibilidad reforzada con navegadores móviles basados en Chromium, WebKit y vistas web instaladas (PWA).',
+        'Sin cambios en la lógica ni en las funciones matemáticas, herramientas, simulador PrepMat ni almacenamiento local.'
+      ]
+    },
+    {
+      version: '1.4.1',
+      date: '2026-11-17',
+      items: [
+        'NUMERUS CAS adaptado a modo claro: ventana armoniosa Liquid Glass, vitrina contrastada para sus 8 iconos levitando y botón único de cierre en cabecera.',
+        'Mensaje directo en NUMERUS CAS: descripción concisa enfocada en nuestra futura calculadora de álgebra simbólica de alta precisión numérica con opciones avanzadas.',
+        'Selector líquido en PrepMat: deslizador fluido en tiempo real hacia la opción adyacente en Nivel, Modalidad, Longitud y Estilo sin recargar el panel.',
+        'Opciones animadas en examen PrepMat: transición tipo cristal líquido al seleccionar respuestas A, B, C o D desde clic o teclado.',
+        'Bloqueo inteligente de fondos: Ajustes deshabilita los fondos oscuros en modo Claro fijo (y viceversa) evitando selecciones inactivas.',
+        'Aviso claro en modo Automático: permite elegir fondos claros u oscuros indicando que el fondo opuesto se aplicará al cambiar de tema.',
+        'Limpieza y documentación técnica: eliminados elementos redundantes y creado docs/DISENO_Y_ARQUITECTURA_ACTUALIZACIONES.md con el inventario completo de diseños.'
+      ]
+    },
+    {
+      version: '1.4.0',
+      date: '2026-11-17',
+      items: [
+        'Menú lateral en píldoras: bordes discretos tipo cápsula constante en cada sección lateral para mejorar la lectura y jerarquía visual.',
+        'Transparencia sutil global: superficies, tarjetas y paneles dejan entrever suavemente el fondo Liquid Glass sin sacrificar contraste.',
+        'Seis fondos personalizables: elige en Ajustes entre 3 ambientes claros (Índigo Cristal, Brisa Esmeralda, Aurora Cálida) y 3 oscuros (Cosmos, Boreal Cian, Nebulosa).',
+        'Fondo matemático mejorado: constelaciones sutiles conectando símbolos flotantes con rotación suave, pulso armónico y color acorde al fondo elegido.',
+        'PrepMat con más enunciados: más de 50 problemas de enunciado contextualizados nuevos repartidos en las 9 ramas y filtro Mixto, Enunciado o Directo.',
+        'Más práctica en secciones de estudio: todos los temas del currículo alcanzan al menos 5 ejercicios aplicados con retroalimentación paso a paso.',
+        'Vista previa de NUMERUS CAS: acceso lateral a nuestra futura app de Álgebra Computacional con 8 módulos levitando y apoyo directo vía Ko-fi.'
+      ]
+    },
+    {
+      version: '1.3.0',
+      date: '2026-11-17',
+      items: [
+        'Nuevo módulo PrepMat integrado: simulador analítico de exámenes para Bachillerato y Licenciatura en 9 ramas (desde Aritmética hasta Cálculo Integral y Álgebra Lineal / EDO).',
+        'Rigor universitario en PrepMat: generación paramétrica anti-repetición, modos Entrenamiento Guiado y Simulacro Oficial, cronómetro dual y diagnóstico analítico paso a paso.',
+        'Físicas Liquid Glass en botones: rebote elástico al presionar cada botón y corrección de sombras recortadas en pestañas horizontales, tarjetas y paneles de Ajustes.',
+        'Bloqueo de scroll en menús móviles: al abrir Ajustes, Novedades o la barra lateral solo se desplaza la hoja activa, sin mover la pantalla de fondo.',
+        'Acceso "Ver más en Ajustes": redirige desde Novedades directo a la sección Aplicación de Ajustes e incluye despliegue completo del historial de versiones.',
+        'Ampliación analítica del currículum: 3.er ejemplo resuelto riguroso en Aritmética 2, Geometría 1–2, Trigonometría 1–2 y Funciones 1–2 con desarrollo detallado.',
+        'Gráficas y animaciones ampliadas: enlaces directos al Graficador en ejemplos de Álgebra y Cálculo y animaciones demostrativas en Derivadas, Integración y EDO.'
+      ]
+    },
+    {
+      version: '1.2.4',
+      date: '2026-11-17',
+      items: [
+        'Animación Liquid Glass en móvil: apertura y cierre fluidos tipo hoja inferior en Ajustes, Novedades, menú lateral y buscador.',
+        'Resolución Guiada en KaTeX y MathLive: configuración de datos e intentos mediante campos matemáticos interactivos y vista previa en vivo.',
+        'Difuminado total de pasos bloqueados: los pasos siguientes de Resolución Guiada y ejemplos permanecen completamente ocultos tras un sello de bloqueo hasta desbloquearlos.',
+        'Aviso de Novedades rediseñado: cada actualización se presenta organizada en tarjetas temáticas con iconos, versión destacada e interlineado legible.',
+        'Calculadora científica dinámica: respuesta táctil y visual fluida al pulsar cada tecla, animación al actualizar resultados y despliegue suave del catálogo de funciones.',
+        'Mayor claridad de lectura: incremento en el interlineado de párrafos, separación entre temas y aire entre tarjetas de teoría, teoremas y ejercicios.',
+        'Transiciones fluidas estilo cristal líquido entre pantallas, pestañas de estudio y botones segmentados, respetando el modo de movimiento reducido.'
+      ]
+    },
+    {
+      version: '1.2.3',
+      date: '2026-11-17',
+      items: [
+        'Nuevo nombre oficial: MateTic (Matemáticas Interactivas) desarrollado por ALPA Studio.',
+        'Rediseño visual Liquid Glass con modos Claro, Oscuro y Automático, además de fondo matemático animado opcional.',
+        'Funcionamiento completo sin conexión a internet con tipografía matemática local (KaTeX y MathLive) y aplicación instalable (PWA).',
+        'Nuevo panel de Ajustes accesible con control de vibración háptica, fondo animado, selector de tema y visibilidad del botón superior.',
+        'Nuevo índice de inicio con "Continuar donde lo dejaste", rutas de aprendizaje sugeridas y mapa curricular filtrable.',
+        'Teoremas formales con hipótesis y demostraciones desplegables, junto con animaciones demostrativas paso a paso en Cálculo.',
+        'Calculadora científica mejorada (cursor preciso, borrado inteligente de tokens, grados ° y catálogo por categorías).',
+        'Gráficas interactivas optimizadas para móvil con gestos de dos dedos, vista expandida a pantalla completa y avisos discretos de precisión numérica.'
+      ]
+    },
+    {
+      version: '1.2.0',
+      date: '2026-11-10',
+      items: [
+        'Incorporación de teoremas formales, demostraciones paso a paso y nuevos ejemplos verificados en las 9 materias.',
+        'Componente de animaciones demostrativas no interactivas para límites, derivadas y sumas de Riemann.',
+        'Sistema háptico opcional, mejoras de cabecera móvil y nuevo mapa curricular interactivo.'
+      ]
+    },
+    {
+      version: '1.1.0',
+      date: '2026-11-03',
+      items: [
+        'Sistema visual Liquid Glass en claro y oscuro con mejoras de contraste WCAG AA y navegación por teclado.',
+        'Detección automática de discontinuidades removibles (huecos) en el graficador y en las lecciones.',
+        'Calculadora científica con soporte de símbolo de grados (°), autocierre de paréntesis y mensajes de error claros.'
+      ]
+    },
+    {
+      version: '1.0.0',
+      date: '2026-10-20',
+      items: [
+        'Lanzamiento inicial de la plataforma educativa con 9 módulos desde Aritmética hasta Cálculo.',
+        'Graficador interactivo, editor visual de expresiones, resolución guiada y formularios imprimibles.'
+      ]
+    }
+  ];
+
+  function parseSemver(versionStr) {
+    const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(String(versionStr || '').trim());
+    if (!match) return null;
+    return [Number(match[1]), Number(match[2]), Number(match[3])];
+  }
+
+  function isValidSemver(versionStr) {
+    return parseSemver(versionStr) !== null;
+  }
+
+  /**
+   * Compara dos versiones SemVer estrictas:
+   * retorna > 0 si a > b, < 0 si a < b, 0 si son iguales.
+   */
+  function compareSemver(a, b) {
+    const pa = parseSemver(a);
+    const pb = parseSemver(b);
+    if (!pa || !pb) {
+      throw new Error(`Versión SemVer inválida al comparar "${a}" con "${b}"`);
+    }
+    for (let i = 0; i < 3; i++) {
+      if (pa[i] !== pb[i]) return pa[i] - pb[i];
+    }
+    return 0;
+  }
+
+  /**
+   * Calcula el nombre canónico de caché del Service Worker a partir de APP_NAME y APP_VERSION.
+   */
+  function getCacheName() {
+    const slug = APP_NAME.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return `${slug}-v${APP_VERSION}`;
+  }
+
+  /**
+   * Resuelve de forma pura si debe mostrarse el aviso emergente de actualización
+   * y qué entradas de novedades incluir (máximo `maxNotes` versiones recientes).
+   */
+  function resolveUpdateNoticeState(opts = {}) {
+    const currentVersion = opts.currentVersion || APP_VERSION;
+    const lastSeenVersion = String(opts.lastSeenVersion || '').trim();
+    const releaseNotes = Array.isArray(opts.releaseNotes) ? opts.releaseNotes : RELEASE_NOTES;
+    const maxNotes = typeof opts.maxNotes === 'number' && opts.maxNotes > 0 ? opts.maxNotes : 3;
+    const alreadyShownInSession = Boolean(opts.alreadyShownInSession);
+
+    if (alreadyShownInSession) {
+      return { shouldShow: false, reason: 'already-shown-in-session', isFirstInstall: false, notes: [], hasMore: false };
+    }
+
+    if (lastSeenVersion && lastSeenVersion === currentVersion) {
+      return { shouldShow: false, reason: 'up-to-date', isFirstInstall: false, notes: [], hasMore: false };
+    }
+
+    // Si existe última versión vista y no es menor que la actual, tampoco mostrar
+    if (lastSeenVersion && isValidSemver(lastSeenVersion) && isValidSemver(currentVersion)) {
+      if (compareSemver(currentVersion, lastSeenVersion) <= 0) {
+        return { shouldShow: false, reason: 'not-newer', isFirstInstall: false, notes: [], hasMore: false };
+      }
+    }
+
+    // Primera instalación o preferencia antigua sin lastSeenVersion
+    if (!lastSeenVersion) {
+      const topEntry = releaseNotes.slice(0, 1);
+      return {
+        shouldShow: topEntry.length > 0,
+        reason: 'first-install',
+        isFirstInstall: true,
+        notes: topEntry,
+        hasMore: releaseNotes.length > 1
+      };
+    }
+
+    // Hay una versión previa registrada: recopilar notas entre (lastSeenVersion, currentVersion]
+    const pending = releaseNotes.filter(entry => {
+      if (!entry || !isValidSemver(entry.version)) return false;
+      if (!isValidSemver(lastSeenVersion)) return entry.version === currentVersion;
+      return compareSemver(entry.version, lastSeenVersion) > 0 &&
+        compareSemver(entry.version, currentVersion) <= 0;
+    });
+
+    const selected = pending.length ? pending : releaseNotes.slice(0, 1);
+    return {
+      shouldShow: selected.length > 0,
+      reason: 'updated',
+      isFirstInstall: false,
+      notes: selected.slice(0, maxNotes),
+      hasMore: selected.length > maxNotes || releaseNotes.length > selected.length
+    };
+  }
+
+  const versionApi = {
+    APP_NAME,
+    APP_TAGLINE,
+    APP_VERSION,
+    APP_RELEASE_DATE,
+    STUDIO_NAME,
+    STUDIO_MEANING,
+    RELEASE_NOTES,
+    parseSemver,
+    isValidSemver,
+    compareSemver,
+    getCacheName,
+    resolveUpdateNoticeState
+  };
+
+  root.MatInteractivaVersion = versionApi;
+  root.MatInteractiva = root.MatInteractiva || {};
+  root.MatInteractiva.Version = versionApi;
+})(typeof globalThis !== 'undefined' ? globalThis : self);

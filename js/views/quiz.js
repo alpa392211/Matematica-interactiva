@@ -136,7 +136,21 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     box.querySelector('#btn-submit-quiz')?.addEventListener('click', () => {
       const sel = appState.quizSelections[topic.id] || {};
       if (Object.keys(sel).length < topic.quiz.length) {
-        window.alert('Por favor selecciona una respuesta en todas las preguntas antes de calificar.');
+        const quizMsg = 'Por favor selecciona una respuesta en todas las preguntas antes de calificar.';
+        // Aviso en línea (sin alert nativo, que en WebView Android muestra la URL interna)
+        let warn = box.querySelector('#quiz-incomplete-warning');
+        if (!warn) {
+          warn = document.createElement('p');
+          warn.id = 'quiz-incomplete-warning';
+          warn.className = 'quiz-incomplete-warning';
+          warn.setAttribute('role', 'alert');
+          warn.style.cssText = 'margin:0.75rem 0;padding:0.6rem 0.9rem;border-radius:10px;border:1px solid var(--warning, #f59e0b);color:var(--text-primary, inherit);';
+          const submitBtn = box.querySelector('#btn-submit-quiz');
+          if (submitBtn && submitBtn.parentNode) submitBtn.parentNode.insertBefore(warn, submitBtn);
+          else box.appendChild(warn);
+        }
+        warn.textContent = '⚠️ ' + quizMsg;
+        if (ns.Haptics && typeof ns.Haptics.light === 'function') ns.Haptics.light();
         return;
       }
       let score = 0;

@@ -25,6 +25,7 @@
       "vendor/katex/katex.min.js",
       "vendor/mathlive/mathlive.min.js",
       "js/version.js",
+      "js/engine/native-bridge.js",
       "js/engine/haptics.js",
       "js/engine/ambient-bg.js",
       "js/engine/math-parser.js",

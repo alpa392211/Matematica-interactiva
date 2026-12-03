@@ -1,0 +1,218 @@
+/* ==========================================================================
+   MATETIC - Puente Nativo Opcional (APK Android / iOS con Capacitor o Cordova)
+   Archivo: js/engine/native-bridge.js
+   - En navegador/PWA: todo se comporta exactamente igual que antes
+     (window.print, enlaces target=_blank, Notification API, navigator.vibrate).
+   - Dentro de un APK: usa los plugins nativos SI están instalados
+     (sin dependencias obligatorias; nada se descarga de internet).
+   Plugins opcionales detectados en tiempo de ejecución:
+     @capacitor/browser, @capacitor/app, @capacitor/local-notifications,
+     @capacitor/haptics, impresión nativa (Printer / cordova.plugins.printer).
+   ========================================================================== */
+
+window.MatInteractiva = window.MatInteractiva || {};
+
+(function (ns) {
+  'use strict';
+
+  const DAILY_NOTIFICATION_ID = 7301;
+
+  function getCapacitor() {
+    return (typeof window !== 'undefined' && window.Capacitor) || null;
+  }
+
+  function getPlugin(name) {
+    const cap = getCapacitor();
+    return (cap && cap.Plugins && cap.Plugins[name]) || null;
+  }
+
+  /** true si la app corre empaquetada (Capacitor nativo, Cordova o file://). */
+  function isNative() {
+    try {
+      const cap = getCapacitor();
+      if (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()) return true;
+      if (window.cordova) return true;
+      const proto = String(window.location?.protocol || '').toLowerCase();
+      return proto === 'capacitor:' || proto === 'ionic:' || proto === 'file:';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function getPlatform() {
+    const cap = getCapacitor();
+    if (cap && typeof cap.getPlatform === 'function') return cap.getPlatform();
+    return isNative() ? 'native' : 'web';
+  }
+
+  /* ---------------- Impresión / PDF ---------------- */
+  /**
+   * Imprime la vista actual. En WebView Android window.print() es un no-op,
+   * por eso se intenta primero un plugin nativo de impresión.
+   * @returns {Promise<'native'|'web'|'unsupported'>}
+   */
+  async function print(options = {}) {
+    const title = options.title || document.title || 'MateTic';
+    if (isNative()) {
+      try {
+        const printer = getPlugin('Printer') || getPlugin('Print');
+        if (printer && typeof printer.print === 'function') {
+          await printer.print({ content: document.documentElement.outerHTML, name: title });
+          return 'native';
+        }
+        const cordovaPrinter = window.cordova?.plugins?.printer;
+        if (cordovaPrinter && typeof cordovaPrinter.print === 'function') {
+          cordovaPrinter.print(document.documentElement.outerHTML, { name: title });
+          return 'native';
+        }
+      } catch (_) { /* cae al respaldo web */ }
+    }
+    if (typeof window.print === 'function') {
+      window.print();
+      return isNative() ? 'unsupported' : 'web';
+    }
+    return 'unsupported';
+  }
+
+  /* ---------------- Enlaces externos ---------------- */
+  /** Abre una URL fuera de la WebView (navegador del sistema) cuando es APK. */
+  async function openExternal(url) {
+    if (!url) return false;
+    if (isNative()) {
+      try {
+        const browser = getPlugin('Browser');
+        if (browser && typeof browser.open === 'function') {
+          await browser.open({ url });
+          return true;
+        }
+        const appLauncher = getPlugin('AppLauncher');
+        if (appLauncher && typeof appLauncher.openUrl === 'function') {
+          await appLauncher.openUrl({ url });
+          return true;
+        }
+        if (window.cordova?.InAppBrowser?.open) {
+          window.cordova.InAppBrowser.open(url, '_system');
+          return true;
+        }
+      } catch (_) { /* respaldo */ }
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
+    return true;
+  }
+
+  /** Intercepta enlaces target=_blank externos solo dentro del APK. */
+  function bindExternalLinks(rootEl) {
+    const root = rootEl || document;
+    if (!root || root.__mtExternalLinksBound) return;
+    root.__mtExternalLinksBound = true;
+    root.addEventListener('click', (ev) => {
+      if (!isNative()) return;
+      const a = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('a[href]') : null;
+      if (!a) return;
+      const href = a.getAttribute('href') || '';
+      if (/^https?:\/\//i.test(href) && (a.target === '_blank' || a.hostname !== window.location.hostname)) {
+        ev.preventDefault();
+        openExternal(href);
+      }
+    }, true);
+  }
+
+  /* ---------------- Notificaciones locales diarias ---------------- */
+  function hasNativeNotifications() {
+    const ln = getPlugin('LocalNotifications');
+    return Boolean(isNative() && ln && typeof ln.schedule === 'function');
+  }
+
+  /**
+   * Programa (o reprograma) una notificación diaria nativa a hh:mm.
+   * @returns {Promise<boolean>} true si quedó programada de forma nativa.
+   */
+  async function scheduleDailyNotification({ hour = 8, minute = 0, title, body } = {}) {
+    if (!hasNativeNotifications()) return false;
+    const ln = getPlugin('LocalNotifications');
+    try {
+      if (typeof ln.requestPermissions === 'function') {
+        const perm = await ln.requestPermissions();
+        if (perm && perm.display && perm.display !== 'granted') return false;
+      }
+      await cancelDailyNotification();
+      await ln.schedule({
+        notifications: [{
+          id: DAILY_NOTIFICATION_ID,
+          title: title || '☀️ Buenos días · MateTic',
+          body: body || 'Dedica 10 minutos a las matemáticas hoy y cuida tu racha.',
+          schedule: { on: { hour, minute }, repeats: true, allowWhileIdle: true }
+        }]
+      });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function cancelDailyNotification() {
+    const ln = getPlugin('LocalNotifications');
+    if (!ln || typeof ln.cancel !== 'function') return false;
+    try {
+      await ln.cancel({ notifications: [{ id: DAILY_NOTIFICATION_ID }] });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /* ---------------- Vibración háptica ---------------- */
+  /** Vibración nativa si existe @capacitor/haptics; devuelve false si no. */
+  function nativeVibrate(durationMs = 15) {
+    const haptics = getPlugin('Haptics');
+    if (!isNative() || !haptics) return false;
+    try {
+      if (typeof haptics.vibrate === 'function') {
+        haptics.vibrate({ duration: Math.max(1, Math.round(durationMs)) });
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  /* ---------------- Ciclo de vida (Atrás / segundo plano) ---------------- */
+  function bindAppLifecycle() {
+    const app = getPlugin('App');
+    if (!isNative() || !app || typeof app.addListener !== 'function') return false;
+    try {
+      app.addListener('backButton', () => {
+        const handled = ns.App && typeof ns.App.handleNativeBack === 'function' && ns.App.handleNativeBack();
+        if (!handled && typeof app.minimizeApp === 'function') app.minimizeApp();
+      });
+      app.addListener('pause', () => {
+        if (ns.Storage && typeof ns.Storage.flush === 'function') ns.Storage.flush();
+      });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  ns.Native = {
+    isNative,
+    getPlatform,
+    print,
+    openExternal,
+    bindExternalLinks,
+    hasNativeNotifications,
+    scheduleDailyNotification,
+    cancelDailyNotification,
+    nativeVibrate,
+    bindAppLifecycle,
+    DAILY_NOTIFICATION_ID
+  };
+
+  if (typeof document !== 'undefined') {
+    const boot = () => {
+      bindExternalLinks(document);
+      bindAppLifecycle();
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  }
+})(window.MatInteractiva);

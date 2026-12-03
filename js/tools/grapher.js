@@ -629,9 +629,13 @@ window.MatInteractiva = window.MatInteractiva || {};
       state.dragStartY = e.clientY;
     });
 
-    window.addEventListener('mouseup', () => {
-      state.isDragging = false;
-    });
+    // Un único listener global (evita acumular uno por cada apertura del graficador)
+    if (!grapherMouseUpBound) {
+      grapherMouseUpBound = true;
+      window.addEventListener('mouseup', () => {
+        state.isDragging = false;
+      });
+    }
 
     canvas.addEventListener('mousemove', (e) => {
       const rect = canvas.getBoundingClientRect();
@@ -756,6 +760,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   // Redibujar el lienzo al girar el teléfono o cambiar el tamaño de la ventana
+  let grapherMouseUpBound = false;
   let resizeFrame = null;
   const scheduleRedraw = () => {
     if (resizeFrame) cancelAnimationFrame(resizeFrame);
