@@ -6696,6 +6696,47 @@ html[data-theme="dark"] .wt-next-btn {
   }
 }
 
+/* ==========================================================================
+   Optimización Móvil y Empaquetado WebView (Capacitor / TWA / PWA)
+   ========================================================================== */
+html,
+body {
+  overscroll-behavior-y: contain;
+}
+
+button,
+.btn,
+.nav-item,
+.diff-pill,
+.ws-pill-btn,
+.fs-filter-pill,
+.duo-node-btn,
+.module-card {
+  touch-action: manipulation;
+}
+
+/* Virtualización CSS de tarjetas largas fuera del viewport (ahorra layout/paint en móvil) */
+.fs-module-block,
+.fs-formula-card,
+.ws-solution-card,
+.ws-exercise-box,
+.duo-unit-card,
+.module-card,
+.exercise-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
+}
+
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .main-content {
+    padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+  }
+  .sidebar {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+}
+
+
 
 
 

@@ -48,12 +48,15 @@ self.addEventListener('fetch', (event) => {
   const reqUrl = new URL(event.request.url);
   if (reqUrl.origin !== self.location.origin) return;
 
-  const isStaticVendorOrFont =
+  const isVersionedStaticAsset =
     reqUrl.pathname.includes('/vendor/') ||
     reqUrl.pathname.includes('/icons/') ||
-    reqUrl.pathname.endsWith('.woff2');
+    reqUrl.pathname.includes('/css/') ||
+    reqUrl.pathname.includes('/js/') ||
+    reqUrl.pathname.endsWith('.woff2') ||
+    reqUrl.pathname.endsWith('manifest.webmanifest');
 
-  if (isStaticVendorOrFont) {
+  if (isVersionedStaticAsset && event.request.mode !== 'navigate') {
     event.respondWith(
       caches.match(event.request).then((cached) => {
         if (cached) return cached;

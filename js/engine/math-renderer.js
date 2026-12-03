@@ -954,6 +954,33 @@ window.MatInteractiva = window.MatInteractiva || {};
     return out;
   }
 
+  const MAX_CACHE_ENTRIES = 2500;
+  const mathRenderCache = new Map();
+  const richTextCache = new Map();
+
+  function lruGet(cache, key) {
+    if (!cache.has(key)) return undefined;
+    const val = cache.get(key);
+    cache.delete(key);
+    cache.set(key, val);
+    return val;
+  }
+
+  function lruSet(cache, key, val) {
+    if (cache.has(key)) cache.delete(key);
+    else if (cache.size >= MAX_CACHE_ENTRIES) {
+      const oldestKey = cache.keys().next().value;
+      if (oldestKey !== undefined) cache.delete(oldestKey);
+    }
+    cache.set(key, val);
+    return val;
+  }
+
+  function clearRenderCache() {
+    mathRenderCache.clear();
+    richTextCache.clear();
+  }
+
   /**
    * Renderiza una expresión matemática a HTML tipográfico profesional.
    * Utiliza KaTeX si está disponible en `window.katex` y la expresión no contiene
@@ -964,24 +991,33 @@ window.MatInteractiva = window.MatInteractiva || {};
     const raw = String(expr).trim();
     if (!raw) return '';
 
+    const hasKatex = Boolean(window.katex && typeof window.katex.renderToString === 'function');
+    const cacheKey = `${displayMode ? 'D' : 'I'}:${hasKatex ? 'K' : 'N'}:${raw}`;
+    const cached = lruGet(mathRenderCache, cacheKey);
+    if (cached !== undefined) return cached;
+
     const normalized = normalizeLatexInput(raw);
 
     // 1. Intentar con KaTeX si está cargado en el navegador y no hay placeholders \square
-    if (window.katex && typeof window.katex.renderToString === 'function' && !normalized.includes('\\square')) {
+    //    output:'html' evita duplicar el árbol MathML oculto y reduce ~50 % los nodos DOM en móviles.
+    if (hasKatex && !normalized.includes('\\square')) {
       try {
-        return window.katex.renderToString(normalized, {
+        const html = window.katex.renderToString(normalized, {
           displayMode: Boolean(displayMode),
+          output: 'html',
           throwOnError: true,
           strict: false,
           trust: true
         });
+        return lruSet(mathRenderCache, cacheKey, html);
       } catch (_) {
         // Si alguna expresión híbrida falla en KaTeX, continuar al motor recursivo nativo
       }
     }
 
     // 2. Motor recursivo nativo de llaves balanceadas (100% libre de comandos crudos y con soporte de \square)
-    return `<span class="m-rendered ${displayMode ? 'm-display' : ''}">${parseLatexRecursive(normalized)}</span>`;
+    const fallbackHtml = `<span class="m-rendered ${displayMode ? 'm-display' : ''}">${parseLatexRecursive(normalized)}</span>`;
+    return lruSet(mathRenderCache, cacheKey, fallbackHtml);
   }
 
   /**
@@ -1034,7 +1070,13 @@ window.MatInteractiva = window.MatInteractiva || {};
    */
   function formatRichText(text) {
     if (text === null || text === undefined) return '';
-    let out = String(text);
+    const raw = String(text);
+    const hasKatex = Boolean(window.katex && typeof window.katex.renderToString === 'function');
+    const cacheKey = `${hasKatex ? 'K' : 'N'}:${raw}`;
+    const cached = lruGet(richTextCache, cacheKey);
+    if (cached !== undefined) return cached;
+
+    let out = raw;
 
     // 1. Bloques matemáticos $$...$$
     out = out.replace(/\$\$([\s\S]+?)\$\$/g, function (_, mathContent) {
@@ -1056,7 +1098,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     // 4. Código en línea `expresión`
     out = out.replace(/`([^`]+)`/g, '<code class="math-code-chip">$1</code>');
 
-    return out;
+    return lruSet(richTextCache, cacheKey, out);
   }
 
   ns.MathRenderer = {
@@ -1067,6 +1109,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     inspectExpressionCompleteness,
     algebraicToLatex,
     formatRichText,
-    parseLatexRecursive
+    parseLatexRecursive,
+    clearRenderCache
   };
 })(window.MatInteractiva);

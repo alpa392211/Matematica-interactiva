@@ -694,5 +694,18 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
     - Nueva vista `⚖️ Aviso y Responsabilidades Legales` accesible desde el menú lateral y Ajustes, cubriendo alcance educativo, descargo de cálculos críticos, privacidad 100 % local, notificaciones voluntarias, propiedad intelectual, licencias MIT locales (`KaTeX` y `MathLive`) y enlace opcional de Ko-fi.
 - **Verificación**: `node scripts/update-precache.mjs`, `node --check` sobre todos los archivos JS/MJS, suite completa `node --test tests/*.test.js` (incluyendo `gamification-and-notifications.test.js`, `math-rigor.test.js`, `legal-and-ui.test.js` y aserciones de centrado `0.00 mm` en `printable-worksheets.test.js`) y verificación visual E2E en Chromium headless (escritorio y móvil, claro y oscuro).
 
+---
+
+## Versión 2.1.0 (2026-12-03) — Optimización de Rendimiento Multi-Dispositivo y Preparación para Empaquetado Móvil (Android/iOS)
+
+- **Qué cambió**:
+  - **Motor KaTeX optimizado (`js/engine/math-renderer.js`)**: caché LRU de `2,500` entradas en `renderMath()` y `formatRichText()`, más `output: 'html'` en `katex.renderToString()` para eliminar el árbol MathML oculto duplicado (~50 % menos nodos DOM, idéntico visualmente).
+  - **Virtualización CSS, delegación y debounce (`css/components.css`, `css/print.css`, `js/tools/formula-sheets.js`, `js/views/dashboard.js`, `js/app.js`)**: `content-visibility: auto` en tarjetas largas fuera del viewport (restablecido a `visible` en `@media print`), delegación única de eventos en `#fs-document-mount` y *debounce* de `140 ms` en los tres buscadores.
+  - **Arranque no bloqueante y caché PWA veloz (`index.html`, `sw.js`, `icons/*.png`)**: atributo `defer` en los `92` scripts, estrategia *Cache-First* para recursos versionados (`js/`, `css/`, `vendor/`, `icons/`, `manifest.webmanifest`) y compresión sin pérdida visual de los 4 íconos PNG (`747.5 KB → 31.9 KB`, `-95.7 %`).
+  - **Ahorro de batería/GPU (`js/engine/ambient-bg.js`)**: tope de `24 FPS`, paleta cacheada sin lecturas DOM por cuadro y pausa automática bajo modales o gráficas expandidas.
+  - **Preparación para empaquetado WebView/Capacitor (`index.html`, `js/app.js`, `css/components.css`, `docs/EMPAQUETADO_MOVIL.md`)**: `viewport-fit=cover`, `apple-mobile-web-app-status-bar-style`, márgenes `env(safe-area-inset-bottom)`, `overscroll-behavior-y: contain`, `touch-action: manipulation`, detección `isNativePackagedWebView()` y hook `ns.App.handleNativeBack()` para el botón Atrás de Android.
+- **Verificación**: `node scripts/update-precache.mjs`, `node --check`, suite completa `node --test tests/*.test.js` (incluyendo `tests/performance-and-mobile.test.js`) y benchmark comparativo Antes vs. Después en Chromium headless móvil.
+
+
 
 

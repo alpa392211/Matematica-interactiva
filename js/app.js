@@ -1343,8 +1343,24 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
   }
 
+  function isNativePackagedWebView() {
+    try {
+      const proto = String(window.location?.protocol || '').toLowerCase();
+      return (
+        proto === 'capacitor:' ||
+        proto === 'ionic:' ||
+        proto === 'file:' ||
+        Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) ||
+        Boolean(window.cordova)
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
   function isSecureSwOrigin() {
     try {
+      if (isNativePackagedWebView()) return false;
       return Boolean(
         window.isSecureContext ||
         window.location?.hostname === 'localhost' ||
@@ -1402,7 +1418,14 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function initPwaSupport() {
-    pwaState.isInstalled = isStandaloneApp();
+    const nativeBundled = isNativePackagedWebView();
+    pwaState.isInstalled = nativeBundled || isStandaloneApp();
+
+    if (nativeBundled) {
+      pwaState.swStatus = 'ready';
+      syncPwaAndOfflineUI();
+      return;
+    }
 
     if (typeof window !== 'undefined') {
       window.addEventListener('beforeinstallprompt', (ev) => {
@@ -2056,7 +2079,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     });
 
     if (searchInp && dropdown) {
-      searchInp.addEventListener('input', () => {
+      let globalSearchTimer = null;
+      const runGlobalSearch = () => {
         const q = searchInp.value.trim().toLowerCase();
         if (!q) {
           closeSearchDropdown();
@@ -2105,6 +2129,15 @@ window.MatInteractiva = window.MatInteractiva || {};
         }
         dropdown.classList.add('open');
         searchInp.setAttribute('aria-expanded', 'true');
+      };
+
+      searchInp.addEventListener('input', () => {
+        if (globalSearchTimer) clearTimeout(globalSearchTimer);
+        if (!searchInp.value.trim()) {
+          closeSearchDropdown();
+          return;
+        }
+        globalSearchTimer = setTimeout(runGlobalSearch, 140);
       });
 
       document.addEventListener('click', (e) => {
@@ -2294,6 +2327,24 @@ window.MatInteractiva = window.MatInteractiva || {};
     ns.CalculatorTool.renderCalculatorView(modalBody);
   }
 
+  function handleNativeBack() {
+    if (activeDialogStack.length > 0) {
+      const topDialog = activeDialogStack[activeDialogStack.length - 1];
+      closeAccessibleDialog(topDialog.el);
+      return true;
+    }
+    const sidebar = document.getElementById('app-sidebar');
+    if (sidebar && sidebar.classList.contains('open')) {
+      closeMobileSidebar();
+      return true;
+    }
+    if (appState.currentView !== 'dashboard') {
+      guardNavigation({ view: 'dashboard' }, () => navigateToDashboard(), null);
+      return true;
+    }
+    return false;
+  }
+
   ns.App = {
     init,
     navigateToDashboard,
@@ -2309,7 +2360,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     syncModalScrollLock,
     confirmAction: openAppConfirmDialog,
     refreshScrollStrips: enhanceHorizontalScrollStrips,
-    guardNavigation
+    guardNavigation,
+    handleNativeBack
   };
 
   document.addEventListener('DOMContentLoaded', init);

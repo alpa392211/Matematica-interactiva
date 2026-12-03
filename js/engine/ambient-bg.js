@@ -146,18 +146,31 @@ window.MatInteractiva = window.MatInteractiva || {};
   let particles = [];
   let rafId = null;
   let lastTs = 0;
+  let lastRenderTs = 0;
   let viewportW = 0;
   let viewportH = 0;
   let enabled = true;
   let isTabHidden = false;
   let resizeTimer = null;
+  let cachedPalette = null;
+  const TARGET_FPS = 24;
+  const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
+
+  function syncCachedPalette() {
+    cachedPalette = getThemePalette(getCurrentTheme());
+  }
+
+  function isOverlayBlockingBackground() {
+    if (typeof document === 'undefined' || !document.body) return false;
+    return document.body.classList.contains('modal-open') || document.body.classList.contains('has-expanded-graph');
+  }
 
   function drawFrame() {
     if (!canvas || !ctx) return;
     ctx.clearRect(0, 0, viewportW, viewportH);
     if (!enabled) return;
 
-    const palette = getThemePalette(getCurrentTheme());
+    const palette = cachedPalette || getThemePalette(getCurrentTheme());
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
@@ -179,14 +192,12 @@ window.MatInteractiva = window.MatInteractiva || {};
         const d2 = dx * dx + dy * dy;
         if (d2 < maxDistSq) {
           const factor = 1 - Math.sqrt(d2) / 155;
-          ctx.save();
           ctx.strokeStyle = palette[a.p.colorIdx % palette.length];
           ctx.globalAlpha = 0.042 * factor;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
           ctx.stroke();
-          ctx.restore();
         }
       }
     }
@@ -204,6 +215,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       ctx.fillText(p.text, 0, 0);
       ctx.restore();
     }
+    ctx.globalAlpha = 1;
   }
 
   function resizeCanvas(rebuildParticles = false) {
@@ -224,6 +236,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (rebuildParticles || prevCount !== expectedCount) {
       particles = createParticles(viewportW, viewportH);
     }
+    syncCachedPalette();
     drawFrame();
   }
 
@@ -233,6 +246,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
     rafId = null;
     lastTs = 0;
+    lastRenderTs = 0;
   }
 
   function loop(ts) {
@@ -241,12 +255,18 @@ window.MatInteractiva = window.MatInteractiva || {};
       drawFrame();
       return;
     }
-    if (!lastTs) lastTs = ts;
-    const dtSec = (ts - lastTs) / 1000;
-    lastTs = ts;
-
-    stepParticles(particles, viewportW, viewportH, dtSec);
-    drawFrame();
+    if (!lastRenderTs || (ts - lastRenderTs) >= FRAME_INTERVAL_MS) {
+      if (!isOverlayBlockingBackground()) {
+        const dtSec = lastTs ? (ts - lastTs) / 1000 : (FRAME_INTERVAL_MS / 1000);
+        lastTs = ts;
+        lastRenderTs = ts;
+        stepParticles(particles, viewportW, viewportH, dtSec);
+        drawFrame();
+      } else {
+        lastTs = ts;
+        lastRenderTs = ts;
+      }
+    }
     rafId = requestAnimationFrame(loop);
   }
 
@@ -264,6 +284,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
     if (rafId === null && typeof requestAnimationFrame === 'function') {
       lastTs = 0;
+      lastRenderTs = 0;
       rafId = requestAnimationFrame(loop);
     }
   }
@@ -277,6 +298,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function refreshTheme() {
+    syncCachedPalette();
     drawFrame();
   }
 

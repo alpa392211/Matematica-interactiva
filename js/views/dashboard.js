@@ -882,10 +882,14 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     const mapFilterInp = main.querySelector('#dash-map-filter');
     const mapGridEl = main.querySelector('#dash-modules-map-grid');
     if (mapFilterInp && mapGridEl) {
+      let mapFilterTimer = null;
       mapFilterInp.addEventListener('input', () => {
         appState.dashboardMapQuery = mapFilterInp.value;
-        mapGridEl.innerHTML = renderMapCardsHtml();
-        bindMapEvents();
+        if (mapFilterTimer) clearTimeout(mapFilterTimer);
+        mapFilterTimer = setTimeout(() => {
+          mapGridEl.innerHTML = renderMapCardsHtml();
+          bindMapEvents();
+        }, 140);
       });
     }
 

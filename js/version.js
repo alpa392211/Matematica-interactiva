@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.0.0';
+  const APP_VERSION = '2.1.0';
   const APP_RELEASE_DATE = '2026-12-03';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.1.0',
+      date: '2026-12-03',
+      items: [
+        'Renderizado matemático mucho más veloz en móviles: nuevo caché LRU en el motor KaTeX y modo HTML optimizado que reduce aproximadamente a la mitad los nodos DOM generados en Formularios, Solucionarios y Lecciones sin cambiar ni un píxel visual.',
+        'Scroll y listas largas más fluidos en celulares y tabletas: añadida virtualización CSS (content-visibility: auto) en formularios, cuadernos, índice y tarjetas de ejercicios (manteniendo impresión completa al 100 %) y delegación de eventos en el Compendio General de 216 fichas.',
+        'Arranque más rápido y sin bloqueo: todos los scripts cargan con defer conservando su orden exacto, y el Service Worker sirve los archivos JS/CSS versionados directamente desde caché local para aperturas casi instantáneas sin conexión.',
+        'Ahorro de batería y GPU: el fondo matemático animado limita su refresco a 24 FPS, cachea su paleta de color y se pausa automáticamente mientras hay ventanas emergentes o gráficas ampliadas.',
+        'Búsquedas más suaves al escribir en móvil: añadido debounce de 140 ms en el buscador global, el índice curricular y el filtro de formularios.',
+        'Preparación integral para empaquetado móvil (Android/iOS con Capacitor o TWA): soporte viewport-fit=cover y zonas seguras (notch/gestos), overscroll-behavior-y: contain, touch-action: manipulation, detección automática de WebView local, hook nativo para el botón Atrás e íconos PNG comprimidos un 95 % (de 747 KB a 32 KB) manteniendo máxima nitidez.',
+        'Suite de pruebas de rendimiento y guía de empaquetado móvil actualizadas: 95 pruebas automatizadas aprobadas verificando caché KaTeX, virtualización CSS, ahorro de batería y compatibilidad sin conexión.'
+      ]
+    },
     {
       version: '2.0.0',
       date: '2026-12-03',

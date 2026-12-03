@@ -2363,5 +2363,19 @@
   filter: grayscale(100%) contrast(1.2);
 }
 
+@media print {
+  .fs-module-block,
+  .fs-formula-card,
+  .ws-solution-card,
+  .ws-exercise-box,
+  .duo-unit-card,
+  .module-card,
+  .exercise-card {
+    content-visibility: visible !important;
+    contain-intrinsic-size: auto !important;
+  }
+}
+
+
 
 

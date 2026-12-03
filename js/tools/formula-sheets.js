@@ -3182,82 +3182,87 @@ window.MatInteractiva = window.MatInteractiva || {};
     const mount = container.querySelector('#fs-document-mount');
     if (!mount) return;
     mount.innerHTML = renderPrintableDocumentHtml(getFilteredModules());
-    bindDocumentInternalEvents(container);
   }
 
   function bindDocumentInternalEvents(container) {
-    // Botón ver favoritas en el Compendio General cuando el módulo actual no tiene favoritas
-    container.querySelector('#btn-fs-favs-all-modules')?.addEventListener('click', () => {
-      sheetState.modality = 'all';
-      sheetState.kindFilter = 'favorites';
-      renderFormulaSheetsView(container);
-    });
+    const mount = container.querySelector('#fs-document-mount');
+    if (!mount || mount.dataset.fsDelegated === '1') return;
+    mount.dataset.fsDelegated = '1';
 
-    // Botón limpiar búsqueda/filtros cuando no hay resultados
-    container.querySelector('#btn-fs-clear-search-empty')?.addEventListener('click', () => {
-      sheetState.searchQuery = '';
-      sheetState.kindFilter = 'all';
-      renderFormulaSheetsView(container);
-    });
+    mount.addEventListener('click', async (ev) => {
+      const target = ev.target && typeof ev.target.closest === 'function' ? ev.target : null;
+      if (!target) return;
 
-    // Enlaces del índice para desplazamiento suave en pantalla
-    container.querySelectorAll('[data-fs-jump]').forEach(link => {
-      link.addEventListener('click', (ev) => {
+      // Botón ver favoritas en Compendio General
+      if (target.closest('#btn-fs-favs-all-modules')) {
+        sheetState.modality = 'all';
+        sheetState.kindFilter = 'favorites';
+        renderFormulaSheetsView(container);
+        return;
+      }
+
+      // Botón limpiar búsqueda/filtros
+      if (target.closest('#btn-fs-clear-search-empty')) {
+        sheetState.searchQuery = '';
+        sheetState.kindFilter = 'all';
+        renderFormulaSheetsView(container);
+        return;
+      }
+
+      // Enlaces del índice para desplazamiento suave en pantalla
+      const jumpLink = target.closest('[data-fs-jump]');
+      if (jumpLink) {
         ev.preventDefault();
-        const targetId = link.getAttribute('data-fs-jump');
+        const targetId = jumpLink.getAttribute('data-fs-jump');
         const targetEl = document.getElementById(targetId);
-        if (targetEl) {
-          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    });
+        if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
 
-    // Botones para ir a las lecciones de la materia correspondiente
-    container.querySelectorAll('[data-fs-open-subject]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const subjId = btn.getAttribute('data-fs-open-subject');
+      // Botones para ir a las lecciones de la materia correspondiente
+      const openSubjBtn = target.closest('[data-fs-open-subject]');
+      if (openSubjBtn) {
+        const subjId = openSubjBtn.getAttribute('data-fs-open-subject');
         if (ns.App && typeof ns.App.openSubject === 'function') {
           ns.App.openSubject(subjId);
         }
-      });
-    });
+        return;
+      }
 
-    // Botones de Favoritas (★ / ☆)
-    container.querySelectorAll('[data-fs-fav]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const code = btn.getAttribute('data-fs-fav');
+      // Botones de Favoritas (★ / ☆)
+      const favBtn = target.closest('[data-fs-fav]');
+      if (favBtn) {
+        const code = favBtn.getAttribute('data-fs-fav');
         if (!code) return;
         const nowFav = toggleFavorite(code);
-        btn.classList.toggle('active', nowFav);
-        btn.classList.toggle('is-fav', nowFav);
-        btn.setAttribute('aria-pressed', nowFav ? 'true' : 'false');
-        btn.setAttribute('title', nowFav ? 'Quitar de fórmulas favoritas' : 'Guardar en fórmulas favoritas');
-        btn.textContent = nowFav ? '★' : '☆';
+        favBtn.classList.toggle('active', nowFav);
+        favBtn.classList.toggle('is-fav', nowFav);
+        favBtn.setAttribute('aria-pressed', nowFav ? 'true' : 'false');
+        favBtn.setAttribute('title', nowFav ? 'Quitar de fórmulas favoritas' : 'Guardar en fórmulas favoritas');
+        favBtn.textContent = nowFav ? '★' : '☆';
         updateFavoritesPillCount(container);
         if (sheetState.kindFilter === 'favorites') {
           refreshDocumentMount(container);
         }
-      });
-    });
+        return;
+      }
 
-    // Botones de revelar fórmula en Modo Repaso / Flashcards
-    container.querySelectorAll('[data-fs-reveal]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const code = btn.getAttribute('data-fs-reveal');
+      // Botones de revelar fórmula en Modo Repaso / Flashcards
+      const revealBtn = target.closest('[data-fs-reveal]');
+      if (revealBtn) {
+        const code = revealBtn.getAttribute('data-fs-reveal');
         if (!code) return;
         sheetState.revealedCards.add(String(code));
-        const eqBox = btn.closest('.fs-formula-equation-box');
-        if (eqBox) {
-          eqBox.classList.remove('fs-flashcard-hidden');
-        }
-        btn.remove();
-      });
-    });
+        const eqBox = revealBtn.closest('.fs-formula-equation-box');
+        if (eqBox) eqBox.classList.remove('fs-flashcard-hidden');
+        revealBtn.remove();
+        return;
+      }
 
-    // Botones '📋 Copiar' fórmula LaTeX al portapapeles
-    container.querySelectorAll('[data-fs-copy-latex]').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const rawLatex = decodeURIComponent(btn.getAttribute('data-fs-copy-latex') || '');
+      // Botones '📋 Copiar' fórmula LaTeX al portapapeles
+      const copyBtn = target.closest('[data-fs-copy-latex]');
+      if (copyBtn) {
+        const rawLatex = decodeURIComponent(copyBtn.getAttribute('data-fs-copy-latex') || '');
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             await navigator.clipboard.writeText(rawLatex);
@@ -3269,29 +3274,29 @@ window.MatInteractiva = window.MatInteractiva || {};
             document.execCommand('copy');
             document.body.removeChild(tempInput);
           }
-          const prevText = btn.textContent;
-          btn.textContent = '✓ ¡Copiado!';
-          btn.style.borderColor = 'var(--success-600, #16a34a)';
-          btn.style.color = 'var(--success-600, #16a34a)';
+          const prevText = copyBtn.textContent;
+          copyBtn.textContent = '✓ ¡Copiado!';
+          copyBtn.style.borderColor = 'var(--success-600, #16a34a)';
+          copyBtn.style.color = 'var(--success-600, #16a34a)';
           setTimeout(() => {
-            btn.textContent = prevText;
-            btn.style.borderColor = '';
-            btn.style.color = '';
+            copyBtn.textContent = prevText;
+            copyBtn.style.borderColor = '';
+            copyBtn.style.color = '';
           }, 1800);
         } catch (err) {
           console.error('Error al copiar fórmula:', err);
         }
-      });
-    });
+        return;
+      }
 
-    // Botones '∑ Editor' para abrir la fórmula en el Editor de Expresiones
-    container.querySelectorAll('[data-fs-open-editor]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const rawLatex = decodeURIComponent(btn.getAttribute('data-fs-open-editor') || '');
+      // Botones '∑ Editor' para abrir la fórmula en el Editor de Expresiones
+      const editorBtn = target.closest('[data-fs-open-editor]');
+      if (editorBtn) {
+        const rawLatex = decodeURIComponent(editorBtn.getAttribute('data-fs-open-editor') || '');
         if (ns.App && typeof ns.App.openTool === 'function') {
           ns.App.openTool('editor', rawLatex);
         }
-      });
+      }
     });
   }
 
@@ -3373,11 +3378,15 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
     });
 
-    // Buscador en tiempo real
+    // Buscador en tiempo real con debounce ligero (140 ms) para fluidez en móviles
     const searchInp = container.querySelector('#fs-search-input');
+    let searchDebounceTimer = null;
     searchInp?.addEventListener('input', () => {
       sheetState.searchQuery = searchInp.value;
-      refreshDocumentMount(container);
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        refreshDocumentMount(container);
+      }, 140);
     });
 
     bindDocumentInternalEvents(container);

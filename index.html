@@ -2,11 +2,12 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="MateTic (Matemáticas Interactivas) - Plataforma educativa especializada en matemáticas desde Aritmética hasta Cálculo Diferencial e Integral." />
   <meta name="theme-color" content="#eef2ff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="MateTic" />
   <title>MateTic | Matemáticas Interactivas</title>
@@ -692,103 +693,103 @@
   </div>
 
   <!-- Motores Matemáticos y de Almacenamiento -->
-  <script src="js/version.js"></script>
-  <script src="js/engine/haptics.js"></script>
-  <script src="js/engine/ambient-bg.js"></script>
-  <script src="js/engine/math-parser.js"></script>
-  <script src="js/engine/math-renderer.js"></script>
-  <script src="js/engine/math-input.js"></script>
-  <script src="js/engine/symbolic-diff.js"></script>
-  <script src="js/engine/poly.js"></script>
-  <script src="js/engine/radicals.js"></script>
-  <script src="js/engine/step-solver.js"></script>
-  <script src="js/engine/method-registry.js"></script>
-  <script src="js/engine/gamification.js"></script>
-  <script src="js/engine/notifications.js"></script>
-  <script src="js/engine/storage.js"></script>
-  <script src="js/engine/curriculum-index.js"></script>
-  <script src="js/engine/worksheet-engine.js"></script>
+  <script defer src="js/version.js"></script>
+  <script defer src="js/engine/haptics.js"></script>
+  <script defer src="js/engine/ambient-bg.js"></script>
+  <script defer src="js/engine/math-parser.js"></script>
+  <script defer src="js/engine/math-renderer.js"></script>
+  <script defer src="js/engine/math-input.js"></script>
+  <script defer src="js/engine/symbolic-diff.js"></script>
+  <script defer src="js/engine/poly.js"></script>
+  <script defer src="js/engine/radicals.js"></script>
+  <script defer src="js/engine/step-solver.js"></script>
+  <script defer src="js/engine/method-registry.js"></script>
+  <script defer src="js/engine/gamification.js"></script>
+  <script defer src="js/engine/notifications.js"></script>
+  <script defer src="js/engine/storage.js"></script>
+  <script defer src="js/engine/curriculum-index.js"></script>
+  <script defer src="js/engine/worksheet-engine.js"></script>
 
   <!-- Base de Conocimiento Curricular Unificada (13 Materias, 54 Temas Autónomos) -->
-  <script src="js/data/curriculum-registry.js"></script>
-  <script src="js/data/topics/not-1.js"></script>
-  <script src="js/data/topics/arit-1.js"></script>
-  <script src="js/data/topics/arit-2.js"></script>
-  <script src="js/data/topics/arit-3.js"></script>
-  <script src="js/data/topics/alg-1.js"></script>
-  <script src="js/data/topics/alg-2.js"></script>
-  <script src="js/data/topics/alg-3.js"></script>
-  <script src="js/data/topics/alg-4.js"></script>
-  <script src="js/data/topics/alg-5.js"></script>
-  <script src="js/data/topics/geo-1.js"></script>
-  <script src="js/data/topics/geo-2.js"></script>
-  <script src="js/data/topics/geo-3.js"></script>
-  <script src="js/data/topics/ga-1.js"></script>
-  <script src="js/data/topics/ga-2.js"></script>
-  <script src="js/data/topics/ga-3.js"></script>
-  <script src="js/data/topics/ga-4.js"></script>
-  <script src="js/data/topics/ga-5.js"></script>
-  <script src="js/data/topics/ga-6.js"></script>
-  <script src="js/data/topics/ga-7.js"></script>
-  <script src="js/data/topics/trig-1.js"></script>
-  <script src="js/data/topics/trig-2.js"></script>
-  <script src="js/data/topics/trig-3.js"></script>
-  <script src="js/data/topics/func-1.js"></script>
-  <script src="js/data/topics/func-2.js"></script>
-  <script src="js/data/topics/func-3.js"></script>
-  <script src="js/data/topics/lim-1.js"></script>
-  <script src="js/data/topics/lim-2.js"></script>
-  <script src="js/data/topics/lim-3.js"></script>
-  <script src="js/data/topics/lim-4.js"></script>
-  <script src="js/data/topics/lim-5.js"></script>
-  <script src="js/data/topics/der-1.js"></script>
-  <script src="js/data/topics/der-2.js"></script>
-  <script src="js/data/topics/der-3.js"></script>
-  <script src="js/data/topics/der-4.js"></script>
-  <script src="js/data/topics/der-5.js"></script>
-  <script src="js/data/topics/der-6.js"></script>
-  <script src="js/data/topics/int-1.js"></script>
-  <script src="js/data/topics/int-2.js"></script>
-  <script src="js/data/topics/int-3.js"></script>
-  <script src="js/data/topics/int-4.js"></script>
-  <script src="js/data/topics/int-5.js"></script>
-  <script src="js/data/topics/int-6.js"></script>
-  <script src="js/data/topics/calc-1.js"></script>
-  <script src="js/data/topics/calc-2.js"></script>
-  <script src="js/data/topics/calc-3.js"></script>
-  <script src="js/data/topics/calc-4.js"></script>
-  <script src="js/data/topics/calc-5.js"></script>
-  <script src="js/data/topics/calc-6.js"></script>
-  <script src="js/data/topics/lin-1.js"></script>
-  <script src="js/data/topics/lin-2.js"></script>
-  <script src="js/data/topics/lin-3.js"></script>
-  <script src="js/data/topics/prob-1.js"></script>
-  <script src="js/data/topics/prob-2.js"></script>
-  <script src="js/data/topics/prob-3.js"></script>
+  <script defer src="js/data/curriculum-registry.js"></script>
+  <script defer src="js/data/topics/not-1.js"></script>
+  <script defer src="js/data/topics/arit-1.js"></script>
+  <script defer src="js/data/topics/arit-2.js"></script>
+  <script defer src="js/data/topics/arit-3.js"></script>
+  <script defer src="js/data/topics/alg-1.js"></script>
+  <script defer src="js/data/topics/alg-2.js"></script>
+  <script defer src="js/data/topics/alg-3.js"></script>
+  <script defer src="js/data/topics/alg-4.js"></script>
+  <script defer src="js/data/topics/alg-5.js"></script>
+  <script defer src="js/data/topics/geo-1.js"></script>
+  <script defer src="js/data/topics/geo-2.js"></script>
+  <script defer src="js/data/topics/geo-3.js"></script>
+  <script defer src="js/data/topics/ga-1.js"></script>
+  <script defer src="js/data/topics/ga-2.js"></script>
+  <script defer src="js/data/topics/ga-3.js"></script>
+  <script defer src="js/data/topics/ga-4.js"></script>
+  <script defer src="js/data/topics/ga-5.js"></script>
+  <script defer src="js/data/topics/ga-6.js"></script>
+  <script defer src="js/data/topics/ga-7.js"></script>
+  <script defer src="js/data/topics/trig-1.js"></script>
+  <script defer src="js/data/topics/trig-2.js"></script>
+  <script defer src="js/data/topics/trig-3.js"></script>
+  <script defer src="js/data/topics/func-1.js"></script>
+  <script defer src="js/data/topics/func-2.js"></script>
+  <script defer src="js/data/topics/func-3.js"></script>
+  <script defer src="js/data/topics/lim-1.js"></script>
+  <script defer src="js/data/topics/lim-2.js"></script>
+  <script defer src="js/data/topics/lim-3.js"></script>
+  <script defer src="js/data/topics/lim-4.js"></script>
+  <script defer src="js/data/topics/lim-5.js"></script>
+  <script defer src="js/data/topics/der-1.js"></script>
+  <script defer src="js/data/topics/der-2.js"></script>
+  <script defer src="js/data/topics/der-3.js"></script>
+  <script defer src="js/data/topics/der-4.js"></script>
+  <script defer src="js/data/topics/der-5.js"></script>
+  <script defer src="js/data/topics/der-6.js"></script>
+  <script defer src="js/data/topics/int-1.js"></script>
+  <script defer src="js/data/topics/int-2.js"></script>
+  <script defer src="js/data/topics/int-3.js"></script>
+  <script defer src="js/data/topics/int-4.js"></script>
+  <script defer src="js/data/topics/int-5.js"></script>
+  <script defer src="js/data/topics/int-6.js"></script>
+  <script defer src="js/data/topics/calc-1.js"></script>
+  <script defer src="js/data/topics/calc-2.js"></script>
+  <script defer src="js/data/topics/calc-3.js"></script>
+  <script defer src="js/data/topics/calc-4.js"></script>
+  <script defer src="js/data/topics/calc-5.js"></script>
+  <script defer src="js/data/topics/calc-6.js"></script>
+  <script defer src="js/data/topics/lin-1.js"></script>
+  <script defer src="js/data/topics/lin-2.js"></script>
+  <script defer src="js/data/topics/lin-3.js"></script>
+  <script defer src="js/data/topics/prob-1.js"></script>
+  <script defer src="js/data/topics/prob-2.js"></script>
+  <script defer src="js/data/topics/prob-3.js"></script>
 
   <!-- Herramientas Interactivas y Gráficas de Lección -->
-  <script src="js/tools/lesson-graphs.js"></script>
-  <script src="js/tools/demo-animations.js"></script>
-  <script src="js/tools/grapher.js"></script>
-  <script src="js/tools/calculator.js"></script>
-  <script src="js/tools/expression-editor.js"></script>
-  <script src="js/tools/guided-solver.js"></script>
-  <script src="js/tools/formula-sheets.js"></script>
-  <script src="js/tools/printable-worksheets.js"></script>
-  <script src="js/tools/daily-practice.js"></script>
-  <script src="js/tools/prepmat.js"></script>
-  <script src="js/tools/welcome-tour.js"></script>
+  <script defer src="js/tools/lesson-graphs.js"></script>
+  <script defer src="js/tools/demo-animations.js"></script>
+  <script defer src="js/tools/grapher.js"></script>
+  <script defer src="js/tools/calculator.js"></script>
+  <script defer src="js/tools/expression-editor.js"></script>
+  <script defer src="js/tools/guided-solver.js"></script>
+  <script defer src="js/tools/formula-sheets.js"></script>
+  <script defer src="js/tools/printable-worksheets.js"></script>
+  <script defer src="js/tools/daily-practice.js"></script>
+  <script defer src="js/tools/prepmat.js"></script>
+  <script defer src="js/tools/welcome-tour.js"></script>
 
   <!-- Vistas Modulares y Componentes de Estudio -->
-  <script src="js/views/components.js"></script>
-  <script src="js/views/dashboard.js"></script>
-  <script src="js/views/legal.js"></script>
-  <script src="js/views/topic-theory.js"></script>
-  <script src="js/views/topic-practice.js"></script>
-  <script src="js/views/quiz.js"></script>
-  <script src="js/views/subject.js"></script>
+  <script defer src="js/views/components.js"></script>
+  <script defer src="js/views/dashboard.js"></script>
+  <script defer src="js/views/legal.js"></script>
+  <script defer src="js/views/topic-theory.js"></script>
+  <script defer src="js/views/topic-practice.js"></script>
+  <script defer src="js/views/quiz.js"></script>
+  <script defer src="js/views/subject.js"></script>
 
   <!-- Controlador Principal de la Aplicación -->
-  <script src="js/app.js"></script>
+  <script defer src="js/app.js"></script>
 </body>
 </html>
