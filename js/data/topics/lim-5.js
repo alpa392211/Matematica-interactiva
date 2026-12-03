@@ -81,7 +81,7 @@
         },
         {
           "title": "2. Condición Obligatoria Antes de Aplicar L'Hôpital",
-          "body": "En **cada aplicación** de la regla debes confirmar que el cociente sigue siendo $\\frac{0}{0}$ o $\\frac{\\infty}{\\infty}$. Si ya no es indeterminado (por ejemplo $\\frac{2}{0}$ o $\\frac{3}{5}$), derivar otra vez produce una respuesta **completamente falsa**.",
+          "body": "En **cada aplicación** de la regla debes confirmar: (i) que el cociente sea forma $\\frac{0}{0}$ o $\\frac{\\infty}{\\infty}$, (ii) que $f$ y $g$ sean derivables en un entorno perforado de $a$ con $g'(x) \\neq 0$ allí, y (iii) que **exista** $\\lim_{x \\to a} \\frac{f'(x)}{g'(x)}$ (finito o $\\pm\\infty$). Si ya no es indeterminado (p. ej. $\\frac{2}{0}$ o $\\frac{3}{5}$), derivar otra vez da una respuesta falsa; y si $\\lim \\frac{f'(x)}{g'(x)}$ oscila y no existe, no implica que el límite original no exista.",
           "simple": "Antes de derivar de nuevo, sustituye siempre: si ya salió un número o algo no indeterminado, detente ahí mismo.",
           "graphLabel": "Ver límite (e^x - 1 - x)/x² en graficador",
           "graphPayload": {
@@ -133,7 +133,7 @@
         {
           "label": "Regla de L'Hôpital (formas $0/0$ e $\\infty/\\infty$)",
           "expr": "\\lim_{x \\to a} \\frac{f(x)}{g(x)} = \\lim_{x \\to a} \\frac{f'(x)}{g'(x)}",
-          "note": "Deriva numerador y denominador por separado; NO apliques la regla del cociente.",
+          "note": "Requiere forma $0/0$ o $\\infty/\\infty$, derivabilidad en un entorno perforado de $a$ con $g'(x) \\neq 0$ y que exista $\\lim_{x \\to a} \\frac{f'(x)}{g'(x)}$. Deriva numerador y denominador por separado; NO apliques la regla del cociente.",
           "simple": "Solo funciona si al evaluar sale $\\frac{0}{0}$ o $\\frac{\\infty}{\\infty}$; derivas arriba y abajo de forma independiente."
         },
         {
@@ -165,9 +165,9 @@
         "idea": "Sustituye el cociente de funciones por el cociente de sus derivadas, simplificando algebraicamente después de cada paso y verificando si la indeterminación persiste.",
         "simple": "Comprueba que da $\\frac{0}{0}$ o $\\frac{\\infty}{\\infty}$, deriva arriba y abajo por separado, simplifica y vuelve a evaluar.",
         "steps": [
-          "Evalúa el numerador y denominador en $x \\to a$ para confirmar $\\frac{0}{0}$ o $\\frac{\\infty}{\\infty}$.",
+          "Evalúa numerador y denominador en $x \\to a$ para confirmar forma $\\frac{0}{0}$ o $\\frac{\\infty}{\\infty}$, y verifica que $g'(x) \\neq 0$ en un entorno perforado de $a$.",
           "Calcula $f'(x)$ y $g'(x)$ de forma independiente (nunca uses la regla del cociente).",
-          "Simplifica $\\frac{f'(x)}{g'(x)}$ antes de volver a evaluar; si reaparece $\\frac{0}{0}$ o $\\frac{\\infty}{\\infty}$, repite el proceso."
+          "Simplifica $\\frac{f'(x)}{g'(x)}$ y verifica que exista $\\lim_{x \\to a} \\frac{f'(x)}{g'(x)}$; si reaparece $\\frac{0}{0}$ o $\\frac{\\infty}{\\infty}$, repite el proceso."
         ],
         "miniExample": "$\\lim_{x \\to 0} \\frac{\\operatorname{sen}(5x)}{x} \\stackrel{\\text{L'H}}{=} \\lim_{x \\to 0} \\frac{5\\cos(5x)}{1} = 5$.",
         "moreExamples": [
@@ -846,6 +846,82 @@
             "Concluye $L = e^4$."
           ]
         }
+      },
+      {
+        "id": "lim-5-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "transformacion-producto-diferencia",
+        "statement": "Calcula $$\\lim_{x \\to 0^+} x^2 \\ln(x)$$",
+        "placeholder": "Ej: 0",
+        "answer": "0",
+        "alternatives": [
+          "0",
+          "0.0"
+        ],
+        "hints": [
+          "Al evaluar cuando $x \\to 0^+$ aparece la forma indeterminada $0 \\cdot (-\\infty)$; no apliques L'Hôpital todavía.",
+          "Reescribe el producto como cociente dejando $\\ln(x)$ arriba y bajando $x^2$: $\\dfrac{\\ln(x)}{x^{-2}}$ (forma $\\frac{-\\infty}{+\\infty}$).",
+          "Verifica $g'(x) = -2x^{-3} \\neq 0$ para $x > 0$, aplica L'Hôpital y simplifica antes de evaluar."
+        ],
+        "hintsByMethod": {
+          "transformacion-producto-diferencia": [
+            "Convierte $0 \\cdot (-\\infty)$ en cociente $\\frac{-\\infty}{+\\infty}$ escribiendo $\\dfrac{\\ln(x)}{1/x^2}$.",
+            "Deriva numerador ($\\frac{1}{x}$) y denominador ($-\\frac{2}{x^3}$) por separado.",
+            "Simplifica $\\dfrac{1/x}{-2/x^3} = -\\dfrac{x^2}{2}$ y toma $x \\to 0^+$ para obtener $0$."
+          ],
+          "lhopital-cociente": [
+            "Confirma las hipótesis en $(0, 1)$: $f(x) = \\ln(x)$ y $g(x) = x^{-2}$ son derivables con $g'(x) = -2x^{-3} \\neq 0$.",
+            "Calcula el límite del cociente de derivadas: $\\lim_{x \\to 0^+} \\frac{1/x}{-2x^{-3}} = \\lim_{x \\to 0^+} \\left(-\\frac{x^2}{2}\\right) = 0$.",
+            "Como ese límite existe y vale $0$, la regla de L'Hôpital garantiza que el límite original también es $0$."
+          ]
+        },
+        "solutionSteps": [
+          "$\\because \\lim_{x \\to 0^+} x^2 = 0$ y $\\lim_{x \\to 0^+} \\ln(x) = -\\infty$, tenemos forma $0 \\cdot (-\\infty)$. Reescribimos para $x > 0$: $x^2 \\ln(x) = \\dfrac{\\ln(x)}{x^{-2}}$ (forma $\\frac{-\\infty}{+\\infty}$).",
+          "Verificamos hipótesis de L'Hôpital en $(0, 1)$: $f(x) = \\ln(x)$ y $g(x) = x^{-2}$ son derivables y $g'(x) = -2x^{-3} \\neq 0$ para todo $x > 0$.",
+          "Evaluamos el cociente de derivadas: $\\lim_{x \\to 0^+} \\dfrac{1/x}{-2x^{-3}} = \\lim_{x \\to 0^+} \\left(-\\dfrac{x^2}{2}\\right) = 0$.",
+          "$\\because$ El límite del cociente de derivadas existe y vale $0$, $\\therefore \\lim_{x \\to 0^+} x^2 \\ln(x) = 0$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Al reescribir $x^2\\ln(x) = \\frac{\\ln x}{x^{-2}}$ y aplicar L'Hôpital se obtiene $\\lim_{x \\to 0^+} (-\\frac{x^2}{2}) = 0$.",
+        "reviewTip": "En productos de la forma $x^k\\ln(x)$ con $x \\to 0^+$, deja siempre $\\ln(x)$ en el numerador y pasa $x^k$ al denominador como $x^{-k}$."
+      },
+      {
+        "id": "lim-5-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "equivalentes-taylor-limites",
+        "statement": "Calcula $$\\lim_{x \\to 0} \\frac{\\tan(x) - \\operatorname{sen}(x)}{x^3}$$",
+        "placeholder": "Ej: 1/2",
+        "answer": "1/2",
+        "alternatives": [
+          "1/2",
+          "0.5"
+        ],
+        "hints": [
+          "Cuidado: sustituir $\\tan(x) \\sim x$ y $\\operatorname{sen}(x) \\sim x$ a orden $1$ en una resta cancela el término principal; necesitas orden $3$ (o factorizar primero).",
+          "Usa los desarrollos de Maclaurin: $\\tan(x) = x + \\frac{x^3}{3} + o(x^3)$ y $\\operatorname{sen}(x) = x - \\frac{x^3}{6} + o(x^3)$.",
+          "Alternativamente, factoriza $\\tan(x) - \\operatorname{sen}(x) = \\tan(x)(1 - \\cos(x))$ y usa infinitésimos equivalentes en el producto."
+        ],
+        "hintsByMethod": {
+          "equivalentes-taylor-limites": [
+            "Expande a orden $3$: $\\tan(x) = x + \\frac{1}{3}x^3 + o(x^3)$ y $\\operatorname{sen}(x) = x - \\frac{1}{6}x^3 + o(x^3)$.",
+            "Resta ambos desarrollos: $\\tan(x) - \\operatorname{sen}(x) = \\left(\\frac{1}{3} + \\frac{1}{6}\\right)x^3 + o(x^3) = \\frac{1}{2}x^3 + o(x^3)$.",
+            "Divide entre $x^3$ y toma $x \\to 0$: el límite es $\\frac{1}{2}$."
+          ],
+          "lhopital-cociente": [
+            "Factoriza primero para ahorrar derivadas: $\\dfrac{\\tan(x) - \\operatorname{sen}(x)}{x^3} = \\dfrac{\\tan(x)}{x} \\cdot \\dfrac{1 - \\cos(x)}{x^2}$.",
+            "Para el primer factor, $\\lim_{x \\to 0} \\frac{\\tan(x)}{x} = 1$ (por L'Hôpital, $\\sec^2(0)/1 = 1$).",
+            "Para el segundo factor ($0/0$), aplica L'Hôpital dos veces: $\\lim_{x \\to 0} \\frac{\\operatorname{sen}(x)}{2x} = \\lim_{x \\to 0} \\frac{\\cos(x)}{2} = \\frac{1}{2}$; el producto da $\\frac{1}{2}$."
+          ]
+        },
+        "solutionSteps": [
+          "Al evaluar en $x = 0$ obtenemos $\\frac{0}{0}$. Como hay cancelación en la resta, usamos los polinomios de Maclaurin hasta orden $3$ cerca de $x = 0$: $\\tan(x) = x + \\frac{x^3}{3} + o(x^3)$ y $\\operatorname{sen}(x) = x - \\frac{x^3}{6} + o(x^3)$.",
+          "Restamos ambos desarrollos: $\\tan(x) - \\operatorname{sen}(x) = \\left(x + \\frac{x^3}{3}\\right) - \\left(x - \\frac{x^3}{6}\\right) + o(x^3) = \\frac{1}{2}x^3 + o(x^3)$.",
+          "Dividimos entre $x^3$ (para $x \\neq 0$): $\\dfrac{\\tan(x) - \\operatorname{sen}(x)}{x^3} = \\dfrac{1}{2} + \\dfrac{o(x^3)}{x^3}$.",
+          "Como $\\lim_{x \\to 0} \\frac{o(x^3)}{x^3} = 0$, $\\therefore \\lim_{x \\to 0} \\dfrac{\\tan(x) - \\operatorname{sen}(x)}{x^3} = \\dfrac{1}{2}$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Al expandir hasta orden $3$, los términos lineales $x$ se cancelan y el coeficiente cúbico es $\\frac{1}{3} - (-\\frac{1}{6}) = \\frac{1}{2}$.",
+        "reviewTip": "Nunca reemplaces equivalentes de primer orden dentro de una resta donde se anulen; sube el orden de Taylor o factoriza primero en un producto."
       }
     ],
     "quiz": [

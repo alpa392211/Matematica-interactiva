@@ -865,6 +865,81 @@
             "El área lateral del cono resultante coincide con $\\pi r L = \\pi(3)(5) = 15\\pi$."
           ]
         }
+      },
+      {
+        "id": "int-6-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "area-en-polares",
+        "statement": "Calcula el área exacta (en términos de $\\pi$) encerrada por un pétalo de la rosa polar $r(\\theta) = 2\\cos(2\\theta)$ para $\\theta \\in \\left[-\\dfrac{\\pi}{4}, \\dfrac{\\pi}{4}\\right]$.",
+        "placeholder": "Ej: pi/2",
+        "answer": "pi/2",
+        "alternatives": [
+          "pi/2",
+          "0.5*pi"
+        ],
+        "hints": [
+          "Aplica la fórmula del área polar: $A = \\dfrac{1}{2}\\int_{-\\pi/4}^{\\pi/4} [r(\\theta)]^2\\,d\\theta$.",
+          "Sustituye $r^2 = 4\\cos^2(2\\theta)$ y utiliza la identidad de ángulo doble $\\cos^2(2\\theta) = \\dfrac{1 + \\cos(4\\theta)}{2}$.",
+          "Evalúa $\\int_{-\\pi/4}^{\\pi/4} (1 + \\cos(4\\theta))\\,d\\theta$ (nota que el término con seno se anula en ambos extremos)."
+        ],
+        "hintsByMethod": {
+          "area-en-polares": [
+            "Plantea $A = \\frac{1}{2}\\int_{-\\pi/4}^{\\pi/4} 4\\cos^2(2\\theta)\\,d\\theta = 2\\int_{-\\pi/4}^{\\pi/4} \\cos^2(2\\theta)\\,d\\theta$.",
+            "Reduce el cuadrado: $2\\cos^2(2\\theta) = 1 + \\cos(4\\theta)$.",
+            "Integra: $\\left[\\theta + \\frac{\\operatorname{sen}(4\\theta)}{4}\\right]_{-\\pi/4}^{\\pi/4} = \\left(\\frac{\\pi}{4} + 0\\right) - \\left(-\\frac{\\pi}{4} + 0\\right) = \\frac{\\pi}{2}$."
+          ],
+          "longitud-arco-parametrica-polar": [
+            "Aprovecha la paridad de $r(\\theta) = 2\\cos(2\\theta)$ en $[-\\frac{\\pi}{4}, \\frac{\\pi}{4}]$: $A = 2 \\cdot \\frac{1}{2}\\int_{0}^{\\pi/4} 4\\cos^2(2\\theta)\\,d\\theta$.",
+            "Usa $4\\cos^2(2\\theta) = 2(1 + \\cos(4\\theta))$.",
+            "Evalúa $2\\left[\\theta + \\frac{\\operatorname{sen}(4\\theta)}{4}\\right]_{0}^{\\pi/4} = 2\\left(\\frac{\\pi}{4}\\right) = \\frac{\\pi}{2}$."
+          ]
+        },
+        "solutionSteps": [
+          "En $\\left[-\\frac{\\pi}{4}, \\frac{\\pi}{4}\\right]$ se cumple $r(\\theta) = 2\\cos(2\\theta) \\ge 0$ con ceros en los extremos, trazando un pétalo completo sin superposición.",
+          "Aplicamos la fórmula de área en polares y la identidad $\\cos^2(2\\theta) = \\frac{1 + \\cos(4\\theta)}{2}$: $A = \\dfrac{1}{2}\\int_{-\\pi/4}^{\\pi/4} 4\\cos^2(2\\theta)\\,d\\theta = \\int_{-\\pi/4}^{\\pi/4} \\big(1 + \\cos(4\\theta)\\big)\\,d\\theta$.",
+          "Evaluamos por Barrow: $A = \\left[\\theta + \\dfrac{\\operatorname{sen}(4\\theta)}{4}\\right]_{-\\pi/4}^{\\pi/4} = \\left(\\dfrac{\\pi}{4} + 0\\right) - \\left(-\\dfrac{\\pi}{4} + 0\\right) = \\dfrac{\\pi}{2}$. $\\therefore A = \\dfrac{\\pi}{2}$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Al sustituir $r^2 = 4\\cos^2(2\\theta)$ y reducir a $1 + \\cos(4\\theta)$, la integral en $[-\\frac{\\pi}{4}, \\frac{\\pi}{4}]$ da $\\frac{\\pi}{2}$.",
+        "reviewTip": "Recuerda siempre el factor $\\frac{1}{2}$ en el área polar $A = \\frac{1}{2}\\int r^2\\,d\\theta$, proveniente del área de un sector circular $\\frac{1}{2}r^2\\Delta\\theta$."
+      },
+      {
+        "id": "int-6-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "integrales-impropias-limites",
+        "statement": "Evalúa la integral impropia de Tipo I: $$\\int_{0}^{+\\infty} x\\,e^{-2x}\\,dx$$",
+        "placeholder": "Ej: 1/4 o 0.25",
+        "answer": "1/4",
+        "alternatives": [
+          "1/4",
+          "0.25"
+        ],
+        "hints": [
+          "Reescribe la integral impropia como límite: $\\lim_{b \\to +\\infty} \\int_{0}^{b} x\\,e^{-2x}\\,dx$.",
+          "Aplica integración por partes ($u = x$, $dv = e^{-2x}\\,dx$) para hallar la antiderivada $F(x) = -\\frac{x}{2}e^{-2x} - \\frac{1}{4}e^{-2x}$.",
+          "Evalúa $F(b) - F(0)$ y toma $b \\to +\\infty$ usando que $\\lim_{b \\to +\\infty} \\frac{b}{e^{2b}} = 0$ por L'Hôpital."
+        ],
+        "hintsByMethod": {
+          "integrales-impropias-limites": [
+            "Define $I = \\lim_{b \\to +\\infty} \\int_{0}^{b} x\\,e^{-2x}\\,dx$.",
+            "Por partes: $\\int_{0}^{b} x\\,e^{-2x}\\,dx = \\left[-\\frac{x}{2}e^{-2x} - \\frac{1}{4}e^{-2x}\\right]_{0}^{b} = \\frac{1}{4} - \\frac{2b + 1}{4e^{2b}}$.",
+            "Como $\\lim_{b \\to +\\infty} \\frac{2b + 1}{4e^{2b}} = 0$ (L'Hôpital), el límite converge a $\\frac{1}{4}$."
+          ],
+          "comparacion-impropias-gabriel": [
+            "Para $x \\ge 0$ se cumple $x \\le e^x$, luego $0 \\le x e^{-2x} \\le e^{-x}$, lo que garantiza convergencia por comparación con $\\int_0^\\infty e^{-x}\\,dx = 1$.",
+            "Para el valor exacto, usa el cambio $u = 2x \\implies x = \\frac{u}{2}, dx = \\frac{du}{2}$: $\\frac{1}{4}\\int_{0}^{+\\infty} u e^{-u}\\,du$.",
+            "Como $\\int_{0}^{+\\infty} u e^{-u}\\,du = \\Gamma(2) = 1$, el resultado es $\\frac{1}{4}$."
+          ]
+        },
+        "solutionSteps": [
+          "Por definición de integral impropia de Tipo I: $\\int_{0}^{+\\infty} x\\,e^{-2x}\\,dx = \\lim_{b \\to +\\infty} \\int_{0}^{b} x\\,e^{-2x}\\,dx$.",
+          "Aplicamos integración por partes con $u = x$ ($du = dx$) y $dv = e^{-2x}\\,dx$ ($v = -\\frac{1}{2}e^{-2x}$): $\\int_{0}^{b} x\\,e^{-2x}\\,dx = \\left[-\\dfrac{x}{2}e^{-2x} - \\dfrac{1}{4}e^{-2x}\\right]_{0}^{b} = -\\dfrac{2b + 1}{4e^{2b}} + \\dfrac{1}{4}$.",
+          "Por la regla de L'Hôpital ($\\frac{\\infty}{\\infty}$): $\\lim_{b \\to +\\infty} \\dfrac{2b + 1}{4e^{2b}} = \\lim_{b \\to +\\infty} \\dfrac{2}{8e^{2b}} = 0$.",
+          "Por tanto, $\\lim_{b \\to +\\infty} \\left(\\dfrac{1}{4} - \\dfrac{2b + 1}{4e^{2b}}\\right) = \\dfrac{1}{4}$. $\\therefore$ La integral converge y vale $\\dfrac{1}{4}$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Integrando por partes y tomando $b \\to +\\infty$ con $\\lim_{b \\to +\\infty} \\frac{2b+1}{4e^{2b}} = 0$, la integral converge exactamente a $\\frac{1}{4}$.",
+        "reviewTip": "Nunca evalúes en $\\infty$ directamente: escribe siempre el límite $\\lim_{b \\to +\\infty}$ y justifica que $\\frac{b}{e^{2b}} \\to 0$."
       }
     ],
     "quiz": [

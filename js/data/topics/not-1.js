@@ -892,6 +892,82 @@
             "Cierre: $\\therefore f'(x) = 3x^2 - 4 \\;\\blacksquare$"
           ]
         }
+      },
+      {
+        "id": "not-1-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "not-conectores-deductivos",
+        "statement": "Resuelve formalmente en $\\mathbb{R}$ la ecuación con radical (usando $\\implies$ al elevar al cuadrado y verificando el dominio $x \\ge 2$): $$\\sqrt{3x + 4} = x - 2$$",
+        "answer": "7",
+        "alternatives": [
+          "7",
+          "x = 7"
+        ],
+        "placeholder": "Valor exacto de x...",
+        "whyCorrect": "Al exigir $x - 2 \\ge 0 \\iff x \\ge 2$ y elevar al cuadrado ($\\implies$), obtenemos $3x + 4 = (x - 2)^2 \\iff x^2 - 7x = 0 \\iff x = 0 \\lor x = 7$. Como $x = 0$ no cumple $x \\ge 2$ ($\\because \\sqrt{4} = 2 \\neq -2$), la única solución es $x = 7$.",
+        "reviewTip": "Toda operación no reversible como elevar al cuadrado exige bajar de $\\iff$ a $\\implies$ y comprobar cada candidato en la ecuación original.",
+        "hints": [
+          "Declara primero la restricción de no negatividad del miembro derecho: $\\sqrt{3x + 4} \\ge 0 \\implies x - 2 \\ge 0 \\iff x \\ge 2$.",
+          "Eleva al cuadrado con implicación simple ($\\implies$): $3x + 4 = x^2 - 4x + 4 \\iff x^2 - 7x = 0$.",
+          "Factoriza $x(x - 7) = 0$ y descarta la raíz extraña que incumple $x \\ge 2$ antes de concluir con $\\therefore$."
+        ],
+        "solutionSteps": [
+          "Declaramos las restricciones de dominio: $3x + 4 \\ge 0 \\iff x \\ge -\\frac{4}{3}$ y $\\sqrt{3x + 4} \\ge 0 \\implies x - 2 \\ge 0 \\iff x \\ge 2$.",
+          "Elevamos al cuadrado usando implicación simple (paso no reversible): $\\sqrt{3x + 4} = x - 2 \\implies 3x + 4 = (x - 2)^2 \\iff 3x + 4 = x^2 - 4x + 4$.",
+          "Reordenamos y factorizamos con equivalencias: $x^2 - 7x = 0 \\iff x(x - 7) = 0 \\iff x = 0 \\lor x = 7$.",
+          "Comprobamos en la ecuación original: $x = 0$ es extraña ($\\because \\sqrt{4} = 2 \\neq -2$), mientras que $x = 7$ cumple ($\\because \\sqrt{25} = 5 = 7 - 2$) $\\implies \\therefore\\; x = 7 \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "not-conectores-deductivos": [
+            "Declara primero la restricción de no negatividad del miembro derecho: $\\sqrt{3x + 4} \\ge 0 \\implies x - 2 \\ge 0 \\iff x \\ge 2$.",
+            "Eleva al cuadrado con implicación simple ($\\implies$): $3x + 4 = x^2 - 4x + 4 \\iff x^2 - 7x = 0$.",
+            "Factoriza $x(x - 7) = 0$ y descarta la raíz extraña que incumple $x \\ge 2$ antes de concluir con $\\therefore$."
+          ],
+          "not-protocolo-respuesta": [
+            "Bloque 1 (Dominio): anota $x \\ge 2$ antes de transformar la ecuación.",
+            "Bloque 2 (Desarrollo): $\\sqrt{3x + 4} = x - 2 \\implies 3x + 4 = x^2 - 4x + 4 \\iff x(x - 7) = 0$.",
+            "Bloque 3 y 4 (Comprobación y cierre): verifica $x = 7$ y descarta $x = 0$ ($\\because 2 \\neq -2$) $\\implies \\therefore\\; x = 7 \\;\\blacksquare$"
+          ]
+        }
+      },
+      {
+        "id": "not-1-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "not-conjuntos-intervalos",
+        "statement": "Al expresar formalmente el dominio real de la función $$h(x) := \\frac{\\sqrt{2x - 6}}{x - 5}$$ en notación de intervalos se obtiene $\\operatorname{Dom}(h) = [a, b) \\cup (b, +\\infty)$. Determina el valor exacto de $a + b$.",
+        "answer": "8",
+        "alternatives": [
+          "8",
+          "a + b = 8"
+        ],
+        "placeholder": "Valor exacto de a + b...",
+        "whyCorrect": "Las condiciones simultáneas son $2x - 6 \\ge 0 \\iff x \\ge 3$ y $x - 5 \\neq 0 \\iff x \\neq 5$. Así $\\operatorname{Dom}(h) = [3, 5) \\cup (5, +\\infty)$, de modo que $a = 3$, $b = 5$ y $a + b = 8$.",
+        "reviewTip": "Reúne todas las restricciones (radicandos pares $\\ge 0$ y denominadores $\\neq 0$) antes de traducir el dominio a intervalos.",
+        "hints": [
+          "Exige que el radicando sea no negativo: $2x - 6 \\ge 0 \\iff x \\ge 3$.",
+          "Exige que el denominador no sea cero: $x - 5 \\neq 0 \\iff x \\neq 5$.",
+          "Escribe $\\operatorname{Dom}(h) = [3, 5) \\cup (5, +\\infty)$ para identificar $a = 3$ y $b = 5$, y suma $a + b$."
+        ],
+        "solutionSteps": [
+          "Declaramos las condiciones de existencia en $\\mathbb{R}$: $x \\in \\operatorname{Dom}(h) \\iff (2x - 6 \\ge 0 \\land x - 5 \\neq 0)$.",
+          "Resolvemos cada restricción por equivalencias: $2x - 6 \\ge 0 \\iff x \\ge 3$ y $x - 5 \\neq 0 \\iff x \\neq 5$.",
+          "Traducimos a conjuntos e intervalos: $\\operatorname{Dom}(h) = \\{x \\in \\mathbb{R} \\mid x \\ge 3 \\land x \\neq 5\\} = [3, 5) \\cup (5, +\\infty)$ ($\\because 3$ se incluye y $5$ se excluye).",
+          "Identificamos $a = 3$ y $b = 5 \\implies a + b = 3 + 5 = 8 \\implies \\therefore\\; a + b = 8 \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "not-conjuntos-intervalos": [
+            "Exige que el radicando sea no negativo: $2x - 6 \\ge 0 \\iff x \\ge 3$.",
+            "Exige que el denominador no sea cero: $x - 5 \\neq 0 \\iff x \\neq 5$.",
+            "Escribe $\\operatorname{Dom}(h) = [3, 5) \\cup (5, +\\infty)$ para identificar $a = 3$ y $b = 5$, y suma $a + b$."
+          ],
+          "not-protocolo-respuesta": [
+            "Anota primero el conjunto universo $\\mathbb{R}$ y las dos restricciones: radicando $\\ge 0$ y denominador $\\neq 0$.",
+            "Resuelve $x \\ge 3$ (extremo cerrado $a = 3$) y excluye el punto aislado $b = 5$ con paréntesis abiertos.",
+            "Calcula $a + b = 3 + 5$ y concluye formalmente con $\\therefore$."
+          ]
+        }
       }
     ],
     "quiz": [

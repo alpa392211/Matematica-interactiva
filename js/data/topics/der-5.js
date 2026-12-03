@@ -843,6 +843,80 @@
             "Obtienes $P_3(x) = 1 + x + \\frac{x^2}{2} + \\frac{x^3}{6}$."
           ]
         }
+      },
+      {
+        "id": "der-5-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "polinomio-taylor-maclaurin",
+        "statement": "Halla el polinomio de Maclaurin de grado $3$, $P_3(x)$, para $f(x) = \\ln(1 + x)$ (válido en $x > -1$).",
+        "placeholder": "Ej: x - x^2/2 + x^3/3",
+        "answer": "x - x^2/2 + x^3/3",
+        "alternatives": [
+          "x - (x^2)/2 + (x^3)/3",
+          "x - 0.5*x^2 + (1/3)*x^3"
+        ],
+        "hints": [
+          "Recuerda la fórmula de Maclaurin: $P_3(x) = f(0) + f'(0)x + \\dfrac{f''(0)}{2!}x^2 + \\dfrac{f'''(0)}{3!}x^3$.",
+          "Calcula las derivadas sucesivas: $f'(x) = (1+x)^{-1}$, $f''(x) = -(1+x)^{-2}$ y $f'''(x) = 2(1+x)^{-3}$.",
+          "Evalúa en $x = 0$ ($0, 1, -1, 2$) y divide cada coeficiente por $k!$ ($1, 1, 2, 6$)."
+        ],
+        "hintsByMethod": {
+          "polinomio-taylor-maclaurin": [
+            "Evalúa $f(0) = \\ln(1) = 0$ y $f'(0) = 1$.",
+            "Evalúa $f''(0) = -1$ y $f'''(0) = 2$.",
+            "Arma $P_3(x) = 0 + 1\\cdot x + \\frac{-1}{2}x^2 + \\frac{2}{6}x^3 = x - \\frac{x^2}{2} + \\frac{x^3}{3}$."
+          ],
+          "linealizacion-diferenciales": [
+            "La linealización en $a = 0$ aporta los términos hasta grado $1$: $L(x) = f(0) + f'(0)x = x$.",
+            "Añade la corrección cuadrática $\\frac{f''(0)}{2!}x^2 = -\\frac{x^2}{2}$.",
+            "Añade la corrección cúbica $\\frac{f'''(0)}{3!}x^3 = \\frac{2}{6}x^3 = \\frac{x^3}{3}$ para obtener $x - \\frac{x^2}{2} + \\frac{x^3}{3}$."
+          ]
+        },
+        "solutionSteps": [
+          "Calculamos las derivadas sucesivas de $f(x) = \\ln(1 + x)$ en su dominio $x > -1$: $f'(x) = (1 + x)^{-1}$, $f''(x) = -(1 + x)^{-2}$ y $f'''(x) = 2(1 + x)^{-3}$.",
+          "Evaluamos en el centro $a = 0$: $f(0) = 0$, $f'(0) = 1$, $f''(0) = -1$ y $f'''(0) = 2$.",
+          "Sustituimos en la fórmula de Maclaurin $P_3(x) = \\sum_{k=0}^{3} \\frac{f^{(k)}(0)}{k!}x^k$: $P_3(x) = 0 + x + \\dfrac{-1}{2!}x^2 + \\dfrac{2}{3!}x^3 = x - \\dfrac{x^2}{2} + \\dfrac{x^3}{3}$. $\\therefore P_3(x) = x - \\dfrac{x^2}{2} + \\dfrac{x^3}{3}$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Las derivadas de $\\ln(1 + x)$ en $0$ son $0, 1, -1, 2$, y al dividir entre $0!, 1!, 2!, 3!$ se obtiene $x - \\frac{x^2}{2} + \\frac{x^3}{3}$.",
+        "reviewTip": "Nota que en el polinomio de Maclaurin de $\\ln(1 + x)$ el denominador de $x^k$ es $k$ (y no $k!$), porque $(k - 1)!$ del numerador cancela casi todo $k!$."
+      },
+      {
+        "id": "der-5-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "resto-lagrange",
+        "statement": "Al aproximar $f(x) = \\operatorname{sen}(x)$ en $x = 0.3$ mediante su polinomio de Maclaurin de grado $2$, $P_2(x) = x$, calcula la cota superior exacta de Lagrange para $|R_2(0.3)|$ usando $M = \\max_{t \\in [0, 0.3]} |f'''(t)| = 1$ (escribe como fracción irreducible o decimal exacto).",
+        "placeholder": "Ej: 9/2000 o 0.0045",
+        "answer": "9/2000",
+        "alternatives": [
+          "0.0045",
+          "9/2000"
+        ],
+        "hints": [
+          "Por el Teorema del Resto de Lagrange para grado $n = 2$ centrado en $a = 0$, existe $\\xi \\in (0, 0.3)$ tal que $R_2(0.3) = \\dfrac{f'''(\\xi)}{3!}(0.3)^3$.",
+          "Verifica que $f'''(t) = -\\cos(t)$, luego $|f'''(t)| = |\\cos(t)| \\le 1$ para todo $t \\in [0, 0.3]$ (con máximo $M = 1$ en $t = 0$).",
+          "Calcula $\\dfrac{1 \\cdot (0.3)^3}{6} = \\dfrac{0.027}{6}$ y exprésalo como decimal exacto o fracción irreducible."
+        ],
+        "hintsByMethod": {
+          "resto-lagrange": [
+            "Escribe la fórmula de acotación para $n = 2$: $|R_2(x)| \\le \\dfrac{M |x|^3}{3!}$.",
+            "Sustituye $M = 1$, $x = 0.3 = \\frac{3}{10}$ y $3! = 6$.",
+            "Simplifica $\\dfrac{27}{1000 \\cdot 6} = \\dfrac{9}{2000} = 0.0045$."
+          ],
+          "polinomio-taylor-maclaurin": [
+            "Comprueba que para $\\operatorname{sen}(x)$ el término cuadrático es $0$, luego $P_2(x) = x$ y el primer término omitido es $-\\frac{x^3}{3!}$.",
+            "El error cometido en $x = 0.3$ queda acotado por la magnitud del término cúbico con $M = \\max |\\cos t| = 1$.",
+            "Evalúa $\\frac{(0.3)^3}{6} = \\frac{0.027}{6} = 0.0045 = \\frac{9}{2000}$."
+          ]
+        },
+        "solutionSteps": [
+          "$\\because f(x) = \\operatorname{sen}(x)$ es de clase $C^3$ en $[0, 0.3]$, el Teorema del Resto de Lagrange garantiza $\\xi \\in (0, 0.3)$ tal que $R_2(0.3) = \\dfrac{f'''(\\xi)}{3!}(0.3)^3$.",
+          "Calculamos la tercera derivada: $f'(t) = \\cos(t)$, $f''(t) = -\\operatorname{sen}(t)$ y $f'''(t) = -\\cos(t)$. En $[0, 0.3]$, $|f'''(t)| = |\\cos(t)| \\le 1 = M$.",
+          "Acotamos el error: $|R_2(0.3)| \\le \\dfrac{M |0.3|^3}{3!} = \\dfrac{1 \\cdot (3/10)^3}{6} = \\dfrac{27}{6000} = \\dfrac{9}{2000} = 0.0045$. $\\therefore$ La cota de Lagrange es $\\dfrac{9}{2000} = 0.0045$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Con $n = 2$, $M = \\max_{[0, 0.3]} |-\\cos t| = 1$ y $3! = 6$, la cota de Lagrange es $\\frac{(0.3)^3}{6} = \\frac{9}{2000} = 0.0045$.",
+        "reviewTip": "El resto de Lagrange de un polinomio de grado $n$ siempre involucra la derivada de orden $n + 1$ dividida entre $(n + 1)!$."
       }
     ],
     "quiz": [

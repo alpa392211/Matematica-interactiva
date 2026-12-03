@@ -114,9 +114,9 @@ test('Fases 1, 7 y 8: Esquema unificado methods[], integridad de methodId, hints
       }
 
       // Referential integrity + hintsByMethod on exercises (preserving original IDs + pure-math direct exercises)
-      assert.ok(Array.isArray(topic.exercises) && topic.exercises.length >= 8, `${prefix}: debe tener >= 8 ejercicios (tiene ${topic.exercises?.length})`);
+      assert.ok(Array.isArray(topic.exercises) && topic.exercises.length >= 10, `${prefix}: debe tener >= 10 ejercicios (tiene ${topic.exercises?.length})`);
       const directExercisesCount = topic.exercises.filter((ex) => ex.style === 'directo').length;
-      assert.ok(directExercisesCount >= 3, `${prefix}: debe incluir >= 3 ejercicios puramente matemáticos con style="directo" (tiene ${directExercisesCount})`);
+      assert.ok(directExercisesCount >= 4, `${prefix}: debe incluir >= 4 ejercicios puramente matemáticos con style="directo" (tiene ${directExercisesCount})`);
       for (const ex of topic.exercises) {
         totalExercises++;
         assert.ok(ex.id && ex.id.startsWith(topic.id + '-ex'), `${prefix}: ID de ejercicio alterado "${ex.id}"`);
@@ -151,6 +151,6 @@ test('Fases 1, 7 y 8: Esquema unificado methods[], integridad de methodId, hints
   }
 
   assert.ok(totalMethods >= 140, `Se esperaban >= 140 formas de resolver totales, hay ${totalMethods}`);
-  assert.ok(totalExercises >= 432, `Se esperaban >= 432 ejercicios (54 temas × 8), hay ${totalExercises}`);
+  assert.ok(totalExercises >= 540, `Se esperaban >= 540 ejercicios (54 temas × 10), hay ${totalExercises}`);
   assert.ok(totalQuizzes >= 96, `Se esperaban >= 96 preguntas de quiz totales, hay ${totalQuizzes}`);
 });

@@ -53,7 +53,9 @@ window.MatInteractiva = window.MatInteractiva || {};
     procShowSketch: false,
     procShowCheck: true,
     procCopies: 1,
-    procTitle: ''
+    procTitle: '',
+    // Impresión ahorro de tinta / alto contraste B&N
+    inkSaver: false
   };
 
   function getAppName() {
@@ -583,7 +585,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const maxCustomH = wsState.milliHeader ? Math.floor(sizeSpec.usableHWithHeader / 10) : Math.floor(sizeSpec.usableH / 10);
 
     container.innerHTML = `
-      <div class="ws-workspace" data-ws-active-tab="${wsState.activeTab}">
+      <div class="ws-workspace ${wsState.inkSaver ? 'ws-ink-saver' : ''}" data-ws-active-tab="${wsState.activeTab}">
         <!-- Cabecera de Herramienta -->
         <section class="subject-header-card no-print">
           <div class="subject-header-top">
@@ -598,6 +600,9 @@ window.MatInteractiva = window.MatInteractiva || {};
               </div>
             </div>
             <div class="fs-header-print-actions">
+              <button type="button" class="btn btn-outline btn-sm ${wsState.inkSaver ? 'active' : ''}" id="btn-ws-toggle-ink-saver" title="Optimiza bordes y fondos para impresión en blanco y negro ahorrando tinta">
+                ${wsState.inkSaver ? '🖤 Ahorro de Tinta B/N: ON' : '🖨️ Ahorro de Tinta B/N'}
+              </button>
               <button type="button" class="btn btn-primary" id="btn-ws-print-active">
                 ${getActivePrintButtonLabel()}
               </button>
@@ -976,6 +981,11 @@ window.MatInteractiva = window.MatInteractiva || {};
     container.querySelector('#btn-ws-print-active')?.addEventListener('click', () => {
       syncDynamicPageSizeStyle(wsState.pageSize);
       window.print();
+    });
+
+    container.querySelector('#btn-ws-toggle-ink-saver')?.addEventListener('click', () => {
+      wsState.inkSaver = !wsState.inkSaver;
+      renderPrintableWorksheetsView(container);
     });
 
     container.querySelectorAll('[data-ws-tab]').forEach((btn) => {

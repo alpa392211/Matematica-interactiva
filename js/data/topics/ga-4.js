@@ -857,6 +857,82 @@
             'Simplifica el factor $16$: $m_T = -\\frac{3}{5}$.'
           ]
         }
+      },
+      {
+        "id": "ga-4-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "elipse-forma-general-tcp",
+        "statement": "Reduce la elipse a su forma ordinaria completando cuadrados y calcula su semidistancia focal exacta $c$: $$9x^2 + 25y^2 - 36x + 150y + 36 = 0$$",
+        "answer": "4",
+        "alternatives": [
+          "4",
+          "c = 4"
+        ],
+        "placeholder": "Valor exacto de c...",
+        "whyCorrect": "Completando cuadrados: $9(x - 2)^2 + 25(y + 3)^2 = 225 \\iff \\frac{(x - 2)^2}{25} + \\frac{(y + 3)^2}{9} = 1$. Así $a^2 = 25$, $b^2 = 9$ y $c = \\sqrt{a^2 - b^2} = \\sqrt{16} = 4$.",
+        "reviewTip": "Al factorizar $A$ y $C$ para completar cuadrados, recuerda multiplicar los cuadrados añadidos por esos coeficientes al equilibrar el miembro derecho.",
+        "hints": [
+          "Agrupa términos y extrae factores comunes: $9(x^2 - 4x) + 25(y^2 + 6y) = -36$.",
+          "Completa cuadrados compensando a la derecha: $9(x - 2)^2 + 25(y + 3)^2 = -36 + 9(4) + 25(9) = 225$.",
+          "Divide entre $225$ para leer $a^2 = 25$ y $b^2 = 9$, y aplica $c = \\sqrt{a^2 - b^2}$."
+        ],
+        "solutionSteps": [
+          "Agrupamos por variable y factorizamos: $9(x^2 - 4x) + 25(y^2 + 6y) = -36$.",
+          "Completamos ambos trinomios cuadrados perfectos: $9(x^2 - 4x + 4) + 25(y^2 + 6y + 9) = -36 + 36 + 225 \\iff 9(x - 2)^2 + 25(y + 3)^2 = 225$.",
+          "Dividimos entre $225 \\neq 0$: $\\frac{(x - 2)^2}{25} + \\frac{(y + 3)^2}{9} = 1 \\implies a^2 = 25,\\; b^2 = 9$.",
+          "Calculamos la semidistancia focal ($c > 0$): $c = \\sqrt{a^2 - b^2} = \\sqrt{25 - 9} = \\sqrt{16} = 4 \\implies \\therefore\\; c = 4 \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "elipse-forma-general-tcp": [
+            "Agrupa términos y extrae factores comunes: $9(x^2 - 4x) + 25(y^2 + 6y) = -36$.",
+            "Completa cuadrados compensando a la derecha: $9(x - 2)^2 + 25(y + 3)^2 = -36 + 9(4) + 25(9) = 225$.",
+            "Divide entre $225$ para leer $a^2 = 25$ y $b^2 = 9$, y aplica $c = \\sqrt{a^2 - b^2}$."
+          ],
+          "elipse-trasladada-centro": [
+            "Una vez obtenida $\\frac{(x - 2)^2}{25} + \\frac{(y + 3)^2}{9} = 1$, identifica el centro $(2, -3)$, $a = 5$ y $b = 3$.",
+            "Usa la relación pitagórica de la elipse $c^2 = a^2 - b^2$ (con $a > b$).",
+            "Obtienes $c = \\sqrt{25 - 9} = 4$."
+          ]
+        }
+      },
+      {
+        "id": "ga-4-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "propiedad-focal-tangentes",
+        "statement": "Un punto $P(x_0, y_0)$ pertenece a la elipse $\\frac{x^2}{25} + \\frac{y^2}{16} = 1$, cuyos focos son $F_1(-3, 0)$ y $F_2(3, 0)$. Si la distancia desde $P$ al foco izquierdo es $d(P, F_1) = 7$, calcula el valor exacto de la abscisa $x_0$ (como fracción irreducible).",
+        "answer": "10/3",
+        "alternatives": [
+          "10/3",
+          "x_0 = 10/3"
+        ],
+        "placeholder": "Valor exacto de x_0 (ej. 10/3)...",
+        "whyCorrect": "Con $a = 5$, $b = 4$ y $c = 3$, la excentricidad es $e = \\frac{3}{5}$. Por la definición focal, $d(P, F_1) + d(P, F_2) = 10 \\implies d(P, F_2) = 3$; restando los cuadrados de ambas distancias se obtiene $12x_0 = 7^2 - 3^2 = 40 \\iff x_0 = \\frac{10}{3}$ (o directamente $a + ex_0 = 7$).",
+        "reviewTip": "En la elipse horizontal $\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1$, los radios focales de cualquier punto $(x_0, y_0)$ son $d(P, F_1) = a + ex_0$ y $d(P, F_2) = a - ex_0$.",
+        "hints": [
+          "De la elipse identifica $a = 5$, $b = 4$, $c = \\sqrt{25 - 16} = 3$ y $e = \\frac{3}{5}$.",
+          "Por definición de elipse, $d(P, F_1) + d(P, F_2) = 2a = 10$, así que $d(P, F_2) = 10 - 7 = 3$.",
+          "Resta $d(P, F_1)^2 - d(P, F_2)^2 = [(x_0 + 3)^2 + y_0^2] - [(x_0 - 3)^2 + y_0^2] = 12x_0 = 7^2 - 3^2$ y despeja $x_0$."
+        ],
+        "solutionSteps": [
+          "Identificamos los parámetros: $a = 5$, $b = 4$, $c = \\sqrt{25 - 16} = 3$ y $e = \\frac{c}{a} = \\frac{3}{5}$.",
+          "Por la propiedad focal de la elipse, $d(P, F_1) + d(P, F_2) = 2a = 10 \\implies d(P, F_2) = 10 - 7 = 3$ ($\\because 7 \\in [a - c, a + c] = [2, 8]$).",
+          "Restamos los cuadrados de las distancias focales para eliminar $y_0^2$: $[(x_0 + 3)^2 + y_0^2] - [(x_0 - 3)^2 + y_0^2] = 7^2 - 3^2 \\iff 12x_0 = 40$.",
+          "Despejamos $x_0$: $x_0 = \\frac{40}{12} = \\frac{10}{3}$ (comprobación: $a + ex_0 = 5 + \\frac{3}{5}\\cdot\\frac{10}{3} = 7$ y $|\\frac{10}{3}| < 5$) $\\implies \\therefore\\; x_0 = \\frac{10}{3} \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "propiedad-focal-tangentes": [
+            "De la elipse identifica $a = 5$, $b = 4$, $c = \\sqrt{25 - 16} = 3$ y $e = \\frac{3}{5}$.",
+            "Por definición de elipse, $d(P, F_1) + d(P, F_2) = 2a = 10$, así que $d(P, F_2) = 10 - 7 = 3$.",
+            "Resta $d(P, F_1)^2 - d(P, F_2)^2 = [(x_0 + 3)^2 + y_0^2] - [(x_0 - 3)^2 + y_0^2] = 12x_0 = 7^2 - 3^2$ y despeja $x_0$."
+          ],
+          "excentricidad-lado-recto": [
+            "Usa la fórmula del radio focal izquierdo: $d(P, F_1) = a + ex_0$.",
+            "Sustituye $a = 5$, $e = \\frac{3}{5}$ y $d(P, F_1) = 7$: $5 + \\frac{3}{5}x_0 = 7$.",
+            "Despeja $\\frac{3}{5}x_0 = 2 \\iff x_0 = \\frac{10}{3}$."
+          ]
+        }
       }
     ],
     quiz: [

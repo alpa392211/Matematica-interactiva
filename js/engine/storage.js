@@ -10,8 +10,32 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   const STORAGE_KEY = 'matematica_interactiva_progreso_v1';
 
+  function getTodayKey(dateObj = new Date()) {
+    if (ns.Gamification && typeof ns.Gamification.getTodayKey === 'function') {
+      return ns.Gamification.getTodayKey(dateObj);
+    }
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function getDefaultDailyCounters(today) {
+    return {
+      date: today,
+      exercisesSolved: 0,
+      flawlessCount: 0,
+      directSolved: 0,
+      quickSessions: 0,
+      bestComboToday: 0,
+      streakBonusClaimed: false,
+      dailyGoalBonusClaimed: false,
+      missionsClaimed: []
+    };
+  }
+
   function getDefaultState() {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = getTodayKey();
     return {
       xp: 0,
       streakDays: 1,
@@ -26,11 +50,34 @@ window.MatInteractiva = window.MatInteractiva || {};
       studiedTopics: {},       // { [topicId]: true }
       quizScores: {},          // { [topicId]: { score, total, percentage, completedAt } }
       recentActivity: [],      // [{ title, type, xp, date }]
-      calcHistory: []          // [{ expr, result }]
+      calcHistory: [],         // [{ expr, result }]
+      // Campos avanzados de gamificación (100 % opcionales y retrocompatibles)
+      xpByDate: {},            // { ['YYYY-MM-DD']: number }
+      dailyGoalXp: 60,         // 30 | 60 | 100 | 150
+      streakFreezes: 1,        // 0..2 protectores de racha
+      currentCombo: 0,
+      bestCombo: 0,
+      totalQuickSessions: 0,
+      dailyCounters: getDefaultDailyCounters(today),
+      unlockedBadges: {},      // { [badgeId]: isoDate }
+      mistakeQueue: []         // [exerciseId, ...]
     };
   }
 
   let state = loadState();
+
+  function ensureDailyCounters(st) {
+    const today = getTodayKey();
+    if (!st.dailyCounters || st.dailyCounters.date !== today) {
+      st.dailyCounters = getDefaultDailyCounters(today);
+    }
+    if (!st.xpByDate || typeof st.xpByDate !== 'object') st.xpByDate = {};
+    if (!st.unlockedBadges || typeof st.unlockedBadges !== 'object') st.unlockedBadges = {};
+    if (!Array.isArray(st.mistakeQueue)) st.mistakeQueue = [];
+    if (typeof st.streakFreezes !== 'number' || !Number.isFinite(st.streakFreezes)) st.streakFreezes = 1;
+    if (typeof st.dailyGoalXp !== 'number' || ![30, 60, 100, 150].includes(st.dailyGoalXp)) st.dailyGoalXp = 60;
+    return st.dailyCounters;
+  }
 
   function loadState() {
     try {
@@ -38,6 +85,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (!raw) return getDefaultState();
       const parsed = JSON.parse(raw);
       const merged = Object.assign(getDefaultState(), parsed);
+      ensureDailyCounters(merged);
       updateStreak(merged);
       return merged;
     } catch (e) {
@@ -54,7 +102,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function updateStreak(st) {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = getTodayKey();
     if (st.lastActiveDate === today) return;
 
     const last = new Date(st.lastActiveDate + 'T00:00:00');
@@ -63,6 +111,21 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     if (diffDays === 1) {
       st.streakDays = (st.streakDays || 1) + 1;
+      if (st.streakDays % 5 === 0 && (st.streakFreezes || 0) < 2) {
+        st.streakFreezes = Math.min(2, (st.streakFreezes || 0) + 1);
+      }
+    } else if (diffDays === 2 && (st.streakFreezes || 0) > 0) {
+      // Protector de Racha automático (estilo Duolingo Streak Freeze)
+      st.streakFreezes = Math.max(0, st.streakFreezes - 1);
+      st.streakDays = Math.max(1, st.streakDays || 1);
+      if (Array.isArray(st.recentActivity)) {
+        st.recentActivity.unshift({
+          title: '🛡️ Protector de racha aplicado automáticamente',
+          type: 'achievement',
+          xp: 0,
+          date: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+        });
+      }
     } else if (diffDays > 1) {
       st.streakDays = 1;
     }
@@ -76,17 +139,78 @@ window.MatInteractiva = window.MatInteractiva || {};
       xp: xpGained,
       date: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
     });
-    if (state.recentActivity.length > 20) {
-      state.recentActivity.length = 20;
+    if (state.recentActivity.length > 25) {
+      state.recentActivity.length = 25;
     }
+  }
+
+  function creditDailyXp(amount) {
+    const gain = Math.max(0, Math.round(Number(amount) || 0));
+    if (!gain) return 0;
+    const today = getTodayKey();
+    ensureDailyCounters(state);
+    state.xp += gain;
+    state.xpByDate[today] = (Number(state.xpByDate[today]) || 0) + gain;
+    return gain;
+  }
+
+  function syncMissionsAndGoalBonuses() {
+    const today = getTodayKey();
+    const dc = ensureDailyCounters(state);
+    let extraXp = 0;
+
+    // Bono por alcanzar la meta diaria por primera vez hoy
+    const xpToday = Number(state.xpByDate[today] || 0);
+    if (!dc.dailyGoalBonusClaimed && xpToday >= state.dailyGoalXp) {
+      dc.dailyGoalBonusClaimed = true;
+      extraXp += 20;
+      creditDailyXp(20);
+      addActivity(`🎯 Meta diaria alcanzada (${state.dailyGoalXp} XP)`, 'achievement', 20);
+    }
+
+    // Recompensa automática de misiones diarias completadas
+    if (ns.Gamification && typeof ns.Gamification.getDailyMissions === 'function') {
+      const missions = ns.Gamification.getDailyMissions(today, state);
+      let allCompleted = true;
+      for (const m of missions) {
+        if (m.completed && !m.claimed) {
+          dc.missionsClaimed.push(m.id);
+          extraXp += m.rewardXp;
+          creditDailyXp(m.rewardXp);
+          addActivity(`${m.icon} Misión completada: ${m.title}`, 'achievement', m.rewardXp);
+        }
+        if (!m.completed) allCompleted = false;
+      }
+      if (allCompleted && missions.length >= 3 && !dc.allMissionsFreezeGranted) {
+        dc.allMissionsFreezeGranted = true;
+        if (state.streakFreezes < 2) {
+          state.streakFreezes = Math.min(2, state.streakFreezes + 1);
+          addActivity('🛡️ +1 Protector de racha por completar las 3 misiones', 'achievement', 0);
+        }
+      }
+    }
+
+    // Evaluación de logros/insignias
+    let newlyUnlockedBadges = [];
+    if (ns.Gamification && typeof ns.Gamification.evaluateUnlockedBadges === 'function') {
+      const badgeRes = ns.Gamification.evaluateUnlockedBadges(state);
+      state.unlockedBadges = badgeRes.unlockedMap;
+      newlyUnlockedBadges = badgeRes.newlyUnlocked;
+      for (const b of newlyUnlockedBadges) {
+        addActivity(`🏅 Logro desbloqueado: ${b.title}`, 'achievement', 0);
+      }
+    }
+
+    return { extraXp, newlyUnlockedBadges };
   }
 
   function markTopicStudied(subjectId, topicId, topicTitle) {
     state.lastVisited = { subjectId, topicId, tab: 'teoria' };
     if (!state.studiedTopics[topicId]) {
       state.studiedTopics[topicId] = true;
-      state.xp += 15;
+      creditDailyXp(15);
       addActivity(`Tema estudiado: ${topicTitle}`, 'theory', 15);
+      syncMissionsAndGoalBonuses();
     }
     saveState();
   }
@@ -110,6 +234,12 @@ window.MatInteractiva = window.MatInteractiva || {};
   function recordFailedAttempt(exerciseId) {
     const att = getExerciseAttemptState(exerciseId);
     att.attempts += 1;
+    state.currentCombo = 0;
+    ensureDailyCounters(state);
+    if (exerciseId && !state.mistakeQueue.includes(exerciseId)) {
+      state.mistakeQueue.unshift(exerciseId);
+      if (state.mistakeQueue.length > 40) state.mistakeQueue.length = 40;
+    }
     saveState();
     return att.attempts;
   }
@@ -117,15 +247,45 @@ window.MatInteractiva = window.MatInteractiva || {};
   function recordExerciseSolved(exerciseId, meta) {
     const att = getExerciseAttemptState(exerciseId);
     att.attempts += 1;
+    const dc = ensureDailyCounters(state);
 
     const alreadySolved = Boolean(state.solvedExercises[exerciseId]);
     let xpEarned = 0;
+    let breakdownText = '';
+    let comboMultiplier = 1;
+    let newlyUnlockedBadges = [];
+
+    // Quitar de cola de errores si lo resolvió bien
+    state.mistakeQueue = state.mistakeQueue.filter((id) => id !== exerciseId);
+    state.currentCombo = (Number(state.currentCombo) || 0) + 1;
+    state.bestCombo = Math.max(Number(state.bestCombo) || 0, state.currentCombo);
+    dc.bestComboToday = Math.max(Number(dc.bestComboToday) || 0, state.currentCombo);
 
     if (!alreadySolved) {
-      const baseXP = meta.level === 'avanzado' ? 40 : meta.level === 'intermedio' ? 25 : 15;
-      const hintPenalty = Math.min(baseXP - 5, att.hintsRevealed * 3);
-      xpEarned = Math.max(5, baseXP - hintPenalty);
-      state.xp += xpEarned;
+      const includeStreakBonus = !dc.streakBonusClaimed;
+      if (ns.Gamification && typeof ns.Gamification.computeExerciseXpAward === 'function') {
+        const award = ns.Gamification.computeExerciseXpAward({
+          level: meta.level,
+          hintsUsed: att.hintsRevealed,
+          attempts: att.attempts,
+          combo: state.currentCombo,
+          streakDays: state.streakDays,
+          includeStreakDailyBonus: includeStreakBonus
+        });
+        xpEarned = award.totalXp;
+        breakdownText = award.breakdownText;
+        comboMultiplier = award.comboMultiplier;
+        if (includeStreakBonus) dc.streakBonusClaimed = true;
+      } else {
+        const baseXP = meta.level === 'avanzado' ? 40 : meta.level === 'intermedio' ? 25 : 15;
+        const hintPenalty = Math.min(baseXP - 5, att.hintsRevealed * 3);
+        xpEarned = Math.max(5, baseXP - hintPenalty);
+      }
+
+      creditDailyXp(xpEarned);
+      dc.exercisesSolved += 1;
+      if (att.hintsRevealed === 0) dc.flawlessCount += 1;
+      if (meta && meta.style === 'directo') dc.directSolved += 1;
 
       state.solvedExercises[exerciseId] = {
         solvedAt: new Date().toISOString(),
@@ -137,10 +297,118 @@ window.MatInteractiva = window.MatInteractiva || {};
       };
 
       addActivity(`Ejercicio resuelto (${meta.level}): ${meta.topicTitle}`, 'exercise', xpEarned);
+      const bonusRes = syncMissionsAndGoalBonuses();
+      newlyUnlockedBadges = bonusRes.newlyUnlockedBadges;
     }
 
     saveState();
-    return { alreadySolved, xpEarned, attempts: att.attempts, hintsUsed: att.hintsRevealed };
+    return {
+      alreadySolved,
+      xpEarned,
+      breakdownText,
+      combo: state.currentCombo,
+      comboMultiplier,
+      newlyUnlockedBadges,
+      attempts: att.attempts,
+      hintsUsed: att.hintsRevealed
+    };
+  }
+
+  function recordQuickPracticeAnswer(params = {}) {
+    const dc = ensureDailyCounters(state);
+    if (!params.isCorrect) {
+      state.currentCombo = 0;
+      if (params.exerciseId && !state.mistakeQueue.includes(params.exerciseId)) {
+        state.mistakeQueue.unshift(params.exerciseId);
+        if (state.mistakeQueue.length > 40) state.mistakeQueue.length = 40;
+      }
+      saveState();
+      return { xpEarned: 0, combo: 0, breakdownText: '', newlyUnlockedBadges: [] };
+    }
+
+    state.currentCombo = (Number(state.currentCombo) || 0) + 1;
+    state.bestCombo = Math.max(Number(state.bestCombo) || 0, state.currentCombo);
+    dc.bestComboToday = Math.max(Number(dc.bestComboToday) || 0, state.currentCombo);
+    dc.exercisesSolved += 1;
+    dc.flawlessCount += 1;
+    if (params.style === 'directo') dc.directSolved += 1;
+
+    if (params.exerciseId) {
+      state.mistakeQueue = state.mistakeQueue.filter((id) => id !== params.exerciseId);
+      if (!state.solvedExercises[params.exerciseId]) {
+        state.solvedExercises[params.exerciseId] = {
+          solvedAt: new Date().toISOString(),
+          attempts: 1,
+          hintsUsed: 0,
+          level: params.level || 'basico',
+          subjectId: params.subjectId || '',
+          topicId: params.topicId || ''
+        };
+      }
+    }
+
+    const includeStreakBonus = !dc.streakBonusClaimed;
+    const award = (ns.Gamification && typeof ns.Gamification.computeExerciseXpAward === 'function')
+      ? ns.Gamification.computeExerciseXpAward({
+          level: params.level || 'basico',
+          hintsUsed: 0,
+          attempts: 1,
+          combo: state.currentCombo,
+          streakDays: state.streakDays,
+          includeStreakDailyBonus: includeStreakBonus,
+          challengeHeartBonus: Boolean(params.challengeHeartBonus)
+        })
+      : { totalXp: 15, breakdownText: 'Acierto en práctica diaria' };
+
+    if (includeStreakBonus) dc.streakBonusClaimed = true;
+    creditDailyXp(award.totalXp);
+    const bonusRes = syncMissionsAndGoalBonuses();
+    saveState();
+
+    return {
+      xpEarned: award.totalXp,
+      combo: state.currentCombo,
+      breakdownText: award.breakdownText,
+      newlyUnlockedBadges: bonusRes.newlyUnlockedBadges
+    };
+  }
+
+  function recordQuickSessionCompleted(summary = {}) {
+    const dc = ensureDailyCounters(state);
+    dc.quickSessions += 1;
+    state.totalQuickSessions = (Number(state.totalQuickSessions) || 0) + 1;
+    const acc = summary.total ? (summary.correct / summary.total) : 0;
+    const bonusXp = summary.survived ? (acc >= 0.8 ? 25 : 15) : 5;
+    creditDailyXp(bonusXp);
+    addActivity(`🔥 Práctica Diaria completada (${summary.correct || 0}/${summary.total || 0})`, 'achievement', bonusXp);
+    const bonusRes = syncMissionsAndGoalBonuses();
+    saveState();
+    return { bonusXp: bonusXp + bonusRes.extraXp, newlyUnlockedBadges: bonusRes.newlyUnlockedBadges };
+  }
+
+  function setDailyGoalXp(goalXp) {
+    const val = [30, 60, 100, 150].includes(Number(goalXp)) ? Number(goalXp) : 60;
+    state.dailyGoalXp = val;
+    saveState();
+    return val;
+  }
+
+  function getWeeklyXpSeries(days = 7) {
+    const out = [];
+    const now = new Date();
+    const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+    for (let i = days - 1; i >= 0; i--) {
+      const d = new Date(now);
+      d.setDate(now.getDate() - i);
+      const key = getTodayKey(d);
+      out.push({
+        dateKey: key,
+        label: dayNames[d.getDay()],
+        xp: Number((state.xpByDate && state.xpByDate[key]) || 0),
+        isToday: i === 0
+      });
+    }
+    return out;
   }
 
   function recordQuizCompleted(topicId, topicTitle, score, total) {
@@ -149,8 +417,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     let xpEarned = 0;
 
     if (!prev || percentage > prev.percentage) {
-      xpEarned = score * 20;
-      state.xp += xpEarned;
+      xpEarned = score * 20 + (percentage === 100 ? 25 : 0);
+      creditDailyXp(xpEarned);
       state.quizScores[topicId] = {
         score,
         total,
@@ -158,12 +426,16 @@ window.MatInteractiva = window.MatInteractiva || {};
         completedAt: new Date().toISOString()
       };
       addActivity(`Evaluación superada (${percentage}%): ${topicTitle}`, 'quiz', xpEarned);
+      syncMissionsAndGoalBonuses();
       saveState();
     }
     return { percentage, xpEarned };
   }
 
   function getStudentRank(xp) {
+    if (ns.Gamification && typeof ns.Gamification.getStudentRank === 'function') {
+      return ns.Gamification.getStudentRank(xp);
+    }
     if (xp >= 800) return { title: 'Arquitecto de Gauss', badge: '👑' };
     if (xp >= 450) return { title: 'Maestro Newtoniano', badge: '🚀' };
     if (xp >= 220) return { title: 'Analista Cartesiano', badge: '📐' };
@@ -261,9 +533,30 @@ window.MatInteractiva = window.MatInteractiva || {};
     const globalDoneItems = totalSolved + totalQuizzesDone + studiedTopicsCount;
     const globalPercentage = globalTotalItems > 0 ? Math.round((globalDoneItems / globalTotalItems) * 100) : 0;
 
+    const today = getTodayKey();
+    ensureDailyCounters(state);
+    const levelInfo = (ns.Gamification && typeof ns.Gamification.getLevelInfo === 'function')
+      ? ns.Gamification.getLevelInfo(state.xp)
+      : { level: 1, progressPct: 0, xpToNext: 60 };
+    const dailyMissions = (ns.Gamification && typeof ns.Gamification.getDailyMissions === 'function')
+      ? ns.Gamification.getDailyMissions(today, state)
+      : [];
+    const badgesInfo = (ns.Gamification && typeof ns.Gamification.evaluateUnlockedBadges === 'function')
+      ? ns.Gamification.evaluateUnlockedBadges(state)
+      : { allBadges: [] };
+
     return {
       xp: state.xp,
+      xpToday: Number(state.xpByDate[today] || 0),
+      dailyGoalXp: state.dailyGoalXp,
       streakDays: state.streakDays,
+      streakFreezes: state.streakFreezes,
+      currentCombo: state.currentCombo || 0,
+      bestCombo: state.bestCombo || 0,
+      levelInfo,
+      weeklyXp: getWeeklyXpSeries(7),
+      dailyMissions,
+      badges: badgesInfo.allBadges,
       rank: getStudentRank(state.xp),
       totalExercises,
       totalSolved,
@@ -431,6 +724,10 @@ window.MatInteractiva = window.MatInteractiva || {};
     recordHintUsed,
     recordFailedAttempt,
     recordExerciseSolved,
+    recordQuickPracticeAnswer,
+    recordQuickSessionCompleted,
+    setDailyGoalXp,
+    getWeeklyXpSeries,
     recordQuizCompleted,
     computeProgressStats,
     addCalcHistory,

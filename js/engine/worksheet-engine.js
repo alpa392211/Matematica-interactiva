@@ -1416,7 +1416,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         const q = A * r2 - B * r1;
         const denB = r2 - r1;
         const denC = -r1 * r2;
-        const numStr = `${sTerm(p, 'x', true)}${sTerm(q)}` || `${q}`;
+        const numStr = p === 0 ? `${q}` : `${sTerm(p, 'x', true)}${sTerm(q)}`;
         const denStr = `x^2${sTerm(denB, 'x')}${sTerm(denC)}`;
         const ansExpr = `${sTerm(A, `\\ln|x-${r1}|`, true)}${sTerm(B, `\\ln|x+${r2}|`)} + C`;
         const qpR1 = 2 * r1 + denB;
@@ -1645,6 +1645,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         const y0 = rInt(rng, 2, 6);
         // dy/dx = k x y with y(0) = y0 => ln|y| = (k/2)x^2 + C => y = y0 e^{(k/2)x^2}
         const halfK = fracLatex(k, 2);
+        const halfKTerm = k === 2 ? 'x^2' : `${halfK}x^2`;
         return {
           title: 'Problema de valor inicial (EDO separable)',
           needsPlane: false,
@@ -1664,20 +1665,20 @@ window.MatInteractiva = window.MatInteractiva || {};
             {
               stepNum: 2,
               action: 'Integramos ambos miembros por separado agregando una sola constante $C$',
-              why: `Usamos $\\int \\frac{1}{y}\\,dy = \\ln|y|$ y $\\int ${k}x\\,dx = ${halfK}x^2$.`,
-              math: `\\int \\frac{1}{y}\\,dy = \\int ${k}x\\,dx \\implies \\ln|y| = ${halfK}x^2 + C`
+              why: `Usamos $\\int \\frac{1}{y}\\,dy = \\ln|y| + C_1$ y $\\int ${k}x\\,dx = ${halfKTerm} + C_2$ (agrupando $C = C_2 - C_1$).`,
+              math: `\\int \\frac{1}{y}\\,dy = \\int ${k}x\\,dx \\implies \\ln|y| = ${halfKTerm} + C`
             },
             {
               stepNum: 3,
               action: 'Aplicamos la exponencial en ambos miembros para despejar $y(x)$',
               why: 'Usamos $e^{A+C} = e^C \\cdot e^A$ y definimos la constante multiplicativa $K = \\pm e^C$.',
-              math: `|y| = e^{C} e^{${halfK}x^2} \\implies y(x) = K e^{${halfK}x^2}`
+              math: `|y| = e^{C} e^{${halfKTerm}} \\implies y(x) = K e^{${halfKTerm}}`
             },
             {
               stepNum: 4,
               action: `Sustituimos la condición inicial $y(0) = ${y0}$ para hallar $K$`,
               why: 'Al evaluar en $x = 0$, el exponente vale $0$ y $e^0 = 1$.',
-              math: `${y0} = K e^{0} \\iff K = ${y0} \\implies y(x) = ${y0}e^{${halfK}x^2}`
+              math: `${y0} = K e^{0} \\iff K = ${y0} \\implies y(x) = ${y0}e^{${halfKTerm}}`
             }
           ],
           alternativeMethods: [
@@ -1686,23 +1687,23 @@ window.MatInteractiva = window.MatInteractiva || {};
               whenToUse: 'Unifica el procedimiento con cualquier EDO lineal $y\' + P(x)y = Q(x)$, incluso cuando $Q(x) \\neq 0$.',
               steps: [
                 `Reescribimos en forma lineal estándar: $y' - ${k}xy = 0$, con $P(x) = -${k}x$.`,
-                `Calculamos el factor integrante: $\\mu(x) = e^{\\int -${k}x\\,dx} = e^{-${halfK}x^2} \\implies \\frac{d}{dx}\\left(e^{-${halfK}x^2} y\\right) = 0$.`,
-                `Integramos: $e^{-${halfK}x^2} y = K \\iff y(x) = K e^{${halfK}x^2}$; con $y(0) = ${y0} \\implies K = ${y0}$.`,
-                `$\\therefore\\; y(x) = ${y0}e^{${halfK}x^2}\\;\\blacksquare$`
+                `Calculamos el factor integrante: $\\mu(x) = e^{\\int -${k}x\\,dx} = e^{-${halfKTerm}} \\implies \\frac{d}{dx}\\left(e^{-${halfKTerm}} y\\right) = 0$.`,
+                `Integramos: $e^{-${halfKTerm}} y = K \\iff y(x) = K e^{${halfKTerm}}$; con $y(0) = ${y0} \\implies K = ${y0}$.`,
+                `$\\therefore\\; y(x) = ${y0}e^{${halfKTerm}}\\;\\blacksquare$`
               ]
             },
             {
               methodName: 'Método 3: Integración definida directa desde la condición inicial',
               whenToUse: 'Evita introducir constantes intermedias $C$ y $K$ al incorporar $(x_0, y_0) = (0, y_0)$ directamente en los límites.',
               steps: [
-                `Separamos variables e integramos desde $(0, ${y0})$ hasta $(x, y)$: $\\int_{${y0}}^{y} \\frac{ds}{s} = \\int_{0}^{x} ${k}t\\,dt$.`,
-                `Evaluamos ambos lados: $\\ln\\left(\\frac{y}{${y0}}\\right) = ${halfK}x^2 \\iff \\frac{y}{${y0}} = e^{${halfK}x^2} \\implies y(x) = ${y0}e^{${halfK}x^2}$.`,
-                `$\\therefore\\; y(x) = ${y0}e^{${halfK}x^2}\\;\\blacksquare$`
+                `Separamos variables e integramos desde $(0, ${y0})$ hasta $(x, y)$ (con $y > 0$ por continuidad desde $y(0) = ${y0} > 0$): $\\int_{${y0}}^{y} \\frac{ds}{s} = \\int_{0}^{x} ${k}t\\,dt$.`,
+                `Evaluamos ambos lados: $\\ln\\left|\\frac{y}{${y0}}\\right| = ${halfKTerm} \\iff \\frac{y}{${y0}} = e^{${halfKTerm}} \\implies y(x) = ${y0}e^{${halfKTerm}}$.`,
+                `$\\therefore\\; y(x) = ${y0}e^{${halfKTerm}}\\;\\blacksquare$`
               ]
             }
           ],
-          verification: `$\\because$ derivando $y(x) = ${y0}e^{${halfK}x^2}$ resulta $y'(x) = ${y0}(${k}x)e^{${halfK}x^2} = ${k}xy$ y $y(0) = ${y0} \\implies$ solución del PVI verificada ✓.`,
-          finalAnswer: `$\\therefore$ $y(x) = ${y0}e^{${halfK}x^2}$ $\\blacksquare$`
+          verification: `$\\because$ derivando $y(x) = ${y0}e^{${halfKTerm}}$ resulta $y'(x) = ${y0}(${k}x)e^{${halfKTerm}} = ${k}xy$ y $y(0) = ${y0} \\implies$ solución del PVI verificada ✓.`,
+          finalAnswer: `$\\therefore$ $y(x) = ${y0}e^{${halfKTerm}}$ $\\blacksquare$`
         };
       }
     },
@@ -2877,8 +2878,8 @@ window.MatInteractiva = window.MatInteractiva || {};
               methodName: 'Método 3: Recta perpendicular paramétrica y pie de la perpendicular H',
               whenToUse: 'Ideal cuando además de la distancia necesitas las coordenadas del punto más cercano $H \\in L$.',
               steps: [
-                `La recta perpendicular por $P$ en dirección $\\vec{n} = \\langle ${A}, ${B} \\rangle$ es $x(t) = ${x0} + ${A}t$, $y(t) = ${y0} + ${B}t$.`,
-                `Al intersectar con $L$: $${A}(${x0} + ${A}t) + ${B}(${y0} + ${B}t) + (${C}) = 0 \\iff ${norm * norm}t + (${evalVal}) = 0 \\iff t = ${tParam}$.`,
+                `La recta perpendicular por $P$ en dirección $\\vec{n} = \\langle ${A}, ${B} \\rangle$ es $x(t) = ${x0}${sTerm(A, 't')}$, $y(t) = ${y0}${sTerm(B, 't')}$.`,
+                `Al intersectar con $L$: $${A}(${x0}${sTerm(A, 't')}) ${B < 0 ? `- ${Math.abs(B)}` : `+ ${B}`}(${y0}${sTerm(B, 't')})${sTerm(C)} = 0 \\iff ${norm * norm}t${sTerm(evalVal)} = 0 \\iff t = ${tParam}$.`,
                 `La distancia entre $P$ y el pie $H$ es $d(P, H) = |t|\\cdot\\|\\vec{n}\\| = \\left|${tParam}\\right|(${norm}) = ${k}$.`,
                 `$\\therefore\\; d(P, L) = ${k}\\text{ unidades}\\;\\blacksquare$`
               ]
@@ -3891,6 +3892,1246 @@ window.MatInteractiva = window.MatInteractiva || {};
           finalAnswer: `$\\therefore$ $x \\in ${solSet}$ $\\blacksquare$`
         };
       }
+    },
+
+    /* ================= 10 NUEVAS PLANTILLAS (EXPANSIÓN 47 -> 57) ================= */
+    {
+      id: 'alg-complejos-operaciones',
+      subjectId: 'algebra',
+      topicId: 'alg-5',
+      topicTitle: 'Números Complejos',
+      level: 'intermedio',
+      style: 'directo',
+      build(rng) {
+        const nz = [-4, -3, -2, -1, 1, 2, 3, 4];
+        const fmtC = (re, im) => {
+          if (re === 0 && im === 0) return '0';
+          if (re === 0) return sTerm(im, 'i', true);
+          if (im === 0) return `${re}`;
+          return `${re}${sTerm(im, 'i')}`;
+        };
+        let c = 2, d = 1, p = 3, q = -2, a = 8, b = -1;
+        for (let tries = 0; tries < 25; tries++) {
+          const cc = rPick(rng, nz);
+          const dd = rPick(rng, nz);
+          const pp = rPick(rng, nz);
+          const qq = rPick(rng, nz);
+          const aa = pp * cc - qq * dd;
+          const bb = pp * dd + qq * cc;
+          if (aa !== 0 && bb !== 0) {
+            c = cc; d = dd; p = pp; q = qq; a = aa; b = bb;
+            break;
+          }
+        }
+        const M = c * c + d * d;
+        const numRe = a * c + b * d;
+        const numIm = b * c - a * d;
+        const z1Tex = fmtC(a, b);
+        const z2Tex = fmtC(c, d);
+        const z2Conj = fmtC(c, -d);
+        const ansTex = fmtC(p, q);
+        const norm1Sq = a * a + b * b;
+        const normAnsSq = p * p + q * q;
+        return {
+          style: 'directo',
+          title: 'División de números complejos en forma binómica (a + bi)',
+          needsPlane: false,
+          primaryMethodName: 'Método 1: Multiplicación por el conjugado del denominador',
+          statement: `Realiza la división de números complejos y expresa el resultado exacto en forma binómica $a + bi$: $$z = \\frac{${z1Tex}}{${z2Tex}}$$`,
+          givenData: [
+            `Numerador: $z_1 = ${z1Tex}$; denominador: $z_2 = ${z2Tex}$`,
+            `Conjugado del denominador: $\\overline{z_2} = ${z2Conj}$`,
+            `Propiedad fundamental: $i^2 = -1$ y $z_2 \\cdot \\overline{z_2} = c^2 + d^2 = |z_2|^2$`
+          ],
+          detailedSteps: [
+            {
+              stepNum: 1,
+              action: `Multiplicamos numerador y denominador por el conjugado $\\overline{z_2} = ${z2Conj}$`,
+              why: 'Multiplicar por $\\frac{\\overline{z_2}}{\\overline{z_2}} = 1$ no altera el cociente y vuelve real positivo al denominador.',
+              math: `z = \\frac{${z1Tex}}{${z2Tex}} \\cdot \\frac{${z2Conj}}{${z2Conj}} = \\frac{(${z1Tex})(${z2Conj})}{(${z2Tex})(${z2Conj})}`
+            },
+            {
+              stepNum: 2,
+              action: 'Calculamos el denominador real usando la diferencia de cuadrados con $i^2 = -1$',
+              why: 'Como $(c + di)(c - di) = c^2 - d^2 i^2 = c^2 + d^2$, desaparece la parte imaginaria del denominador.',
+              math: `(${z2Tex})(${z2Conj}) = (${c})^2 + (${d})^2 = ${c * c} + ${d * d} = ${M}`
+            },
+            {
+              stepNum: 3,
+              action: 'Expandimos el producto en el numerador y agrupamos parte real e imaginaria',
+              why: 'Aplicamos propiedad distributiva y sustituimos $i^2 = -1$ en el último término.',
+              math: `(${z1Tex})(${z2Conj}) = (${a})(${c}) + (${a})(${-d})i + (${b})(${c})i + (${b})(${-d})i^2 = (${a * c} ${b * d >= 0 ? `+ ${b * d}` : `- ${Math.abs(b * d)}`}) + (${b * c} ${-a * d >= 0 ? `+ ${-a * d}` : `- ${Math.abs(a * d)}`})i = ${fmtC(numRe, numIm)}`
+            },
+            {
+              stepNum: 4,
+              action: `Dividimos la parte real y la parte imaginaria entre $${M}$ para obtener la forma binómica`,
+              why: 'Separamos $\\frac{U + Vi}{M} = \\frac{U}{M} + \\frac{V}{M}i$ y simplificamos cada cociente.',
+              math: `z = \\frac{${numRe}}{${M}} ${numIm >= 0 ? `+ \\frac{${numIm}}{${M}}i` : `- \\frac{${Math.abs(numIm)}}{${M}}i`} \\implies z = ${ansTex}`
+            }
+          ],
+          alternativeMethods: [
+            {
+              methodName: 'Método 2: Sistema lineal 2×2 igualando partes real e imaginaria',
+              whenToUse: 'Útil para comprender la división compleja como la operación inversa de la multiplicación sin memorizar fórmulas.',
+              steps: [
+                `Buscamos $z = x + yi$ tal que $(x + yi)(${z2Tex}) = ${z1Tex} \\iff (${sTerm(c, 'x', true)}${sTerm(-d, 'y')}) + (${sTerm(d, 'x', true)}${sTerm(c, 'y')})i = ${z1Tex}$.`,
+                `Igualando partes real e imaginaria obtenemos $\\begin{cases} ${sTerm(c, 'x', true)}${sTerm(-d, 'y')} = ${a} \\\\ ${sTerm(d, 'x', true)}${sTerm(c, 'y')} = ${b} \\end{cases}$ con determinante $\\Delta = (${c})^2 + (${d})^2 = ${M}$.`,
+                `Por Cramer: $x = \\frac{(${a})(${c}) - (${b})(${-d})}{${M}} = \\frac{${numRe}}{${M}} = ${p}$ y $y = \\frac{(${c})(${b}) - (${d})(${a})}{${M}} = \\frac{${numIm}}{${M}} = ${q}$.`,
+                `$\\therefore\\; z = ${ansTex}\\;\\blacksquare$`
+              ]
+            },
+            {
+              methodName: 'Método 3: Verificación polar por módulos y producto inverso',
+              whenToUse: 'Permite validar rápidamente que el módulo del cociente coincide con $|z_1| / |z_2|$.',
+              steps: [
+                `En forma polar se cumple $|z|^2 = \\frac{|z_1|^2}{|z_2|^2} = \\frac{(${a})^2 + (${b})^2}{(${c})^2 + (${d})^2} = \\frac{${norm1Sq}}{${M}} = ${normAnsSq}$.`,
+                `Calculando el módulo cuadrado del candidato $${ansTex}$: $|${ansTex}|^2 = (${p})^2 + (${q})^2 = ${normAnsSq}$, y $(${z2Tex})(${ansTex}) = ${z1Tex}$.`,
+                `$\\therefore\\; \\frac{${z1Tex}}{${z2Tex}} = ${ansTex}\\;\\blacksquare$`
+              ]
+            }
+          ],
+          verification: `$\\because$ al multiplicar $(${z2Tex})(${ansTex}) = (${c * p} ${-d * q >= 0 ? `+ ${-d * q}` : `- ${Math.abs(d * q)}`}) + (${c * q} ${d * p >= 0 ? `+ ${d * p}` : `- ${Math.abs(d * p)}`})i = ${z1Tex} \\implies$ división compleja verificada ✓.`,
+          finalAnswer: `$\\therefore$ $z = ${ansTex}$ $\\blacksquare$`
+        };
+      }
+    },
+    {
+      id: 'func-log-exponencial',
+      subjectId: 'funciones',
+      topicId: 'func-2',
+      topicTitle: 'Ecuaciones Logarítmicas y Exponenciales',
+      level: 'intermedio',
+      style: 'directo',
+      build(rng) {
+        const specs = [
+          [2, 3, 4, 2], [2, 3, 8, 1], [2, 4, 8, 2], [2, 4, 16, 1],
+          [2, 5, 8, 4], [2, 5, 16, 2], [3, 2, 9, 1], [3, 3, 9, 3],
+          [10, 1, 5, 2], [10, 1, 10, 1], [10, 2, 20, 5], [10, 2, 25, 4]
+        ];
+        const [b, m, u, v] = rPick(rng, specs);
+        const bm = u * v;
+        const r1 = rInt(rng, Math.max(u - 3, 2), u + 5);
+        const h = r1 - u;
+        const k = r1 - v; // u > v => h < k < r1
+        const r2 = r1 - u - v; // r2 - k = -u < 0, r2 - h = -v < 0
+        const B = -(h + k);
+        const C = h * k - bm;
+        const logSym = b === 10 ? '\\log' : `\\log_{${b}}`;
+        const arg1 = h === 0 ? 'x' : (h > 0 ? `x - ${h}` : `x + ${-h}`);
+        const arg2 = k === 0 ? 'x' : (k > 0 ? `x - ${k}` : `x + ${-k}`);
+        const fac1 = r1 === 0 ? 'x' : (r1 > 0 ? `(x - ${r1})` : `(x + ${-r1})`);
+        const fac2 = r2 === 0 ? 'x' : (r2 > 0 ? `(x - ${r2})` : `(x + ${-r2})`);
+        const quadStr = `x^2${sTerm(B, 'x')}${sTerm(C)}`;
+        const diffUV = u - v;
+        return {
+          style: 'directo',
+          title: 'Ecuación logarítmica con restricción de dominio y descarte de raíz extraña',
+          needsPlane: false,
+          primaryMethodName: 'Método 1: Restricción de dominio, propiedad del producto y verificación',
+          statement: `Resuelve la ecuación logarítmica indicando explícitamente su **dominio** y verificando si existen soluciones extrañas: $$${logSym}(${arg1}) + ${logSym}(${arg2}) = ${m}$$`,
+          givenData: [
+            `Ecuación: $${logSym}(${arg1}) + ${logSym}(${arg2}) = ${m}$ (base $b = ${b}$)`,
+            `Condición de existencia del logaritmo: cada argumento debe ser estrictamente positivo`,
+            `Propiedades: $${logSym}(A) + ${logSym}(B) = ${logSym}(AB)$ y $${logSym}(N) = m \\iff N = ${b}^m$`
+          ],
+          detailedSteps: [
+            {
+              stepNum: 1,
+              action: 'Determinamos el dominio de definición imponiendo argumentos estrictamente positivos',
+              why: 'El logaritmo real no está definido en cero ni en números negativos; toda candidata deberá cumplir esta restricción.',
+              math: `(${arg1} > 0) \\land (${arg2} > 0) \\iff (x > ${h}) \\land (x > ${k}) \\iff x > ${k}`
+            },
+            {
+              stepNum: 2,
+              action: 'Combinamos la suma de logaritmos en un producto y pasamos a forma exponencial',
+              why: `Bajo $x > ${k}$, la suma de logaritmos de igual base equivale al logaritmo del producto, que luego invertimos con la exponencial de base $${b}$.`,
+              math: `${logSym}\\big((${arg1})(${arg2})\\big) = ${m} \\iff (${arg1})(${arg2}) = ${b}^{${m}} = ${bm}`
+            },
+            {
+              stepNum: 3,
+              action: 'Expandimos la ecuación cuadrática, igualamos a cero y factorizamos',
+              why: 'Llevar a forma estándar $x^2 + Bx + C = 0$ permite hallar todas las raíces candidatas.',
+              math: `${quadStr} = 0 \\iff ${fac1}${fac2} = 0 \\iff x_1 = ${r1} \\;\\lor\\; x_2 = ${r2}`
+            },
+            {
+              stepNum: 4,
+              action: `Filtramos las candidatas contra la restricción del dominio $x > ${k}$`,
+              why: 'Al combinar logaritmos pueden aparecer raíces extrañas que hacen negativos ambos argumentos originales.',
+              math: `x_2 = ${r2} \\not> ${k} \\;(\\because ${r2} - ${parenNum(k)} = ${-u} < 0 \\text{, descartada}); \\qquad x_1 = ${r1} > ${k} \\;(\\text{válida})`
+            }
+          ],
+          alternativeMethods: [
+            {
+              methodName: 'Método 2: Reescritura exponencial directa b^{LHS} = b^{RHS} y cambio t = x - k > 0',
+              whenToUse: 'Evita arrastrar signos negativos y mantiene la condición de positividad $t > 0$ explícita desde el inicio.',
+              steps: [
+                `Definimos $t = ${arg2} > 0 \\implies ${arg1} = t + ${diffUV} > 0$.`,
+                `Elevamos la base $${b}$ a ambos miembros: $${b}^{${logSym}(t+${diffUV}) + ${logSym}(t)} = ${b}^{${m}} \\iff (t + ${diffUV})t = ${bm} \\iff t^2 + ${diffUV}t - ${bm} = 0$.`,
+                `Factorizamos $(t - ${v})(t + ${u}) = 0 \\implies t = ${v}$ ($\\because t > 0$, se descarta $t = -${u}$) $\\implies x = ${k} + ${v} = ${r1}$.`,
+                `$\\therefore\\; x = ${r1}\\;\\blacksquare$`
+              ]
+            }
+          ],
+          verification: `$\\because$ para $x = ${r1} > ${k}$: $${logSym}(${u}) + ${logSym}(${v}) = ${logSym}(${u} \\cdot ${v}) = ${logSym}(${bm}) = ${logSym}(${b}^{${m}}) = ${m} \\implies$ solución única verificada ✓.`,
+          finalAnswer: `$\\therefore$ $x = ${r1}$ (dominio $x > ${k}$; $x = ${r2}$ es raíz extraña) $\\blacksquare$`
+        };
+      }
+    },
+    {
+      id: 'trig-ecuacion-identidad',
+      subjectId: 'trigonometria',
+      topicId: 'trig-3',
+      topicTitle: 'Ecuaciones Trigonométricas',
+      level: 'intermedio',
+      style: 'directo',
+      build(rng) {
+        const cases = [
+          {
+            fn: '\\operatorname{sen}', fnName: 'seno', valTex: '\\frac{1}{2}', absValTex: '\\frac{1}{2}',
+            rad: 1, sign: 1, refTex: '\\frac{\\pi}{6}', refDeg: 30,
+            quads: 'I y II', qFormula: 'x_1 = \\alpha,\\; x_2 = \\pi - \\alpha',
+            x1Tex: '\\frac{\\pi}{6}', x2Tex: '\\frac{5\\pi}{6}', x1Deg: 30, x2Deg: 150,
+            coordHint: 'y = \\frac{1}{2}', pt1: '\\left(\\frac{\\sqrt{3}}{2}, \\frac{1}{2}\\right)', pt2: '\\left(-\\frac{\\sqrt{3}}{2}, \\frac{1}{2}\\right)'
+          },
+          {
+            fn: '\\operatorname{sen}', fnName: 'seno', valTex: '-\\frac{1}{2}', absValTex: '\\frac{1}{2}',
+            rad: 1, sign: -1, refTex: '\\frac{\\pi}{6}', refDeg: 30,
+            quads: 'III y IV', qFormula: 'x_1 = \\pi + \\alpha,\\; x_2 = 2\\pi - \\alpha',
+            x1Tex: '\\frac{7\\pi}{6}', x2Tex: '\\frac{11\\pi}{6}', x1Deg: 210, x2Deg: 330,
+            coordHint: 'y = -\\frac{1}{2}', pt1: '\\left(-\\frac{\\sqrt{3}}{2}, -\\frac{1}{2}\\right)', pt2: '\\left(\\frac{\\sqrt{3}}{2}, -\\frac{1}{2}\\right)'
+          },
+          {
+            fn: '\\operatorname{sen}', fnName: 'seno', valTex: '\\frac{\\sqrt{2}}{2}', absValTex: '\\frac{\\sqrt{2}}{2}',
+            rad: 2, sign: 1, refTex: '\\frac{\\pi}{4}', refDeg: 45,
+            quads: 'I y II', qFormula: 'x_1 = \\alpha,\\; x_2 = \\pi - \\alpha',
+            x1Tex: '\\frac{\\pi}{4}', x2Tex: '\\frac{3\\pi}{4}', x1Deg: 45, x2Deg: 135,
+            coordHint: 'y = \\frac{\\sqrt{2}}{2}', pt1: '\\left(\\frac{\\sqrt{2}}{2}, \\frac{\\sqrt{2}}{2}\\right)', pt2: '\\left(-\\frac{\\sqrt{2}}{2}, \\frac{\\sqrt{2}}{2}\\right)'
+          },
+          {
+            fn: '\\operatorname{sen}', fnName: 'seno', valTex: '-\\frac{\\sqrt{2}}{2}', absValTex: '\\frac{\\sqrt{2}}{2}',
+            rad: 2, sign: -1, refTex: '\\frac{\\pi}{4}', refDeg: 45,
+            quads: 'III y IV', qFormula: 'x_1 = \\pi + \\alpha,\\; x_2 = 2\\pi - \\alpha',
+            x1Tex: '\\frac{5\\pi}{4}', x2Tex: '\\frac{7\\pi}{4}', x1Deg: 225, x2Deg: 315,
+            coordHint: 'y = -\\frac{\\sqrt{2}}{2}', pt1: '\\left(-\\frac{\\sqrt{2}}{2}, -\\frac{\\sqrt{2}}{2}\\right)', pt2: '\\left(\\frac{\\sqrt{2}}{2}, -\\frac{\\sqrt{2}}{2}\\right)'
+          },
+          {
+            fn: '\\operatorname{sen}', fnName: 'seno', valTex: '\\frac{\\sqrt{3}}{2}', absValTex: '\\frac{\\sqrt{3}}{2}',
+            rad: 3, sign: 1, refTex: '\\frac{\\pi}{3}', refDeg: 60,
+            quads: 'I y II', qFormula: 'x_1 = \\alpha,\\; x_2 = \\pi - \\alpha',
+            x1Tex: '\\frac{\\pi}{3}', x2Tex: '\\frac{2\\pi}{3}', x1Deg: 60, x2Deg: 120,
+            coordHint: 'y = \\frac{\\sqrt{3}}{2}', pt1: '\\left(\\frac{1}{2}, \\frac{\\sqrt{3}}{2}\\right)', pt2: '\\left(-\\frac{1}{2}, \\frac{\\sqrt{3}}{2}\\right)'
+          },
+          {
+            fn: '\\operatorname{sen}', fnName: 'seno', valTex: '-\\frac{\\sqrt{3}}{2}', absValTex: '\\frac{\\sqrt{3}}{2}',
+            rad: 3, sign: -1, refTex: '\\frac{\\pi}{3}', refDeg: 60,
+            quads: 'III y IV', qFormula: 'x_1 = \\pi + \\alpha,\\; x_2 = 2\\pi - \\alpha',
+            x1Tex: '\\frac{4\\pi}{3}', x2Tex: '\\frac{5\\pi}{3}', x1Deg: 240, x2Deg: 300,
+            coordHint: 'y = -\\frac{\\sqrt{3}}{2}', pt1: '\\left(-\\frac{1}{2}, -\\frac{\\sqrt{3}}{2}\\right)', pt2: '\\left(\\frac{1}{2}, -\\frac{\\sqrt{3}}{2}\\right)'
+          },
+          {
+            fn: '\\cos', fnName: 'coseno', valTex: '\\frac{1}{2}', absValTex: '\\frac{1}{2}',
+            rad: 1, sign: 1, refTex: '\\frac{\\pi}{3}', refDeg: 60,
+            quads: 'I y IV', qFormula: 'x_1 = \\alpha,\\; x_2 = 2\\pi - \\alpha',
+            x1Tex: '\\frac{\\pi}{3}', x2Tex: '\\frac{5\\pi}{3}', x1Deg: 60, x2Deg: 300,
+            coordHint: 'x = \\frac{1}{2}', pt1: '\\left(\\frac{1}{2}, \\frac{\\sqrt{3}}{2}\\right)', pt2: '\\left(\\frac{1}{2}, -\\frac{\\sqrt{3}}{2}\\right)'
+          },
+          {
+            fn: '\\cos', fnName: 'coseno', valTex: '-\\frac{1}{2}', absValTex: '\\frac{1}{2}',
+            rad: 1, sign: -1, refTex: '\\frac{\\pi}{3}', refDeg: 60,
+            quads: 'II y III', qFormula: 'x_1 = \\pi - \\alpha,\\; x_2 = \\pi + \\alpha',
+            x1Tex: '\\frac{2\\pi}{3}', x2Tex: '\\frac{4\\pi}{3}', x1Deg: 120, x2Deg: 240,
+            coordHint: 'x = -\\frac{1}{2}', pt1: '\\left(-\\frac{1}{2}, \\frac{\\sqrt{3}}{2}\\right)', pt2: '\\left(-\\frac{1}{2}, -\\frac{\\sqrt{3}}{2}\\right)'
+          },
+          {
+            fn: '\\cos', fnName: 'coseno', valTex: '\\frac{\\sqrt{2}}{2}', absValTex: '\\frac{\\sqrt{2}}{2}',
+            rad: 2, sign: 1, refTex: '\\frac{\\pi}{4}', refDeg: 45,
+            quads: 'I y IV', qFormula: 'x_1 = \\alpha,\\; x_2 = 2\\pi - \\alpha',
+            x1Tex: '\\frac{\\pi}{4}', x2Tex: '\\frac{7\\pi}{4}', x1Deg: 45, x2Deg: 315,
+            coordHint: 'x = \\frac{\\sqrt{2}}{2}', pt1: '\\left(\\frac{\\sqrt{2}}{2}, \\frac{\\sqrt{2}}{2}\\right)', pt2: '\\left(\\frac{\\sqrt{2}}{2}, -\\frac{\\sqrt{2}}{2}\\right)'
+          },
+          {
+            fn: '\\cos', fnName: 'coseno', valTex: '-\\frac{\\sqrt{2}}{2}', absValTex: '\\frac{\\sqrt{2}}{2}',
+            rad: 2, sign: -1, refTex: '\\frac{\\pi}{4}', refDeg: 45,
+            quads: 'II y III', qFormula: 'x_1 = \\pi - \\alpha,\\; x_2 = \\pi + \\alpha',
+            x1Tex: '\\frac{3\\pi}{4}', x2Tex: '\\frac{5\\pi}{4}', x1Deg: 135, x2Deg: 225,
+            coordHint: 'x = -\\frac{\\sqrt{2}}{2}', pt1: '\\left(-\\frac{\\sqrt{2}}{2}, \\frac{\\sqrt{2}}{2}\\right)', pt2: '\\left(-\\frac{\\sqrt{2}}{2}, -\\frac{\\sqrt{2}}{2}\\right)'
+          },
+          {
+            fn: '\\cos', fnName: 'coseno', valTex: '\\frac{\\sqrt{3}}{2}', absValTex: '\\frac{\\sqrt{3}}{2}',
+            rad: 3, sign: 1, refTex: '\\frac{\\pi}{6}', refDeg: 30,
+            quads: 'I y IV', qFormula: 'x_1 = \\alpha,\\; x_2 = 2\\pi - \\alpha',
+            x1Tex: '\\frac{\\pi}{6}', x2Tex: '\\frac{11\\pi}{6}', x1Deg: 30, x2Deg: 330,
+            coordHint: 'x = \\frac{\\sqrt{3}}{2}', pt1: '\\left(\\frac{\\sqrt{3}}{2}, \\frac{1}{2}\\right)', pt2: '\\left(\\frac{\\sqrt{3}}{2}, -\\frac{1}{2}\\right)'
+          },
+          {
+            fn: '\\cos', fnName: 'coseno', valTex: '-\\frac{\\sqrt{3}}{2}', absValTex: '\\frac{\\sqrt{3}}{2}',
+            rad: 3, sign: -1, refTex: '\\frac{\\pi}{6}', refDeg: 30,
+            quads: 'II y III', qFormula: 'x_1 = \\pi - \\alpha,\\; x_2 = \\pi + \\alpha',
+            x1Tex: '\\frac{5\\pi}{6}', x2Tex: '\\frac{7\\pi}{6}', x1Deg: 150, x2Deg: 210,
+            coordHint: 'x = -\\frac{\\sqrt{3}}{2}', pt1: '\\left(-\\frac{\\sqrt{3}}{2}, \\frac{1}{2}\\right)', pt2: '\\left(-\\frac{\\sqrt{3}}{2}, -\\frac{1}{2}\\right)'
+          }
+        ];
+        const cfg = rPick(rng, cases);
+        const k = rInt(rng, 1, 4);
+        const coef = 2 * k;
+        let eqTex = '';
+        let rhsIso = '';
+        if (cfg.rad === 1) {
+          const d = rPick(rng, [-5, -3, -2, -1, 1, 2, 3, 5]);
+          const rhs = d + cfg.sign * k;
+          eqTex = `${coef}${cfg.fn} x${sTerm(d)} = ${rhs}`;
+          rhsIso = `${cfg.sign * k}`;
+        } else {
+          const m = rPick(rng, [-2, -1, 0, 1, 2]);
+          const rhsCoef = m + cfg.sign * k;
+          const radSym = `\\sqrt{${cfg.rad}}`;
+          const lhsShift = m === 0 ? '' : sTerm(m, radSym);
+          const rhsStr = rhsCoef === 0 ? '0' : sTerm(rhsCoef, radSym, true);
+          eqTex = `${coef}${cfg.fn} x${lhsShift} = ${rhsStr}`;
+          rhsIso = sTerm(cfg.sign * k, radSym, true);
+        }
+        return {
+          style: 'directo',
+          title: 'Resolución de ecuación trigonométrica exacta en [0, 2π)',
+          needsPlane: false,
+          primaryMethodName: 'Método 1: Despeje trigonométrico, ángulo de referencia y cuadrantes',
+          statement: `Halla todas las soluciones exactas en el intervalo $[0, 2\\pi)$ de la ecuación trigonométrica: $$${eqTex}$$`,
+          givenData: [
+            `Ecuación dada: $${eqTex}$`,
+            `Intervalo de búsqueda: $x \\in [0, 2\\pi)$ (una vuelta completa en radianes)`,
+            `Signo del ${cfg.fnName}: ${cfg.sign > 0 ? 'positivo' : 'negativo'} en los cuadrantes ${cfg.quads}`
+          ],
+          detailedSteps: [
+            {
+              stepNum: 1,
+              action: `Aislamos $${cfg.fn} x$ despejando términos constantes y dividiendo entre $${coef}$`,
+              why: 'Al reducir a la forma elemental $\\text{fn}(x) = c$ podemos reconocer un ángulo notable exacto.',
+              math: `${eqTex} \\iff ${coef}${cfg.fn} x = ${rhsIso} \\iff ${cfg.fn} x = ${cfg.valTex}`
+            },
+            {
+              stepNum: 2,
+              action: 'Determinamos el ángulo agudo de referencia $\\alpha \\in \\left(0, \\frac{\\pi}{2}\\right)$',
+              why: 'Resolvemos la ecuación con valor absoluto para identificar el triángulo notable correspondiente.',
+              math: `|${cfg.fn}(\\alpha)| = ${cfg.absValTex} \\implies \\alpha = ${cfg.refTex} \\;(${cfg.refDeg}^\\circ)`
+            },
+            {
+              stepNum: 3,
+              action: `Ubicamos los cuadrantes donde $${cfg.fn} x$ es ${cfg.sign > 0 ? 'positivo' : 'negativo'}`,
+              why: `El ${cfg.fnName} tiene signo ${cfg.sign > 0 ? '$(+)$' : '$(-)$'} exactamente en los cuadrantes **${cfg.quads}**.`,
+              math: `\\text{Cuadrantes ${cfg.quads}} \\implies ${cfg.qFormula}`
+            },
+            {
+              stepNum: 4,
+              action: 'Calculamos las dos soluciones exactas en $[0, 2\\pi)$ usando $\\alpha$',
+              why: 'Sustituimos $\\alpha = ' + cfg.refTex + '$ en las fórmulas de los cuadrantes correspondientes.',
+              math: `x_1 = ${cfg.x1Tex}, \\qquad x_2 = ${cfg.x2Tex} \\implies S = \\left\\{${cfg.x1Tex},\\; ${cfg.x2Tex}\\right\\}`
+            }
+          ],
+          alternativeMethods: [
+            {
+              methodName: 'Método 2: Verificación geométrica en la circunferencia unitaria (x² + y² = 1)',
+              whenToUse: 'Excelente para visualizar por qué existen exactamente dos soluciones en $[0, 2\\pi)$ y comprobar sus signos sin memorizar reglas.',
+              steps: [
+                `En la circunferencia unitaria $x^2 + y^2 = 1$, la condición $${cfg.fn} \\theta = ${cfg.valTex}$ corresponde a intersectar con la recta $${cfg.coordHint}$.`,
+                `Los dos puntos de intersección sobre el círculo unitario son $P_1${cfg.pt1}$ y $P_2${cfg.pt2}$ (ambos cumplen $x^2 + y^2 = 1$).`,
+                `Midiendo los ángulos en sentido antihorario desde el semieje $+x$ obtenemos $\\theta_1 = ${cfg.x1Tex}$ y $\\theta_2 = ${cfg.x2Tex}$.`,
+                `$\\therefore\\; x \\in \\left\\{${cfg.x1Tex},\\; ${cfg.x2Tex}\\right\\}\\;\\blacksquare$`
+              ]
+            },
+            {
+              methodName: 'Método 3: Resolución en grados sexagesimales [0°, 360°) y conversión a radianes',
+              whenToUse: 'Práctico si prefieres ubicar ángulos notables en grados antes de convertir a fracciones de $\\pi$.',
+              steps: [
+                `Con $\\alpha = ${cfg.refDeg}^\\circ$ en los cuadrantes ${cfg.quads} obtenemos $x_1 = ${cfg.x1Deg}^\\circ$ y $x_2 = ${cfg.x2Deg}^\\circ$.`,
+                `Convertimos a radianes multiplicando por $\\frac{\\pi}{180^\\circ}$: $${cfg.x1Deg}^\\circ \\cdot \\frac{\\pi}{180^\\circ} = ${cfg.x1Tex}$ y $${cfg.x2Deg}^\\circ \\cdot \\frac{\\pi}{180^\\circ} = ${cfg.x2Tex}$.`,
+                `$\\therefore\\; S = \\left\\{${cfg.x1Tex},\\; ${cfg.x2Tex}\\right\\}\\;\\blacksquare$`
+              ]
+            }
+          ],
+          verification: `$\\because$ $${cfg.fn}\\left(${cfg.x1Tex}\\right) = ${cfg.valTex}$ y $${cfg.fn}\\left(${cfg.x2Tex}\\right) = ${cfg.valTex}$, ambos en $[0, 2\\pi) \\implies$ soluciones exactas verificadas ✓.`,
+          finalAnswer: `$\\therefore$ $x \\in \\left\\{${cfg.x1Tex},\\; ${cfg.x2Tex}\\right\\}$ $\\blacksquare$`
+        };
+      }
+    },
+    {
+      id: 'der-taylor-maclaurin',
+      subjectId: 'derivadas',
+      topicId: 'der-5',
+      topicTitle: 'Polinomio de Taylor y Aproximación',
+      level: 'avanzado',
+      style: 'directo',
+      build(rng) {
+        const family = rPick(rng, ['exp', 'sqrt', 'ln']);
+        if (family === 'exp') {
+          const k = rInt(rng, 1, 3);
+          const h = rPick(rng, [0.1, 0.2, -0.1, 0.05]);
+          const kTex = k === 1 ? 'x' : `${k}x`;
+          const c2Tex = fracLatex(k * k, 2);
+          const c3Tex = fracLatex(k * k * k, 6);
+          const p3Tex = `1 + ${kTex} + ${c2Tex === '1' ? '' : c2Tex}x^2 + ${c3Tex === '1' ? '' : c3Tex}x^3`;
+          const linTex = `1 + ${kTex}`;
+          const linVal = 1 + k * h;
+          const p3Val = 1 + k * h + (k * k / 2) * h * h + (k * k * k / 6) * h * h * h;
+          const exactVal = Math.exp(k * h);
+          const errP3 = Math.abs(exactVal - p3Val);
+          const errLin = Math.abs(exactVal - linVal);
+          const khStr = Number((k * h).toFixed(4)).toString();
+          return {
+            style: 'directo',
+            title: 'Polinomio de Maclaurin de grado 3 y aproximación numérica',
+            needsPlane: false,
+            primaryMethodName: 'Método 1: Fórmula del polinomio de Taylor / Maclaurin en a = 0',
+            statement: `Obtén el polinomio de Maclaurin de grado $3$, $P_3(x)$, para $f(x) = e^{${kTex}}$ y úsalo para aproximar $f(${h}) = e^{${khStr}}$ (con signo $\\approx$).`,
+            givenData: [
+              `Función: $f(x) = e^{${kTex}}$; centro de expansión: $a = 0$ (Maclaurin)`,
+              `Fórmula: $P_3(x) = f(0) + f'(0)x + \\frac{f''(0)}{2!}x^2 + \\frac{f'''(0)}{3!}x^3$`,
+              `Punto a aproximar: $x_0 = ${h}$`
+            ],
+            detailedSteps: [
+              {
+                stepNum: 1,
+                action: 'Calculamos las derivadas sucesivas hasta orden $3$ mediante la regla de la cadena',
+                why: `Cada derivación de $e^{${kTex}}$ multiplica la expresión por la constante $k = ${k}$.`,
+                math: `f(x) = e^{${kTex}}, \\quad f'(x) = ${k === 1 ? '' : k}e^{${kTex}}, \\quad f''(x) = ${k * k === 1 ? '' : k * k}e^{${kTex}}, \\quad f'''(x) = ${k * k * k === 1 ? '' : k * k * k}e^{${kTex}}`
+              },
+              {
+                stepNum: 2,
+                action: 'Evaluamos la función y sus tres derivadas en el centro $a = 0$',
+                why: 'Como $e^0 = 1$, obtenemos coeficientes enteros exactos.',
+                math: `f(0) = 1, \\quad f'(0) = ${k}, \\quad f''(0) = ${k * k}, \\quad f'''(0) = ${k * k * k}`
+              },
+              {
+                stepNum: 3,
+                action: 'Ensamblamos el polinomio $P_3(x)$ dividiendo entre $0!, 1!, 2! = 2, 3! = 6$',
+                why: 'Cada término $\\frac{f^{(n)}(0)}{n!}x^n$ ajusta la curvatura local hasta el tercer orden.',
+                math: `P_3(x) = 1 + ${kTex} + \\frac{${k * k}}{2}x^2 + \\frac{${k * k * k}}{6}x^3 \\implies P_3(x) = ${p3Tex}`
+              },
+              {
+                stepNum: 4,
+                action: `Evaluamos $P_3(${h})$ para aproximar $e^{${khStr}}$`,
+                why: 'Sustituimos $x = ' + h + '$ y redondeamos la aproximación indicando $\\approx$.',
+                math: `f(${h}) \\approx P_3(${h}) = 1 + ${k}(${h}) + \\frac{${k * k}}{2}(${h})^2 + \\frac{${k * k * k}}{6}(${h})^3 \\approx ${p3Val.toFixed(6)}`
+              }
+            ],
+            alternativeMethods: [
+              {
+                methodName: 'Método 2: Comparación con la aproximación lineal L(x) (recta tangente)',
+                whenToUse: 'Permite cuantificar cuánto mejora el polinomio cúbico $P_3(x)$ respecto a la linealización clásica $L(x) = f(0) + f\'(0)x$.',
+                steps: [
+                  `La aproximación lineal (Taylor de grado 1) es $L(x) = ${linTex} \\implies L(${h}) = ${linVal.toFixed(6)}$.`,
+                  `Comparando con el valor exacto $e^{${khStr}} \\approx ${exactVal.toFixed(6)}$: el error lineal es $|e^{${khStr}} - L(${h})| \\approx ${errLin.toFixed(6)}$, mientras el error cúbico cae a $|e^{${khStr}} - P_3(${h})| \\approx ${errP3.toFixed(6)}$.`,
+                  `$\\therefore\\; P_3(x) = ${p3Tex}$ y $e^{${khStr}} \\approx ${p3Val.toFixed(6)}\\;\\blacksquare$`
+                ]
+              }
+            ],
+            verification: `$\\because$ el valor exacto es $e^{${khStr}} \\approx ${exactVal.toFixed(6)}$ y $|e^{${khStr}} - P_3(${h})| \\approx ${errP3.toFixed(6)} < |e^{${khStr}} - L(${h})| \\implies$ aproximación de Taylor verificada ✓.`,
+            finalAnswer: `$\\therefore$ $P_3(x) = ${p3Tex}$ y $e^{${khStr}} \\approx ${p3Val.toFixed(6)}$ $\\blacksquare$`
+          };
+        }
+
+        if (family === 'sqrt') {
+          const m = rPick(rng, [2, 3, 4, 5, 6]);
+          const a = m * m;
+          const delta = rPick(rng, [-1, 1, 2]);
+          const x0 = a + delta;
+          const c1Tex = fracLatex(1, 2 * m);
+          const c2Tex = fracLatex(1, 8 * m * m * m);
+          const p2Tex = `${m} + ${c1Tex}(x - ${a}) - ${c2Tex}(x - ${a})^2`;
+          const linTex = `${m} + ${c1Tex}(x - ${a})`;
+          const linNum = 2 * m * m + delta;
+          const linDen = 2 * m;
+          const linFrac = fracLatex(linNum, linDen);
+          const linVal = linNum / linDen;
+          const p2Num = 8 * Math.pow(m, 4) + 4 * m * m * delta - delta * delta;
+          const p2Den = 8 * Math.pow(m, 3);
+          const p2Frac = fracLatex(p2Num, p2Den);
+          const p2Val = p2Num / p2Den;
+          const exactVal = Math.sqrt(x0);
+          const errP2 = Math.abs(exactVal - p2Val);
+          const errLin = Math.abs(exactVal - linVal);
+          return {
+            style: 'directo',
+            title: 'Polinomio de Taylor de grado 2 para √x y aproximación de raíz',
+            needsPlane: false,
+            primaryMethodName: 'Método 1: Polinomio de Taylor de orden 2 centrado en un cuadrado perfecto',
+            statement: `Construye el polinomio de Taylor de grado $2$, $P_2(x)$, para $f(x) = \\sqrt{x}$ centrado en $a = ${a}$ y utilízalo para aproximar $\\sqrt{${x0}}$.`,
+            givenData: [
+              `Función: $f(x) = \\sqrt{x} = x^{1/2}$; centro: $a = ${a}$ ($\\because \\sqrt{${a}} = ${m}$ es exacto)`,
+              `Fórmula: $P_2(x) = f(a) + f'(a)(x - a) + \\frac{f''(a)}{2!}(x - a)^2$`,
+              `Desplazamiento: $x_0 - a = ${x0} - ${a} = ${delta}$`
+            ],
+            detailedSteps: [
+              {
+                stepNum: 1,
+                action: 'Calculamos la primera y segunda derivada de $f(x) = x^{1/2}$',
+                why: 'Aplicamos la regla de la potencia dos veces consecutivas.',
+                math: `f'(x) = \\frac{1}{2}x^{-1/2} = \\frac{1}{2\\sqrt{x}}, \\qquad f''(x) = -\\frac{1}{4}x^{-3/2} = -\\frac{1}{4x\\sqrt{x}}`
+              },
+              {
+                stepNum: 2,
+                action: `Evaluamos $f$, $f'$ y $f''$ en el centro $a = ${a}$`,
+                why: `Aprovechamos que $\\sqrt{${a}} = ${m}$ para obtener fracciones racionales exactas.`,
+                math: `f(${a}) = ${m}, \\qquad f'(${a}) = \\frac{1}{2(${m})} = ${c1Tex}, \\qquad f''(${a}) = -\\frac{1}{4(${a})(${m})} = -${fracLatex(1, 4 * m * m * m)}`
+              },
+              {
+                stepNum: 3,
+                action: 'Construimos $P_2(x)$ dividiendo el término cuadrático por $2! = 2$',
+                why: 'Multiplicar el denominador de $f\'\'(a)$ por $2! = 2$ produce el coeficiente cuadrático exacto.',
+                math: `P_2(x) = ${p2Tex}`
+              },
+              {
+                stepNum: 4,
+                action: `Evaluamos $P_2(${x0})$ con $(x_0 - ${a}) = ${delta}$ para aproximar $\\sqrt{${x0}}$`,
+                why: 'Sumamos la corrección lineal y la cuadrática, expresando el resultado exacto del polinomio y su decimal aproximado.',
+                math: `\\sqrt{${x0}} \\approx P_2(${x0}) = ${m} + ${c1Tex}(${delta}) - ${c2Tex}(${delta})^2 = ${p2Frac} \\approx ${p2Val.toFixed(6)}`
+              }
+            ],
+            alternativeMethods: [
+              {
+                methodName: 'Método 2: Comparación con la aproximación lineal L(x) (diferenciales)',
+                whenToUse: 'Muestra por qué la recta tangente sobreestima $\\sqrt{x}$ ($\\because f\'\'(x) < 0$, cóncava hacia abajo) y cómo $P_2$ corrige esa sobreestimación.',
+                steps: [
+                  `La linealización es $L(x) = ${linTex} \\implies L(${x0}) = ${linFrac} \\approx ${linVal.toFixed(6)}$.`,
+                  `Frente al valor real $\\sqrt{${x0}} \\approx ${exactVal.toFixed(6)}$: el error lineal es $|\\sqrt{${x0}} - L(${x0})| \\approx ${errLin.toFixed(6)}$, mientras $P_2(${x0})$ reduce el error a $\\approx ${errP2.toFixed(6)}$.`,
+                  `$\\therefore\\; P_2(x) = ${p2Tex}$ y $\\sqrt{${x0}} \\approx ${p2Val.toFixed(6)}\\;\\blacksquare$`
+                ]
+              }
+            ],
+            verification: `$\\because$ $(${p2Val.toFixed(6)})^2 \\approx ${(p2Val * p2Val).toFixed(6)} \\approx ${x0}$ y $|\\sqrt{${x0}} - P_2(${x0})| \\approx ${errP2.toFixed(6)} \\implies$ aproximación cuadrática verificada ✓.`,
+            finalAnswer: `$\\therefore$ $P_2(x) = ${p2Tex}$ y $\\sqrt{${x0}} \\approx ${p2Val.toFixed(6)}$ $\\blacksquare$`
+          };
+        }
+
+        // family === 'ln'
+        const h = rPick(rng, [0.1, 0.2, -0.1, 0.05, -0.05]);
+        const x0 = Number((1 + h).toFixed(2));
+        const p3Tex = `(x - 1) - \\frac{1}{2}(x - 1)^2 + \\frac{1}{3}(x - 1)^3`;
+        const linVal = h;
+        const p3Val = h - (h * h) / 2 + (h * h * h) / 3;
+        const exactVal = Math.log(x0);
+        const errP3 = Math.abs(exactVal - p3Val);
+        const errLin = Math.abs(exactVal - linVal);
+        return {
+          style: 'directo',
+          title: 'Polinomio de Taylor de grado 3 para ln(x) centrado en a = 1',
+          needsPlane: false,
+          primaryMethodName: 'Método 1: Polinomio de Taylor de orden 3 en a = 1',
+          statement: `Determina el polinomio de Taylor de grado $3$, $P_3(x)$, de $f(x) = \\ln(x)$ centrado en $a = 1$ y úsalo para aproximar $\\ln(${x0})$.`,
+          givenData: [
+            `Función: $f(x) = \\ln(x)$ (definida para $x > 0$); centro: $a = 1$`,
+            `Fórmula: $P_3(x) = \\sum_{k=0}^{3} \\frac{f^{(k)}(1)}{k!}(x - 1)^k$`,
+            `Punto de evaluación: $x_0 = ${x0} \\implies x_0 - 1 = ${h}$`
+          ],
+          detailedSteps: [
+            {
+              stepNum: 1,
+              action: 'Calculamos las tres primeras derivadas de $f(x) = \\ln(x)$',
+              why: 'Cada derivada transforma la potencia negativa de $x$ siguiendo la regla de la potencia.',
+              math: `f'(x) = \\frac{1}{x}, \\qquad f''(x) = -\\frac{1}{x^2}, \\qquad f'''(x) = \\frac{2}{x^3}`
+            },
+            {
+              stepNum: 2,
+              action: 'Evaluamos la función y sus derivadas en $a = 1$',
+              why: 'En $a = 1$ el logaritmo se anula ($\\ln 1 = 0$) y las potencias de $1$ valen $1$.',
+              math: `f(1) = 0, \\qquad f'(1) = 1, \\qquad f''(1) = -1, \\qquad f'''(1) = 2`
+            },
+            {
+              stepNum: 3,
+              action: 'Formamos $P_3(x)$ simplificando $\\frac{f^{(k)}(1)}{k!}$',
+              why: 'Observamos que $\\frac{2}{3!} = \\frac{2}{6} = \\frac{1}{3}$, dando los coeficientes alternantes $1, -\\frac{1}{2}, \\frac{1}{3}$.',
+              math: `P_3(x) = 0 + 1(x - 1) - \\frac{1}{2}(x - 1)^2 + \\frac{2}{6}(x - 1)^3 \\implies P_3(x) = ${p3Tex}`
+            },
+            {
+              stepNum: 4,
+              action: `Sustituimos $x_0 = ${x0}$ ($x_0 - 1 = ${h}$) para aproximar $\\ln(${x0})$`,
+              why: 'Como $|x_0 - 1| = ' + Math.abs(h) + ' < 1$, la serie de Taylor converge con gran rapidez.',
+              math: `\\ln(${x0}) \\approx P_3(${x0}) = (${h}) - \\frac{1}{2}(${h})^2 + \\frac{1}{3}(${h})^3 \\approx ${p3Val.toFixed(6)}`
+            }
+          ],
+          alternativeMethods: [
+            {
+              methodName: 'Método 2: Comparación con la aproximación lineal L(x) = x - 1',
+              whenToUse: 'Contrasta la aproximación rápida $\\ln(1 + h) \\approx h$ contra el polinomio cúbico de alta precisión.',
+              steps: [
+                `La linealización es $L(x) = x - 1 \\implies L(${x0}) = ${linVal.toFixed(6)}$.`,
+                `Con el valor exacto $\\ln(${x0}) \\approx ${exactVal.toFixed(6)}$: el error lineal es $|\\ln(${x0}) - L(${x0})| \\approx ${errLin.toFixed(6)}$, mientras el error de $P_3(${x0})$ se reduce a $\\approx ${errP3.toFixed(6)}$.`,
+                `$\\therefore\\; P_3(x) = ${p3Tex}$ y $\\ln(${x0}) \\approx ${p3Val.toFixed(6)}\\;\\blacksquare$`
+              ]
+            }
+          ],
+          verification: `$\\because$ $e^{${p3Val.toFixed(6)}} \\approx ${Math.exp(p3Val).toFixed(6)} \\approx ${x0}$ y $|\\ln(${x0}) - P_3(${x0})| \\approx ${errP3.toFixed(6)} \\implies$ polinomio de Taylor verificado ✓.`,
+          finalAnswer: `$\\therefore$ $P_3(x) = ${p3Tex}$ y $\\ln(${x0}) \\approx ${p3Val.toFixed(6)}$ $\\blacksquare$`
+        };
+      }
+    },
+    {
+      id: 'der-implicita-general',
+      subjectId: 'derivadas',
+      topicId: 'der-3',
+      topicTitle: 'Derivación Implícita y Recta Normal',
+      level: 'intermedio',
+      style: 'directo',
+      build(rng) {
+        let a = 1, b = 1, c = 2, x0 = 1, y0 = 1, P = 3, Q = 5;
+        for (let tries = 0; tries < 40; tries++) {
+          const aa = rPick(rng, [1, 2, 3]);
+          const bb = rPick(rng, [-2, -1, 1, 2, 3]);
+          const cc = rPick(rng, [1, 2, 3]);
+          const xx = rPick(rng, [-2, -1, 1, 2, 3]);
+          const yy = rPick(rng, [-2, -1, 1, 2, 3]);
+          const pp = 2 * aa * xx + bb * yy;
+          const qq = bb * xx + 2 * cc * yy;
+          if (pp !== 0 && qq !== 0) {
+            a = aa; b = bb; c = cc; x0 = xx; y0 = yy; P = pp; Q = qq;
+            break;
+          }
+        }
+        const C = a * x0 * x0 + b * x0 * y0 + c * y0 * y0;
+        const curveTex = `${sTerm(a, 'x^2', true)}${sTerm(b, 'xy')}${sTerm(c, 'y^2')} = ${C}`;
+        const fxExpr = `${sTerm(2 * a, 'x', true)}${sTerm(b, 'y')}`;
+        const fyExpr = `${sTerm(b, 'x', true)}${sTerm(2 * c, 'y')}`;
+        const mT = fracLatex(-P, Q);
+        const mN = fracLatex(Q, P);
+        const bNum = P * y0 - Q * x0;
+        const bNPos = fracLatex(Math.abs(bNum), Math.abs(P));
+        const bSign = (bNum < 0) !== (P < 0) ? '-' : '+';
+        const mNCoef = mN === '1' ? 'x' : (mN === '-1' ? '-x' : `${mN}x`);
+        const normExpl = bNum === 0 ? `y = ${mNCoef}` : `y = ${mNCoef} ${bSign} ${bNPos}`;
+        const prodTerm = b === 1
+          ? `+ \\left(y + x\\frac{dy}{dx}\\right)`
+          : (b === -1
+            ? `- \\left(y + x\\frac{dy}{dx}\\right)`
+            : `${b > 0 ? `+ ${b}` : `- ${Math.abs(b)}`}\\left(y + x\\frac{dy}{dx}\\right)`);
+        return {
+          style: 'directo',
+          title: 'Derivación implícita dy/dx y ecuación de la recta normal',
+          needsPlane: true,
+          primaryMethodName: 'Método 1: Derivación implícita término a término (producto y cadena)',
+          statement: `Para la curva definida implícitamente por $${curveTex}$, calcula $\\frac{dy}{dx}$ y halla la ecuación de la **recta normal** en el punto $P(${x0}, ${y0})$.`,
+          givenData: [
+            `Curva implícita: $${curveTex}$`,
+            `Punto de tangencia: $P(x_0, y_0) = (${x0}, ${y0})$`,
+            `Relación entre pendientes tangente y normal: $m_N = -\\frac{1}{m_T}$ (para $m_T \\neq 0$)`
+          ],
+          detailedSteps: [
+            {
+              stepNum: 1,
+              action: 'Derivamos ambos miembros respecto a $x$ considerando $y = y(x)$',
+              why: 'Usamos la regla del producto en el término mixto $xy$ y la regla de la cadena en $y^2$: $\\frac{d}{dx}(y^2) = 2y\\frac{dy}{dx}$.',
+              math: `${sTerm(2 * a, 'x', true)} ${prodTerm} + ${2 * c}y\\frac{dy}{dx} = 0`
+            },
+            {
+              stepNum: 2,
+              action: 'Agrupamos los términos con $\\frac{dy}{dx}$, factorizamos y despejamos',
+              why: 'Aislar $\\frac{dy}{dx}$ entrega la pendiente tangente general en cualquier punto con denominador no nulo.',
+              math: `(${fyExpr})\\frac{dy}{dx} = -(${fxExpr}) \\implies \\frac{dy}{dx} = -\\frac{${fxExpr}}{${fyExpr}}`
+            },
+            {
+              stepNum: 3,
+              action: `Evaluamos en $P(${x0}, ${y0})$ para hallar $m_T$ y luego la pendiente normal $m_N = -\\frac{1}{m_T}$`,
+              why: 'La recta normal es perpendicular a la tangente en $P$, por lo que su pendiente es el recíproco negativo.',
+              math: `m_T = -\\frac{${P}}{${Q}} = ${mT} \\implies m_N = -\\frac{1}{m_T} = ${mN}`
+            },
+            {
+              stepNum: 4,
+              action: 'Planteamos la ecuación punto-pendiente de la recta normal y simplificamos',
+              why: `Sustituimos $P(${x0}, ${y0})$ y $m_N = ${mN}$ en $y - y_0 = m_N(x - x_0)$.`,
+              math: `y - ${parenNum(y0)} = ${mN}\\big(x - ${parenNum(x0)}\\big) \\iff ${normExpl}`
+            }
+          ],
+          alternativeMethods: [
+            {
+              methodName: 'Método 2: Fórmula con derivadas parciales dy/dx = -Fₓ / Fᵧ (Teorema de la Función Implícita)',
+              whenToUse: 'Atajo directo de cálculo multivariable: además, el gradiente $\\nabla F(x_0, y_0)$ apunta exactamente en la dirección de la recta normal.',
+              steps: [
+                `Definimos $F(x, y) = ${sTerm(a, 'x^2', true)}${sTerm(b, 'xy')}${sTerm(c, 'y^2')}${sTerm(-C)} = 0$ y hallamos sus derivadas parciales: $F_x = ${fxExpr}$ y $F_y = ${fyExpr}$.`,
+                `Aplicamos $\\frac{dy}{dx} = -\\frac{F_x}{F_y} = -\\frac{${fxExpr}}{${fyExpr}}$; en $P(${x0}, ${y0})$: $F_x(${x0}, ${y0}) = ${P}$ y $F_y(${x0}, ${y0}) = ${Q} \\neq 0 \\implies m_T = ${mT}$.`,
+                `Como $\\nabla F(${x0}, ${y0}) = \\langle ${P}, ${Q} \\rangle$ es vector director de la recta normal, su pendiente es $m_N = \\frac{F_y}{F_x} = ${mN} \\implies ${normExpl}$.`,
+                `$\\therefore\\; \\frac{dy}{dx} = -\\frac{${fxExpr}}{${fyExpr}}$ y normal $${normExpl}\\;\\blacksquare$`
+              ]
+            }
+          ],
+          verification: `$\\because$ $P(${x0}, ${y0})$ pertenece a la curva ($${a * x0 * x0} ${b * x0 * y0 >= 0 ? `+ ${b * x0 * y0}` : `- ${Math.abs(b * x0 * y0)}`} + ${c * y0 * y0} = ${C}$) y $m_T \\cdot m_N = \\left(${mT}\\right)\\left(${mN}\\right) = -1 \\implies$ derivada y recta normal verificadas ✓.`,
+          finalAnswer: `$\\therefore$ $\\frac{dy}{dx} = -\\frac{${fxExpr}}{${fyExpr}}$; recta normal en $P(${x0}, ${y0})$: $${normExpl}$ $\\blacksquare$`
+        };
+      }
+    },
+    {
+      id: 'int-impropia-convergencia',
+      subjectId: 'integrales',
+      topicId: 'int-6',
+      topicTitle: 'Integrales Impropias',
+      level: 'avanzado',
+      style: 'directo',
+      build(rng) {
+        const a = rInt(rng, 1, 4);
+        const k = rInt(rng, 1, 6);
+        const pKind = rPick(rng, ['2', '3', '4', '2', '3', '1', 'half']);
+        if (pKind === '1') {
+          const kLead = k === 1 ? '' : `${k}`;
+          return {
+            style: 'directo',
+            title: 'Integral impropia de primera especie: análisis de divergencia (p = 1)',
+            needsPlane: false,
+            primaryMethodName: 'Método 1: Definición formal con límite impropio b → ∞',
+            statement: `Determina si la integral impropia converge o diverge; en caso de converger, calcula su valor exacto: $$\\int_{${a}}^{\\infty} \\frac{${k}}{x}\\,dx$$`,
+            givenData: [
+              `Integral impropia de primera especie con límite superior $+\\infty$ y $a = ${a} > 0$`,
+              `Definición formal: $\\int_{${a}}^{\\infty} f(x)\\,dx = \\lim_{b \\to \\infty} \\int_{${a}}^{b} f(x)\\,dx$`
+            ],
+            detailedSteps: [
+              {
+                stepNum: 1,
+                action: 'Reescribimos la integral impropia como un límite con extremo superior finito $b$',
+                why: 'No se puede sustituir $\\infty$ como un número real; la convergencia depende de la existencia de este límite.',
+                math: `\\int_{${a}}^{\\infty} \\frac{${k}}{x}\\,dx = \\lim_{b \\to \\infty} \\int_{${a}}^{b} \\frac{${k}}{x}\\,dx`
+              },
+              {
+                stepNum: 2,
+                action: 'Hallamos la antiderivada usando $\\int \\frac{1}{x}\\,dx = \\ln|x| + C$',
+                why: 'La primitiva del recíproco $1/x$ es el logaritmo natural del valor absoluto.',
+                math: `\\int_{${a}}^{b} \\frac{${k}}{x}\\,dx = \\left[${kLead}\\ln|x|\\right]_{${a}}^{b} = ${kLead}\\ln|b| - ${kLead}\\ln(${a})`
+              },
+              {
+                stepNum: 3,
+                action: 'Evaluamos el límite cuando $b \\to +\\infty$',
+                why: 'La función $\\ln(b)$ crece sin cota superior conforme $b \\to +\\infty$.',
+                math: `\\lim_{b \\to \\infty} \\big(${kLead}\\ln|b| - ${kLead}\\ln(${a})\\big) = +\\infty`
+              },
+              {
+                stepNum: 4,
+                action: 'Concluimos el carácter de la integral impropia',
+                why: 'Como el límite no es un número real finito, la integral impropia diverge.',
+                math: `\\lim_{b \\to \\infty} \\int_{${a}}^{b} \\frac{${k}}{x}\\,dx = +\\infty \\implies \\text{la integral diverge}`
+              }
+            ],
+            alternativeMethods: [
+              {
+                methodName: 'Método 2: Criterio de la integral p (p > 1 converge, p ≤ 1 diverge)',
+                whenToUse: 'Clasifica al instante cualquier integral de la forma $\\int_{a}^{\\infty} \\frac{k}{x^p}\\,dx$ con $a > 0$.',
+                steps: [
+                  `Identificamos la forma $\\int_{${a}}^{\\infty} \\frac{${k}}{x^p}\\,dx$ con exponente $p = 1$ y constante $k = ${k} > 0$.`,
+                  `El criterio de la integral $p$ establece que $\\int_{a}^{\\infty} \\frac{dx}{x^p}$ converge $\\iff p > 1$; como $p = 1 \\le 1$, el área acumulada es infinita.`,
+                  `$\\therefore\\; \\int_{${a}}^{\\infty} \\frac{${k}}{x}\\,dx$ **diverge** ($+\\infty$) $\\blacksquare$`
+                ]
+              }
+            ],
+            verification: `$\\because$ $\\ln(b) \\to +\\infty$ cuando $b \\to \\infty$ y el criterio $p$ indica divergencia para $p = 1 \\le 1 \\implies$ divergencia verificada ✓.`,
+            finalAnswer: `$\\therefore$ La integral impropia **diverge** (el límite tiende a $+\\infty$) $\\blacksquare$`
+          };
+        }
+
+        if (pKind === 'half') {
+          const twoK = 2 * k;
+          return {
+            style: 'directo',
+            title: 'Integral impropia de primera especie: divergencia con p = 1/2',
+            needsPlane: false,
+            primaryMethodName: 'Método 1: Definición formal con límite impropio b → ∞',
+            statement: `Determina si la integral impropia converge o diverge; si converge, halla su valor exacto: $$\\int_{${a}}^{\\infty} \\frac{${k}}{\\sqrt{x}}\\,dx$$`,
+            givenData: [
+              `Integrando: $\\frac{${k}}{\\sqrt{x}} = ${k}x^{-1/2}$ sobre $[${a}, \\infty)$`,
+              `Definición formal: $\\int_{${a}}^{\\infty} f(x)\\,dx = \\lim_{b \\to \\infty} \\int_{${a}}^{b} f(x)\\,dx$`
+            ],
+            detailedSteps: [
+              {
+                stepNum: 1,
+                action: 'Expresamos el integrando como potencia negativa y planteamos el límite $b \\to \\infty$',
+                why: 'Convertir $\\frac{1}{\\sqrt{x}} = x^{-1/2}$ permite aplicar la regla de la potencia.',
+                math: `\\int_{${a}}^{\\infty} \\frac{${k}}{\\sqrt{x}}\\,dx = \\lim_{b \\to \\infty} \\int_{${a}}^{b} ${k}x^{-1/2}\\,dx`
+              },
+              {
+                stepNum: 2,
+                action: 'Calculamos la antiderivada y aplicamos el Teorema Fundamental del Cálculo',
+                why: 'Sumamos $1$ al exponente: $-\\frac{1}{2} + 1 = \\frac{1}{2}$ y dividimos entre $\\frac{1}{2}$ (equivale a multiplicar por $2$).',
+                math: `\\int_{${a}}^{b} ${k}x^{-1/2}\\,dx = \\left[${twoK}\\sqrt{x}\\right]_{${a}}^{b} = ${twoK}\\sqrt{b} - ${twoK}\\sqrt{${a}}`
+              },
+              {
+                stepNum: 3,
+                action: 'Evaluamos el límite cuando $b \\to +\\infty$',
+                why: 'La raíz cuadrada $\\sqrt{b}$ crece indefinidamente cuando $b \\to +\\infty$.',
+                math: `\\lim_{b \\to \\infty} \\left(${twoK}\\sqrt{b} - ${twoK}\\sqrt{${a}}\\right) = +\\infty`
+              },
+              {
+                stepNum: 4,
+                action: 'Concluimos que la integral impropia diverge',
+                why: 'Un límite infinito indica que la integral impropia no converge a un valor finito.',
+                math: `\\lim_{b \\to \\infty} \\int_{${a}}^{b} \\frac{${k}}{\\sqrt{x}}\\,dx = +\\infty \\implies \\text{la integral diverge}`
+              }
+            ],
+            alternativeMethods: [
+              {
+                methodName: 'Método 2: Criterio de la integral p (p = 1/2 ≤ 1)',
+                whenToUse: 'Identifica la divergencia inmediatamente comparando el exponente $p$ con el umbral crítico $1$.',
+                steps: [
+                  `Reescribimos $\\int_{${a}}^{\\infty} \\frac{${k}}{x^{1/2}}\\,dx$, identificando $p = \\frac{1}{2}$ y $a = ${a} > 0$.`,
+                  `Como $p = \\frac{1}{2} \\le 1$, por el criterio de la integral $p$ ($\\int_a^\\infty x^{-p}\\,dx$ converge $\\iff p > 1$), la integral diverge.`,
+                  `$\\therefore\\; \\int_{${a}}^{\\infty} \\frac{${k}}{\\sqrt{x}}\\,dx$ **diverge** ($+\\infty$) $\\blacksquare$`
+                ]
+              }
+            ],
+            verification: `$\\because$ $p = \\frac{1}{2} < 1$ y $\\sqrt{b} \\to +\\infty$ cuando $b \\to \\infty \\implies$ divergencia verificada ✓.`,
+            finalAnswer: `$\\therefore$ La integral impropia **diverge** (el límite tiende a $+\\infty$) $\\blacksquare$`
+          };
+        }
+
+        // Convergent case p in {2, 3, 4}
+        const p = Number(pKind);
+        const pm1 = p - 1;
+        const aPow = Math.pow(a, pm1);
+        const den = pm1 * aPow;
+        const ansTex = fracLatex(k, den);
+        const antiderDen = pm1 === 1 ? 'x' : `${pm1}x^{${pm1}}`;
+        const antiderB = pm1 === 1 ? 'b' : `${pm1}b^{${pm1}}`;
+        return {
+          style: 'directo',
+          title: `Integral impropia convergente de primera especie (p = ${p})`,
+          needsPlane: false,
+          primaryMethodName: 'Método 1: Definición formal con límite impropio b → ∞',
+          statement: `Determina si la integral impropia converge o diverge; en caso de converger, calcula su valor exacto: $$\\int_{${a}}^{\\infty} \\frac{${k}}{x^{${p}}}\\,dx$$`,
+          givenData: [
+            `Integral impropia sobre $[${a}, \\infty)$ con integrando $${k}x^{-${p}}$ ($p = ${p} > 1$)`,
+            `Definición formal: $\\int_{${a}}^{\\infty} f(x)\\,dx = \\lim_{b \\to \\infty} \\int_{${a}}^{b} f(x)\\,dx$`
+          ],
+          detailedSteps: [
+            {
+              stepNum: 1,
+              action: 'Reescribimos la integral impropia usando el límite formal $b \\to \\infty$ y potencia negativa',
+              why: 'La integral en un intervalo infinito se define como el límite de integrales definidas en $[a, b]$.',
+              math: `\\int_{${a}}^{\\infty} \\frac{${k}}{x^{${p}}}\\,dx = \\lim_{b \\to \\infty} \\int_{${a}}^{b} ${k}x^{-${p}}\\,dx`
+            },
+            {
+              stepNum: 2,
+              action: 'Aplicamos la regla de la potencia para hallar la antiderivada',
+              why: `Como $-${p} + 1 = -${pm1} \\neq 0$, obtenemos $\\int ${k}x^{-${p}}\\,dx = -\\frac{${k}}{${antiderDen}} + C$.`,
+              math: `\\int_{${a}}^{b} ${k}x^{-${p}}\\,dx = \\left[-\\frac{${k}}{${antiderDen}}\\right]_{${a}}^{b} = -\\frac{${k}}{${antiderB}} + \\frac{${k}}{${den}}`
+            },
+            {
+              stepNum: 3,
+              action: 'Evaluamos el límite cuando $b \\to +\\infty$',
+              why: `Como el exponente del denominador es $${pm1} > 0$, el término $\\frac{${k}}{${antiderB}} \\to 0$ cuando $b \\to \\infty$.`,
+              math: `\\lim_{b \\to \\infty} \\left(-\\frac{${k}}{${antiderB}} + \\frac{${k}}{${den}}\\right) = 0 + \\frac{${k}}{${den}} = ${ansTex}`
+            },
+            {
+              stepNum: 4,
+              action: 'Concluimos la convergencia y reportamos el valor exacto simplificado',
+              why: 'Al existir un límite real finito, la integral impropia converge exactamente a dicho valor.',
+              math: `\\int_{${a}}^{\\infty} \\frac{${k}}{x^{${p}}}\\,dx = ${ansTex} < \\infty \\implies \\text{converge a } ${ansTex}`
+            }
+          ],
+          alternativeMethods: [
+            {
+              methodName: 'Método 2: Criterio y fórmula cerrada de la integral p',
+              whenToUse: 'Permite determinar convergencia y valor exacto en un paso usando la identidad estándar $\\int_a^\\infty x^{-p}\\,dx = \\frac{a^{1-p}}{p-1}$ ($p > 1$).',
+              steps: [
+                `Identificamos $a = ${a} > 0$, $k = ${k}$ y $p = ${p} > 1 \\implies$ la integral **converge** por el criterio de la integral $p$.`,
+                `Aplicamos la fórmula directa: $\\int_{${a}}^{\\infty} \\frac{${k}}{x^{${p}}}\\,dx = ${k} \\cdot \\frac{${a}^{1 - ${p}}}{${p} - 1} = \\frac{${k}}{${pm1} \\cdot ${aPow}} = ${ansTex}$.`,
+                `$\\therefore\\; \\text{Converge y su valor es } ${ansTex}\\;\\blacksquare$`
+              ]
+            }
+          ],
+          verification: `$\\because$ $p = ${p} > 1$ garantiza convergencia y derivando $F(x) = -\\frac{${k}}{${antiderDen}}$ se recupera $F'(x) = \\frac{${k}}{x^{${p}}} \\implies$ valor $${ansTex}$ verificado ✓.`,
+          finalAnswer: `$\\therefore$ Converge y $\\int_{${a}}^{\\infty} \\frac{${k}}{x^{${p}}}\\,dx = ${ansTex}$ $\\blacksquare$`
+        };
+      }
+    },
+    {
+      id: 'int-sustitucion-trig',
+      subjectId: 'integrales',
+      topicId: 'int-4',
+      topicTitle: 'Sustitución Trigonométrica',
+      level: 'avanzado',
+      style: 'directo',
+      build(rng) {
+        const a = rInt(rng, 1, 8);
+        const k = rInt(rng, 1, 4);
+        const a2 = a * a;
+        const kLead = k === 1 ? '' : `${k}`;
+        const ka2 = k * a2;
+        const halfKa2 = fracLatex(ka2, 2);
+        const ansCoef = fracLatex(ka2, 4);
+        const ansTex = ansCoef === '1' ? '\\pi' : `${ansCoef}\\pi`;
+        const qCircleCoef = fracLatex(a2, 4);
+        const qCircleTex = qCircleCoef === '1' ? '\\pi' : `${qCircleCoef}\\pi`;
+        return {
+          style: 'directo',
+          title: 'Integral definida por sustitución trigonométrica x = a sen θ',
+          needsPlane: false,
+          primaryMethodName: 'Método 1: Sustitución trigonométrica x = a sen θ con cambio de límites',
+          statement: `Calcula el valor exacto de la integral definida usando **sustitución trigonométrica**: $$\\int_{0}^{${a}} ${kLead}\\sqrt{${a2} - x^2}\\,dx$$`,
+          givenData: [
+            `Radical de la forma $\\sqrt{a^2 - x^2}$ con $a = ${a}$ ($a^2 = ${a2}$)`,
+            `Sustitución apropiada: $x = ${a === 1 ? '' : a}\\operatorname{sen}\\theta$ con $\\theta \\in \\left[0, \\frac{\\pi}{2}\\right]$ ($\\implies \\cos\\theta \\ge 0$)`,
+            `Identidad de ángulo doble: $\\cos^2\\theta = \\frac{1 + \\cos(2\\theta)}{2}$`
+          ],
+          detailedSteps: [
+            {
+              stepNum: 1,
+              action: `Definimos $x = ${a === 1 ? '' : a}\\operatorname{sen}\\theta$, su diferencial $dx$ y transformamos los límites`,
+              why: 'Al cambiar también los límites a la variable $\\theta$ evitamos tener que regresar a $x$ al final.',
+              math: `x = ${a === 1 ? '' : a}\\operatorname{sen}\\theta \\implies dx = ${a === 1 ? '' : a}\\cos\\theta\\,d\\theta; \\quad x = 0 \\iff \\theta = 0, \\quad x = ${a} \\iff \\theta = \\frac{\\pi}{2}`
+            },
+            {
+              stepNum: 2,
+              action: 'Simplificamos el radical $\\sqrt{a^2 - x^2}$ usando $1 - \\operatorname{sen}^2\\theta = \\cos^2\\theta$',
+              why: 'En $\\theta \\in \\left[0, \\frac{\\pi}{2}\\right]$ se cumple $\\cos\\theta \\ge 0$, por lo que $|\\cos\\theta| = \\cos\\theta$.',
+              math: `\\sqrt{${a2} - ${a2 === 1 ? '' : a2}\\operatorname{sen}^2\\theta} = ${a === 1 ? '' : a}\\sqrt{\\cos^2\\theta} = ${a === 1 ? '' : a}|\\cos\\theta| = ${a === 1 ? '' : a}\\cos\\theta`
+            },
+            {
+              stepNum: 3,
+              action: 'Sustituimos en la integral y aplicamos la identidad $\\cos^2\\theta = \\frac{1 + \\cos(2\\theta)}{2}$',
+              why: 'Rebajar el cuadrado de $\\cos^2\\theta$ a una expresión lineal en $\\cos(2\\theta)$ permite integrar de inmediato.',
+              math: `\\int_{0}^{\\pi/2} ${ka2 === 1 ? '' : ka2}\\cos^2\\theta\\,d\\theta = ${halfKa2 === '1' ? '' : halfKa2}\\int_{0}^{\\pi/2} \\big(1 + \\cos(2\\theta)\\big)\\,d\\theta`
+            },
+            {
+              stepNum: 4,
+              action: 'Integramos término a término y evaluamos entre $\\theta = 0$ y $\\theta = \\frac{\\pi}{2}$',
+              why: 'Como $\\operatorname{sen}(\\pi) = 0$ y $\\operatorname{sen}(0) = 0$, solo sobrevive el término lineal en $\\theta$.',
+              math: `${halfKa2 === '1' ? '' : halfKa2}\\left[\\theta + \\frac{\\operatorname{sen}(2\\theta)}{2}\\right]_{0}^{\\pi/2} = ${halfKa2 === '1' ? '' : halfKa2}\\left(\\frac{\\pi}{2} + 0 - 0\\right) \\implies I = ${ansTex}`
+            }
+          ],
+          alternativeMethods: [
+            {
+              methodName: 'Método 2: Verificación geométrica (área de un cuarto de círculo)',
+              whenToUse: 'La forma más rápida de confirmar el resultado sin cálculo trigonométrico reconociendo la ecuación del círculo.',
+              steps: [
+                `La curva $y = \\sqrt{${a2} - x^2}$ para $x \\in [0, ${a}]$ satisface $x^2 + y^2 = ${a2}$ con $x \\ge 0, y \\ge 0$: es el **cuarto de círculo** de radio $r = ${a}$ en el primer cuadrante.`,
+                `Su área geométrica exacta es $A = \\frac{1}{4}\\pi r^2 = \\frac{1}{4}\\pi(${a})^2 = ${qCircleTex}$.`,
+                k === 1
+                  ? `Por interpretación geométrica de la integral definida, $\\int_{0}^{${a}} \\sqrt{${a2} - x^2}\\,dx = ${ansTex}$.`
+                  : `Multiplicando por el factor constante $k = ${k}$: $I = ${k}\\left(${qCircleTex}\\right) = ${ansTex}$.`,
+                `$\\therefore\\; \\int_{0}^{${a}} ${kLead}\\sqrt{${a2} - x^2}\\,dx = ${ansTex}\\;\\blacksquare$`
+              ]
+            },
+            {
+              methodName: 'Método 3: Fórmula de antiderivada por partes de √(a² - x²)',
+              whenToUse: 'Útil cuando ya conoces la antiderivada estándar $\\int \\sqrt{a^2 - x^2}\\,dx = \\frac{1}{2}\\left(x\\sqrt{a^2-x^2} + a^2\\operatorname{arcsen}\\frac{x}{a}\\right) + C$.',
+              steps: [
+                `Evaluamos directamente en los límites originales: $I = ${fracLatex(k, 2)}\\left[x\\sqrt{${a2} - x^2} + ${a2 === 1 ? '' : a2}\\operatorname{arcsen}\\left(\\frac{x}{${a}}\\right)\\right]_{0}^{${a}}$.`,
+                `En $x = ${a}$ resulta $0 + ${a2}\\cdot\\frac{\\pi}{2}$ y en $x = 0$ resulta $0 \\implies I = ${fracLatex(k, 2)}\\left(${fracLatex(a2, 2)}\\pi\\right) = ${ansTex}$.`,
+                `$\\therefore\\; I = ${ansTex}\\;\\blacksquare$`
+              ]
+            }
+          ],
+          verification: `$\\because$ por área del cuarto de círculo $\\frac{1}{4}\\pi(${a})^2 = ${qCircleTex}$ ${k > 1 ? `y escalando por $${k}$ resulta $${ansTex}$` : ''} $\\implies$ sustitución trigonométrica verificada ✓.`,
+          finalAnswer: `$\\therefore$ $\\int_{0}^{${a}} ${kLead}\\sqrt{${a2} - x^2}\\,dx = ${ansTex}$ $\\blacksquare$`
+        };
+      }
+    },
+    {
+      id: 'lin-gauss-jordan-2x2',
+      subjectId: 'algebra-lineal',
+      topicId: 'lin-2',
+      topicTitle: 'Eliminación de Gauss-Jordan',
+      level: 'intermedio',
+      style: 'directo',
+      build(rng) {
+        const a11 = rPick(rng, [1, 2, 3]);
+        const u = rPick(rng, [-2, -1, 1, 2]);
+        const a12 = a11 * u;
+        const a21 = rPick(rng, [-3, -2, -1, 1, 2, 3]);
+        const p2 = rPick(rng, [-3, -2, -1, 1, 2, 3]);
+        const a22 = a21 * u + p2;
+        const x0 = rPick(rng, [-4, -3, -2, -1, 1, 2, 3, 4]);
+        const y0 = rPick(rng, [-4, -3, -2, -1, 1, 2, 3, 4]);
+        const r1 = x0 + u * y0;
+        const b1 = a11 * r1;
+        const b2 = a21 * x0 + a22 * y0;
+        const det = a11 * p2;
+        const eq1 = `${sTerm(a11, 'x', true)}${sTerm(a12, 'y')} = ${b1}`;
+        const eq2 = `${sTerm(a21, 'x', true)}${sTerm(a22, 'y')} = ${b2}`;
+        const aug = (m11, m12, m13, m21, m22, m23) =>
+          `\\left[\\begin{array}{cc|c} ${m11} & ${m12} & ${m13} \\\\ ${m21} & ${m22} & ${m23} \\end{array}\\right]`;
+        const opR1 = a11 === 1 ? 'R_1 \\text{ ya tiene pivote } 1' : `R_1 \\leftarrow \\frac{1}{${a11}}R_1`;
+        const opR2Elim = a21 > 0 ? `R_2 \\leftarrow R_2 - ${a21 === 1 ? '' : a21}R_1` : `R_2 \\leftarrow R_2 + ${Math.abs(a21) === 1 ? '' : Math.abs(a21)}R_1`;
+        const opR2Norm = p2 === 1 ? 'R_2 \\text{ ya tiene pivote } 1' : (p2 === -1 ? 'R_2 \\leftarrow -R_2' : `R_2 \\leftarrow \\frac{1}{${p2}}R_2`);
+        const opR1Elim = u > 0 ? `R_1 \\leftarrow R_1 - ${u === 1 ? '' : u}R_2` : `R_1 \\leftarrow R_1 + ${Math.abs(u) === 1 ? '' : Math.abs(u)}R_2`;
+        return {
+          style: 'directo',
+          title: 'Sistema lineal 2×2 por eliminación de Gauss-Jordan (matriz aumentada a RREF)',
+          needsPlane: false,
+          primaryMethodName: 'Método 1: Reducción de matriz aumentada [A | B] a forma escalonada reducida (RREF)',
+          statement: `Resuelve el siguiente sistema lineal aplicando **eliminación de Gauss-Jordan** sobre su matriz aumentada hasta llegar a la forma escalonada reducida $[I \\mid X]$: $$\\begin{cases} ${eq1} \\\\ ${eq2} \\end{cases}$$`,
+          givenData: [
+            `Matriz de coeficientes: $A = \\begin{pmatrix} ${a11} & ${a12} \\\\ ${a21} & ${a22} \\end{pmatrix}$ y vector independiente $B = \\begin{pmatrix} ${b1} \\\\ ${b2} \\end{pmatrix}$`,
+            `Objetivo de Gauss-Jordan: transformar $[A \\mid B] \\longrightarrow [I_2 \\mid X]$ mediante operaciones elementales de fila`
+          ],
+          detailedSteps: [
+            {
+              stepNum: 1,
+              action: a11 === 1
+                ? 'Construimos la matriz aumentada $[A \\mid B]$ (el primer pivote ya vale $1$)'
+                : `Construimos $[A \\mid B]$ y normalizamos el primer pivote dividiendo la fila 1 entre $${a11}$`,
+              why: 'El primer paso de Gauss-Jordan fija un $1$ principal en la posición $(1, 1)$.',
+              math: `${aug(a11, a12, b1, a21, a22, b2)} \\xrightarrow{${opR1}} ${aug(1, u, r1, a21, a22, b2)}`
+            },
+            {
+              stepNum: 2,
+              action: `Hacemos cero debajo del primer pivote mediante $${opR2Elim}$`,
+              why: 'Eliminar la entrada $(2, 1)$ deja la primera columna idéntica a la matriz identidad.',
+              math: `${aug(1, u, r1, a21, a22, b2)} \\xrightarrow{${opR2Elim}} ${aug(1, u, r1, 0, p2, p2 * y0)}`
+            },
+            {
+              stepNum: 3,
+              action: p2 === 1
+                ? 'Confirmamos que el segundo pivote ya es $1$ en la posición $(2, 2)$'
+                : `Normalizamos el segundo pivote aplicando $${opR2Norm}$`,
+              why: 'Dejar un $1$ en la entrada $(2, 2)$ despeja directamente la variable $y$.',
+              math: `${aug(1, u, r1, 0, p2, p2 * y0)} \\xrightarrow{${opR2Norm}} ${aug(1, u, r1, 0, 1, y0)}`
+            },
+            {
+              stepNum: 4,
+              action: `Eliminamos la entrada sobre el segundo pivote con $${opR1Elim}$ para obtener RREF`,
+              why: 'Al completar la matriz identidad $I_2$ en el bloque izquierdo, la columna derecha entrega $(x, y)$ directamente.',
+              math: `${aug(1, u, r1, 0, 1, y0)} \\xrightarrow{${opR1Elim}} ${aug(1, 0, x0, 0, 1, y0)} \\implies x = ${x0},\\; y = ${y0}`
+            }
+          ],
+          alternativeMethods: [
+            {
+              methodName: 'Método 2: Matriz inversa X = A⁻¹B',
+              whenToUse: 'Muy eficiente cuando debes resolver el mismo sistema para varios vectores $B$ distintos.',
+              steps: [
+                `Calculamos el determinante: $\\det(A) = (${a11})(${a22}) - (${a12})(${a21}) = ${a11 * a22} - (${a12 * a21}) = ${det} \\neq 0 \\implies A$ es invertible.`,
+                `Construimos la inversa: $A^{-1} = \\frac{1}{${det}}\\begin{pmatrix} ${a22} & ${-a12} \\\\ ${-a21} & ${a11} \\end{pmatrix}$.`,
+                `Multiplicamos $X = A^{-1}B = \\frac{1}{${det}}\\begin{pmatrix} ${a22}(${b1}) + (${-a12})(${b2}) \\\\ (${-a21})(${b1}) + (${a11})(${b2}) \\end{pmatrix} = \\frac{1}{${det}}\\begin{pmatrix} ${det * x0} \\\\ ${det * y0} \\end{pmatrix} = \\begin{pmatrix} ${x0} \\\\ ${y0} \\end{pmatrix}$.`,
+                `$\\therefore\\; (x, y) = (${x0}, ${y0})\\;\\blacksquare$`
+              ]
+            }
+          ],
+          verification: `$\\because$ sustituyendo $x = ${x0}, y = ${y0}$: $${a11}(${x0}) ${a12 >= 0 ? `+ ${a12}` : `- ${Math.abs(a12)}`}(${y0}) = ${b1}$ y $${a21}(${x0}) ${a22 >= 0 ? `+ ${a22}` : `- ${Math.abs(a22)}`}(${y0}) = ${b2} \\implies$ solución verificada ✓.`,
+          finalAnswer: `$\\therefore$ $x = ${x0}$, $y = ${y0}$ (vector solución $X = \\begin{pmatrix} ${x0} \\\\ ${y0} \\end{pmatrix}$) $\\blacksquare$`
+        };
+      }
+    },
+    {
+      id: 'lin-eigenvalores-2x2',
+      subjectId: 'algebra-lineal',
+      topicId: 'lin-3',
+      topicTitle: 'Eigenvalores y Polinomio Característico',
+      level: 'avanzado',
+      style: 'directo',
+      build(rng) {
+        const l1 = rInt(rng, -4, 4);
+        const delta = rPick(rng, [2, 3, 4, 5]);
+        const l2 = l1 + delta;
+        const mChoices = [1, 2, 3, 4].filter((v) => v !== delta);
+        const m = rPick(rng, mChoices);
+        const sgn = rPick(rng, [-1, 1]);
+        const a = l1 + m;
+        const d = l2 - m;
+        const b = sgn * m;
+        const c = sgn * (delta - m);
+        const tr = l1 + l2;
+        const det = l1 * l2;
+        const polyTex = `\\lambda^2${sTerm(-tr, '\\lambda')}${sTerm(det)}`;
+        const f1 = l1 === 0 ? '\\lambda' : (l1 > 0 ? `(\\lambda - ${l1})` : `(\\lambda + ${-l1})`);
+        const f2 = l2 === 0 ? '\\lambda' : (l2 > 0 ? `(\\lambda - ${l2})` : `(\\lambda + ${-l2})`);
+        const v1x = -sgn;
+        const v1y = 1;
+        return {
+          style: 'directo',
+          title: 'Polinomio característico y eigenvalores de una matriz 2×2',
+          needsPlane: false,
+          primaryMethodName: 'Método 1: Ecuación característica det(A - λI) = 0',
+          statement: `Calcula el **polinomio característico** y todos los **eigenvalores** (valores propios) de la matriz: $$A = \\begin{pmatrix} ${a} & ${b} \\\\ ${c} & ${d} \\end{pmatrix}$$`,
+          givenData: [
+            `Matriz cuadrada $2 \\times 2$: $A = \\begin{pmatrix} ${a} & ${b} \\\\ ${c} & ${d} \\end{pmatrix}$`,
+            `Condición de eigenvalor: $\\det(A - \\lambda I) = 0$`,
+            `Propiedades espectrales: $\\lambda_1 + \\lambda_2 = \\operatorname{tr}(A)$ y $\\lambda_1 \\lambda_2 = \\det(A)$`
+          ],
+          detailedSteps: [
+            {
+              stepNum: 1,
+              action: 'Construimos la matriz $A - \\lambda I$ restando $\\lambda$ en la diagonal principal',
+              why: 'Los eigenvalores son los escalares $\\lambda$ que hacen singular a $A - \\lambda I$.',
+              math: `A - \\lambda I = \\begin{pmatrix} ${a} - \\lambda & ${b} \\\\ ${c} & ${d} - \\lambda \\end{pmatrix}`
+            },
+            {
+              stepNum: 2,
+              action: 'Calculamos el determinante $\\det(A - \\lambda I)$ y expandimos el polinomio característico',
+              why: 'Para una matriz $2 \\times 2$, el determinante es el producto de la diagonal principal menos la secundaria.',
+              math: `p(\\lambda) = (${a} - \\lambda)(${d} - \\lambda) - (${b})(${c}) = \\lambda^2${sTerm(-tr, '\\lambda')} + (${a * d}) - (${b * c}) = ${polyTex}`
+            },
+            {
+              stepNum: 3,
+              action: 'Igualamos $p(\\lambda) = 0$ y factorizamos para hallar los eigenvalores',
+              why: `Buscamos dos enteros que sumen $\\operatorname{tr}(A) = ${tr}$ y multipliquen $\\det(A) = ${det}$.`,
+              math: `${polyTex} = 0 \\iff ${f1}${f2} = 0 \\iff \\lambda_1 = ${l1}, \\quad \\lambda_2 = ${l2}`
+            },
+            {
+              stepNum: 4,
+              action: 'Verificamos las relaciones espectrales y exhibimos un eigenvector asociado a $\\lambda_1$',
+              why: 'Confirmamos que $A\\vec{v}_1 = \\lambda_1\\vec{v}_1$ con $\\vec{v}_1 \\neq \\vec{0}$.',
+              math: `A\\begin{pmatrix} ${v1x} \\\\ ${v1y} \\end{pmatrix} = \\begin{pmatrix} ${a * v1x + b * v1y} \\\\ ${c * v1x + d * v1y} \\end{pmatrix} = ${l1}\\begin{pmatrix} ${v1x} \\\\ ${v1y} \\end{pmatrix} \\implies \\lambda_1 = ${l1},\\; \\lambda_2 = ${l2}`
+            }
+          ],
+          alternativeMethods: [
+            {
+              methodName: 'Método 2: Atajo de Traza y Determinante (Fórmulas de Vieta)',
+              whenToUse: 'Permite escribir el polinomio característico de cualquier matriz $2 \\times 2$ sin desarrollar productos binomiales.',
+              steps: [
+                `Calculamos la traza y el determinante de $A$: $\\operatorname{tr}(A) = ${a} + (${d}) = ${tr}$ y $\\det(A) = (${a})(${d}) - (${b})(${c}) = ${det}$.`,
+                `Por identidad espectral $p(\\lambda) = \\lambda^2 - \\operatorname{tr}(A)\\lambda + \\det(A) = ${polyTex} = 0$.`,
+                `Por Vieta buscamos $\\lambda_1 + \\lambda_2 = ${tr}$ y $\\lambda_1 \\lambda_2 = ${det} \\implies \\lambda_1 = ${l1}$ y $\\lambda_2 = ${l2}$.`,
+                `$\\therefore\\; \\lambda_1 = ${l1},\\; \\lambda_2 = ${l2}\\;\\blacksquare$`
+              ]
+            }
+          ],
+          verification: `$\\because$ $\\lambda_1 + \\lambda_2 = ${l1} + (${l2}) = ${tr} = \\operatorname{tr}(A)$ y $\\lambda_1 \\lambda_2 = (${l1})(${l2}) = ${det} = \\det(A) \\implies$ eigenvalores verificados ✓.`,
+          finalAnswer: `$\\therefore$ Polinomio $p(\\lambda) = ${polyTex}$; eigenvalores $\\lambda_1 = ${l1}$ y $\\lambda_2 = ${l2}$ $\\blacksquare$`
+        };
+      }
+    },
+    {
+      id: 'prob-normal-z',
+      subjectId: 'probabilidad',
+      topicId: 'prob-3',
+      topicTitle: 'Distribución Normal y Puntaje Z',
+      level: 'intermedio',
+      style: 'aplicado',
+      build(rng) {
+        const contexts = [
+          { noun: 'las calificaciones de un examen nacional', unit: 'puntos', muList: [70, 75, 80], sigList: [5, 8, 10] },
+          { noun: 'el volumen de llenado de botellas en una planta', unit: 'mL', muList: [500, 600, 750], sigList: [4, 5, 10] },
+          { noun: 'la duración de las baterías de un dispositivo', unit: 'horas', muList: [40, 50, 60], sigList: [4, 5, 6] },
+          { noun: 'el peso de paquetes empacados automáticamente', unit: 'g', muList: [250, 300, 400], sigList: [10, 12, 15] }
+        ];
+        const ctx = rPick(rng, contexts);
+        const mu = rPick(rng, ctx.muList);
+        const sigma = rPick(rng, ctx.sigList);
+        const centralPct = { 1: 68, 2: 95, 3: 99.7 };
+        const halfPct = { 1: 34, 2: 47.5, 3: 49.85 };
+        const tailPct = { 1: 16, 2: 2.5, 3: 0.15 };
+        const mode = rPick(rng, ['right', 'left', 'interval']);
+
+        if (mode === 'right' || mode === 'left') {
+          const k = rPick(rng, [1, 2, 3]);
+          const isRight = mode === 'right';
+          const xVal = isRight ? mu + k * sigma : mu - k * sigma;
+          const zVal = isRight ? k : -k;
+          const relSym = isRight ? '>' : '<';
+          const relWord = isRight ? 'supere' : 'sea menor que';
+          const cP = centralPct[k];
+          const hP = halfPct[k];
+          const tP = tailPct[k];
+          const tDec = Number((tP / 100).toFixed(4));
+          const twoTails = Number((100 - cP).toFixed(1));
+          return {
+            style: 'aplicado',
+            title: 'Distribución normal, estandarización Z y regla empírica (68–95–99.7%)',
+            needsPlane: false,
+            primaryMethodName: 'Método 1: Estandarización Z = (X - μ)/σ y Regla Empírica 68–95–99.7%',
+            statement: `Supón que ${ctx.noun} siguen una distribución normal $X \\sim N(\\mu = ${mu},\\; \\sigma^2 = ${sigma}^2)$ en ${ctx.unit}. Calcula el puntaje estandarizado $Z$ para $x = ${xVal}$ y estima con la **regla empírica** la probabilidad $P(X ${relSym} ${xVal})$ de que un valor elegido al azar ${relWord} $${xVal}$ ${ctx.unit}.`,
+            givenData: [
+              `Distribución: $X \\sim N(\\mu, \\sigma^2)$ con media $\\mu = ${mu}$ ${ctx.unit} y desviación estándar $\\sigma = ${sigma}$ ${ctx.unit}`,
+              `Valor de interés: $x = ${xVal}$ ${ctx.unit}; fórmula de puntaje $Z$: $Z = \\frac{X - \\mu}{\\sigma}$`,
+              `Regla empírica: $P(|Z| \\le 1) \\approx 68\\%$, $P(|Z| \\le 2) \\approx 95\\%$, $P(|Z| \\le 3) \\approx 99.7\\%$`
+            ],
+            detailedSteps: [
+              {
+                stepNum: 1,
+                action: `Calculamos el puntaje estandarizado $Z$ para $x = ${xVal}$`,
+                why: 'El puntaje $Z$ mide a cuántas desviaciones estándar se encuentra $x$ respecto a la media $\\mu$.',
+                math: `Z = \\frac{x - \\mu}{\\sigma} = \\frac{${xVal} - ${mu}}{${sigma}} = \\frac{${xVal - mu}}{${sigma}} = ${zVal}`
+              },
+              {
+                stepNum: 2,
+                action: `Reescribimos la probabilidad en términos de la normal estándar $Z \\sim N(0, 1)$`,
+                why: 'La transformación lineal preserva el sentido de la desigualdad ($\\because \\sigma = ' + sigma + ' > 0$).',
+                math: `P(X ${relSym} ${xVal}) = P(Z ${relSym} ${zVal})`
+              },
+              {
+                stepNum: 3,
+                action: `Aplicamos la regla empírica para el intervalo central $[-${k}, ${k}]$`,
+                why: `Entre $-${k}\\sigma$ y $+${k}\\sigma$ se concentra aproximadamente el $${cP}\\%$ de la población; el resto se reparte en las dos colas.`,
+                math: `P(|Z| \\le ${k}) \\approx ${cP}\\% \\implies P(|Z| > ${k}) \\approx 100\\% - ${cP}\\% = ${twoTails}\\%`
+              },
+              {
+                stepNum: 4,
+                action: 'Dividimos entre $2$ aprovechando la simetría exacta de la campana normal',
+                why: 'Las colas izquierda $P(Z < -k)$ y derecha $P(Z > k)$ tienen exactamente la misma área.',
+                math: `P(Z ${relSym} ${zVal}) = \\frac{1}{2} P(|Z| > ${k}) \\approx \\frac{${twoTails}\\%}{2} = ${tP}\\% \\iff P(X ${relSym} ${xVal}) \\approx ${tDec}`
+              }
+            ],
+            alternativeMethods: [
+              {
+                methodName: 'Método 2: Complemento respecto a la mitad de la curva (50% - área central media)',
+                whenToUse: 'Muy práctico cuando trabajas con tablas de áreas desde la media $P(0 \\le Z \\le k)$.',
+                steps: [
+                  `Por simetría alrededor de la media $\\mu = ${mu}$, cada mitad de la campana acumula exactamente $50\\%$ ($0.5$).`,
+                  `El área entre la media y $|z| = ${k}$ es la mitad de $${cP}\\%$: $P(0 \\le Z \\le ${k}) \\approx \\frac{${cP}\\%}{2} = ${hP}\\%$.`,
+                  `Restamos del $50\\%$ de esa mitad: $P(Z ${relSym} ${zVal}) = 50\\% - P(0 \\le Z \\le ${k}) \\approx 50\\% - ${hP}\\% = ${tP}\\%$ ($\\approx ${tDec}$).`,
+                  `$\\therefore\\; Z = ${zVal}$ y $P(X ${relSym} ${xVal}) \\approx ${tP}\\%$ ($${tDec}$) $\\blacksquare$`
+                ]
+              }
+            ],
+            verification: `$\\because$ $P(|Z| \\le ${k}) + 2 P(Z ${relSym} ${zVal}) \\approx ${cP}\\% + 2(${tP}\\%) = 100\\%$ y $\\mu ${zVal >= 0 ? `+ ${k}\\sigma` : `- ${k}\\sigma`} = ${xVal} \\implies$ resultado verificado ✓.`,
+            finalAnswer: `$\\therefore$ $Z = ${zVal}$ y $P(X ${relSym} ${xVal}) \\approx ${tP}\\%$ ($\\approx ${tDec}$) $\\blacksquare$`
+          };
+        }
+
+        // Asymmetric interval [mu - k1*sigma, mu + k2*sigma]
+        const [k1, k2] = rPick(rng, [[1, 2], [2, 1], [1, 3], [2, 3]]);
+        const x1 = mu - k1 * sigma;
+        const x2 = mu + k2 * sigma;
+        const h1 = halfPct[k1];
+        const h2 = halfPct[k2];
+        const ansPct = Number((h1 + h2).toFixed(2));
+        const ansDec = Number((ansPct / 100).toFixed(4));
+        const t1 = tailPct[k1];
+        const t2 = tailPct[k2];
+        return {
+          style: 'aplicado',
+          title: 'Probabilidad en intervalo asimétrico normal usando puntajes Z y simetría',
+          needsPlane: false,
+          primaryMethodName: 'Método 1: Estandarización Z y suma de semi-intervalos de la Regla Empírica',
+          statement: `En una distribución normal para ${ctx.noun} con $X \\sim N(\\mu = ${mu},\\; \\sigma^2 = ${sigma}^2)$ ${ctx.unit}, calcula los puntajes $Z$ de los extremos y estima $P(${x1} \\le X \\le ${x2})$ mediante la **regla empírica**.`,
+          givenData: [
+            `Parámetros: $\\mu = ${mu}$ ${ctx.unit}, $\\sigma = ${sigma}$ ${ctx.unit}`,
+            `Intervalo: $[x_1, x_2] = [${x1}, ${x2}]$ ${ctx.unit}`,
+            `Regla empírica: $P(|Z| \\le 1) \\approx 68\\%$, $P(|Z| \\le 2) \\approx 95\\%$, $P(|Z| \\le 3) \\approx 99.7\\%$`
+          ],
+          detailedSteps: [
+            {
+              stepNum: 1,
+              action: `Estandarizamos ambos extremos $x_1 = ${x1}$ y $x_2 = ${x2}$ con $Z = \\frac{X - \\mu}{\\sigma}$`,
+              why: 'Expresar el intervalo en unidades de desviación estándar permite aplicar la regla empírica directamente.',
+              math: `z_1 = \\frac{${x1} - ${mu}}{${sigma}} = -${k1}, \\qquad z_2 = \\frac{${x2} - ${mu}}{${sigma}} = ${k2}`
+            },
+            {
+              stepNum: 2,
+              action: 'Partimos el intervalo en la media $Z = 0$ en dos regiones adyacentes',
+              why: 'Como $z_1 < 0 < z_2$, podemos descomponer el área total en la parte izquierda y la parte derecha de la media.',
+              math: `P(-${k1} \\le Z \\le ${k2}) = P(-${k1} \\le Z \\le 0) + P(0 \\le Z \\le ${k2})`
+            },
+            {
+              stepNum: 3,
+              action: 'Calculamos cada semi-área dividiendo entre $2$ el porcentaje central correspondiente',
+              why: 'La campana normal es simétrica respecto a $Z = 0$, por lo que cada mitad vale exactamente la mitad del intervalo $[-k, k]$.',
+              math: `P(-${k1} \\le Z \\le 0) \\approx \\frac{${centralPct[k1]}\\%}{2} = ${h1}\\%, \\qquad P(0 \\le Z \\le ${k2}) \\approx \\frac{${centralPct[k2]}\\%}{2} = ${h2}\\%`
+            },
+            {
+              stepNum: 4,
+              action: 'Sumamos ambas semi-probabilidades para estimar $P(x_1 \\le X \\le x_2)$',
+              why: 'Los dos subintervalos son disjuntos salvo un punto de medida nula ($Z = 0$).',
+              math: `P(${x1} \\le X \\le ${x2}) \\approx ${h1}\\% + ${h2}\\% = ${ansPct}\\% \\iff P(${x1} \\le X \\le ${x2}) \\approx ${ansDec}`
+            }
+          ],
+          alternativeMethods: [
+            {
+              methodName: 'Método 2: Complemento restando las dos colas exteriores',
+              whenToUse: 'Excelente verificación independiente: el área interior equivale al $100\\%$ menos las dos colas que quedan fuera.',
+              steps: [
+                `Las colas exteriores son $P(Z < -${k1}) \\approx \\frac{100\\% - ${centralPct[k1]}\\%}{2} = ${t1}\\%$ y $P(Z > ${k2}) \\approx \\frac{100\\% - ${centralPct[k2]}\\%}{2} = ${t2}\\%$.`,
+                `Por la regla del complemento: $P(-${k1} \\le Z \\le ${k2}) = 100\\% - P(Z < -${k1}) - P(Z > ${k2}) \\approx 100\\% - ${t1}\\% - ${t2}\\% = ${ansPct}\\%$.`,
+                `$\\therefore\\; P(${x1} \\le X \\le ${x2}) \\approx ${ansPct}\\%$ ($${ansDec}$) $\\blacksquare$`
+              ]
+            }
+          ],
+          verification: `$\\because$ las tres regiones suman $${t1}\\% + ${ansPct}\\% + ${t2}\\% = 100\\%$ y $z_1 = -${k1}, z_2 = ${k2} \\implies$ estimación verificada ✓.`,
+          finalAnswer: `$\\therefore$ $z_1 = -${k1}$, $z_2 = ${k2}$ y $P(${x1} \\le X \\le ${x2}) \\approx ${ansPct}\\%$ ($\\approx ${ansDec}$) $\\blacksquare$`
+        };
+      }
     }
   ];
 
@@ -4199,31 +5440,58 @@ window.MatInteractiva = window.MatInteractiva || {};
     return parts.join('');
   }
 
+  function buildLocalMillimeterPatterns(uid, pal) {
+    return `
+      <defs>
+        <pattern id="${uid}-local-1" width="1" height="1" patternUnits="userSpaceOnUse" x="0" y="0">
+          <path d="M 1 0 L 0 0 0 1" fill="none" stroke="${pal.mm1}" stroke-width="0.14" />
+        </pattern>
+        <pattern id="${uid}-local-5" width="5" height="5" patternUnits="userSpaceOnUse" x="0" y="0">
+          <rect width="5" height="5" fill="url(#${uid}-local-1)" />
+          <path d="M 5 0 L 0 0 0 5" fill="none" stroke="${pal.mm5}" stroke-width="0.22" />
+        </pattern>
+        <pattern id="${uid}-local-10" width="10" height="10" patternUnits="userSpaceOnUse" x="0" y="0">
+          <rect width="10" height="10" fill="url(#${uid}-local-5)" />
+          <path d="M 10 0 L 0 0 0 10" fill="none" stroke="${pal.mm10}" stroke-width="0.34" />
+        </pattern>
+      </defs>
+    `;
+  }
+
   function renderMillimeterDesignInBox(type, uid, pal, bx, by, bw, bh) {
     if (type === 'classic') {
-      return `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="url(#${uid}-10)" stroke="${pal.mm10}" stroke-width="0.5" />`;
+      return `
+        <g class="ws-classic-group" transform="translate(${bx}, ${by})" data-grid-x="${bx}" data-grid-y="${by}" data-grid-w="${bw}" data-grid-h="${bh}">
+          <rect x="0" y="0" width="${bw}" height="${bh}" fill="url(#${uid}-local-10)" stroke="${pal.mm10}" stroke-width="0.5" />
+        </g>
+      `;
     }
 
     if (type === 'cartesian') {
-      const gx = bx;
-      const gy = by;
-      const gw = bw;
-      const gh = bh;
-      // Align center to nearest 10mm line inside box
-      const cx = gx + Math.round((gw / 2) / 10) * 10;
-      const cy = gy + Math.round((gh / 2) / 10) * 10;
+      // Snap to EVEN multiples of 10 mm (20 mm) so midpoint falls squarely on a major 10 mm line
+      const gw = Math.max(20, Math.floor(bw / 20) * 20);
+      const gh = Math.max(20, Math.floor(bh / 20) * 20);
+      const gx = bx + (bw - gw) / 2;
+      const gy = by + (bh - gh) / 2;
+      const cx = gw / 2;
+      const cy = gh / 2;
+      const originX = gx + cx;
+      const originY = gy + cy;
       return `
-        <rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="url(#${uid}-10)" stroke="${pal.mm10}" stroke-width="0.5" />
-        ${buildCartesianAxesOverlay(cx, cy, gx, gy, gw, gh, 10, pal.axis)}
+        <g class="ws-cartesian-group" transform="translate(${gx}, ${gy})" data-grid-x="${gx}" data-grid-y="${gy}" data-grid-w="${gw}" data-grid-h="${gh}" data-origin-x="${originX}" data-origin-y="${originY}">
+          <rect x="0" y="0" width="${gw}" height="${gh}" fill="url(#${uid}-local-10)" stroke="${pal.mm10}" stroke-width="0.5" />
+          ${buildCartesianAxesOverlay(cx, cy, 0, 0, gw, gh, 10, pal.axis)}
+        </g>
       `;
     }
 
     if (type === 'quad-cartesian') {
-      const gap = 8;
-      const cw = Math.max(30, Math.floor(((bw - gap) / 2) / 5) * 5);
-      const ch = Math.max(30, Math.floor(((bh - gap) / 2) / 5) * 5);
-      const padX = Math.max(0, (bw - (2 * cw + gap)) / 2);
-      const padY = Math.max(0, (bh - (2 * ch + gap)) / 2);
+      const gap = (bw < 110 || bh < 110) ? 6 : 8;
+      // Snap each sub-plane to EVEN multiples of 10 mm (20 mm) for 0.00 mm axis & grid alignment
+      const cw = Math.max(20, Math.floor(((bw - gap) / 2) / 20) * 20);
+      const ch = Math.max(20, Math.floor(((bh - gap) / 2) / 20) * 20);
+      const padX = (bw - (2 * cw + gap)) / 2;
+      const padY = (bh - (2 * ch + gap)) / 2;
       const boxes = [
         { x: bx + padX, y: by + padY, label: 'Gráfica 1' },
         { x: bx + padX + cw + gap, y: by + padY, label: 'Gráfica 2' },
@@ -4231,13 +5499,15 @@ window.MatInteractiva = window.MatInteractiva || {};
         { x: bx + padX + cw + gap, y: by + padY + ch + gap, label: 'Gráfica 4' }
       ];
       return boxes.map((b) => {
-        const cx = b.x + Math.round((cw / 2) / 10) * 10;
-        const cy = b.y + Math.round((ch / 2) / 10) * 10;
+        const cx = cw / 2;
+        const cy = ch / 2;
+        const originX = b.x + cx;
+        const originY = b.y + cy;
         return `
-          <g>
-            <rect x="${b.x}" y="${b.y}" width="${cw}" height="${ch}" fill="url(#${uid}-10)" stroke="${pal.mm10}" stroke-width="0.45" />
-            ${buildCartesianAxesOverlay(cx, cy, b.x, b.y, cw, ch, 10, pal.axis)}
-            <text x="${b.x + 2.5}" y="${b.y + 4.2}" font-size="2.6" font-weight="700" font-family="sans-serif" fill="${pal.axis}">${b.label}</text>
+          <g class="ws-quad-cell" transform="translate(${b.x}, ${b.y})" data-cell-x="${b.x}" data-cell-y="${b.y}" data-cell-w="${cw}" data-cell-h="${ch}" data-origin-x="${originX}" data-origin-y="${originY}">
+            <rect x="0" y="0" width="${cw}" height="${ch}" fill="url(#${uid}-local-10)" stroke="${pal.mm10}" stroke-width="0.45" />
+            ${buildCartesianAxesOverlay(cx, cy, 0, 0, cw, ch, 10, pal.axis)}
+            <text x="2.5" y="4.2" font-size="2.6" font-weight="700" font-family="sans-serif" fill="${pal.axis}">${b.label}</text>
           </g>
         `;
       }).join('');
@@ -4246,7 +5516,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (type === 'polar') {
       const cx = bx + bw / 2;
       const cy = by + bh / 2;
-      const maxR = Math.max(16, Math.floor((Math.min(bw, bh) / 2 - 7) / 4) * 4);
+      const maxR = Math.max(16, Math.floor((Math.min(bw, bh) / 2 - 9) / 4) * 4);
       const rings = [];
       for (let r = 4; r <= maxR; r += 4) {
         const isMajor = r % 20 === 0;
@@ -4270,10 +5540,12 @@ window.MatInteractiva = window.MatInteractiva || {};
         }
       }
       return `
-        <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#ffffff" stroke="${pal.mm10}" stroke-width="0.45" />
-        ${rings.join('')}
-        ${rays.join('')}
-        <circle cx="${cx}" cy="${cy}" r="0.9" fill="${pal.axis}" />
+        <g class="ws-polar-group" data-box-x="${bx}" data-box-y="${by}" data-box-w="${bw}" data-box-h="${bh}" data-origin-x="${cx}" data-origin-y="${cy}" data-max-r="${maxR}">
+          <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#ffffff" stroke="${pal.mm10}" stroke-width="0.45" />
+          ${rings.join('')}
+          ${rays.join('')}
+          <circle cx="${cx}" cy="${cy}" r="0.9" fill="${pal.axis}" />
+        </g>
       `;
     }
 
@@ -4282,17 +5554,22 @@ window.MatInteractiva = window.MatInteractiva || {};
       const lines = [];
       const dx = step * Math.cos(Math.PI / 6);
       const tan30 = Math.tan(Math.PI / 6);
-      for (let x = bx; x <= bx + bw; x += dx) {
-        lines.push(`<line x1="${x.toFixed(2)}" y1="${by}" x2="${x.toFixed(2)}" y2="${by + bh}" stroke="${pal.mm5}" stroke-width="0.2" />`);
-      }
-      for (let y = by - bw; y <= by + bh + bw; y += step) {
-        const yEnd1 = y + bw * tan30;
-        const yEnd2 = y - bw * tan30;
-        lines.push(`<line x1="${bx}" y1="${y.toFixed(2)}" x2="${bx + bw}" y2="${yEnd1.toFixed(2)}" stroke="${pal.mm5}" stroke-width="0.2" />`);
-        lines.push(`<line x1="${bx}" y1="${y.toFixed(2)}" x2="${bx + bw}" y2="${yEnd2.toFixed(2)}" stroke="${pal.mm5}" stroke-width="0.2" />`);
-      }
       const cx = bx + bw / 2;
       const cy = by + bh / 2;
+      const kMax = Math.ceil((bw / 2) / dx) + 1;
+      for (let k = -kMax; k <= kMax; k++) {
+        const x = cx + k * dx;
+        if (x >= bx - 0.01 && x <= bx + bw + 0.01) {
+          lines.push(`<line x1="${x.toFixed(2)}" y1="${by}" x2="${x.toFixed(2)}" y2="${by + bh}" stroke="${pal.mm5}" stroke-width="0.2" />`);
+        }
+      }
+      const halfSpanY = (bw / 2) * tan30;
+      const mMax = Math.ceil((bh / 2 + halfSpanY) / step) + 2;
+      for (let m = -mMax; m <= mMax; m++) {
+        const yMid = cy + m * step;
+        lines.push(`<line x1="${bx}" y1="${(yMid - halfSpanY).toFixed(2)}" x2="${bx + bw}" y2="${(yMid + halfSpanY).toFixed(2)}" stroke="${pal.mm5}" stroke-width="0.2" />`);
+        lines.push(`<line x1="${bx}" y1="${(yMid + halfSpanY).toFixed(2)}" x2="${bx + bw}" y2="${(yMid - halfSpanY).toFixed(2)}" stroke="${pal.mm5}" stroke-width="0.2" />`);
+      }
       const axLen = Math.min(40, Math.min(bw, bh) * 0.34);
       const axes3d = `
         <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - axLen}" stroke="${pal.axis}" stroke-width="0.45" />
@@ -4303,10 +5580,12 @@ window.MatInteractiva = window.MatInteractiva || {};
         <text x="${(cx + axLen * Math.cos(Math.PI / 6) + 1.5).toFixed(2)}" y="${(cy + axLen * 0.5 + 2).toFixed(2)}" font-size="3.2" font-weight="700" font-family="sans-serif" fill="${pal.axis}">y</text>
       `;
       return `
-        <clipPath id="${uid}-clip"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" /></clipPath>
-        <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#ffffff" stroke="${pal.mm10}" stroke-width="0.5" />
-        <g clip-path="url(#${uid}-clip)">${lines.join('')}</g>
-        ${axes3d}
+        <g class="ws-isometric-group" data-box-x="${bx}" data-box-y="${by}" data-box-w="${bw}" data-box-h="${bh}" data-origin-x="${cx}" data-origin-y="${cy}">
+          <clipPath id="${uid}-clip"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" /></clipPath>
+          <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#ffffff" stroke="${pal.mm10}" stroke-width="0.5" />
+          <g clip-path="url(#${uid}-clip)">${lines.join('')}</g>
+          ${axes3d}
+        </g>
       `;
     }
 
@@ -4326,7 +5605,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const H = hasHeader ? sizeSpec.usableHWithHeader : sizeSpec.usableH;
     const uid = `mm-${type}-${colorKey}-${sizeSpec.id}-${coverage}-${regionPreset}`;
 
-    // Determinar rectángulo objetivo de la cuadrícula (en mm exactos, múltiplos de 5/10)
+    // Determinar rectángulo objetivo de la cuadrícula (centrado exacto a 0.00 mm)
     let bx = 0;
     let by = 0;
     let bw = W;
@@ -4358,8 +5637,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       } else if (regionPreset === 'centered-box') {
         bw = Math.min(120, Math.floor(W / 10) * 10);
         bh = Math.min(120, Math.floor(H / 10) * 10);
-        bx = Math.round(((W - bw) / 2) / 5) * 5;
-        by = Math.round(((H - bh) / 2) / 5) * 5;
+        bx = (W - bw) / 2;
+        by = (H - bh) / 2;
         notesZoneSvg = `
           <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.35" />
           <text x="4" y="5.5" font-size="2.6" font-weight="700" font-family="sans-serif" fill="#64748b">Zona milimétrica centrada (${bw / 10} × ${bh / 10} cm) · Espacio libre alrededor para anotaciones</text>
@@ -4370,7 +5649,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         const reqHmm = Math.round(Math.max(60, Math.min(H, (Number(options.customHeightCm) || 12) * 10)) / 5) * 5;
         bw = reqWmm;
         bh = reqHmm;
-        bx = Math.round(((W - bw) / 2) / 5) * 5;
+        bx = (W - bw) / 2;
         by = 6;
         const ny = by + bh + 6;
         const remH = H - ny;
@@ -4385,25 +5664,10 @@ window.MatInteractiva = window.MatInteractiva || {};
       }
     }
 
-    const defs = `
-      <defs>
-        <pattern id="${uid}-1" width="1" height="1" patternUnits="userSpaceOnUse" x="${bx}" y="${by}">
-          <path d="M 1 0 L 0 0 0 1" fill="none" stroke="${pal.mm1}" stroke-width="0.14" />
-        </pattern>
-        <pattern id="${uid}-5" width="5" height="5" patternUnits="userSpaceOnUse" x="${bx}" y="${by}">
-          <rect width="5" height="5" fill="url(#${uid}-1)" />
-          <path d="M 5 0 L 0 0 0 5" fill="none" stroke="${pal.mm5}" stroke-width="0.22" />
-        </pattern>
-        <pattern id="${uid}-10" width="10" height="10" patternUnits="userSpaceOnUse" x="${bx}" y="${by}">
-          <rect width="10" height="10" fill="url(#${uid}-5)" />
-          <path d="M 10 0 L 0 0 0 10" fill="none" stroke="${pal.mm10}" stroke-width="0.34" />
-        </pattern>
-      </defs>
-    `;
-
+    const defs = buildLocalMillimeterPatterns(uid, pal);
     const gridBody = renderMillimeterDesignInBox(type, uid, pal, bx, by, bw, bh);
 
-    return `<svg class="ws-milli-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm" data-page-size="${sizeSpec.id}" data-coverage="${coverage}" role="img" aria-label="Hoja milimétrica ${type} ${sizeSpec.label}">${defs}${notesZoneSvg}${gridBody}</svg>`;
+    return `<svg class="ws-milli-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm" data-page-size="${sizeSpec.id}" data-coverage="${coverage}" data-box-x="${bx}" data-box-y="${by}" data-box-w="${bw}" data-box-h="${bh}" role="img" aria-label="Hoja milimétrica ${type} ${sizeSpec.label}">${defs}${notesZoneSvg}${gridBody}</svg>`;
   }
 
   function buildMiniPlaneSvg() {

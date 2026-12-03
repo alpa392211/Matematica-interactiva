@@ -850,6 +850,80 @@
             "Calcula $P(A \\mid B) = \\frac{0.12}{0.15} = 0.8$."
           ]
         }
+      },
+      {
+        "id": "prob-2-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "multiplicacion-independencia",
+        "statement": "Sean $A$ y $B$ dos eventos **independientes** con $P(A) = 0.4$ y $P(B) = 0.5$. Calcula $$P(A \\cup B)$$",
+        "placeholder": "Ej: 0.7 o 7/10",
+        "answer": "0.7",
+        "alternatives": [
+          "0.7",
+          "7/10"
+        ],
+        "hints": [
+          "No confundas independencia con ser mutuamente excluyentes: si $A$ y $B$ son independientes, entonces $P(A \\cap B) = P(A)\\cdot P(B)$.",
+          "Calcula primero $P(A \\cap B) = (0.4)(0.5) = 0.2$.",
+          "Aplica la regla de adición $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$."
+        ],
+        "hintsByMethod": {
+          "multiplicacion-independencia": [
+            "Usa la definición de independencia: $P(A \\cap B) = P(A)P(B) = 0.4 \\times 0.5 = 0.2$.",
+            "Sustituye en la fórmula de la unión: $P(A \\cup B) = 0.4 + 0.5 - 0.2$.",
+            "Obtienes $P(A \\cup B) = 0.7$."
+          ],
+          "regla-adicion-venn": [
+            "Alternativamente usa el complemento (De Morgan): $(A \\cup B)^c = A^c \\cap B^c$.",
+            "Como $A$ y $B$ son independientes, $A^c$ y $B^c$ también lo son: $P(A^c \\cap B^c) = (0.6)(0.5) = 0.3$.",
+            "Por regla del complemento: $P(A \\cup B) = 1 - 0.3 = 0.7$."
+          ]
+        },
+        "solutionSteps": [
+          "$\\because A$ y $B$ son eventos independientes, la probabilidad de su intersección es el producto: $P(A \\cap B) = P(A)\\cdot P(B) = (0.4)(0.5) = 0.2$.",
+          "Aplicamos la regla general de adición: $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$.",
+          "Sustituimos los valores: $P(A \\cup B) = 0.4 + 0.5 - 0.2 = 0.7$. $\\therefore P(A \\cup B) = 0.7$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Por independencia $P(A \\cap B) = 0.2$, de modo que $P(A \\cup B) = 0.4 + 0.5 - 0.2 = 0.7$.",
+        "reviewTip": "Dos eventos independientes con probabilidades positivas NUNCA son mutuamente excluyentes, pues $P(A \\cap B) = P(A)P(B) > 0$."
+      },
+      {
+        "id": "prob-2-ex10",
+        "level": "avanzado",
+        "style": "aplicado",
+        "methodId": "probabilidad-total-bayes",
+        "statement": "Una prueba diagnóstica evalúa una condición cuya prevalencia en la población es $P(E) = 0.04$. La prueba tiene sensibilidad $P(+ \\mid E) = 0.90$ y tasa de falsos positivos $P(+ \\mid E^c) = 0.15$. Si una persona elegida al azar obtiene resultado positivo ($+$), calcula mediante el Teorema de Bayes la probabilidad exacta $P(E \\mid +)$.",
+        "placeholder": "Ej: 0.2 o 1/5",
+        "answer": "0.2",
+        "alternatives": [
+          "0.2",
+          "1/5"
+        ],
+        "hints": [
+          "Identifica las probabilidades previas: $P(E) = 0.04$ y $P(E^c) = 1 - 0.04 = 0.96$.",
+          "Calcula la probabilidad total de un resultado positivo: $P(+) = P(E)P(+ \\mid E) + P(E^c)P(+ \\mid E^c)$.",
+          "Aplica el Teorema de Bayes: $P(E \\mid +) = \\dfrac{P(E)P(+ \\mid E)}{P(+)}$."
+        ],
+        "hintsByMethod": {
+          "probabilidad-total-bayes": [
+            "Calcula los verdaderos positivos: $P(E \\cap +) = (0.04)(0.90) = 0.036$.",
+            "Calcula los falsos positivos: $P(E^c \\cap +) = (0.96)(0.15) = 0.144$, luego $P(+) = 0.036 + 0.144 = 0.180$.",
+            "Divide por Bayes: $P(E \\mid +) = \\dfrac{0.036}{0.180} = \\dfrac{1}{5} = 0.2$."
+          ],
+          "probabilidad-condicional-tablas": [
+            "Imagina una población de $1000$ personas: $40$ tienen la condición ($E$) y $960$ no ($E^c$).",
+            "De las $40$ en $E$, dan positivo $0.90 \\times 40 = 36$; de las $960$ en $E^c$, dan positivo $0.15 \\times 960 = 144$.",
+            "Entre los $36 + 144 = 180$ resultados positivos, la fracción realmente positiva es $\\frac{36}{180} = \\frac{1}{5} = 0.2$."
+          ]
+        },
+        "solutionSteps": [
+          "Notamos que $\\{E, E^c\\}$ particiona el espacio muestral con $P(E) = 0.04$ y $P(E^c) = 0.96$.",
+          "Por el Teorema de Probabilidad Total: $P(+) = P(E)P(+ \\mid E) + P(E^c)P(+ \\mid E^c) = (0.04)(0.90) + (0.96)(0.15) = 0.036 + 0.144 = 0.180$.",
+          "Aplicamos el Teorema de Bayes ($\\because P(+) = 0.180 > 0$): $P(E \\mid +) = \\dfrac{P(E)P(+ \\mid E)}{P(+)} = \\dfrac{0.036}{0.180} = \\dfrac{1}{5} = 0.2$. $\\therefore P(E \\mid +) = 0.2$. $\\blacksquare$"
+        ],
+        "whyCorrect": "De una probabilidad total de positivo $P(+) = 0.036 + 0.144 = 0.180$, solo $0.036$ corresponde a verdaderos positivos, dando $\\frac{0.036}{0.180} = 0.2$.",
+        "reviewTip": "Cuando la prevalencia base $P(E)$ es baja, incluso una prueba con alta sensibilidad puede tener una proporción notable de falsos positivos (falacia de la tasa base)."
       }
     ],
     "quiz": [

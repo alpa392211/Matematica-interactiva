@@ -121,7 +121,7 @@
           "problem": "Calcula $\\lim_{x \\to 2} \\frac{x^3 - 8}{x^2 - 4}$.",
           "steps": [
             "Factoriza arriba y abajo: $\\frac{(x - 2)(x^2 + 2x + 4)}{(x - 2)(x + 2)}$.",
-            "Cancela $(x - 2)$ y sustituye $x = 2$: $\\frac{4 + 4 + 4}{4} = 3$."
+            "Cancela $(x - 2)$ ($\\because x \\neq 2$ en el límite) y sustituye $x = 2$: $\\frac{4 + 4 + 4}{4} = 3$."
           ],
           "result": "$3$"
         },
@@ -130,7 +130,7 @@
           "problem": "Evalúa $\\lim_{x \\to 1} \\frac{x^3 - 2x^2 + 5x - 4}{x - 1}$.",
           "steps": [
             "Como $1 - 2 + 5 - 4 = 0$, aplica Ruffini con raíz $1$: cociente $x^2 - x + 4$.",
-            "Cancela $(x - 1)$ y evalúa en $x = 1$: $1 - 1 + 4 = 4$."
+            "Cancela $(x - 1)$ ($\\because x \\neq 1$ en el límite) y evalúa en $x = 1$: $1 - 1 + 4 = 4$."
           ],
           "result": "$4$"
         }
@@ -522,7 +522,7 @@
           "steps": [
             "Divide sintéticamente $[1, 0, 0, -8]$ entre $2$ $\\implies (x-2)(x^2+2x+4)$.",
             "Divide $[1, 0, -4]$ entre $2$ $\\implies (x-2)(x+2)$.",
-            "Cancela $(x-2)$ y evalúa en $x=2$: $\\frac{12}{4} = 3$."
+            "Cancela $(x-2)$ ($\\because x \\neq 2$ en el límite) y evalúa en $x=2$: $\\frac{12}{4} = 3$."
           ],
           "result": "$3$",
           "simple": "Dividiendo ambos polinomios entre $(x-2)$ en tabla sale directo el mismo cociente."
@@ -857,6 +857,78 @@
           "Aplica L'Hôpital derivando arriba y abajo respecto a $x$: $\\frac{\\frac{1}{3}x^{-2/3}}{1}$.",
           "Evalúa en $x = 8$ usando $8^{2/3} = 4$.",
           "Obtienes $\\frac{1}{3 \\cdot 4} = \\frac{1}{12}$."
+        ]
+      }
+    },
+    {
+      "id": "lim-2-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "lim-conjugado",
+      "statement": "Calcula el valor exacto del límite indeterminado mediante doble racionalización (como fracción irreducible): $$\\lim_{x \\to 4} \\frac{\\sqrt{x + 5} - 3}{\\sqrt{x} - 2}$$",
+      "answer": "2/3",
+      "alternatives": [
+        "2/3"
+      ],
+      "placeholder": "Fracción irreducible (ej. 2/3)...",
+      "whyCorrect": "Al multiplicar por ambos conjugados $(\\sqrt{x + 5} + 3)$ y $(\\sqrt{x} + 2)$, aparece el factor común $(x - 4)$ arriba y abajo. Cancelando $(x - 4)$ ($\\because x \\neq 4$), queda $\\lim_{x \\to 4} \\frac{\\sqrt{x} + 2}{\\sqrt{x + 5} + 3} = \\frac{4}{6} = \\frac{2}{3}$.",
+      "reviewTip": "Cuando hay raíces tanto en el numerador como en el denominador y aparece $\\frac{0}{0}$, multiplica simultáneamente por los conjugados de ambos términos.",
+      "hints": [
+        "Comprueba que al sustituir $x = 4$ se obtiene la indeterminación $\\frac{3 - 3}{2 - 2} = \\frac{0}{0}$.",
+        "Multiplica numerador y denominador por $(\\sqrt{x + 5} + 3)(\\sqrt{x} + 2)$ para obtener $\\frac{((x + 5) - 9)(\\sqrt{x} + 2)}{(x - 4)(\\sqrt{x + 5} + 3)}$.",
+        "Cancela $(x - 4)$ ($\\because x \\neq 4$ en el límite) y evalúa $\\frac{\\sqrt{4} + 2}{\\sqrt{9} + 3}$."
+      ],
+      "solutionSteps": [
+        "Verificamos la forma indeterminada $\\frac{0}{0}$ en $x = 4$ y multiplicamos arriba y abajo por ambos conjugados (ambos positivos cerca de $4$): $\\lim_{x \\to 4} \\frac{(\\sqrt{x + 5} - 3)(\\sqrt{x + 5} + 3)(\\sqrt{x} + 2)}{(\\sqrt{x} - 2)(\\sqrt{x} + 2)(\\sqrt{x + 5} + 3)}$.",
+        "Aplicamos diferencia de cuadrados: $= \\lim_{x \\to 4} \\frac{(x - 4)(\\sqrt{x} + 2)}{(x - 4)(\\sqrt{x + 5} + 3)}$.",
+        "Cancelamos $(x - 4)$ ($\\because x \\neq 4$ en el entorno del límite) y evaluamos: $= \\lim_{x \\to 4} \\frac{\\sqrt{x} + 2}{\\sqrt{x + 5} + 3} = \\frac{2 + 2}{3 + 3} = \\frac{4}{6} = \\frac{2}{3} \\implies \\therefore\\; \\frac{2}{3} \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "lim-conjugado": [
+          "Comprueba que al sustituir $x = 4$ se obtiene la indeterminación $\\frac{3 - 3}{2 - 2} = \\frac{0}{0}$.",
+          "Multiplica numerador y denominador por $(\\sqrt{x + 5} + 3)(\\sqrt{x} + 2)$ para obtener $\\frac{((x + 5) - 9)(\\sqrt{x} + 2)}{(x - 4)(\\sqrt{x + 5} + 3)}$.",
+          "Cancela $(x - 4)$ ($\\because x \\neq 4$ en el límite) y evalúa $\\frac{\\sqrt{4} + 2}{\\sqrt{9} + 3}$."
+        ],
+        "regla-lhopital-completa": [
+          "Como la forma es $\\frac{0}{0}$ y ambas funciones son derivables cerca de $x = 4$, aplica L'Hôpital derivando arriba y abajo.",
+          "Obtienes $\\lim_{x \\to 4} \\frac{1/(2\\sqrt{x + 5})}{1/(2\\sqrt{x})} = \\lim_{x \\to 4} \\frac{\\sqrt{x}}{\\sqrt{x + 5}}$.",
+          "Evalúa en $x = 4$: $\\frac{2}{3}$."
+        ]
+      }
+    },
+    {
+      "id": "lim-2-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "lim-cambio-variable",
+      "statement": "Calcula el valor exacto del límite con radicales de distinto índice mediante el cambio de variable $u = \\sqrt[6]{x}$ (como fracción irreducible): $$\\lim_{x \\to 64} \\frac{\\sqrt[3]{x} - 4}{\\sqrt{x} - 8}$$",
+      "answer": "1/3",
+      "alternatives": [
+        "1/3"
+      ],
+      "placeholder": "Fracción irreducible (ej. 1/3)...",
+      "whyCorrect": "Con $u = \\sqrt[6]{x}$, cuando $x \\to 64$ se cumple $u \\to 2$, $\\sqrt[3]{x} = u^2$ y $\\sqrt{x} = u^3$. El límite se vuelve $\\lim_{u \\to 2} \\frac{(u - 2)(u + 2)}{(u - 2)(u^2 + 2u + 4)} = \\frac{4}{12} = \\frac{1}{3}$ ($\\because u \\neq 2$).",
+      "reviewTip": "Cuando coexisten raíces de índices $m$ y $n$ sobre la misma base $x$, elige el cambio de variable $u = \\sqrt[\\operatorname{MCM}(m, n)]{x}$ para convertir el límite en un cociente de polinomios.",
+      "hints": [
+        "Como $\\operatorname{MCM}(3, 2) = 6$, define $u = \\sqrt[6]{x} = x^{1/6}$: entonces $\\sqrt[3]{x} = u^2$, $\\sqrt{x} = u^3$ y $x \\to 64 \\implies u \\to 2$.",
+        "Factoriza el límite polinomial resultante: $\\lim_{u \\to 2} \\frac{u^2 - 4}{u^3 - 8} = \\lim_{u \\to 2} \\frac{(u - 2)(u + 2)}{(u - 2)(u^2 + 2u + 4)}$.",
+        "Cancela $(u - 2)$ ($\\because u \\neq 2$) y sustituye $u = 2$."
+      ],
+      "solutionSteps": [
+        "Verificamos $\\frac{0}{0}$ en $x = 64$ y aplicamos el cambio de variable $u := \\sqrt[6]{x}$ ($\\because \\operatorname{MCM}(3, 2) = 6$), con $\\sqrt[3]{x} = u^2$, $\\sqrt{x} = u^3$ y $u \\to 2$ cuando $x \\to 64$.",
+        "Factorizamos diferencia de cuadrados y diferencia de cubos conservando el operador límite: $\\lim_{u \\to 2} \\frac{u^2 - 4}{u^3 - 8} = \\lim_{u \\to 2} \\frac{(u - 2)(u + 2)}{(u - 2)(u^2 + 2u + 4)}$.",
+        "Cancelamos $(u - 2)$ ($\\because u \\neq 2$ en el límite) y evaluamos: $= \\lim_{u \\to 2} \\frac{u + 2}{u^2 + 2u + 4} = \\frac{2 + 2}{4 + 4 + 4} = \\frac{4}{12} = \\frac{1}{3} \\implies \\therefore\\; \\frac{1}{3} \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "lim-cambio-variable": [
+          "Como $\\operatorname{MCM}(3, 2) = 6$, define $u = \\sqrt[6]{x} = x^{1/6}$: entonces $\\sqrt[3]{x} = u^2$, $\\sqrt{x} = u^3$ y $x \\to 64 \\implies u \\to 2$.",
+          "Factoriza el límite polinomial resultante: $\\lim_{u \\to 2} \\frac{u^2 - 4}{u^3 - 8} = \\lim_{u \\to 2} \\frac{(u - 2)(u + 2)}{(u - 2)(u^2 + 2u + 4)}$.",
+          "Cancela $(u - 2)$ ($\\because u \\neq 2$) y sustituye $u = 2$."
+        ],
+        "regla-lhopital-completa": [
+          "Deriva numerador y denominador respecto a $x$: $\\frac{d}{dx}(x^{1/3} - 4) = \\frac{1}{3}x^{-2/3}$ y $\\frac{d}{dx}(x^{1/2} - 8) = \\frac{1}{2}x^{-1/2}$.",
+          "Evalúa en $x = 64$: $\\frac{\\frac{1}{3}(64)^{-2/3}}{\\frac{1}{2}(64)^{-1/2}} = \\frac{\\frac{1}{3 \\cdot 16}}{\\frac{1}{2 \\cdot 8}} = \\frac{1/48}{1/16}$.",
+          "Simplifica la fracción: $\\frac{16}{48} = \\frac{1}{3}$."
         ]
       }
     }

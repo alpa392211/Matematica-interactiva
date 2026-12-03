@@ -889,6 +889,82 @@
             "Despeja $y' = -\\frac{4}{5}$."
           ]
         }
+      },
+      {
+        "id": "calc-4-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "gradiente-derivada-direccional",
+        "statement": "Dada $f(x, y) = x^2 y - y^3$, calcula la derivada direccional $D_{\\mathbf{u}} f(2, 1)$ en la dirección del vector $\\mathbf{v} = \\langle 3, -4 \\rangle$.",
+        "placeholder": "Ej: 8/5 o 1.6",
+        "answer": "8/5",
+        "alternatives": [
+          "8/5",
+          "1.6"
+        ],
+        "hints": [
+          "Primero normaliza el vector dirección $\\mathbf{v} = \\langle 3, -4 \\rangle$ dividiéndolo entre su norma $\\|\\mathbf{v}\\| = \\sqrt{3^2 + (-4)^2} = 5$.",
+          "Calcula el gradiente $\\nabla f(x, y) = \\langle f_x, f_y \\rangle = \\langle 2xy,\\; x^2 - 3y^2 \\rangle$ y evalúalo en $(2, 1)$.",
+          "Evalúa el producto punto $D_{\\mathbf{u}} f(2, 1) = \\nabla f(2, 1) \\cdot \\mathbf{u}$."
+        ],
+        "hintsByMethod": {
+          "gradiente-derivada-direccional": [
+            "Normaliza $\\mathbf{v}$: $\\mathbf{u} = \\frac{1}{5}\\langle 3, -4 \\rangle = \\left\\langle \\frac{3}{5}, -\\frac{4}{5} \\right\\rangle$.",
+            "Evalúa el gradiente en $(2, 1)$: $\\nabla f(2, 1) = \\langle 2(2)(1),\\; 2^2 - 3(1)^2 \\rangle = \\langle 4, 1 \\rangle$.",
+            "Calcula el producto punto: $4\\left(\\frac{3}{5}\\right) + 1\\left(-\\frac{4}{5}\\right) = \\frac{8}{5}$."
+          ],
+          "derivadas-parciales": [
+            "Halla las derivadas parciales: $f_x(x, y) = 2xy$ y $f_y(x, y) = x^2 - 3y^2$ (continuas en $\\mathbb{R}^2$, luego $f$ es diferenciable).",
+            "Evalúa en $(2, 1)$: $f_x(2, 1) = 4$ y $f_y(2, 1) = 1$.",
+            "Combina con las componentes unitarias $u_1 = \\frac{3}{5}$, $u_2 = -\\frac{4}{5}$: $D_{\\mathbf{u}} f = 4\\left(\\frac{3}{5}\\right) + 1\\left(-\\frac{4}{5}\\right) = \\frac{8}{5}$."
+          ]
+        },
+        "solutionSteps": [
+          "$\\because f$ es polinómica, es diferenciable en todo $\\mathbb{R}^2$ y aplica $D_{\\mathbf{u}} f(2, 1) = \\nabla f(2, 1) \\cdot \\mathbf{u}$ con $\\|\\mathbf{u}\\| = 1$.",
+          "Normalizamos el vector dirección $\\mathbf{v} = \\langle 3, -4 \\rangle$: $\\|\\mathbf{v}\\| = \\sqrt{9 + 16} = 5 \\implies \\mathbf{u} = \\left\\langle \\dfrac{3}{5}, -\\dfrac{4}{5} \\right\\rangle$.",
+          "Calculamos el gradiente: $\\nabla f(x, y) = \\langle 2xy,\\; x^2 - 3y^2 \\rangle \\implies \\nabla f(2, 1) = \\langle 4, 1 \\rangle$.",
+          "Efectuamos el producto punto: $D_{\\mathbf{u}} f(2, 1) = \\langle 4, 1 \\rangle \\cdot \\left\\langle \\dfrac{3}{5}, -\\dfrac{4}{5} \\right\\rangle = \\dfrac{12 - 4}{5} = \\dfrac{8}{5}$. $\\therefore D_{\\mathbf{u}} f(2, 1) = \\dfrac{8}{5}$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Con $\\nabla f(2, 1) = \\langle 4, 1 \\rangle$ y el vector unitario $\\mathbf{u} = \\langle \\frac{3}{5}, -\\frac{4}{5} \\rangle$, el producto punto vale $\\frac{8}{5}$.",
+        "reviewTip": "El error más frecuente en derivadas direccionales es olvidar normalizar $\\mathbf{v}$: verifica siempre que $\\|\\mathbf{u}\\| = 1$ antes de multiplicar."
+      },
+      {
+        "id": "calc-4-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "plano-tangente-diferencial",
+        "statement": "Dada la superficie $z = f(x, y) = x^2 + 2xy - y^2$, halla la coordenada $z$ sobre el **plano tangente** en el punto $(1, 2, 1)$ cuando $(x, y) = (2, 1)$.",
+        "placeholder": "Ej: 9",
+        "answer": "9",
+        "alternatives": [
+          "9",
+          "9.0"
+        ],
+        "hints": [
+          "Comprueba que $f(1, 2) = 1^2 + 2(1)(2) - 2^2 = 1$ y calcula las derivadas parciales $f_x(x, y)$ y $f_y(x, y)$.",
+          "Evalúa $f_x(1, 2) = 6$ y $f_y(1, 2) = -2$ para escribir el plano tangente $z = f(1, 2) + f_x(1, 2)(x - 1) + f_y(1, 2)(y - 2)$.",
+          "Sustituye $(x, y) = (2, 1)$ en la ecuación del plano tangente."
+        ],
+        "hintsByMethod": {
+          "plano-tangente-diferencial": [
+            "Calcula $f_x = 2x + 2y \\implies f_x(1, 2) = 6$, y $f_y = 2x - 2y \\implies f_y(1, 2) = -2$.",
+            "Arma el plano tangente: $z = 1 + 6(x - 1) - 2(y - 2)$.",
+            "Evalúa en $(x, y) = (2, 1)$: $z = 1 + 6(1) - 2(-1) = 9$."
+          ],
+          "derivadas-parciales": [
+            "Usa el diferencial total $dz = f_x(1, 2)\\,dx + f_y(1, 2)\\,dy$ con $dx = 2 - 1 = 1$ y $dy = 1 - 2 = -1$.",
+            "Sustituye las parciales evaluadas: $dz = 6(1) + (-2)(-1) = 8$.",
+            "Suma el incremento al valor base $z_0 = 1$: $z = 1 + 8 = 9$."
+          ]
+        },
+        "solutionSteps": [
+          "Verificamos el punto de tangencia: $f(1, 2) = 1 + 4 - 4 = 1$. $\\because f$ es polinómica, es diferenciable en $(1, 2)$ y posee plano tangente único.",
+          "Calculamos las derivadas parciales en $(1, 2)$: $f_x(x, y) = 2x + 2y \\implies f_x(1, 2) = 6$, y $f_y(x, y) = 2x - 2y \\implies f_y(1, 2) = -2$.",
+          "Escribimos la ecuación del plano tangente en $(1, 2, 1)$: $z = 1 + 6(x - 1) - 2(y - 2)$.",
+          "Evaluamos en $(x, y) = (2, 1)$: $z = 1 + 6(2 - 1) - 2(1 - 2) = 1 + 6 + 2 = 9$. $\\therefore z = 9$. $\\blacksquare$"
+        ],
+        "whyCorrect": "El plano tangente en $(1, 2, 1)$ es $z = 1 + 6(x - 1) - 2(y - 2)$, que al evaluarse en $(2, 1)$ da $z = 9$.",
+        "reviewTip": "No evalúes $f(2, 1)$ en la superficie original: el problema pide la altura sobre el plano tangente $L(2, 1)$."
       }
     ],
     "quiz": [

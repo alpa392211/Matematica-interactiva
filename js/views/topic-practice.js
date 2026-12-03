@@ -768,6 +768,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         if (check.isCorrect) {
           const res = ns.Storage.recordExerciseSolved(exId, {
             level: ex.level,
+            style: ex.style,
             subjectId: subj.id,
             topicId: topic.id,
             topicTitle: topic.title
@@ -775,10 +776,15 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           const solvedMap = ns.Storage.getState().solvedExercises || {};
           const allTopicExercisesDone = topic.exercises.every((item) => Boolean(solvedMap[item.id]));
           haptic(!res.alreadySolved && allTopicExercisesDone ? 'achievement' : 'correct');
-          const xpMsg = res.alreadySolved ? '' : ` ¡Has ganado +${res.xpEarned} XP!`;
+          const comboPart = res.combo >= 2 ? ` · 🔥 Combo ×${res.combo}` : '';
+          const breakdownPart = res.breakdownText ? ` (${res.breakdownText})` : '';
+          const xpMsg = res.alreadySolved ? '' : ` ¡Has ganado **+${res.xpEarned} XP**${breakdownPart}${comboPart}!`;
+          const badgeMsg = (Array.isArray(res.newlyUnlockedBadges) && res.newlyUnlockedBadges.length)
+            ? ` 🏅 Logro desbloqueado: ${res.newlyUnlockedBadges.map((b) => `${b.icon} ${b.title}`).join(', ')}.`
+            : '';
           appState.exerciseFeedback[exId] = {
             type: 'success',
-            message: `🎉 ${check.message}${xpMsg}`,
+            message: `🎉 ${check.message}${xpMsg}${badgeMsg}`,
             whyCorrect: check.whyCorrect || ex.whyCorrect || (ex.solutionSteps && ex.solutionSteps[0]) || '',
             lastInput: studentVal,
             showSolution: true

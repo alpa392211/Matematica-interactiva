@@ -850,6 +850,80 @@
             "Multiplica $4 \\cdot 3 = 12$."
           ]
         }
+      },
+      {
+        "id": "prob-3-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "esperanza-varianza-discreta",
+        "statement": "Sea $X$ una variable aleatoria discreta con distribución $P(X = 0) = 0.25$, $P(X = 2) = 0.5$ y $P(X = 4) = 0.25$. Calcula su **varianza** $$\\operatorname{Var}(X)$$",
+        "placeholder": "Ej: 2",
+        "answer": "2",
+        "alternatives": [
+          "2",
+          "2.0"
+        ],
+        "hints": [
+          "Comprueba primero que las probabilidades suman $1$ ($0.25 + 0.5 + 0.25 = 1$) y calcula la esperanza $E[X] = \\sum x_i P(X = x_i)$.",
+          "Calcula el segundo momento $E[X^2] = \\sum x_i^2 P(X = x_i) = 0^2(0.25) + 2^2(0.5) + 4^2(0.25)$.",
+          "Aplica la fórmula $\\operatorname{Var}(X) = E[X^2] - (E[X])^2$."
+        ],
+        "hintsByMethod": {
+          "esperanza-varianza-discreta": [
+            "Calcula $E[X] = 0(0.25) + 2(0.5) + 4(0.25) = 2$.",
+            "Calcula $E[X^2] = 0(0.25) + 4(0.5) + 16(0.25) = 2 + 4 = 6$.",
+            "Resta el cuadrado de la media: $\\operatorname{Var}(X) = 6 - 2^2 = 2$."
+          ],
+          "transformaciones-lineales-esperanza": [
+            "Nota que $X = 2Y$, donde $Y \\sim B(2, 0.5)$ toma valores $0, 1, 2$ con probabilidades $0.25, 0.5, 0.25$.",
+            "La varianza de $Y$ es $\\operatorname{Var}(Y) = 2(0.5)(0.5) = 0.5$.",
+            "Por propiedad cuadrática de la varianza: $\\operatorname{Var}(2Y) = 2^2 \\operatorname{Var}(Y) = 4(0.5) = 2$."
+          ]
+        },
+        "solutionSteps": [
+          "Verificamos que es una distribución válida: $0.25 + 0.5 + 0.25 = 1$. Calculamos la esperanza matemática: $E[X] = 0(0.25) + 2(0.5) + 4(0.25) = 2$.",
+          "Calculamos el segundo momento: $E[X^2] = 0^2(0.25) + 2^2(0.5) + 4^2(0.25) = 0 + 2 + 4 = 6$.",
+          "Aplicamos la identidad $\\operatorname{Var}(X) = E[X^2] - (E[X])^2$: $\\operatorname{Var}(X) = 6 - 2^2 = 2$. $\\therefore \\operatorname{Var}(X) = 2$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Con $E[X] = 2$ y $E[X^2] = 6$, la varianza resulta $\\operatorname{Var}(X) = E[X^2] - (E[X])^2 = 6 - 4 = 2$.",
+        "reviewTip": "Al usar $\\operatorname{Var}(X) = E[X^2] - (E[X])^2$, recuerda elevar al cuadrado solo los valores $x_i$ en $E[X^2]$, nunca las probabilidades $p_i$."
+      },
+      {
+        "id": "prob-3-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "distribucion-binomial",
+        "statement": "Sea $X \\sim B(25, 0.2)$ una variable aleatoria binomial, y defínase $Y = 3X + 5$. Calcula la **desviación estándar** $$\\sigma_Y = \\sqrt{\\operatorname{Var}(Y)}$$",
+        "placeholder": "Ej: 6",
+        "answer": "6",
+        "alternatives": [
+          "6",
+          "6.0"
+        ],
+        "hints": [
+          "Calcula primero la varianza de la binomial $X \\sim B(n, p)$ mediante $\\operatorname{Var}(X) = n\\,p\\,(1 - p)$.",
+          "Con $n = 25$ y $p = 0.2$, obtienes $\\operatorname{Var}(X) = 25(0.2)(0.8) = 4$ (es decir, $\\sigma_X = 2$).",
+          "Recuerda que sumar una constante ($+5$) no altera la dispersión, y multiplicar por $a = 3$ multiplica la varianza por $a^2 = 9$ (y la desviación estándar por $|a| = 3$)."
+        ],
+        "hintsByMethod": {
+          "distribucion-binomial": [
+            "Identifica $n = 25$, $p = 0.2$ y $1 - p = 0.8$.",
+            "Calcula $\\operatorname{Var}(X) = 25(0.2)(0.8) = 4$, por lo que $\\sigma_X = \\sqrt{4} = 2$.",
+            "Aplica la transformación $Y = 3X + 5$: $\\sigma_Y = |3|\\sigma_X = 3(2) = 6$."
+          ],
+          "transformaciones-lineales-esperanza": [
+            "Usa $\\operatorname{Var}(aX + b) = a^2 \\operatorname{Var}(X)$: la constante aditiva $b = 5$ desaparece.",
+            "Con $\\operatorname{Var}(X) = 4$ y $a = 3$, resulta $\\operatorname{Var}(Y) = 3^2(4) = 36$.",
+            "Extrae la raíz cuadrada para hallar la desviación estándar: $\\sigma_Y = \\sqrt{36} = 6$."
+          ]
+        },
+        "solutionSteps": [
+          "$\\because X \\sim B(25, 0.2)$, su varianza exacta es $\\operatorname{Var}(X) = n\\,p\\,(1 - p) = 25(0.2)(0.8) = 4$.",
+          "Aplicamos la propiedad de transformaciones lineales para la varianza: $\\operatorname{Var}(3X + 5) = 3^2 \\operatorname{Var}(X) = 9(4) = 36$ (la traslación $+5$ no modifica la dispersión).",
+          "Calculamos la desviación estándar: $\\sigma_Y = \\sqrt{\\operatorname{Var}(Y)} = \\sqrt{36} = 6$. $\\therefore \\sigma_Y = 6$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Para $X \\sim B(25, 0.2)$ se tiene $\\operatorname{Var}(X) = 4$; luego $\\operatorname{Var}(3X + 5) = 3^2(4) = 36$ y $\\sigma_Y = 6$.",
+        "reviewTip": "No sumes $+5$ a la varianza ni a la desviación estándar: las traslaciones solo desplazan la media $E[Y] = 3E[X] + 5$, pero dejan intacta la dispersión."
       }
     ],
     "quiz": [

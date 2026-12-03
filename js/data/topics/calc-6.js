@@ -890,6 +890,82 @@
             "Calcula $-4 - 2 = -6$."
           ]
         }
+      },
+      {
+        "id": "calc-6-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "homogeneas-bernoulli",
+        "statement": "Resuelve el problema de valor inicial de Bernoulli (con $y > 0$): $$y' - y = -y^2, \\qquad y(0) = \\frac{1}{2}$$ y calcula el valor exacto de $y(\\ln 2)$.",
+        "placeholder": "Ej: 2/3",
+        "answer": "2/3",
+        "alternatives": [
+          "2/3",
+          "0.6667"
+        ],
+        "hints": [
+          "Es una ecuación de Bernoulli con $n = 2$: divide entre $y^2$ ($y > 0$) y haz el cambio linealizador $v = y^{1 - 2} = y^{-1}$.",
+          "Como $v' = -y^{-2} y'$, la ecuación se transforma en la EDO lineal $v' + v = 1$ con $v(0) = \\frac{1}{y(0)} = 2$.",
+          "Resuelve $v(x) = 1 + e^{-x}$, invierte para obtener $y(x) = \\dfrac{1}{1 + e^{-x}}$ y evalúa en $x = \\ln 2$."
+        ],
+        "hintsByMethod": {
+          "homogeneas-bernoulli": [
+            "Divide entre $y^2$: $y^{-2}y' - y^{-1} = -1$, y define $v = y^{-1} \\implies v' = -y^{-2}y'$.",
+            "Resuelve la lineal $v' + v = 1$ con $v(0) = 2$: $v(x) = 1 + e^{-x}$, luego $y(x) = \\frac{1}{1 + e^{-x}}$.",
+            "Evalúa en $x = \\ln 2$ usando $e^{-\\ln 2} = \\frac{1}{2}$: $y(\\ln 2) = \\frac{1}{1 + 1/2} = \\frac{2}{3}$."
+          ],
+          "factor-integrante": [
+            "Tras sustituir $v = y^{-1}$, aplica el factor integrante $\\mu(x) = e^x$ a $v' + v = 1$: $(e^x v)' = e^x$.",
+            "Integra: $e^x v = e^x + C \\implies v(x) = 1 + C e^{-x}$; con $v(0) = 2$ resulta $C = 1$.",
+            "Regresa a $y(x) = \\frac{1}{1 + e^{-x}}$ y evalúa $y(\\ln 2) = \\frac{2}{3}$."
+          ]
+        },
+        "solutionSteps": [
+          "$\\because y > 0$, dividimos entre $y^2$: $y^{-2} y' - y^{-1} = -1$. Introducimos el cambio de Bernoulli $v = y^{-1}$, luego $v' = -y^{-2} y'$, transformando la EDO en $v' + v = 1$ con $v(0) = 2$.",
+          "Multiplicamos por el factor integrante $\\mu(x) = e^x$: $(e^x v)' = e^x \\implies e^x v = e^x + C \\implies v(x) = 1 + C e^{-x}$.",
+          "Imponemos $v(0) = 2$: $1 + C = 2 \\iff C = 1 \\implies v(x) = 1 + e^{-x} \\implies y(x) = \\dfrac{1}{1 + e^{-x}}$.",
+          "Evaluamos en $x = \\ln 2$ (usando $e^{-\\ln 2} = 2^{-1} = \\frac{1}{2}$): $y(\\ln 2) = \\dfrac{1}{1 + 1/2} = \\dfrac{2}{3}$. $\\therefore y(\\ln 2) = \\dfrac{2}{3}$. $\\blacksquare$"
+        ],
+        "whyCorrect": "El cambio $v = y^{-1}$ linealiza la ecuación a $v' + v = 1$, dando $y(x) = \\frac{1}{1 + e^{-x}}$ y $y(\\ln 2) = \\frac{2}{3}$.",
+        "reviewTip": "Al convertir $y(0)$ a $v(0)$ en Bernoulli, no olvides aplicar también la transformación a la condición inicial: $v(0) = [y(0)]^{1 - n}$."
+      },
+      {
+        "id": "calc-6-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "coeficientes-indeterminados",
+        "statement": "Resuelve el problema de valor inicial no homogéneo $$y'' - 3y' + 2y = 10e^{3x}, \\qquad y(0) = 6, \\qquad y'(0) = 19$$ e indica el valor exacto de la constante $C_2$ en la solución $y(x) = C_1 e^x + C_2 e^{2x} + y_p(x)$.",
+        "placeholder": "Ej: 3",
+        "answer": "3",
+        "alternatives": [
+          "3",
+          "3.0"
+        ],
+        "hints": [
+          "Resuelve primero la ecuación homogénea característica $r^2 - 3r + 2 = 0 \\implies r_1 = 1, r_2 = 2$, dando $y_h = C_1 e^x + C_2 e^{2x}$.",
+          "Como $r = 3$ no es raíz característica, propón $y_p(x) = A e^{3x}$, sustituye en la EDO y halla $A = 5$.",
+          "Aplica $y(0) = 6$ y $y'(0) = 19$ sobre la solución general completa $y(x) = C_1 e^x + C_2 e^{2x} + 5e^{3x}$ para despejar $C_2$."
+        ],
+        "hintsByMethod": {
+          "coeficientes-indeterminados": [
+            "Sustituye $y_p = A e^{3x}$ en la EDO: $(9 - 9 + 2)A e^{3x} = 10e^{3x} \\implies 2A = 10 \\implies A = 5$.",
+            "Forma la solución general $y(x) = C_1 e^x + C_2 e^{2x} + 5e^{3x}$ y su derivada $y'(x) = C_1 e^x + 2C_2 e^{2x} + 15e^{3x}$.",
+            "Resuelve el sistema $C_1 + C_2 = 1$ y $C_1 + 2C_2 = 4$ para obtener $C_2 = 3$."
+          ],
+          "caracteristica-segundo-orden": [
+            "Factoriza el polinomio característico: $r^2 - 3r + 2 = (r - 1)(r - 2) = 0 \\implies y_h(x) = C_1 e^x + C_2 e^{2x}$.",
+            "Suma la solución particular $y_p(x) = 5e^{3x}$ ANTES de aplicar las condiciones iniciales.",
+            "Restando $y'(0) - y(0)$ obtienes $(C_1 + 2C_2 + 15) - (C_1 + C_2 + 5) = 19 - 6 \\implies C_2 + 10 = 13 \\implies C_2 = 3$."
+          ]
+        },
+        "solutionSteps": [
+          "La ecuación característica de la homogénea es $r^2 - 3r + 2 = 0 \\iff (r - 1)(r - 2) = 0 \\iff r_1 = 1,\\; r_2 = 2$, luego $y_h(x) = C_1 e^x + C_2 e^{2x}$.",
+          "$\\because r = 3$ no es raíz característica, ensayamos $y_p(x) = A e^{3x}$: $y_p'' - 3y_p' + 2y_p = (9 - 9 + 2)A e^{3x} = 2A e^{3x} = 10e^{3x} \\iff A = 5$.",
+          "La solución general es $y(x) = C_1 e^x + C_2 e^{2x} + 5e^{3x}$, con $y'(x) = C_1 e^x + 2C_2 e^{2x} + 15e^{3x}$.",
+          "Aplicamos condiciones iniciales: $y(0) = C_1 + C_2 + 5 = 6 \\iff C_1 + C_2 = 1$, y $y'(0) = C_1 + 2C_2 + 15 = 19 \\iff C_1 + 2C_2 = 4$. Restando ambas ecuaciones resulta $C_2 = 3$ (y $C_1 = -2$). $\\therefore C_2 = 3$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Con $y_p(x) = 5e^{3x}$, las condiciones iniciales dan $C_1 + C_2 = 1$ y $C_1 + 2C_2 = 4$, de donde $C_2 = 3$.",
+        "reviewTip": "Aplica las condiciones iniciales siempre sobre la solución general completa $y = y_h + y_p$, nunca únicamente sobre $y_h$."
       }
     ],
     "quiz": [

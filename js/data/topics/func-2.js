@@ -687,6 +687,81 @@
           "Divide entre $\\ln(2)$ para obtener $x = 3$."
         ]
       }
+    },
+    {
+      "id": "func-2-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "ecuaciones-logaritmicas",
+      "statement": "Resuelve la ecuación logarítmica en su dominio real ($x > 3$) y descarta cualquier solución extraña: $$\\log_3(x + 3) + \\log_3(x - 3) = 3$$",
+      "answer": "6",
+      "alternatives": [
+        "6",
+        "x = 6"
+      ],
+      "placeholder": "Valor exacto de x...",
+      "whyCorrect": "El dominio exige $x + 3 > 0 \\land x - 3 > 0 \\iff x > 3$. Combinando logaritmos, $\\log_3(x^2 - 9) = 3 \\iff x^2 - 9 = 27 \\iff x = \\pm 6$. Como $x = -6$ queda fuera del dominio, la única solución es $x = 6$.",
+      "reviewTip": "Combina $\\log_b(A) + \\log_b(B) = \\log_b(AB)$ SOLO después de declarar el dominio original $A > 0 \\land B > 0$, para atrapar raíces extrañas.",
+      "hints": [
+        "Declara el dominio real: $x + 3 > 0$ y $x - 3 > 0 \\iff x > 3$.",
+        "Aplica la propiedad de la suma de logaritmos: $\\log_3((x + 3)(x - 3)) = 3 \\iff x^2 - 9 = 3^3 = 27$.",
+        "Resuelve $x^2 = 36$ y descarta la raíz que incumple $x > 3$."
+      ],
+      "solutionSteps": [
+        "Declaramos el dominio de los argumentos: $(x + 3 > 0 \\land x - 3 > 0) \\iff x > 3$.",
+        "Aplicamos $\\log_3(A) + \\log_3(B) = \\log_3(AB)$ sobre $x > 3$: $\\log_3((x + 3)(x - 3)) = 3 \\iff \\log_3(x^2 - 9) = 3$.",
+        "Pasamos a forma exponencial: $x^2 - 9 = 3^3 = 27 \\iff x^2 = 36 \\iff x = 6 \\lor x = -6$.",
+        "Comprobamos el dominio: $x = -6$ se descarta ($\\because -6 - 3 = -9 \\le 0$); $x = 6$ satisface ($\\because \\log_3(9) + \\log_3(3) = 2 + 1 = 3$) $\\implies \\therefore\\; x = 6 \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "ecuaciones-logaritmicas": [
+          "Declara el dominio real: $x + 3 > 0$ y $x - 3 > 0 \\iff x > 3$.",
+          "Aplica la propiedad de la suma de logaritmos: $\\log_3((x + 3)(x - 3)) = 3 \\iff x^2 - 9 = 3^3 = 27$.",
+          "Resuelve $x^2 = 36$ y descarta la raíz que incumple $x > 3$."
+        ],
+        "bases-iguales": [
+          "Reescribe el lado derecho como logaritmo base $3$: $3 = \\log_3(3^3) = \\log_3(27)$.",
+          "Por inyectividad de $\\log_3$ en $x > 3$, iguala argumentos: $(x + 3)(x - 3) = 27 \\iff x^2 = 36$.",
+          "Conserva únicamente $x = 6$ ($\\because x > 3$)."
+        ]
+      }
+    },
+    {
+      "id": "func-2-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "exponenciales-sustitucion-u",
+      "statement": "Resuelve la ecuación exponencial en $\\mathbb{R}$ y calcula la **suma de todas sus soluciones reales**: $$9^x - 12 \\cdot 3^x + 27 = 0$$",
+      "answer": "3",
+      "alternatives": [
+        "3"
+      ],
+      "placeholder": "Suma de las soluciones reales...",
+      "whyCorrect": "Haciendo $u = 3^x > 0$ (pues $9^x = (3^x)^2$), obtenemos $u^2 - 12u + 27 = 0 \\iff (u - 3)(u - 9) = 0$. Así $3^x = 3 \\iff x = 1$ y $3^x = 9 \\iff x = 2$; la suma de soluciones es $1 + 2 = 3$.",
+      "reviewTip": "Al resolver ecuaciones exponenciales de tipo cuadrático con $u = b^x$, recuerda exigir $u > 0$ antes de regresar a $x$.",
+      "hints": [
+        "Observa que $9^x = (3^2)^x = (3^x)^2$ y define $u = 3^x$ (con $u > 0$).",
+        "Resuelve la cuadrática resultante: $u^2 - 12u + 27 = 0 \\iff (u - 3)(u - 9) = 0$.",
+        "Regresa a $x$ con $3^x = 3$ y $3^x = 9$, y suma ambas soluciones."
+      ],
+      "solutionSteps": [
+        "Reescribimos $9^x = (3^x)^2$ y hacemos el cambio de variable $u := 3^x > 0$: $u^2 - 12u + 27 = 0$.",
+        "Factorizamos la cuadrática: $(u - 3)(u - 9) = 0 \\iff u = 3 \\lor u = 9$ (ambas válidas $\\because u > 0$).",
+        "Regresamos a la variable $x$: $3^x = 3^1 \\iff x = 1$, y $3^x = 3^2 \\iff x = 2$.",
+        "Sumamos las dos soluciones reales: $x_1 + x_2 = 1 + 2 = 3$ (verificable por Vieta: $3^{x_1 + x_2} = u_1 u_2 = 27 = 3^3$) $\\implies \\therefore\\; 3 \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "exponenciales-sustitucion-u": [
+          "Observa que $9^x = (3^2)^x = (3^x)^2$ y define $u = 3^x$ (con $u > 0$).",
+          "Resuelve la cuadrática resultante: $u^2 - 12u + 27 = 0 \\iff (u - 3)(u - 9) = 0$.",
+          "Regresa a $x$ con $3^x = 3$ y $3^x = 9$, y suma ambas soluciones."
+        ],
+        "bases-iguales": [
+          "Si $u_1 = 3^{x_1}$ y $u_2 = 3^{x_2}$ son las dos raíces positivas de $u^2 - 12u + 27 = 0$, por Vieta $u_1 u_2 = 27$.",
+          "Aplica leyes de exponentes: $3^{x_1} \\cdot 3^{x_2} = 3^{x_1 + x_2} = 27 = 3^3$.",
+          "Igualando exponentes con base $3$: $x_1 + x_2 = 3$."
+        ]
+      }
     }
   ],
   "quiz": [

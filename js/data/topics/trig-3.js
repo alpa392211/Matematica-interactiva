@@ -864,6 +864,80 @@
             "Simplifica el cociente de fracciones: $\\frac{10}{12} \\cdot \\frac{144}{169} = \\frac{10 \\cdot 12}{169} = \\frac{120}{169}$."
           ]
         }
+      },
+      {
+        "id": "trig-3-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "identidades-angulo-doble",
+        "statement": "Determina **cuántas soluciones reales distintas** tiene la ecuación trigonométrica en el intervalo $[0, 2\\pi)$: $$\\sin(2x) - \\cos(x) = 0$$",
+        "answer": "4",
+        "alternatives": [
+          "4"
+        ],
+        "placeholder": "Número de soluciones en [0, 2pi)...",
+        "whyCorrect": "Usando $\\sin(2x) = 2\\sin(x)\\cos(x)$, factorizamos $\\cos(x)(2\\sin(x) - 1) = 0$. Así $\\cos(x) = 0$ da $\\frac{\\pi}{2}, \\frac{3\\pi}{2}$ y $\\sin(x) = \\frac{1}{2}$ da $\\frac{\\pi}{6}, \\frac{5\\pi}{6}$: son $4$ soluciones distintas.",
+        "reviewTip": "Nunca dividas ambos lados de una ecuación trigonométrica entre $\\cos(x)$ porque perderías todas las soluciones donde $\\cos(x) = 0$; factoriza siempre.",
+        "hints": [
+          "Reemplaza $\\sin(2x) = 2\\sin(x)\\cos(x)$ para unificar el argumento: $2\\sin(x)\\cos(x) - \\cos(x) = 0$.",
+          "Factoriza el factor común $\\cos(x)$ (¡no dividas por $\\cos(x)$!): $\\cos(x)(2\\sin(x) - 1) = 0$.",
+          "Resuelve $\\cos(x) = 0$ y $\\sin(x) = \\frac{1}{2}$ en $[0, 2\\pi)$ y cuenta cuántas soluciones distintas resultan."
+        ],
+        "solutionSteps": [
+          "Aplicamos la identidad del ángulo doble: $\\sin(2x) - \\cos(x) = 0 \\iff 2\\sin(x)\\cos(x) - \\cos(x) = 0$.",
+          "Factorizamos sin dividir entre $\\cos(x)$ (para no perder raíces): $\\cos(x)(2\\sin(x) - 1) = 0 \\iff \\cos(x) = 0 \\lor \\sin(x) = \\frac{1}{2}$.",
+          "Resolvemos en $[0, 2\\pi)$: $\\cos(x) = 0 \\iff x \\in \\left\\{\\frac{\\pi}{2}, \\frac{3\\pi}{2}\\right\\}$ y $\\sin(x) = \\frac{1}{2} \\iff x \\in \\left\\{\\frac{\\pi}{6}, \\frac{5\\pi}{6}\\right\\}$.",
+          "Los cuatro valores son distintos en $[0, 2\\pi)$ ($\\because \\left\\{\\frac{\\pi}{6}, \\frac{\\pi}{2}, \\frac{5\\pi}{6}, \\frac{3\\pi}{2}\\right\\}$) $\\implies \\therefore\\; 4 \\text{ soluciones} \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "identidades-angulo-doble": [
+            "Reemplaza $\\sin(2x) = 2\\sin(x)\\cos(x)$ para unificar el argumento: $2\\sin(x)\\cos(x) - \\cos(x) = 0$.",
+            "Factoriza el factor común $\\cos(x)$ (¡no dividas por $\\cos(x)$!): $\\cos(x)(2\\sin(x) - 1) = 0$.",
+            "Resuelve $\\cos(x) = 0$ y $\\sin(x) = \\frac{1}{2}$ en $[0, 2\\pi)$ y cuenta cuántas soluciones distintas resultan."
+          ],
+          "ecuaciones-basicas-cuadrantes": [
+            "Tras factorizar $\\cos(x)(2\\sin(x) - 1) = 0$, busca en el círculo unitario los ángulos con abscisa $0$: $\\frac{\\pi}{2}$ y $\\frac{3\\pi}{2}$.",
+            "Luego busca los ángulos con ordenada $\\frac{1}{2}$ (Q I y Q II): $\\frac{\\pi}{6}$ y $\\frac{5\\pi}{6}$.",
+            "Cuenta el total de ángulos distintos en una vuelta completa $[0, 2\\pi)$: $4$."
+          ]
+        }
+      },
+      {
+        "id": "trig-3-ex10",
+        "level": "avanzado",
+        "style": "aplicado",
+        "methodId": "modelacion-ondas-periodicas",
+        "statement": "La altura $h(t)$ (en metros) de la marea en un puerto se modela mediante $$h(t) = 3.5 + 1.5\\cos\\left(\\frac{\\pi}{6}(t - 2)\\right) \\qquad (t \\ge 0\\text{ en horas})$$ Calcula la suma $t_1 + t_2$ del primer instante $t_1 \\ge 0$ en que la marea alcanza su altura máxima y el primer instante $t_2 > t_1$ en que alcanza su altura mínima.",
+        "answer": "10",
+        "alternatives": [
+          "10"
+        ],
+        "placeholder": "Valor exacto de t_1 + t_2...",
+        "whyCorrect": "El coseno alcanza su máximo $+1$ cuando $\\frac{\\pi}{6}(t - 2) = 0 \\iff t_1 = 2\\text{ h}$. Como el periodo es $T = \\frac{2\\pi}{\\pi/6} = 12\\text{ h}$, el primer mínimo posterior ocurre medio periodo después: $t_2 = 2 + 6 = 8\\text{ h}$. Por tanto $t_1 + t_2 = 10$.",
+        "reviewTip": "En una onda $A\\cos(\\omega(t - \\phi)) + D$ con $A > 0$, el máximo ocurre en $t = \\phi + kT$ y el mínimo exactamente medio periodo ($T/2$) después.",
+        "hints": [
+          "Halla el periodo de la onda: $T = \\frac{2\\pi}{\\omega} = \\frac{2\\pi}{\\pi/6} = 12\\text{ horas}$.",
+          "El máximo de $h(t)$ ocurre cuando $\\cos\\left(\\frac{\\pi}{6}(t - 2)\\right) = 1$, cuyo primer instante en $t \\ge 0$ es $t_1 = 2$.",
+          "El primer mínimo tras $t_1$ ocurre cuando el argumento vale $\\pi$ (medio periodo después, $t_2 = t_1 + \\frac{T}{2} = 8$); suma $t_1 + t_2$."
+        ],
+        "solutionSteps": [
+          "Calculamos el periodo de la marea: $T = \\frac{2\\pi}{\\pi/6} = 12\\text{ h}$.",
+          "La altura máxima ($5\\text{ m}$) se alcanza cuando $\\cos\\left(\\frac{\\pi}{6}(t - 2)\\right) = 1 \\iff \\frac{\\pi}{6}(t - 2) = 2k\\pi \\iff t = 2 + 12k$ ($k \\in \\mathbb{Z}$). Para $t \\ge 0$, el menor es $t_1 = 2\\text{ h}$.",
+          "La altura mínima ($2\\text{ m}$) ocurre cuando $\\cos\\left(\\frac{\\pi}{6}(t - 2)\\right) = -1 \\iff \\frac{\\pi}{6}(t - 2) = \\pi + 2k\\pi \\iff t = 8 + 12k$. El primero con $t_2 > t_1$ es $t_2 = 8\\text{ h}$.",
+          "Sumamos ambos instantes: $t_1 + t_2 = 2 + 8 = 10 \\implies \\therefore\\; t_1 + t_2 = 10 \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "modelacion-ondas-periodicas": [
+            "Halla el periodo de la onda: $T = \\frac{2\\pi}{\\omega} = \\frac{2\\pi}{\\pi/6} = 12\\text{ horas}$.",
+            "El máximo de $h(t)$ ocurre cuando $\\cos\\left(\\frac{\\pi}{6}(t - 2)\\right) = 1$, cuyo primer instante en $t \\ge 0$ es $t_1 = 2$.",
+            "El primer mínimo tras $t_1$ ocurre cuando el argumento vale $\\pi$ (medio periodo después, $t_2 = t_1 + \\frac{T}{2} = 8$); suma $t_1 + t_2$."
+          ],
+          "ecuaciones-basicas-cuadrantes": [
+            "Resuelve $\\cos\\left(\\frac{\\pi}{6}(t - 2)\\right) = 1$ para $t \\ge 0$: el primer valor es $t_1 = 2$.",
+            "Resuelve $\\cos\\left(\\frac{\\pi}{6}(t - 2)\\right) = -1$ para $t > 2$: $\\frac{\\pi}{6}(t - 2) = \\pi \\iff t_2 = 8$.",
+            "Suma $t_1 + t_2 = 2 + 8 = 10$."
+          ]
+        }
       }
     ],
     "quiz": [

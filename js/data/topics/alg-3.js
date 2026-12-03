@@ -825,6 +825,81 @@
           "Divide por $\\Delta$: $x = \\frac{-110}{-22} = 5$, $y = \\frac{-44}{-22} = 2$, luego $x + y = 7$."
         ]
       }
+    },
+    {
+      "id": "alg-3-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "verificacion-vieta",
+      "statement": "Si $r_1$ y $r_2$ son las dos raíces reales de la ecuación cuadrática $$2x^2 - 7x + 4 = 0$$ calcula el valor exacto de $r_1^2 + r_2^2$ usando las relaciones de Vieta.",
+      "answer": "33/4",
+      "alternatives": [
+        "33/4",
+        "8.25"
+      ],
+      "placeholder": "Fracción irreducible (ej. 33/4)...",
+      "whyCorrect": "Por las fórmulas de Vieta, $r_1 + r_2 = \\frac{7}{2}$ y $r_1 r_2 = \\frac{4}{2} = 2$ (con $\\Delta = 49 - 32 = 17 > 0$). Usando $r_1^2 + r_2^2 = (r_1 + r_2)^2 - 2r_1 r_2$, resulta $\\frac{49}{4} - 4 = \\frac{33}{4}$.",
+      "reviewTip": "Para sumas simétricas de raíces ($r_1^2 + r_2^2$, $\\frac{1}{r_1} + \\frac{1}{r_2}$) expresa todo en términos de $S = r_1 + r_2 = -\\frac{b}{a}$ y $P = r_1 r_2 = \\frac{c}{a}$.",
+      "hints": [
+        "Verifica que las raíces son reales: $\\Delta = (-7)^2 - 4(2)(4) = 17 > 0$.",
+        "Aplica Vieta: $r_1 + r_2 = -\\frac{-7}{2} = \\frac{7}{2}$ y $r_1 r_2 = \\frac{4}{2} = 2$.",
+        "Usa la identidad $r_1^2 + r_2^2 = (r_1 + r_2)^2 - 2r_1 r_2$ y sustituye."
+      ],
+      "solutionSteps": [
+        "Comprobamos la existencia de raíces reales: $\\Delta = (-7)^2 - 4(2)(4) = 49 - 32 = 17 > 0$.",
+        "Aplicamos las relaciones de Vieta para $ax^2 + bx + c = 0$: $r_1 + r_2 = -\\frac{b}{a} = \\frac{7}{2}$ y $r_1 r_2 = \\frac{c}{a} = \\frac{4}{2} = 2$.",
+        "Expresamos la suma de cuadrados: $r_1^2 + r_2^2 = (r_1 + r_2)^2 - 2r_1 r_2 = \\left(\\frac{7}{2}\\right)^2 - 2(2) = \\frac{49}{4} - \\frac{16}{4} = \\frac{33}{4} \\implies \\therefore\\; \\frac{33}{4} \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "verificacion-vieta": [
+          "Verifica que las raíces son reales: $\\Delta = (-7)^2 - 4(2)(4) = 17 > 0$.",
+          "Aplica Vieta: $r_1 + r_2 = -\\frac{-7}{2} = \\frac{7}{2}$ y $r_1 r_2 = \\frac{4}{2} = 2$.",
+          "Usa la identidad $r_1^2 + r_2^2 = (r_1 + r_2)^2 - 2r_1 r_2$ y sustituye."
+        ],
+        "formula-general-tcp": [
+          "Las raíces por fórmula general son $r_{1,2} = \\frac{7 \\pm \\sqrt{17}}{4}$.",
+          "Eleva cada una al cuadrado: $r_1^2 = \\frac{49 + 14\\sqrt{17} + 17}{16}$ y $r_2^2 = \\frac{49 - 14\\sqrt{17} + 17}{16}$.",
+          "Al sumar, los términos con $\\sqrt{17}$ se cancelan: $r_1^2 + r_2^2 = \\frac{132}{16} = \\frac{33}{4}$."
+        ]
+      }
+    },
+    {
+      "id": "alg-3-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "factorizacion-producto-cero",
+      "statement": "Resuelve en $\\mathbb{R}$ la ecuación con radical (usando $\\implies$ al elevar al cuadrado y comprobando el dominio para descartar raíces extrañas): $$\\sqrt{4x + 5} - x = 0$$",
+      "answer": "5",
+      "alternatives": [
+        "5",
+        "x = 5"
+      ],
+      "placeholder": "Solución real exacta de x...",
+      "whyCorrect": "Aislando el radical, $\\sqrt{4x + 5} = x$ exige $x \\ge 0$. Al elevar al cuadrado ($\\implies$), $4x + 5 = x^2 \\iff (x - 5)(x + 1) = 0$. Se descarta $x = -1$ ($\\because \\sqrt{1} - (-1) = 2 \\neq 0$) y solo queda $x = 5$.",
+      "reviewTip": "Aísla siempre el radical antes de elevar al cuadrado, usa $\\implies$ en ese paso y verifica cada candidato en la ecuación original.",
+      "hints": [
+        "Aísla la raíz: $\\sqrt{4x + 5} = x$, lo que impone $4x + 5 \\ge 0$ y $x \\ge 0$.",
+        "Eleva ambos lados al cuadrado usando $\\implies$: $4x + 5 = x^2 \\iff x^2 - 4x - 5 = 0$.",
+        "Factoriza $(x - 5)(x + 1) = 0$ y comprueba cuál candidato satisface $\\sqrt{4x + 5} - x = 0$."
+      ],
+      "solutionSteps": [
+        "Aislamos el radical y declaramos restricciones: $\\sqrt{4x + 5} = x$, lo que exige $4x + 5 \\ge 0$ y $x \\ge 0$.",
+        "Elevamos al cuadrado con implicación simple: $\\sqrt{4x + 5} = x \\implies 4x + 5 = x^2 \\iff x^2 - 4x - 5 = 0$.",
+        "Factorizamos por producto cero: $(x - 5)(x + 1) = 0 \\iff x = 5 \\lor x = -1$.",
+        "Comprobamos en la ecuación original: $x = -1$ es extraña ($\\because \\sqrt{1} - (-1) = 2 \\neq 0$); $x = 5$ verifica ($\\because \\sqrt{25} - 5 = 0$) $\\implies \\therefore\\; x = 5 \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "factorizacion-producto-cero": [
+          "Aísla la raíz: $\\sqrt{4x + 5} = x$, lo que impone $4x + 5 \\ge 0$ y $x \\ge 0$.",
+          "Eleva ambos lados al cuadrado usando $\\implies$: $4x + 5 = x^2 \\iff x^2 - 4x - 5 = 0$.",
+          "Factoriza $(x - 5)(x + 1) = 0$ y comprueba cuál candidato satisface $\\sqrt{4x + 5} - x = 0$."
+        ],
+        "completar-cuadrado-vieta": [
+          "Con $x \\ge 0$, eleva al cuadrado: $x^2 - 4x = 5$.",
+          "Completa el cuadrado sumando $4$: $(x - 2)^2 = 9 \\iff x - 2 = \\pm 3 \\iff x = 5 \\lor x = -1$.",
+          "Filtra con la restricción $x \\ge 0$ y comprueba $x = 5$ en la ecuación original."
+        ]
+      }
     }
   ],
   "quiz": [

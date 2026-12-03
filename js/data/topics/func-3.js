@@ -858,6 +858,81 @@
             "Concluye $y' = 11$ (con $x' = 6$)."
           ]
         }
+      },
+      {
+        "id": "func-3-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "asintotas-huecos-racionales",
+        "statement": "La función racional $$R(x) = \\frac{x^2 - 5x + 6}{x^2 - 4}$$ presenta un hueco (discontinuidad removible) en $x = 2$ con ordenada $y_{\\text{hueco}}$ y una asíntota vertical en $x = a$. Calcula el valor exacto de $y_{\\text{hueco}} + a$ (como fracción irreducible).",
+        "answer": "-9/4",
+        "alternatives": [
+          "-9/4",
+          "-2.25"
+        ],
+        "placeholder": "Valor exacto de y_hueco + a (ej. -9/4)...",
+        "whyCorrect": "Factorizando, $R(x) = \\frac{(x - 2)(x - 3)}{(x - 2)(x + 2)} = \\frac{x - 3}{x + 2}$ para $x \\neq \\pm 2$. El hueco en $x = 2$ tiene ordenada $y_{\\text{hueco}} = \\frac{2 - 3}{2 + 2} = -\\frac{1}{4}$, y la asíntota vertical es $x = -2$ ($a = -2$). Así $y_{\\text{hueco}} + a = -\\frac{1}{4} - 2 = -\\frac{9}{4}$.",
+        "reviewTip": "Los factores que se cancelan entre numerador y denominador generan huecos (no asíntotas verticales); solo los ceros que sobreviven en el denominador generan asíntotas verticales.",
+        "hints": [
+          "Factoriza numerador y denominador: $R(x) = \\frac{(x - 2)(x - 3)}{(x - 2)(x + 2)}$ (dominio $x \\neq \\pm 2$).",
+          "Cancela $(x - 2)$ ($\\because x \\neq 2$) para obtener la forma reducida $\\frac{x - 3}{x + 2}$; evalúa en $x = 2$ para hallar $y_{\\text{hueco}} = -\\frac{1}{4}$.",
+          "Identifica la asíntota vertical del denominador sobreviviente ($x + 2 = 0 \\iff a = -2$) y suma $y_{\\text{hueco}} + a$."
+        ],
+        "solutionSteps": [
+          "Declaramos el dominio ($x^2 - 4 \\neq 0 \\iff x \\neq \\pm 2$) y factorizamos: $R(x) = \\frac{(x - 2)(x - 3)}{(x - 2)(x + 2)}$.",
+          "Cancelamos el factor común $(x - 2)$ ($\\because x \\neq 2$): $R(x) = \\frac{x - 3}{x + 2}$ para $x \\neq \\pm 2$.",
+          "Hallamos la ordenada del hueco evaluando el límite en $x = 2$: $y_{\\text{hueco}} = \\frac{2 - 3}{2 + 2} = -\\frac{1}{4}$; y la asíntota vertical en $x + 2 = 0 \\iff a = -2$.",
+          "Sumamos ambos valores: $y_{\\text{hueco}} + a = -\\frac{1}{4} + (-2) = -\\frac{9}{4} \\implies \\therefore\\; -\\frac{9}{4} \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "asintotas-huecos-racionales": [
+            "Factoriza numerador y denominador: $R(x) = \\frac{(x - 2)(x - 3)}{(x - 2)(x + 2)}$ (dominio $x \\neq \\pm 2$).",
+            "Cancela $(x - 2)$ ($\\because x \\neq 2$) para obtener la forma reducida $\\frac{x - 3}{x + 2}$; evalúa en $x = 2$ para hallar $y_{\\text{hueco}} = -\\frac{1}{4}$.",
+            "Identifica la asíntota vertical del denominador sobreviviente ($x + 2 = 0 \\iff a = -2$) y suma $y_{\\text{hueco}} + a$."
+          ],
+          "comportamiento-polinomial": [
+            "Las raíces del numerador son $2$ y $3$, y las del denominador son $2$ y $-2$.",
+            "La raíz común $2$ produce un hueco con altura $\\frac{2 - 3}{2 + 2} = -\\frac{1}{4}$, mientras que la raíz no cancelada $-2$ produce la asíntota vertical $a = -2$.",
+            "Calcula $-\\frac{1}{4} - 2 = -\\frac{9}{4}$."
+          ]
+        }
+      },
+      {
+        "id": "func-3-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "funciones-a-trozos",
+        "statement": "Determina las constantes reales $a$ y $b$ para que la función a trozos $$f(x) = \\begin{cases} 2x + 1 & \\text{si } x \\le 1 \\\\ ax + b & \\text{si } 1 < x < 4 \\\\ x^2 - 7 & \\text{si } x \\ge 4 \\end{cases}$$ sea continua en todo $\\mathbb{R}$, e indica el valor exacto de $2a + 3b$.",
+        "answer": "7",
+        "alternatives": [
+          "7"
+        ],
+        "placeholder": "Valor exacto de 2a + 3b...",
+        "whyCorrect": "Cada tramo es polinomial y continuo en su interior. Empalmando en $x = 1$: $a + b = 3$; empalmando en $x = 4$: $4a + b = 9$. Restando resulta $3a = 6 \\iff a = 2$ y $b = 1$, luego $2a + 3b = 2(2) + 3(1) = 7$.",
+        "reviewTip": "Una función a trozos con piezas polinomiales es continua en todo $\\mathbb{R}$ si y solo si los límites laterales coinciden en cada punto de frontera.",
+        "hints": [
+          "Impón continuidad en $x = 1$ igualando las ramas izquierda y central: $2(1) + 1 = a(1) + b \\iff a + b = 3$.",
+          "Impón continuidad en $x = 4$ igualando las ramas central y derecha: $a(4) + b = 4^2 - 7 \\iff 4a + b = 9$.",
+          "Resuelve el sistema $2 \\times 2$ para hallar $a = 2$ y $b = 1$, y evalúa $2a + 3b$."
+        ],
+        "solutionSteps": [
+          "Cada tramo es un polinomio, continuo en su intervalo abierto; basta imponer continuidad en los empalmes $x = 1$ y $x = 4$.",
+          "En $x = 1$: $\\lim_{x \\to 1^-} f(x) = 2(1) + 1 = 3$ y $\\lim_{x \\to 1^+} f(x) = a + b \\implies a + b = 3$.",
+          "En $x = 4$: $\\lim_{x \\to 4^-} f(x) = 4a + b$ y $\\lim_{x \\to 4^+} f(x) = 4^2 - 7 = 9 \\implies 4a + b = 9$.",
+          "Restamos la primera ecuación de la segunda: $3a = 6 \\iff a = 2 \\implies b = 3 - 2 = 1 \\implies 2a + 3b = 2(2) + 3(1) = 7 \\implies \\therefore\\; 7 \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "funciones-a-trozos": [
+            "Impón continuidad en $x = 1$ igualando las ramas izquierda y central: $2(1) + 1 = a(1) + b \\iff a + b = 3$.",
+            "Impón continuidad en $x = 4$ igualando las ramas central y derecha: $a(4) + b = 4^2 - 7 \\iff 4a + b = 9$.",
+            "Resuelve el sistema $2 \\times 2$ para hallar $a = 2$ y $b = 1$, y evalúa $2a + 3b$."
+          ],
+          "transformaciones-graficas": [
+            "La pieza central $y = ax + b$ es el segmento de recta que une los puntos $(1, 3)$ y $(4, 9)$.",
+            "Calcula su pendiente directamente: $a = \\frac{9 - 3}{4 - 1} = \\frac{6}{3} = 2$, y su ordenada al origen $b = 3 - 2(1) = 1$.",
+            "Evalúa $2(2) + 3(1) = 7$."
+          ]
+        }
       }
     ],
     "quiz": [

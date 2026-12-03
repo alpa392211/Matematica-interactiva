@@ -890,6 +890,80 @@
             "Despeja $t = \\frac{19 - 3}{8} = 2$."
           ]
         }
+      },
+      {
+        "id": "lin-1-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "producto-cruz-area",
+        "statement": "Calcula el **volumen** del paralelepípedo determinado por $\\mathbf{a} = \\langle 2, 0, 1 \\rangle$, $\\mathbf{b} = \\langle 0, 3, 2 \\rangle$ y $\\mathbf{c} = \\langle 1, 1, 4 \\rangle$ mediante el producto mixto $V = |\\mathbf{a} \\cdot (\\mathbf{b} \\times \\mathbf{c})|$.",
+        "placeholder": "Ej: 17",
+        "answer": "17",
+        "alternatives": [
+          "17",
+          "17.0"
+        ],
+        "hints": [
+          "Recuerda que el volumen de un paralelepípedo en $\\mathbb{R}^3$ es el valor absoluto del producto mixto: $V = |\\mathbf{a} \\cdot (\\mathbf{b} \\times \\mathbf{c})|$.",
+          "Calcula primero $\\mathbf{b} \\times \\mathbf{c} = \\langle 3(4) - 2(1),\\; 2(1) - 0(4),\\; 0(1) - 3(1) \\rangle = \\langle 10, 2, -3 \\rangle$.",
+          "Realiza el producto punto con $\\mathbf{a} = \\langle 2, 0, 1 \\rangle$ y toma el valor absoluto."
+        ],
+        "hintsByMethod": {
+          "producto-cruz-area": [
+            "Calcula el vector producto cruz $\\mathbf{b} \\times \\mathbf{c} = \\begin{vmatrix} \\mathbf{i} & \\mathbf{j} & \\mathbf{k} \\\\ 0 & 3 & 2 \\\\ 1 & 1 & 4 \\end{vmatrix} = \\langle 10, 2, -3 \\rangle$.",
+            "Evalúa el producto punto $\\mathbf{a} \\cdot (\\mathbf{b} \\times \\mathbf{c}) = 2(10) + 0(2) + 1(-3)$.",
+            "Toma el valor absoluto: $|20 + 0 - 3| = 17$."
+          ],
+          "producto-punto-angulo": [
+            "Plantea el determinante $3 \\times 3$ formado por las componentes de $\\mathbf{a}, \\mathbf{b}, \\mathbf{c}$ como filas.",
+            "Expande por la primera fila: $2\\begin{vmatrix} 3 & 2 \\\\ 1 & 4 \\end{vmatrix} - 0 + 1\\begin{vmatrix} 0 & 3 \\\\ 1 & 1 \\end{vmatrix}$.",
+            "Simplifica $2(12 - 2) + 1(0 - 3) = 20 - 3 = 17$."
+          ]
+        },
+        "solutionSteps": [
+          "Calculamos primero el producto cruz $\\mathbf{b} \\times \\mathbf{c}$: $\\mathbf{b} \\times \\mathbf{c} = \\langle 3(4) - 2(1),\\; -(0(4) - 2(1)),\\; 0(1) - 3(1) \\rangle = \\langle 10, 2, -3 \\rangle$.",
+          "Evaluamos el producto escalar (producto mixto): $\\mathbf{a} \\cdot (\\mathbf{b} \\times \\mathbf{c}) = \\langle 2, 0, 1 \\rangle \\cdot \\langle 10, 2, -3 \\rangle = 2(10) + 0(2) + 1(-3) = 17$.",
+          "Tomamos el valor absoluto para obtener el volumen: $V = |17| = 17$. $\\therefore$ El volumen del paralelepípedo es $17$. $\\blacksquare$"
+        ],
+        "whyCorrect": "El producto cruz es $\\mathbf{b} \\times \\mathbf{c} = \\langle 10, 2, -3 \\rangle$ y su producto punto con $\\mathbf{a} = \\langle 2, 0, 1 \\rangle$ da $20 - 3 = 17$.",
+        "reviewTip": "El producto mixto equivale al determinante $3 \\times 3$ de los tres vectores; recuerda tomar siempre el valor absoluto porque el volumen es no negativo."
+      },
+      {
+        "id": "lin-1-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "planos-distancia-punto",
+        "statement": "Calcula la distancia exacta entre los dos planos paralelos $\\Pi_1: 2x - 2y + z = 5$ y $\\Pi_2: 2x - 2y + z = 17$.",
+        "placeholder": "Ej: 4",
+        "answer": "4",
+        "alternatives": [
+          "4",
+          "4.0"
+        ],
+        "hints": [
+          "Verifica que ambos planos comparten el mismo vector normal $\\mathbf{n} = \\langle 2, -2, 1 \\rangle$, lo que confirma que son paralelos.",
+          "Calcula la norma del vector normal: $\\|\\mathbf{n}\\| = \\sqrt{2^2 + (-2)^2 + 1^2} = 3$.",
+          "Aplica la fórmula de distancia entre planos paralelos $d = \\dfrac{|d_2 - d_1|}{\\|\\mathbf{n}\\|}$ (o elige un punto $P_1 \\in \\Pi_1$ como $(0, 0, 5)$ y mide su distancia a $\\Pi_2$)."
+        ],
+        "hintsByMethod": {
+          "planos-distancia-punto": [
+            "Elige un punto sencillo en $\\Pi_1$, por ejemplo $P_1(0, 0, 5)$ (pues $2(0) - 2(0) + 5 = 5$).",
+            "Aplica la distancia de $P_1$ al plano $\\Pi_2: 2x - 2y + z - 17 = 0$: $d = \\dfrac{|2(0) - 2(0) + 5 - 17|}{\\sqrt{2^2 + (-2)^2 + 1^2}}$.",
+            "Simplifica $\\dfrac{|-12|}{\\sqrt{9}} = \\dfrac{12}{3} = 4$."
+          ],
+          "componentes-norma-unitario": [
+            "Identifica el vector normal $\\mathbf{n} = \\langle 2, -2, 1 \\rangle$ y calcula su norma $\\|\\mathbf{n}\\| = \\sqrt{4 + 4 + 1} = 3$.",
+            "Como los coeficientes $(A, B, C)$ son idénticos en ambos planos, la distancia es $\\dfrac{|17 - 5|}{\\|\\mathbf{n}\\|}$.",
+            "Obtienes $d = \\frac{12}{3} = 4$."
+          ]
+        },
+        "solutionSteps": [
+          "$\\because$ Ambos planos tienen el mismo vector normal $\\mathbf{n} = \\langle 2, -2, 1 \\rangle$ y términos independientes distintos ($5 \\neq 17$), $\\Pi_1$ y $\\Pi_2$ son planos paralelos disjuntos.",
+          "Calculamos la norma de $\\mathbf{n}$: $\\|\\mathbf{n}\\| = \\sqrt{2^2 + (-2)^2 + 1^2} = \\sqrt{9} = 3$.",
+          "Elegimos $P_1(0, 0, 5) \\in \\Pi_1$ y aplicamos la fórmula de distancia punto-plano hacia $\\Pi_2: 2x - 2y + z - 17 = 0$: $d = \\dfrac{|2(0) - 2(0) + 1(5) - 17|}{3} = \\dfrac{|-12|}{3} = 4$. $\\therefore$ La distancia entre los planos es $4$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Ambos planos comparten normal $\\mathbf{n} = \\langle 2, -2, 1 \\rangle$ de norma $3$, luego su separación es $\\frac{|17 - 5|}{3} = 4$.",
+        "reviewTip": "Antes de usar $\\frac{|d_2 - d_1|}{\\|\\mathbf{n}\\|}$, asegúrate siempre de que los coeficientes $(A, B, C)$ de ambos planos estén escalados al mismo vector normal."
       }
     ],
     "quiz": [

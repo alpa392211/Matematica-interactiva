@@ -10,12 +10,26 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '1.14.0';
-  const APP_RELEASE_DATE = '2026-12-01';
+  const APP_VERSION = '2.0.0';
+  const APP_RELEASE_DATE = '2026-12-03';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.0.0',
+      date: '2026-12-03',
+      items: [
+        'Dinámica de estudio diario tipo Duolingo: nueva herramienta 🔥 Práctica Diaria (3 min) con barra de progreso, rachas de combos, Modo Reto de 5 corazones o Modo Libre sin límite, repaso espaciado de errores, meta diaria configurable (30/60/100/150 XP), 3 misiones diarias, Escudos de Racha (🛡️) y nueva perspectiva 🛤️ Camino con coronas (0 a 3) en el Índice Principal.',
+        'Notificaciones matutinas de motivación matemática (100 % desactivables y locales): activa desde Ajustes un recordatorio cada mañana a tu hora favorita (05:00 a 11:30) con más de 60 mensajes y micro-retos matemáticos rotativos, notificación del sistema o tarjeta matutina dentro de la app y botón de prueba inmediata.',
+        'Sistema avanzado de XP, niveles y logros: progresión de Niveles 1 a 60+, 8 rangos académicos (de Aprendiz a Maestro de la Demostración), multiplicadores de combo (×1.25, ×1.5 y ×2.0), bonificaciones por responder sin pistas o al primer intento, 16 insignias desbloqueables y gráfica semanal de XP de los últimos 7 días.',
+        'Todos los 13 formularios mejorados: ampliados a fondo Geometría Analítica y Cónicas, Álgebra Lineal y Vectores, Probabilidad y Estadística, y Notación Formal con más fichas de fórmulas y métodos paso a paso; añadidos filtros (Todo, Fórmulas, Métodos, Favoritas), guardado local de favoritas, modo Flashcards interactivo e impresión en Carta, A4 y Oficio.',
+        'Más ejercicios y más plantillas de cuadernillo: +108 ejercicios interactivos nuevos en los 54 temas (ahora 540 ejercicios, 10 por tema incluyendo 4 directos) y 10 plantillas nuevas en el Cuaderno Imprimible (57 plantillas en total, con complejos, Taylor, derivación implícita, impropias, sustitución trigonométrica, Gauss-Jordan, eigenvalores y distribución normal).',
+        'Centrado geométrico exacto (0.00 mm de error) en hojas milimétricas con gráfica y rediseño editorial de impresión: corregido el desplazamiento de ejes en plano cartesiano y 4 planos 2×2 en Carta, A4 y Oficio (hoja completa y área específica), y añadido Modo Ahorro de Tinta / Alto Contraste B&N en todo el Cuaderno Imprimible.',
+        'Mayor rigor matemático: auditoría de valores absolutos en antiderivadas logarítmicas (ln|x| + C), dominios explícitos (x ≠ a, a ≥ 0), hipótesis de teoremas (L’Hôpital, Rolle/TVM, TFC) y consistencia formal entre ⇒ y ⇔ en lecciones, formularios y solucionarios.',
+        'Nuevo apartado ⚖️ Aviso y Responsabilidades Legales accesible desde el menú lateral y Ajustes, detallando alcance educativo, exención en cálculos críticos, privacidad 100 % local, notificaciones voluntarias y licencias MIT locales (KaTeX y MathLive).'
+      ]
+    },
     {
       version: '1.14.0',
       date: '2026-12-01',

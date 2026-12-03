@@ -862,6 +862,81 @@
             "Suma los enteros que pertenecen a $[1, 4)$: $1 + 2 + 3 = 6$."
           ]
         }
+      },
+      {
+        "id": "alg-4-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "valor-absoluto-casos",
+        "statement": "Resuelve la inecuación con valor absoluto en ambos miembros y determina el **menor número entero** $x$ que la satisface: $$|2x - 1| \\le |x + 4|$$",
+        "answer": "-1",
+        "alternatives": [
+          "-1",
+          "x = -1"
+        ],
+        "placeholder": "Menor entero x...",
+        "whyCorrect": "Como ambos miembros son no negativos, elevar al cuadrado preserva la equivalencia: $(2x - 1)^2 \\le (x + 4)^2 \\iff 3x^2 - 12x - 15 \\le 0 \\iff (x - 5)(x + 1) \\le 0 \\iff x \\in [-1, 5]$. El menor entero es $-1$.",
+        "reviewTip": "Cuando tienes $|A| \\le |B|$, ambos lados son $\\ge 0$, por lo que elevar al cuadrado es reversible ($\\iff$) y lleva directo a $(A - B)(A + B) \\le 0$.",
+        "hints": [
+          "Como $|2x - 1| \\ge 0$ y $|x + 4| \\ge 0$, eleva ambos lados al cuadrado: $(2x - 1)^2 \\le (x + 4)^2$.",
+          "Pasa todo a un lado y factoriza como diferencia de cuadrados: $[(2x - 1) - (x + 4)][(2x - 1) + (x + 4)] \\le 0$.",
+          "Simplifica a $3(x - 5)(x + 1) \\le 0$, halla el intervalo $[-1, 5]$ y toma su menor entero."
+        ],
+        "solutionSteps": [
+          "Como ambos miembros son no negativos, elevar al cuadrado es una equivalencia: $|2x - 1| \\le |x + 4| \\iff (2x - 1)^2 \\le (x + 4)^2$.",
+          "Trasladamos y factorizamos como diferencia de cuadrados: $(2x - 1)^2 - (x + 4)^2 \\le 0 \\iff (x - 5)(3x + 3) \\le 0 \\iff 3(x - 5)(x + 1) \\le 0$.",
+          "Como $3 > 0$, la parábola $(x - 5)(x + 1)$ es no positiva entre sus raíces: $x \\in [-1, 5]$ ($\\because |-3| = 3 \\le |3|$).",
+          "El menor número entero en $[-1, 5]$ es $-1 \\implies \\therefore\\; x = -1 \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "valor-absoluto-casos": [
+            "Como $|2x - 1| \\ge 0$ y $|x + 4| \\ge 0$, eleva ambos lados al cuadrado: $(2x - 1)^2 \\le (x + 4)^2$.",
+            "Pasa todo a un lado y factoriza como diferencia de cuadrados: $[(2x - 1) - (x + 4)][(2x - 1) + (x + 4)] \\le 0$.",
+            "Simplifica a $3(x - 5)(x + 1) \\le 0$, halla el intervalo $[-1, 5]$ y toma su menor entero."
+          ],
+          "tabla-signos-polinomial": [
+            "Expande $(2x - 1)^2 \\le (x + 4)^2 \\iff 3x^2 - 12x - 15 \\le 0 \\iff x^2 - 4x - 5 \\le 0$.",
+            "Factoriza $(x - 5)(x + 1) \\le 0$ y evalúa signos en $(-\\infty, -1)$, $(-1, 5)$ y $(5, +\\infty)$.",
+            "El conjunto solución cerrado es $[-1, 5]$, cuyo extremo entero mínimo es $-1$."
+          ]
+        }
+      },
+      {
+        "id": "alg-4-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "inecuaciones-racionales",
+        "statement": "Calcula la **suma de todos los números enteros** $x$ que pertenecen al conjunto solución de la inecuación racional (respetando las restricciones de dominio $x \\neq -1$ y $x \\neq 2$): $$\\frac{x^2 - 9}{(x - 2)(x + 1)} \\le 0$$",
+        "answer": "-2",
+        "alternatives": [
+          "-2"
+        ],
+        "placeholder": "Suma de los enteros solución...",
+        "whyCorrect": "Los puntos críticos son $x = -3, 3$ (incluidos por $\\le 0$) y $x = -1, 2$ (excluidos del dominio). El análisis de signos produce $[-3, -1) \\cup (2, 3]$, cuyos enteros son $\\{-3, -2, 3\\}$ y su suma es $-3 + (-2) + 3 = -2$.",
+        "reviewTip": "En inecuaciones racionales con $\\le 0$, los ceros del numerador van cerrados $[\\ ]$ (si no anulan el denominador), pero los ceros del denominador SIEMPRE van abiertos $(\\ )$.",
+        "hints": [
+          "Factoriza el numerador: $\\frac{(x - 3)(x + 3)}{(x - 2)(x + 1)} \\le 0$, declarando $x \\neq -1$ y $x \\neq 2$.",
+          "Ordena los cuatro puntos críticos en la recta real: $-3, -1, 2, 3$, y evalúa el signo en cada subintervalo.",
+          "Identifica el conjunto solución $[-3, -1) \\cup (2, 3]$, lista sus números enteros ($-3, -2, 3$) y súmalos."
+        ],
+        "solutionSteps": [
+          "Declaramos restricciones de dominio ($x \\neq -1,\\; x \\neq 2$) y factorizamos el numerador: $\\frac{(x + 3)(x - 3)}{(x + 1)(x - 2)} \\le 0$.",
+          "Construimos la tabla de signos con los críticos ordenados $-3 < -1 < 2 < 3$: la expresión es positiva en $(-\\infty, -3)$, $(-1, 2)$ y $(3, +\\infty)$, y negativa en $(-3, -1)$ y $(2, 3)$.",
+          "Incluimos los ceros del numerador ($x = -3, 3$) y excluimos los del denominador ($\\because x \\neq -1, 2$): $S = [-3, -1) \\cup (2, 3]$.",
+          "Los enteros en $S$ son $\\{-3, -2, 3\\}$; su suma es $-3 + (-2) + 3 = -2 \\implies \\therefore\\; -2 \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "inecuaciones-racionales": [
+            "Factoriza el numerador: $\\frac{(x - 3)(x + 3)}{(x - 2)(x + 1)} \\le 0$, declarando $x \\neq -1$ y $x \\neq 2$.",
+            "Ordena los cuatro puntos críticos en la recta real: $-3, -1, 2, 3$, y evalúa el signo en cada subintervalo.",
+            "Identifica el conjunto solución $[-3, -1) \\cup (2, 3]$, lista sus números enteros ($-3, -2, 3$) y súmalos."
+          ],
+          "tabla-signos-polinomial": [
+            "Como todos los factores lineales tienen multiplicidad impar ($1$), el signo alterna al cruzar cada punto crítico $-3, -1, 2, 3$.",
+            "En $x = 0$ la fracción vale $\\frac{-9}{-2} = \\frac{9}{2} > 0$, así que $(-1, 2)$ es positivo y los intervalos vecinos $[-3, -1)$ y $(2, 3]$ son $\\le 0$.",
+            "Suma los enteros pertenecientes a $[-3, -1) \\cup (2, 3]$: $(-3) + (-2) + 3 = -2$."
+          ]
+        }
       }
     ],
     "quiz": [

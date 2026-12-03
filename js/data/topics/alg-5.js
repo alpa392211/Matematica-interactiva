@@ -899,6 +899,80 @@
             "Como $i^4 = 1$, obtienes $16 \\cdot 1 = 16$."
           ]
         }
+      },
+      {
+        "id": "alg-5-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "teorema-fundamental-conjugadas",
+        "statement": "Un polinomio mónico de grado $3$ con coeficientes reales, $P(x) = x^3 + ax^2 + bx + c$, tiene a $x_1 = 2$ y $x_2 = 1 + 2i$ entre sus raíces. Calcula el valor exacto del término independiente $c$.",
+        "answer": "-10",
+        "alternatives": [
+          "-10",
+          "c = -10"
+        ],
+        "placeholder": "Valor exacto de c...",
+        "whyCorrect": "Como los coeficientes de $P(x)$ son reales, la conjugada $x_3 = 1 - 2i$ también es raíz. Así $P(x) = (x - 2)(x^2 - 2x + 5) = x^3 - 4x^2 + 9x - 10$, de donde $c = -10$.",
+        "reviewTip": "En todo polinomio con coeficientes reales, las raíces complejas no reales siempre aparecen en pares conjugados $a \\pm bi$, cuyo producto es $a^2 + b^2$.",
+        "hints": [
+          "Por el Teorema de Raíces Conjugadas (coeficientes reales), si $1 + 2i$ es raíz, entonces $x_3 = 1 - 2i$ también es raíz.",
+          "Multiplica los factores complejos conjugados: $(x - (1 + 2i))(x - (1 - 2i)) = (x - 1)^2 + 4 = x^2 - 2x + 5$.",
+          "Multiplica por $(x - 2)$ o usa Vieta ($c = -x_1 x_2 x_3$) para hallar $c$."
+        ],
+        "solutionSteps": [
+          "Como $P(x) \\in \\mathbb{R}[x]$ y $x_2 = 1 + 2i$ es raíz, por el Teorema de Raíces Conjugadas también es raíz $x_3 = \\overline{x_2} = 1 - 2i$.",
+          "Formamos el factor cuadrático real: $(x - 1 - 2i)(x - 1 + 2i) = (x - 1)^2 - (2i)^2 = x^2 - 2x + 1 + 4 = x^2 - 2x + 5$ ($\\because i^2 = -1$).",
+          "Como $P$ es mónico, $P(x) = (x - 2)(x^2 - 2x + 5) = x^3 - 4x^2 + 9x - 10$.",
+          "Comparando el término independiente: $c = -10$ (verificable por Vieta: $c = -2(1^2 + 2^2) = -10$) $\\implies \\therefore\\; c = -10 \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "teorema-fundamental-conjugadas": [
+            "Por el Teorema de Raíces Conjugadas (coeficientes reales), si $1 + 2i$ es raíz, entonces $x_3 = 1 - 2i$ también es raíz.",
+            "Multiplica los factores complejos conjugados: $(x - (1 + 2i))(x - (1 - 2i)) = (x - 1)^2 + 4 = x^2 - 2x + 5$.",
+            "Multiplica por $(x - 2)$ o usa Vieta ($c = -x_1 x_2 x_3$) para hallar $c$."
+          ],
+          "aritmetica-complejos": [
+            "Calcula el producto de las raíces conjugadas: $(1 + 2i)(1 - 2i) = 1^2 + 2^2 = 5$.",
+            "El término independiente de $P(x) = (x - x_1)(x - x_2)(x - x_3)$ es $P(0) = -x_1 x_2 x_3$.",
+            "Sustituye: $c = -2 \\cdot 5 = -10$."
+          ]
+        }
+      },
+      {
+        "id": "alg-5-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "forma-polar-moivre",
+        "statement": "Utiliza la fórmula de De Moivre para calcular la parte real $\\operatorname{Re}(z)$ del número complejo: $$z = \\left(\\sqrt{3} + i\\right)^6$$",
+        "answer": "-64",
+        "alternatives": [
+          "-64"
+        ],
+        "placeholder": "Valor exacto de Re(z)...",
+        "whyCorrect": "En forma polar, $\\sqrt{3} + i = 2\\left(\\cos\\frac{\\pi}{6} + i\\sin\\frac{\\pi}{6}\\right)$. Por De Moivre, $z = 2^6\\left(\\cos\\pi + i\\sin\\pi\\right) = 64(-1 + 0i) = -64$, por lo que $\\operatorname{Re}(z) = -64$.",
+        "reviewTip": "Para potencias altas de números complejos, convierte primero $a + bi$ a $r(\\cos\\theta + i\\sin\\theta)$ y aplica $z^n = r^n(\\cos(n\\theta) + i\\sin(n\\theta))$.",
+        "hints": [
+          "Calcula el módulo de $w = \\sqrt{3} + i$: $r = \\sqrt{(\\sqrt{3})^2 + 1^2} = 2$.",
+          "Determina el argumento principal en el primer cuadrante: $\\tan\\theta = \\frac{1}{\\sqrt{3}} \\implies \\theta = \\frac{\\pi}{6}$.",
+          "Aplica De Moivre: $w^6 = 2^6\\left(\\cos\\left(6 \\cdot \\frac{\\pi}{6}\\right) + i\\sin\\left(6 \\cdot \\frac{\\pi}{6}\\right)\\right) = 64(\\cos\\pi + i\\sin\\pi)$."
+        ],
+        "solutionSteps": [
+          "Expresamos $w = \\sqrt{3} + i$ en forma polar: $r = \\sqrt{(\\sqrt{3})^2 + 1^2} = 2$ y $\\theta = \\arctan\\left(\\frac{1}{\\sqrt{3}}\\right) = \\frac{\\pi}{6}$ ($\\because w$ está en el primer cuadrante).",
+          "Aplicamos el Teorema de De Moivre: $z = w^6 = 2^6\\left(\\cos\\left(6 \\cdot \\frac{\\pi}{6}\\right) + i\\sin\\left(6 \\cdot \\frac{\\pi}{6}\\right)\\right) = 64(\\cos\\pi + i\\sin\\pi)$.",
+          "Evaluamos $\\cos\\pi = -1$ y $\\sin\\pi = 0$: $z = 64(-1 + 0i) = -64 \\implies \\therefore\\; \\operatorname{Re}(z) = -64 \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "forma-polar-moivre": [
+            "Calcula el módulo de $w = \\sqrt{3} + i$: $r = \\sqrt{(\\sqrt{3})^2 + 1^2} = 2$.",
+            "Determina el argumento principal en el primer cuadrante: $\\tan\\theta = \\frac{1}{\\sqrt{3}} \\implies \\theta = \\frac{\\pi}{6}$.",
+            "Aplica De Moivre: $w^6 = 2^6\\left(\\cos\\left(6 \\cdot \\frac{\\pi}{6}\\right) + i\\sin\\left(6 \\cdot \\frac{\\pi}{6}\\right)\\right) = 64(\\cos\\pi + i\\sin\\pi)$."
+          ],
+          "aritmetica-complejos": [
+            "Calcula primero el cubo: $(\\sqrt{3} + i)^2 = 3 + 2\\sqrt{3}i - 1 = 2 + 2\\sqrt{3}i$.",
+            "Multiplica por $(\\sqrt{3} + i)$: $(\\sqrt{3} + i)^3 = (2 + 2\\sqrt{3}i)(\\sqrt{3} + i) = 2\\sqrt{3} + 2i + 6i - 2\\sqrt{3} = 8i$.",
+            "Eleva al cuadrado: $z = (8i)^2 = 64i^2 = -64$, luego $\\operatorname{Re}(z) = -64$."
+          ]
+        }
       }
     ],
     "quiz": [

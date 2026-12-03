@@ -858,6 +858,82 @@
             'Evalúa $\\frac{16}{2} = 8$ (y $C\' = \\frac{5 - 6 + 5}{2} = 2$).'
           ]
         }
+      },
+      {
+        "id": "ga-6-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "invariantes-rotacion-traslacion",
+        "statement": "Al eliminar el término $xy$ de la ecuación $$7x^2 - 6\\sqrt{3}\\,xy + 13y^2 = 16$$ mediante una rotación de ejes se obtiene $A'(x')^2 + C'(y')^2 = 16$ con $A' < C'$. Usando los invariantes de rotación $A' + C' = A + C$ y $A'C' = AC - \\frac{B^2}{4}$, determina el valor exacto de $A'$.",
+        "answer": "4",
+        "alternatives": [
+          "4",
+          "A' = 4"
+        ],
+        "placeholder": "Valor exacto de A'...",
+        "whyCorrect": "Con $A = 7$, $B = -6\\sqrt{3}$ y $C = 13$, los invariantes dan $A' + C' = 20$ y $A'C' = 91 - \\frac{108}{4} = 64$. Resolviendo $\\lambda^2 - 20\\lambda + 64 = (\\lambda - 4)(\\lambda - 16) = 0$ con $A' < C'$ se obtiene $A' = 4$.",
+        "reviewTip": "Los coeficientes rotados $A'$ y $C'$ son siempre las raíces de la ecuación cuadrática invariante $\\lambda^2 - (A + C)\\lambda + \\left(AC - \\frac{B^2}{4}\\right) = 0$.",
+        "hints": [
+          "Identifica $A = 7$, $B = -6\\sqrt{3}$ y $C = 13$, y calcula la traza $A' + C' = A + C = 20$.",
+          "Calcula el determinante $A'C' = 7(13) - \\frac{(-6\\sqrt{3})^2}{4} = 91 - 27 = 64$.",
+          "Resuelve $\\lambda^2 - 20\\lambda + 64 = 0$ y elige la menor raíz porque $A' < C'$."
+        ],
+        "solutionSteps": [
+          "Identificamos $A = 7$, $B = -6\\sqrt{3}$, $C = 13$ y evaluamos los invariantes de rotación: $A' + C' = 7 + 13 = 20$.",
+          "Evaluamos el invariante cuadrático: $A'C' = AC - \\frac{B^2}{4} = 7(13) - \\frac{108}{4} = 91 - 27 = 64$.",
+          "Resolvemos la cuadrática característica: $\\lambda^2 - 20\\lambda + 64 = 0 \\iff (\\lambda - 4)(\\lambda - 16) = 0 \\iff \\lambda = 4 \\lor \\lambda = 16$.",
+          "Como $A' < C'$, concluimos $A' = 4$ y $C' = 16$ ($\\because 4 + 16 = 20$ y $4 \\cdot 16 = 64$) $\\implies \\therefore\\; A' = 4 \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "invariantes-rotacion-traslacion": [
+            "Identifica $A = 7$, $B = -6\\sqrt{3}$ y $C = 13$, y calcula la traza $A' + C' = A + C = 20$.",
+            "Calcula el determinante $A'C' = 7(13) - \\frac{(-6\\sqrt{3})^2}{4} = 91 - 27 = 64$.",
+            "Resuelve $\\lambda^2 - 20\\lambda + 64 = 0$ y elige la menor raíz porque $A' < C'$."
+          ],
+          "rotacion-ejes-angulo": [
+            "Calcula $\\cot(2\\theta) = \\frac{A - C}{B} = \\frac{-6}{-6\\sqrt{3}} = \\frac{1}{\\sqrt{3}} \\implies 2\\theta = 60^\\circ \\implies \\theta = 30^\\circ$.",
+            "Aplica $A' = A\\cos^2 30^\\circ + B\\sin 30^\\circ\\cos 30^\\circ + C\\sin^2 30^\\circ$.",
+            "Sustituye: $7\\left(\\frac{3}{4}\\right) - 6\\sqrt{3}\\left(\\frac{\\sqrt{3}}{4}\\right) + 13\\left(\\frac{1}{4}\\right) = \\frac{21 - 18 + 13}{4} = 4$."
+          ]
+        }
+      },
+      {
+        "id": "ga-6-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "traslacion-y-rotacion-combinada",
+        "statement": "Determina el centro $(h, k)$ que elimina los términos lineales de la cónica rotada y trasladada $$x^2 + 4xy + y^2 - 6x - 6y + 2 = 0$$ e indica el valor exacto de $h + k$.",
+        "answer": "2",
+        "alternatives": [
+          "2",
+          "h + k = 2"
+        ],
+        "placeholder": "Valor exacto de h + k...",
+        "whyCorrect": "El centro $(h, k)$ satisface el sistema lineal $2Ah + Bk + D = 0$ y $Bh + 2Ck + E = 0$, es decir $2h + 4k - 6 = 0$ y $4h + 2k - 6 = 0$, cuya solución única es $(h, k) = (1, 1)$. Por tanto $h + k = 2$.",
+        "reviewTip": "Para eliminar los términos lineales en $Ax^2 + Bxy + Cy^2 + Dx + Ey + F = 0$, traslada $x = u + h$, $y = v + k$ e iguala a cero los coeficientes de $u$ y $v$.",
+        "hints": [
+          "Identifica $A = 1$, $B = 4$, $C = 1$, $D = -6$ y $E = -6$ (observa que $B^2 - 4AC = 12 \\neq 0$, luego existe centro único).",
+          "Plantea el sistema del centro: $2Ah + Bk + D = 0 \\implies 2h + 4k = 6$, y $Bh + 2Ck + E = 0 \\implies 4h + 2k = 6$.",
+          "Suma ambas ecuaciones ($6h + 6k = 12$) o resuelve para $(h, k) = (1, 1)$ y calcula $h + k$."
+        ],
+        "solutionSteps": [
+          "Verificamos que es una cónica central: $I = B^2 - 4AC = 4^2 - 4(1)(1) = 12 \\neq 0$ (hipérbola con centro único).",
+          "Sustituimos $x = u + h$, $y = v + k$ e igualamos a cero los coeficientes lineales: $\\begin{cases} 2h + 4k - 6 = 0 \\\\ 4h + 2k - 6 = 0 \\end{cases} \\iff \\begin{cases} h + 2k = 3 \\\\ 2h + k = 3 \\end{cases}$.",
+          "Sumando ambas ecuaciones obtenemos $3(h + k) = 6 \\iff h + k = 2$ (y restando, $h = k = 1$).",
+          "Comprobación: con $x = u + 1,\\; y = v + 1$ la ecuación se reduce a $u^2 + 4uv + v^2 - 4 = 0$ sin términos lineales $\\implies \\therefore\\; h + k = 2 \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "traslacion-y-rotacion-combinada": [
+            "Identifica $A = 1$, $B = 4$, $C = 1$, $D = -6$ y $E = -6$ (observa que $B^2 - 4AC = 12 \\neq 0$, luego existe centro único).",
+            "Plantea el sistema del centro: $2Ah + Bk + D = 0 \\implies 2h + 4k = 6$, y $Bh + 2Ck + E = 0 \\implies 4h + 2k = 6$.",
+            "Suma ambas ecuaciones ($6h + 6k = 12$) o resuelve para $(h, k) = (1, 1)$ y calcula $h + k$."
+          ],
+          "invariantes-rotacion-traslacion": [
+            "Por simetría entre $x$ e $y$ en la ecuación dada, el centro debe cumplir $h = k$.",
+            "Sustituyendo $h = k$ en $2h + 4k - 6 = 0$ queda $6h = 6 \\iff h = 1$, luego $(h, k) = (1, 1)$.",
+            "Calcula $h + k = 1 + 1 = 2$."
+          ]
+        }
       }
     ],
     quiz: [

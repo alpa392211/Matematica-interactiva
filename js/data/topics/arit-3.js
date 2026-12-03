@@ -906,6 +906,78 @@
             "Resta ambos valores: $1 - \\frac{1}{10} = \\frac{9}{10}$."
           ]
         }
+      },
+      {
+        "id": "arit-3-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "sumas-telescopicas",
+        "statement": "Calcula el valor exacto de la suma telescópica (como fracción irreducible): $$\\sum_{k=1}^{15} \\frac{2}{(2k - 1)(2k + 1)}$$",
+        "answer": "30/31",
+        "alternatives": [
+          "30/31"
+        ],
+        "placeholder": "Fracción irreducible (ej. 30/31)...",
+        "whyCorrect": "Descomponiendo en fracciones parciales, $\\frac{2}{(2k-1)(2k+1)} = \\frac{1}{2k-1} - \\frac{1}{2k+1}$. Al sumar de $k=1$ a $15$, todos los términos intermedios se cancelan y sobreviven $1 - \\frac{1}{31} = \\frac{30}{31}$.",
+        "reviewTip": "Cuando el numerador coincide con la diferencia entre los dos factores del denominador ($(2k+1) - (2k-1) = 2$), la fracción se separa directamente en una resta telescópica.",
+        "hints": [
+          "Comprueba la identidad de fracciones parciales: $\\frac{1}{2k - 1} - \\frac{1}{2k + 1} = \\frac{(2k + 1) - (2k - 1)}{(2k - 1)(2k + 1)} = \\frac{2}{(2k - 1)(2k + 1)}$.",
+          "Escribe los primeros términos: $\\left(1 - \\frac{1}{3}\\right) + \\left(\\frac{1}{3} - \\frac{1}{5}\\right) + \\cdots + \\left(\\frac{1}{29} - \\frac{1}{31}\\right)$.",
+          "Cancela los términos opuestos consecutivos y calcula $1 - \\frac{1}{31}$."
+        ],
+        "solutionSteps": [
+          "Descomponemos el término general: $\\frac{2}{(2k - 1)(2k + 1)} = \\frac{1}{2k - 1} - \\frac{1}{2k + 1}$ ($\\because (2k+1)-(2k-1) = 2$ y $2k \\pm 1 \\neq 0$ para $k \\ge 1$).",
+          "Aplicamos la propiedad telescópica $\\sum_{k=1}^{n}(b_k - b_{k+1}) = b_1 - b_{n+1}$ con $b_k = \\frac{1}{2k - 1}$ y $n = 15$.",
+          "Evaluamos los extremos: $b_1 - b_{16} = \\frac{1}{1} - \\frac{1}{2(15) + 1} = 1 - \\frac{1}{31} = \\frac{30}{31} \\implies \\therefore\\; \\frac{30}{31} \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "sumas-telescopicas": [
+            "Comprueba la identidad de fracciones parciales: $\\frac{1}{2k - 1} - \\frac{1}{2k + 1} = \\frac{(2k + 1) - (2k - 1)}{(2k - 1)(2k + 1)} = \\frac{2}{(2k - 1)(2k + 1)}$.",
+            "Escribe los primeros términos: $\\left(1 - \\frac{1}{3}\\right) + \\left(\\frac{1}{3} - \\frac{1}{5}\\right) + \\cdots + \\left(\\frac{1}{29} - \\frac{1}{31}\\right)$.",
+            "Cancela los términos opuestos consecutivos y calcula $1 - \\frac{1}{31}$."
+          ],
+          "propiedades-sumatoria": [
+            "Reescribe la sumatoria como diferencia de dos sumas: $\\sum_{k=1}^{15} \\frac{1}{2k - 1} - \\sum_{k=1}^{15} \\frac{1}{2k + 1}$.",
+            "En la segunda suma desplaza el índice $j = k + 1$ (de $2$ a $16$) para notar que coincide con la primera desde $j = 2$ hasta $15$.",
+            "Solo sobreviven el término $k = 1$ de la primera suma ($1$) y el término $j = 16$ de la segunda ($-\\frac{1}{31}$)."
+          ]
+        }
+      },
+      {
+        "id": "arit-3-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "combinaciones-binomio",
+        "statement": "Determina el término independiente de $x$ (constante, donde el exponente de $x$ es $0$) en el desarrollo binomial de $$\\left(x^2 + \\frac{2}{x}\\right)^6 \\quad (x \\neq 0)$$",
+        "answer": "240",
+        "alternatives": [
+          "240"
+        ],
+        "placeholder": "Valor numérico del término independiente...",
+        "whyCorrect": "El término general es $T_{k+1} = \\binom{6}{k}(x^2)^{6-k}(2x^{-1})^k = \\binom{6}{k}2^k x^{12-3k}$. Igualando $12 - 3k = 0 \\iff k = 4$, resulta $\\binom{6}{4} \\cdot 2^4 = 15 \\cdot 16 = 240$.",
+        "reviewTip": "No desarrolles todo el binomio: escribe el término general $T_{k+1} = \\binom{n}{k}a^{n-k}b^k$, iguala el exponente total de $x$ a $0$ y evalúa solo ese coeficiente.",
+        "hints": [
+          "Escribe el término general del binomio de Newton: $T_{k+1} = \\binom{6}{k}(x^2)^{6-k}\\left(\\frac{2}{x}\\right)^k$.",
+          "Agrupa las potencias de $x$: $x^{2(6-k)} \\cdot x^{-k} = x^{12 - 3k}$, e iguala $12 - 3k = 0$.",
+          "Con $k = 4$, calcula el coeficiente $\\binom{6}{4} \\cdot 2^4 = 15 \\cdot 16$."
+        ],
+        "solutionSteps": [
+          "Por el Teorema del Binomio ($x \\neq 0$), el término general es $T_{k+1} = \\binom{6}{k}(x^2)^{6-k}(2x^{-1})^k = \\binom{6}{k}2^k x^{12 - 3k}$ para $k \\in \\{0, 1, \\dots, 6\\}$.",
+          "Imponemos que el exponente de $x$ sea cero: $12 - 3k = 0 \\iff 3k = 12 \\iff k = 4$.",
+          "Evaluamos el coeficiente para $k = 4$: $\\binom{6}{4} \\cdot 2^4 = \\frac{6 \\cdot 5}{2} \\cdot 16 = 15 \\cdot 16 = 240$ ($\\because x^0 = 1$ para $x \\neq 0$) $\\implies \\therefore\\; 240 \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "combinaciones-binomio": [
+            "Escribe el término general del binomio de Newton: $T_{k+1} = \\binom{6}{k}(x^2)^{6-k}\\left(\\frac{2}{x}\\right)^k$.",
+            "Agrupa las potencias de $x$: $x^{2(6-k)} \\cdot x^{-k} = x^{12 - 3k}$, e iguala $12 - 3k = 0$.",
+            "Con $k = 4$, calcula el coeficiente $\\binom{6}{4} \\cdot 2^4 = 15 \\cdot 16$."
+          ],
+          "principios-conteo-permutaciones": [
+            "De los $6$ factores $\\left(x^2 + \\frac{2}{x}\\right)$, necesitas elegir $2$ veces $x^2$ (aporta $x^4$) y $4$ veces $\\frac{2}{x}$ (aporta $2^4 x^{-4}$) para que $x$ se cancele.",
+            "El número de formas de escoger cuáles $4$ factores aportan $\\frac{2}{x}$ es $\\binom{6}{4} = 15$.",
+            "Multiplica ese conteo por $2^4 = 16$: $15 \\times 16 = 240$."
+          ]
+        }
       }
     ],
     "quiz": [

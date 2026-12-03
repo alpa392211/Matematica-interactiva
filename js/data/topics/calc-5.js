@@ -892,6 +892,82 @@
             "El resultado exacto es $18\\pi$."
           ]
         }
+      },
+      {
+        "id": "calc-5-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "regiones-tipo-i-ii",
+        "statement": "Invierte el orden de integración para evaluar exactamente (en términos de $e$): $$\\int_{0}^{1} \\int_{y}^{1} 2e^{x^2}\\,dx\\,dy$$",
+        "placeholder": "Ej: e - 1",
+        "answer": "e - 1",
+        "alternatives": [
+          "exp(1) - 1",
+          "e-1"
+        ],
+        "hints": [
+          "La función $e^{x^2}$ no tiene antiderivada elemental respecto a $x$; describe la región $D = \\{(x, y) : 0 \\le y \\le 1,\\; y \\le x \\le 1\\}$ como región Tipo I.",
+          "Al invertir el orden de integración, $x$ varía de $0$ a $1$ y, para cada $x$, $y$ varía de $0$ a $x$.",
+          "Integra primero respecto a $y$ para obtener $\\int_{0}^{1} 2x e^{x^2}\\,dx$, que se resuelve por sustitución $u = x^2$."
+        ],
+        "hintsByMethod": {
+          "regiones-tipo-i-ii": [
+            "Las desigualdades $0 \\le y \\le x \\le 1$ describen el triángulo con $0 \\le x \\le 1$ y $0 \\le y \\le x$.",
+            "Invierte la integral: $\\int_{0}^{1} \\int_{0}^{x} 2e^{x^2}\\,dy\\,dx = \\int_{0}^{1} 2x e^{x^2}\\,dx$.",
+            "Aplica $u = x^2$ ($du = 2x\\,dx$, $u \\in [0, 1]$): $[e^u]_{0}^{1} = e - 1$."
+          ],
+          "fubini-rectangulos": [
+            "Como $2e^{x^2}$ es continua en el triángulo cerrado y acotado $D$, el Teorema de Fubini autoriza intercambiar el orden de integración.",
+            "Al integrar primero en $y \\in [0, x]$ aparece el factor $x$ necesario para el diferencial de $x^2$.",
+            "Evalúa $[e^{x^2}]_{0}^{1} = e^1 - e^0 = e - 1$."
+          ]
+        },
+        "solutionSteps": [
+          "$\\because 2e^{x^2}$ es continua en la región compacta $D = \\{(x, y) : 0 \\le y \\le 1,\\; y \\le x \\le 1\\}$, por el Teorema de Fubini podemos invertir el orden de integración.",
+          "Reescribimos la condición $0 \\le y \\le x \\le 1$ como región Tipo I: $0 \\le x \\le 1$ y $0 \\le y \\le x$.",
+          "Integramos primero respecto a $y$: $\\int_{0}^{1} \\left(\\int_{0}^{x} 2e^{x^2}\\,dy\\right)dx = \\int_{0}^{1} 2x e^{x^2}\\,dx$.",
+          "Con la sustitución $u = x^2$ ($du = 2x\\,dx$, límites $0 \\to 1$): $\\int_{0}^{1} e^u\\,du = e^1 - e^0 = e - 1$. $\\therefore$ El valor exacto es $e - 1$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Al invertir el orden de integración aparece el factor $2x$ que completa el diferencial de $u = x^2$, dando $[e^{x^2}]_0^1 = e - 1$.",
+        "reviewTip": "Cuando encuentres integrandos sin primitiva elemental (como $e^{x^2}$ o $\\frac{\\operatorname{sen} x}{x}$) dentro de una integral doble, dibuja la región e invierte el orden."
+      },
+      {
+        "id": "calc-5-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "multiplicadores-lagrange",
+        "statement": "Usa multiplicadores de Lagrange para hallar el valor **mínimo** de $f(x, y) = x^2 + y^2$ sujeto a la restricción lineal $2x + y = 10$.",
+        "placeholder": "Ej: 20",
+        "answer": "20",
+        "alternatives": [
+          "20",
+          "20.0"
+        ],
+        "hints": [
+          "Define la restricción $g(x, y) = 2x + y - 10 = 0$ (nota que $\\nabla g = \\langle 2, 1 \\rangle \\neq \\mathbf{0}$) y plantea $\\nabla f = \\lambda \\nabla g$.",
+          "Obtienes $2x = 2\\lambda$ y $2y = \\lambda$, de donde $x = \\lambda$ y $y = \\frac{\\lambda}{2}$, es decir $x = 2y$.",
+          "Sustituye $x = 2y$ en $2x + y = 10$ para hallar $(x, y) = (4, 2)$ y calcula $f(4, 2)$."
+        ],
+        "hintsByMethod": {
+          "multiplicadores-lagrange": [
+            "Plantea el sistema: $2x = 2\\lambda$, $2y = \\lambda$ y $2x + y = 10$.",
+            "De las dos primeras ecuaciones deduce $x = 2y$; sustituye en $2(2y) + y = 10 \\implies y = 2,\\; x = 4$.",
+            "Evalúa el mínimo: $f(4, 2) = 4^2 + 2^2 = 20$."
+          ],
+          "criterio-hessiano": [
+            "Despeja $y = 10 - 2x$ de la restricción y sustituye en $f$: $h(x) = x^2 + (10 - 2x)^2 = 5x^2 - 40x + 100$.",
+            "Halla el punto crítico: $h'(x) = 10x - 40 = 0 \\implies x = 4$ (mínimo global porque $h''(x) = 10 > 0$).",
+            "Calcula $h(4) = 5(16) - 160 + 100 = 20$."
+          ]
+        },
+        "solutionSteps": [
+          "Definimos $g(x, y) = 2x + y - 10$ con la restricción $g(x, y) = 0$. $\\because \\nabla g(x, y) = \\langle 2, 1 \\rangle \\neq \\mathbf{0}$ en todo $\\mathbb{R}^2$, aplica el método de multiplicadores de Lagrange: $\\nabla f(x, y) = \\lambda \\nabla g(x, y)$.",
+          "Igualamos componentes: $2x = 2\\lambda \\implies x = \\lambda$, y $2y = \\lambda \\implies y = \\frac{\\lambda}{2}$; por tanto, $x = 2y$.",
+          "Sustituimos en la restricción: $2(2y) + y = 10 \\iff 5y = 10 \\iff y = 2$, luego $x = 4$.",
+          "Geométricamente $f(x, y) = x^2 + y^2$ es el cuadrado de la distancia al origen, que alcanza su único mínimo absoluto sobre la recta en $(4, 2)$: $f(4, 2) = 4^2 + 2^2 = 20$. $\\therefore$ El valor mínimo es $20$. $\\blacksquare$"
+        ],
+        "whyCorrect": "El sistema de Lagrange fija $(x, y) = (4, 2)$, produciendo el mínimo absoluto $f(4, 2) = 16 + 4 = 20$.",
+        "reviewTip": "Comprueba tu respuesta geométricamente: la distancia del origen a $2x + y = 10$ es $\\frac{10}{\\sqrt{2^2 + 1^2}} = \\frac{10}{\\sqrt{5}}$, cuyo cuadrado es exactamente $20$."
       }
     ],
     "quiz": [

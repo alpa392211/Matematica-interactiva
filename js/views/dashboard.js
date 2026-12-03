@@ -157,6 +157,51 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         `;
       }
 
+      /* Perspectiva 4: Camino Interactivo (Estilo Duolingo con Coronas y Nodos) */
+      if (mode === 'path') {
+        const storageSt = ns.Storage ? ns.Storage.getState() : {};
+        return `
+          <div class="duo-path-stack">
+            ${filtered.map((entry, uIdx) => {
+              const subjObj = curriculum.find((s) => s.id === entry.id);
+              const rawTopics = subjObj ? subjObj.topics : [];
+              return `
+                <section class="duo-unit-card" style="--module-color: ${entry.color}">
+                  <header class="duo-unit-head">
+                    <div>
+                      <span class="duo-unit-kicker">Unidad ${uIdx + 1} · ${entry.blockLabel}</span>
+                      <h3 class="duo-unit-title">${entry.symbol} ${entry.name}</h3>
+                    </div>
+                    <span class="duo-unit-pct">${entry.stats.percentage || 0}% dominio</span>
+                  </header>
+                  <div class="duo-nodes-trail">
+                    ${entry.topics.map((t, nIdx) => {
+                      const rawTopic = rawTopics.find((rt) => rt.id === t.id) || { id: t.id, exercises: [] };
+                      const mastery = (ns.Gamification && typeof ns.Gamification.getTopicMastery === 'function')
+                        ? ns.Gamification.getTopicMastery(rawTopic, storageSt)
+                        : { crowns: t.studied ? 1 : 0, status: t.studied ? 'in-progress' : 'ready', solvedCount: 0, totalExercises: t.exercisesCount };
+                      const crownsHtml = Array.from({ length: 3 }, (_, ci) => (ci < mastery.crowns ? '👑' : '○')).join('');
+                      const offsetClass = nIdx % 3 === 1 ? 'shift-right' : nIdx % 3 === 2 ? 'shift-left' : '';
+                      return `
+                        <div class="duo-node-row ${offsetClass}">
+                          <button type="button" class="duo-node-btn is-${mastery.status}" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="${mastery.studied ? 'ejercicios' : 'teoria'}">
+                            <span class="duo-node-circle">${mastery.crowns === 3 ? '★' : t.orderNum}</span>
+                            <span class="duo-node-info">
+                              <strong>${t.orderNum}. ${t.title}</strong>
+                              <small>${crownsHtml} · ${mastery.solvedCount}/${mastery.totalExercises} ej.</small>
+                            </span>
+                          </button>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </section>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
       /* Perspectiva 1 (Predeterminada): Vista Clásica Actual por Materia */
       const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 1024;
       const forceOpen = Boolean(appState.dashboardMapQuery.trim()) || appState.dashboardBlockFilter !== 'todos';
@@ -225,21 +270,64 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       }).join('');
     }
 
+    const levelInfo = stats.levelInfo || { level: 1, progressPct: 0, xpToNext: 60 };
+    const xpToday = Number(stats.xpToday || 0);
+    const dailyGoalXp = Number(stats.dailyGoalXp || 60);
+    const dailyGoalPct = Math.min(100, Math.round((xpToday / dailyGoalXp) * 100));
+    const weeklyXp = Array.isArray(stats.weeklyXp) ? stats.weeklyXp : [];
+    const maxDayXp = Math.max(dailyGoalXp, ...weeklyXp.map((d) => d.xp), 30);
+    const dailyMissions = Array.isArray(stats.dailyMissions) ? stats.dailyMissions : [];
+    const badgesList = Array.isArray(stats.badges) ? stats.badges : [];
+    const unlockedBadgesCount = badgesList.filter((b) => b.unlocked).length;
+
+    const showMorningBanner = Boolean(
+      ns.MorningNotifications &&
+      typeof ns.MorningNotifications.shouldShowMorningBannerToday === 'function' &&
+      ns.MorningNotifications.shouldShowMorningBannerToday()
+    );
+    const morningMsg = showMorningBanner
+      ? ns.MorningNotifications.getDailyMessage(null, ns.MorningNotifications.getSettings().style)
+      : null;
+    const renderRichSafe = (t) => (ns.MathRenderer && ns.MathRenderer.formatRichText ? ns.MathRenderer.formatRichText(t) : t);
+
     main.innerHTML = `
+      ${morningMsg ? `
+        <section class="content-card morning-banner-card" id="dash-morning-banner" aria-label="Motivación matemática matutina">
+          <div class="morning-banner-main">
+            <div class="morning-banner-title">${morningMsg.title}</div>
+            <div class="morning-banner-body">${renderRichSafe(morningMsg.body)}</div>
+            ${morningMsg.answer ? `
+              <details class="morning-banner-answer">
+                <summary>👁️ Ver respuesta del micro-reto</summary>
+                <div class="morning-banner-answer-body">${renderRichSafe(morningMsg.answer)}</div>
+              </details>
+            ` : ''}
+          </div>
+          <div class="morning-banner-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-morning-practice">🔥 Práctica (3 min)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-morning-dismiss">✓ Listo hoy</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-morning-disable" title="Desactivar notificaciones matutinas">🔕 Desactivar</button>
+          </div>
+        </section>
+      ` : ''}
+
       <!-- Banner de Bienvenida -->
       <section class="hero-banner">
         <div class="hero-content">
           <div class="hero-badge">
-            <span>${stats.rank.badge} Rango actual: ${stats.rank.title} · 🔥 Racha de estudio: ${stats.streakDays} ${stats.streakDays === 1 ? 'día' : 'días'}</span>
+            <span>${stats.rank.badge} Nivel ${levelInfo.level} · ${stats.rank.title} · 🔥 Racha: ${stats.streakDays} ${stats.streakDays === 1 ? 'día' : 'días'} · 🛡️ ×${stats.streakFreezes ?? 1}</span>
           </div>
           <h1 class="hero-title">Bienvenido a ${getAppName()}</h1>
           <p class="hero-description">
-            Estudia desde Aritmética hasta Cálculo eligiendo el método de resolución que prefieras (${totalMethodsCount} formas de resolver),
-            con motor simbólico paso a paso, graficador interactivo, PrepMat y formularios imprimibles.
+            Estudia desde Expresiones Formales y Aritmética hasta Cálculo eligiendo tu método (${totalMethodsCount} formas de resolver),
+            con práctica diaria tipo Duolingo, motor simbólico, graficador, PrepMat, formularios y cuadernos imprimibles.
           </p>
           <div class="hero-actions">
             <div class="hero-primary-row">
-              <button type="button" class="btn btn-white" id="btn-hero-continue">
+              <button type="button" class="btn btn-white" id="btn-hero-daily-practice">
+                🔥 Práctica Diaria (3 min)
+              </button>
+              <button type="button" class="btn btn-glass" id="btn-hero-continue">
                 ▶ Continuar: ${lastSubj.name} — ${lastTopic.title}
               </button>
             </div>
@@ -277,6 +365,87 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                     🎬 Recorrido de bienvenida
                   </button>
                 </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Centro de Progreso Diario tipo Duolingo (Meta Diaria + Nivel + Misiones + Actividad 7 días) -->
+      <section class="content-card duo-dashboard-hub" aria-label="Progreso diario y misiones matemáticas">
+        <div class="duo-hub-grid">
+          <div class="duo-hub-col">
+            <div class="duo-hub-head">
+              <div>
+                <span class="continue-kicker">🎯 Meta Diaria · ${xpToday} / ${dailyGoalXp} XP (${dailyGoalPct}%)</span>
+                <h2 class="duo-hub-title">Nivel ${levelInfo.level} — ${stats.rank.title}</h2>
+              </div>
+              <span class="duo-combo-chip">🔥 Combo máx. ×${stats.bestCombo || 0}</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${dailyGoalPct}%"></div>
+            </div>
+            <div class="duo-level-sub">
+              <span>${levelInfo.progressPct}% hacia Nivel ${levelInfo.level + 1} (faltan ${levelInfo.xpToNext} XP)</span>
+              <span>🛡️ Protectores de racha: <strong>${stats.streakFreezes ?? 1}/2</strong></span>
+            </div>
+
+            <div class="duo-goal-picker" role="group" aria-label="Elegir meta diaria de XP">
+              <span class="duo-goal-picker-label">Meta diaria:</span>
+              ${[30, 60, 100, 150].map((g) => `
+                <button type="button" class="diff-pill ${dailyGoalXp === g ? 'active' : ''}" data-dash-daily-goal="${g}">${g} XP</button>
+              `).join('')}
+            </div>
+
+            ${weeklyXp.length ? `
+              <div class="duo-weekly-chart" aria-label="XP ganados en los últimos 7 días">
+                ${weeklyXp.map((day) => {
+                  const hPct = Math.max(8, Math.round((day.xp / maxDayXp) * 100));
+                  return `
+                    <div class="duo-bar-col ${day.isToday ? 'is-today' : ''}" title="${day.dateKey}: ${day.xp} XP">
+                      <span class="duo-bar-val">${day.xp > 0 ? day.xp : ''}</span>
+                      <div class="duo-bar-track"><div class="duo-bar-fill" style="height:${hPct}%"></div></div>
+                      <span class="duo-bar-lbl">${day.label}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="duo-hub-col">
+            <div class="duo-hub-head">
+              <div>
+                <span class="continue-kicker">⚡ Misiones del Día · Logros ${unlockedBadgesCount}/${badgesList.length}</span>
+                <h3 class="duo-hub-title">Retos Activos de Hoy</h3>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-hub-daily-practice">🚀 Practicar</button>
+            </div>
+
+            <div class="duo-missions-list">
+              ${dailyMissions.map((m) => `
+                <div class="dp-mission-item ${m.completed ? 'is-done' : ''}">
+                  <div class="dp-mission-top">
+                    <span>${m.icon} <strong>${m.title}</strong></span>
+                    <span class="dp-mission-reward">${m.completed ? '✓ Listo' : `+${m.rewardXp} XP`}</span>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill" style="width:${m.pct}%"></div></div>
+                </div>
+              `).join('')}
+            </div>
+
+            <details class="duo-badges-details">
+              <summary>🏅 Vitrina de Logros e Insignias (${unlockedBadgesCount} de ${badgesList.length} desbloqueados)</summary>
+              <div class="duo-badges-grid">
+                ${badgesList.map((b) => `
+                  <div class="duo-badge-card ${b.unlocked ? 'is-unlocked' : 'is-locked'}" title="${b.desc}">
+                    <span class="duo-badge-icon">${b.icon}</span>
+                    <div>
+                      <strong>${b.title}</strong>
+                      <small>${b.desc}</small>
+                    </div>
+                  </div>
+                `).join('')}
               </div>
             </details>
           </div>
@@ -339,7 +508,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           <div class="stat-info">
             <span class="stat-value">${totalMethodsCount}</span>
             <span class="stat-label">Formas de Resolver</span>
-            <span class="stat-subtext">Racha: ${stats.streakDays} ${stats.streakDays === 1 ? 'día' : 'días'} · ${stats.xp} XP</span>
+            <span class="stat-subtext">Nivel ${levelInfo.level} · Racha: ${stats.streakDays}d · ${stats.xp} XP</span>
           </div>
         </div>
       </section>
@@ -349,11 +518,14 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         <div class="section-header idx-section-header-flex">
           <div>
             <h2 class="section-title">🗺️ Índice Completo de Materias y Temas (${curriculum.length} Materias · ${stats.totalTopics} Temas)</h2>
-            <p class="section-subtitle">Conserva el índice clásico o cambia de perspectiva para explorar por bloques/niveles o catálogo rápido.</p>
+            <p class="section-subtitle">Conserva el índice clásico o cambia de perspectiva: Por Niveles, Catálogo Rápido o Camino tipo Duolingo.</p>
           </div>
           <div class="idx-perspective-switch" role="group" aria-label="Cambiar perspectiva del índice">
             <button type="button" class="idx-view-btn ${appState.dashboardIndexMode === 'classic' ? 'active' : ''}" data-index-mode="classic" aria-pressed="${appState.dashboardIndexMode === 'classic'}">
               🗂️ Clásico
+            </button>
+            <button type="button" class="idx-view-btn ${appState.dashboardIndexMode === 'path' ? 'active' : ''}" data-index-mode="path" aria-pressed="${appState.dashboardIndexMode === 'path'}">
+              🛤️ Camino
             </button>
             <button type="button" class="idx-view-btn ${appState.dashboardIndexMode === 'levels' ? 'active' : ''}" data-index-mode="levels" aria-pressed="${appState.dashboardIndexMode === 'levels'}">
               🧭 Por Niveles
@@ -658,6 +830,34 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       haptic('confirm');
       openSubject(lastSubj.id, lastTopic.id);
     });
+    main.querySelector('#btn-hero-daily-practice')?.addEventListener('click', () => openTool('practica-diaria'));
+    main.querySelector('#btn-hub-daily-practice')?.addEventListener('click', () => openTool('practica-diaria', { autoStart: true }));
+    main.querySelectorAll('[data-dash-daily-goal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        const g = Number(btn.getAttribute('data-dash-daily-goal')) || 60;
+        if (ns.Storage && typeof ns.Storage.setDailyGoalXp === 'function') {
+          ns.Storage.setDailyGoalXp(g);
+        }
+        if (typeof onRefreshDashboard === 'function') onRefreshDashboard();
+      });
+    });
+
+    main.querySelector('#btn-morning-practice')?.addEventListener('click', () => {
+      if (ns.MorningNotifications) ns.MorningNotifications.markDeliveredToday();
+      openTool('practica-diaria', { autoStart: true });
+    });
+    main.querySelector('#btn-morning-dismiss')?.addEventListener('click', () => {
+      haptic('light');
+      if (ns.MorningNotifications) ns.MorningNotifications.markDeliveredToday();
+      main.querySelector('#dash-morning-banner')?.remove();
+    });
+    main.querySelector('#btn-morning-disable')?.addEventListener('click', async () => {
+      haptic('light');
+      if (ns.MorningNotifications) await ns.MorningNotifications.setEnabled(false);
+      main.querySelector('#dash-morning-banner')?.remove();
+    });
+
     main.querySelector('#btn-hero-map')?.addEventListener('click', () => {
       haptic('light');
       document.getElementById('dash-curriculum-map')?.scrollIntoView({ behavior: 'smooth', block: 'start' });

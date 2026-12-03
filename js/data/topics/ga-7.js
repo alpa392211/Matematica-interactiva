@@ -866,6 +866,81 @@
             'Desarrolla el cuadrado para obtener $x^2 - 4x + 3$.'
           ]
         }
+      },
+      {
+        "id": "ga-7-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "conicas-en-polares",
+        "statement": "Determina la longitud exacta del semieje mayor $a$ de la elipse dada en coordenadas polares por $$r = \\frac{12}{5 - 3\\cos\\theta}$$ (escribe la fracción irreducible).",
+        "answer": "15/4",
+        "alternatives": [
+          "15/4",
+          "3.75",
+          "a = 15/4"
+        ],
+        "placeholder": "Semieje mayor a (ej. 15/4)...",
+        "whyCorrect": "Normalizando a $r = \\frac{12/5}{1 - \\frac{3}{5}\\cos\\theta}$, tenemos $e = \\frac{3}{5} < 1$ (elipse). Los vértices polares están en $\\theta = 0$ ($r = 6$) y $\\theta = \\pi$ ($r = \\frac{3}{2}$), de modo que $2a = 6 + \\frac{3}{2} = \\frac{15}{2} \\iff a = \\frac{15}{4}$.",
+        "reviewTip": "En una elipse polar con $\\cos\\theta$, el eje mayor es la suma de las distancias radiales en $\\theta = 0$ y $\\theta = \\pi$: $2a = r(0) + r(\\pi)$.",
+        "hints": [
+          "Divide numerador y denominador entre $5$ para confirmar que $e = \\frac{3}{5} < 1$ (se trata de una elipse horizontal).",
+          "Evalúa $r$ en los dos vértices sobre el eje polar: $r(0) = \\frac{12}{5 - 3} = 6$ y $r(\\pi) = \\frac{12}{5 + 3} = \\frac{3}{2}$.",
+          "Suma $2a = r(0) + r(\\pi) = \\frac{15}{2}$ y divide entre $2$ para hallar $a$."
+        ],
+        "solutionSteps": [
+          "Escribimos la ecuación en forma canónica polar dividiendo entre $5$: $r = \\frac{12/5}{1 - \\frac{3}{5}\\cos\\theta} \\implies e = \\frac{3}{5} < 1$ (elipse con foco en el polo).",
+          "Evaluamos los vértices sobre el eje mayor ($\\theta = 0$ y $\\theta = \\pi$): $r(0) = \\frac{12}{5 - 3} = 6$ y $r(\\pi) = \\frac{12}{5 + 3} = \\frac{12}{8} = \\frac{3}{2}$.",
+          "Como el foco está entre ambos vértices, $2a = r(0) + r(\\pi) = 6 + \\frac{3}{2} = \\frac{15}{2} \\iff a = \\frac{15}{4}$ (comprobación: $a = \\frac{ed}{1 - e^2} = \\frac{12/5}{16/25} = \\frac{15}{4}$) $\\implies \\therefore\\; a = \\frac{15}{4} \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "conicas-en-polares": [
+            "Divide numerador y denominador entre $5$ para confirmar que $e = \\frac{3}{5} < 1$ (se trata de una elipse horizontal).",
+            "Evalúa $r$ en los dos vértices sobre el eje polar: $r(0) = \\frac{12}{5 - 3} = 6$ y $r(\\pi) = \\frac{12}{5 + 3} = \\frac{3}{2}$.",
+            "Suma $2a = r(0) + r(\\pi) = \\frac{15}{2}$ y divide entre $2$ para hallar $a$."
+          ],
+          "conversion-polar-cartesiana": [
+            "De $5r - 3r\\cos\\theta = 12$ obtén $5r = 12 + 3x$ y eleva al cuadrado ($\\implies 25(x^2 + y^2) = 144 + 72x + 9x^2$).",
+            "Agrupa: $16x^2 - 72x + 25y^2 = 144$, completa el cuadrado en $x$: $16\\left(x - \\frac{9}{4}\\right)^2 + 25y^2 = 225$.",
+            "Divide entre $225$ para leer $a^2 = \\frac{225}{16} \\implies a = \\frac{15}{4}$."
+          ]
+        }
+      },
+      {
+        "id": "ga-7-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "parametrizacion-conicas-curvas",
+        "statement": "Una curva paramétrica se define por $x(t) = 2 + 3\\cos t$ y $y(t) = -1 + 4\\sin t$ para $t \\in [0, 2\\pi)$. Al eliminar el parámetro $t$ se obtiene una elipse $\\frac{(x - h)^2}{a^2} + \\frac{(y - k)^2}{b^2} = 1$. Calcula el área exacta de la región encerrada por dicha elipse ($A = \\pi a b$) en términos de $\\pi$ (escribe p. ej. `k*pi`).",
+        "answer": "12*pi",
+        "alternatives": [
+          "12*pi",
+          "12pi"
+        ],
+        "placeholder": "Área exacta en términos de pi (ej. 12*pi)...",
+        "whyCorrect": "Despejando $\\cos t = \\frac{x - 2}{3}$ y $\\sin t = \\frac{y + 1}{4}$, la identidad pitagórica produce $\\frac{(x - 2)^2}{9} + \\frac{(y + 1)^2}{16} = 1$. Sus semiejes miden $3$ y $4$, por lo que $A = \\pi(3)(4) = 12\\pi$.",
+        "reviewTip": "En parametrizaciones trigonométricas $x = h + r_x\\cos t$, $y = k + r_y\\sin t$, los coeficientes positivos $r_x$ y $r_y$ son directamente los semiejes de la elipse.",
+        "hints": [
+          "Despeja las razones trigonométricas: $\\cos t = \\frac{x - 2}{3}$ y $\\sin t = \\frac{y + 1}{4}$.",
+          "Eleva al cuadrado y suma usando $\\cos^2 t + \\sin^2 t = 1$ para obtener la ecuación ordinaria de la elipse.",
+          "Identifica los semiejes $3$ y $4$ y calcula $A = \\pi(3)(4)$."
+        ],
+        "solutionSteps": [
+          "Aislamos $\\cos t$ y $\\sin t$: $\\cos t = \\frac{x - 2}{3}$ y $\\sin t = \\frac{y + 1}{4}$.",
+          "Aplicamos la identidad $\\cos^2 t + \\sin^2 t = 1$: $\\frac{(x - 2)^2}{3^2} + \\frac{(y + 1)^2}{4^2} = 1$ (recorrida exactamente una vez en $t \\in [0, 2\\pi)$).",
+          "Identificamos los semiejes $a = 4$ y $b = 3$ y evaluamos el área: $A = \\pi a b = \\pi(4)(3) = 12\\pi \\implies \\therefore\\; A = 12\\pi \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "parametrizacion-conicas-curvas": [
+            "Despeja las razones trigonométricas: $\\cos t = \\frac{x - 2}{3}$ y $\\sin t = \\frac{y + 1}{4}$.",
+            "Eleva al cuadrado y suma usando $\\cos^2 t + \\sin^2 t = 1$ para obtener la ecuación ordinaria de la elipse.",
+            "Identifica los semiejes $3$ y $4$ y calcula $A = \\pi(3)(4)$."
+          ],
+          "eliminacion-del-parametro": [
+            "Reescribe $x - 2 = 3\\cos t$ y $y + 1 = 4\\sin t$.",
+            "Elimina $t$ mediante $\\left(\\frac{x - 2}{3}\\right)^2 + \\left(\\frac{y + 1}{4}\\right)^2 = 1$, elipse con centro $(2, -1)$ y semiejes $3$ y $4$.",
+            "El área encerrada es $A = \\pi \\cdot 3 \\cdot 4 = 12\\pi$."
+          ]
+        }
       }
     ],
     quiz: [

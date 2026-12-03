@@ -189,7 +189,7 @@
           "problem": "Integra $\\int \\frac{dx}{1 + \\sqrt{x}}$ ($x > 0$).",
           "steps": [
             "Haz $t = \\sqrt{x} \\Rightarrow x = t^2,\\; dx = 2t\\,dt$: $\\int \\frac{2t}{1 + t}\\,dt = 2\\int\\left(1 - \\frac{1}{1+t}\\right)dt$.",
-            "Obtienes $2t - 2\\ln(1 + t) + C$ y regresas a $t = \\sqrt{x}$."
+            "Obtienes $2t - 2\\ln|1 + t| + C = 2t - 2\\ln(1 + t) + C$ (pues $1 + t > 0$) y regresas a $t = \\sqrt{x}$."
           ],
           "result": "$2\\sqrt{x} - 2\\ln(1 + \\sqrt{x}) + C$"
         }
@@ -634,9 +634,9 @@
       ],
       "solutionSteps": [
         "Con $u = x^2 + 4$, tenemos $du = 2x\\,dx$.",
-        "La integral se transforma en $\\int \\frac{du}{u} = \\ln(x^2 + 4)$."
+        "La integral se transforma en $\\int \\frac{du}{u} = \\ln|u| + C = \\ln(x^2 + 4) + C$ (pues $x^2 + 4 > 0$ para todo $x \\in \\mathbb{R}$); tomando $C = 0$ resulta $\\ln(x^2 + 4)$."
       ],
-      "reviewTip": "Cuando el numerador es la derivada exacta del denominador ($\\frac{u'}{u}$), la integral es $\\ln(u)$.",
+      "reviewTip": "Cuando el numerador es la derivada exacta del denominador ($\\frac{u'}{u}$), la antiderivada general es $\\ln|u| + C$; si $u > 0$ en todo el dominio (como $x^2 + 4 > 0$), puede omitirse el valor absoluto.",
       "whyCorrect": "¡Muy bien! Aplicaste el patrón logarítmico $\\int \\frac{u'}{u}\\,dx = \\ln|u| + C$.",
       "methodId": "sustitucion-u",
       "hintsByMethod": {
@@ -881,6 +881,81 @@
           "Obtienes $x\\ln(x) - x$."
         ]
       }
+    },
+    {
+      "id": "int-2-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "sustitucion-radical",
+      "statement": "Evalúa mediante sustitución radical la integral definida: $$\\int_{0}^{3} x\\sqrt{x + 1}\\,dx$$",
+      "placeholder": "Ej: 116/15",
+      "answer": "116/15",
+      "alternatives": [
+        "116/15",
+        "7.7333"
+      ],
+      "hints": [
+        "Define la sustitución radical $u = \\sqrt{x + 1}$ (con $u \\ge 0$), de modo que $u^2 = x + 1$, $x = u^2 - 1$ y $dx = 2u\\,du$.",
+        "Actualiza los límites de integración: para $x = 0$ es $u = 1$, y para $x = 3$ es $u = 2$.",
+        "Integra el polinomio resultante $2\\int_{1}^{2} (u^4 - u^2)\\,du$ mediante la Regla de Barrow."
+      ],
+      "hintsByMethod": {
+        "sustitucion-radical": [
+          "Haz $u = \\sqrt{x + 1} \\implies x = u^2 - 1$ y $dx = 2u\\,du$, con límites $u \\in [1, 2]$.",
+          "Transforma el integrando: $x\\sqrt{x + 1}\\,dx = (u^2 - 1)\\cdot u \\cdot 2u\\,du = 2(u^4 - u^2)\\,du$.",
+          "Evalúa $2\\left[\\frac{u^5}{5} - \\frac{u^3}{3}\\right]_{1}^{2} = 2\\left(\\frac{31}{5} - \\frac{7}{3}\\right) = \\frac{116}{15}$."
+        ],
+        "sustitucion-u": [
+          "Alternativamente haz $w = x + 1 \\implies x = w - 1$, $dw = dx$, con $w \\in [1, 4]$.",
+          "Expande $(w - 1)w^{1/2} = w^{3/2} - w^{1/2}$.",
+          "Integra $\\left[\\frac{2}{5}w^{5/2} - \\frac{2}{3}w^{3/2}\\right]_{1}^{4} = \\frac{62}{5} - \\frac{14}{3} = \\frac{116}{15}$."
+        ]
+      },
+      "solutionSteps": [
+        "Definimos $u = \\sqrt{x + 1}$ en $[0, 3]$ ($u \\ge 1 > 0$). Elevando al cuadrado: $x = u^2 - 1 \\implies dx = 2u\\,du$.",
+        "Cambiamos los límites: $x = 0 \\implies u = 1$ y $x = 3 \\implies u = 2$. La integral pasa a $\\int_{1}^{2} (u^2 - 1)\\cdot u \\cdot (2u\\,du) = 2\\int_{1}^{2} (u^4 - u^2)\\,du$.",
+        "Aplicamos la Regla de Barrow: $2\\left[\\dfrac{u^5}{5} - \\dfrac{u^3}{3}\\right]_{1}^{2} = 2\\left[\\left(\\dfrac{32}{5} - \\dfrac{8}{3}\\right) - \\left(\\dfrac{1}{5} - \\dfrac{1}{3}\\right)\\right] = 2\\left(\\dfrac{31}{5} - \\dfrac{7}{3}\\right) = 2\\left(\\dfrac{58}{15}\\right) = \\dfrac{116}{15}$. $\\therefore$ La integral vale $\\dfrac{116}{15}$. $\\blacksquare$"
+      ],
+      "whyCorrect": "Con $u = \\sqrt{x + 1}$ la integral se convierte en $2\\int_1^2 (u^4 - u^2)\\,du = \\frac{116}{15}$.",
+      "reviewTip": "La sustitución $u = \\sqrt{x + 1}$ elimina por completo los exponentes fraccionarios y reduce el problema a un polinomio puro."
+    },
+    {
+      "id": "int-2-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "metodo-tabular-di",
+      "statement": "Evalúa mediante integración por partes (o método tabular) el valor exacto en términos de $\\pi$: $$\\int_{0}^{\\pi} x^2 \\operatorname{sen}(x)\\,dx$$",
+      "placeholder": "Ej: pi^2 - 4",
+      "answer": "pi^2 - 4",
+      "alternatives": [
+        "pi^2-4",
+        "5.8696"
+      ],
+      "hints": [
+        "Como $x^2$ se anula al derivarse $3$ veces y $\\operatorname{sen}(x)$ se integra fácilmente, el método tabular (D-I) resuelve la integral en un solo cuadro.",
+        "Columna D: $x^2 \\to 2x \\to 2 \\to 0$; Columna I: $\\operatorname{sen}(x) \\to -\\cos(x) \\to -\\operatorname{sen}(x) \\to \\cos(x)$ con signos alternados $+, -, +$.",
+        "Obtienes la antiderivada $F(x) = -x^2\\cos(x) + 2x\\operatorname{sen}(x) + 2\\cos(x)$; evalúa $F(\\pi) - F(0)$ con cuidado en el signo de $F(0)$."
+      ],
+      "hintsByMethod": {
+        "metodo-tabular-di": [
+          "Construye la tabla D-I hasta llegar a $0$: $(+)(x^2)(-\\cos x)$, $(-)(2x)(-\\operatorname{sen} x)$ y $(+)(2)(\\cos x)$.",
+          "Antiderivada exacta: $F(x) = -x^2\\cos(x) + 2x\\operatorname{sen}(x) + 2\\cos(x)$.",
+          "Evalúa $F(\\pi) - F(0) = (\\pi^2 - 2) - (2) = \\pi^2 - 4$."
+        ],
+        "integracion-partes-ilate": [
+          "Primera aplicación ($u = x^2, dv = \\operatorname{sen}(x)\\,dx$): $[-x^2\\cos x]_0^\\pi + 2\\int_0^\\pi x\\cos(x)\\,dx = \\pi^2 + 2\\int_0^\\pi x\\cos(x)\\,dx$.",
+          "Segunda aplicación ($u = x, dv = \\cos(x)\\,dx$): $\\int_0^\\pi x\\cos(x)\\,dx = [x\\operatorname{sen} x]_0^\\pi - \\int_0^\\pi \\operatorname{sen}(x)\\,dx = 0 - 2 = -2$.",
+          "Combina ambos resultados: $\\pi^2 + 2(-2) = \\pi^2 - 4$."
+        ]
+      },
+      "solutionSteps": [
+        "Aplicamos el método tabular D-I con $u = x^2$ (derivar) y $dv = \\operatorname{sen}(x)\\,dx$ (integrar): las diagonales con signos $+, -, +$ producen la antiderivada $F(x) = -x^2\\cos(x) + 2x\\operatorname{sen}(x) + 2\\cos(x)$.",
+        "Comprobamos derivando: $F'(x) = (-2x\\cos x + x^2\\operatorname{sen} x) + (2\\operatorname{sen} x + 2x\\cos x) - 2\\operatorname{sen} x = x^2\\operatorname{sen}(x)$.",
+        "Aplicamos Barrow en $[0, \\pi]$: $F(\\pi) = -\\pi^2(-1) + 0 + 2(-1) = \\pi^2 - 2$, y $F(0) = 0 + 0 + 2(1) = 2$.",
+        "Restamos: $F(\\pi) - F(0) = (\\pi^2 - 2) - 2 = \\pi^2 - 4$. $\\therefore \\int_{0}^{\\pi} x^2\\operatorname{sen}(x)\\,dx = \\pi^2 - 4$. $\\blacksquare$"
+      ],
+      "whyCorrect": "La antiderivada es $-x^2\\cos x + 2x\\operatorname{sen} x + 2\\cos x$; al evaluar en $\\pi$ resulta $\\pi^2 - 2$ y al restar el valor en $0$ ($2$) queda $\\pi^2 - 4$.",
+      "reviewTip": "¡Cuidado en $x = 0$! Aunque $x^2\\cos(0) = 0$, el término $+2\\cos(0)$ vale $2$, no cero."
     }
   ],
   "quiz": [

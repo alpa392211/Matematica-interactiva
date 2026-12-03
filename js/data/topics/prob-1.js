@@ -890,6 +890,81 @@
             "Evalúa $\\frac{400 - 320}{4} = \\frac{80}{4} = 20$."
           ]
         }
+      },
+      {
+        "id": "prob-1-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "coeficiente-variacion-z",
+        "statement": "Un conjunto de datos estrictamente positivos tiene media aritmética $\\bar{x} = 50$ y desviación estándar muestral $s = 12$. Calcula el **coeficiente de variación** porcentual $$\\text{CV} = \\frac{s}{\\bar{x}} \\times 100\\%$$ (escribe el valor numérico porcentual).",
+        "placeholder": "Ej: 24",
+        "answer": "24",
+        "alternatives": [
+          "24",
+          "24%",
+          "24.0"
+        ],
+        "hints": [
+          "Recuerda que el coeficiente de variación mide la dispersión relativa respecto a la media y solo se define cuando $\\bar{x} > 0$.",
+          "Sustituye $s = 12$ y $\\bar{x} = 50$ en la razón $\\dfrac{s}{\\bar{x}} = \\dfrac{12}{50}$.",
+          "Multiplica $\\dfrac{12}{50} = 0.24$ por $100$ para expresarlo en porcentaje."
+        ],
+        "hintsByMethod": {
+          "coeficiente-variacion-z": [
+            "Aplica directamente $\\text{CV} = \\dfrac{s}{\\bar{x}} \\times 100\\%$.",
+            "Calcula el cociente $\\dfrac{12}{50} = 0.24$.",
+            "Multiplica por $100$: $0.24 \\times 100 = 24\\%$."
+          ],
+          "varianza-desviacion": [
+            "Identifica que ya se proporciona la desviación estándar $s = 12$ (no la varianza $s^2$), por lo que no debes extraer raíz cuadrada.",
+            "Divide $s = 12$ entre la media $\\bar{x} = 50$ para adimensionalizar la dispersión.",
+            "Convierte $0.24$ a porcentaje: $24\\%$."
+          ]
+        },
+        "solutionSteps": [
+          "$\\because \\bar{x} = 50 > 0$, el coeficiente de variación está bien definido mediante $\\text{CV} = \\dfrac{s}{\\bar{x}} \\times 100\\%$.",
+          "Sustituimos $s = 12$ y $\\bar{x} = 50$: $\\dfrac{12}{50} = \\dfrac{24}{100} = 0.24$.",
+          "Expresamos en porcentaje: $\\text{CV} = 0.24 \\times 100\\% = 24\\%$. $\\therefore \\text{CV} = 24\\%$. $\\blacksquare$"
+        ],
+        "whyCorrect": "El cociente $\\frac{s}{\\bar{x}} = \\frac{12}{50} = 0.24$ corresponde a un coeficiente de variación de $24\\%$.",
+        "reviewTip": "El coeficiente de variación es adimensional y permite comparar la variabilidad relativa de dos conjuntos medidos en unidades o escalas distintas."
+      },
+      {
+        "id": "prob-1-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "datos-agrupados",
+        "statement": "En una distribución de datos agrupados con marcas de clase $x_1 = 5$, $x_2 = 15$ y $x_3 = 25$, y frecuencias absolutas $f_1 = 4$, $f_2 = 6$ y $f_3 = 10$, calcula la **varianza poblacional** $\\sigma^2$ utilizando las marcas de clase.",
+        "placeholder": "Ej: 61",
+        "answer": "61",
+        "alternatives": [
+          "61",
+          "61.0"
+        ],
+        "hints": [
+          "Halla primero el total de observaciones $N = f_1 + f_2 + f_3 = 20$ y la media ponderada $\\mu = \\dfrac{1}{N}\\sum f_i x_i$.",
+          "Verifica que $\\mu = \\dfrac{4(5) + 6(15) + 10(25)}{20} = \\dfrac{360}{20} = 18$.",
+          "Calcula $\\sigma^2 = \\dfrac{1}{N}\\sum f_i (x_i - \\mu)^2$ (o usa la identidad abreviada $\\sigma^2 = \\frac{1}{N}\\sum f_i x_i^2 - \\mu^2$)."
+        ],
+        "hintsByMethod": {
+          "datos-agrupados": [
+            "Calcula $N = 4 + 6 + 10 = 20$ y $\\mu = \\frac{20 + 90 + 250}{20} = 18$.",
+            "Suma los cuadrados ponderados de las desviaciones: $4(5 - 18)^2 + 6(15 - 18)^2 + 10(25 - 18)^2 = 676 + 54 + 490 = 1220$.",
+            "Divide entre $N = 20$: $\\sigma^2 = \\frac{1220}{20} = 61$."
+          ],
+          "varianza-desviacion": [
+            "Usa la fórmula computacional $\\sigma^2 = \\frac{1}{N}\\sum f_i x_i^2 - \\mu^2$ con $\\mu = 18$.",
+            "Calcula $\\sum f_i x_i^2 = 4(25) + 6(225) + 10(625) = 100 + 1350 + 6250 = 7700$.",
+            "Evalúa $\\frac{7700}{20} - 18^2 = 385 - 324 = 61$."
+          ]
+        },
+        "solutionSteps": [
+          "Calculamos el tamaño poblacional $N = 4 + 6 + 10 = 20$ y la media agrupada: $\\mu = \\dfrac{4(5) + 6(15) + 10(25)}{20} = \\dfrac{360}{20} = 18$.",
+          "Calculamos las desviaciones respecto a $\\mu = 18$ y sus cuadrados ponderados: $4(-13)^2 + 6(-3)^2 + 10(7)^2 = 4(169) + 6(9) + 10(49) = 676 + 54 + 490 = 1220$.",
+          "Dividimos entre $N = 20$ (varianza poblacional): $\\sigma^2 = \\dfrac{1220}{20} = 61$. $\\therefore \\sigma^2 = 61$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Con $N = 20$ y $\\mu = 18$, la suma ponderada $\\sum f_i(x_i - \\mu)^2 = 1220$, por lo que $\\sigma^2 = \\frac{1220}{20} = 61$.",
+        "reviewTip": "No olvides multiplicar cada $(x_i - \\mu)^2$ por su frecuencia $f_i$, y recuerda dividir entre $N$ (no entre el número de clases $3$)."
       }
     ],
     "quiz": [

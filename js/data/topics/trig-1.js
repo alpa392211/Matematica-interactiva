@@ -714,6 +714,78 @@
           "Calcula $\\frac{3}{5} - \\frac{4}{5} = -\\frac{1}{5}$."
         ]
       }
+    },
+    {
+      "id": "trig-1-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "reduccion-primer-cuadrante-astc",
+      "statement": "Evalúa el valor numérico exacto de $$2\\cos\\left(\\frac{5\\pi}{3}\\right) - 4\\sin\\left(\\frac{7\\pi}{6}\\right) + \\tan\\left(\\frac{3\\pi}{4}\\right)$$",
+      "answer": "2",
+      "alternatives": [
+        "2"
+      ],
+      "placeholder": "Valor numérico exacto...",
+      "whyCorrect": "Por reducción al primer cuadrante: $\\cos\\left(\\frac{5\\pi}{3}\\right) = \\frac{1}{2}$ (QIV), $\\sin\\left(\\frac{7\\pi}{6}\\right) = -\\frac{1}{2}$ (QIII) y $\\tan\\left(\\frac{3\\pi}{4}\\right) = -1$ (QII). Así $2\\left(\\frac{1}{2}\\right) - 4\\left(-\\frac{1}{2}\\right) + (-1) = 1 + 2 - 1 = 2$.",
+      "reviewTip": "Identifica primero el cuadrante de cada ángulo en radianes para fijar el signo (ASTC) y después evalúa la razón del ángulo de referencia.",
+      "hints": [
+        "Ubica cada ángulo y su ángulo de referencia: $\\frac{5\\pi}{3} \\in Q\\text{IV}$ (ref. $\\frac{\\pi}{3}$), $\\frac{7\\pi}{6} \\in Q\\text{III}$ (ref. $\\frac{\\pi}{6}$) y $\\frac{3\\pi}{4} \\in Q\\text{II}$ (ref. $\\frac{\\pi}{4}$).",
+        "Aplica los signos ASTC: $\\cos\\left(\\frac{5\\pi}{3}\\right) = \\frac{1}{2}$, $\\sin\\left(\\frac{7\\pi}{6}\\right) = -\\frac{1}{2}$ y $\\tan\\left(\\frac{3\\pi}{4}\\right) = -1$.",
+        "Sustituye y simplifica: $2\\left(\\frac{1}{2}\\right) - 4\\left(-\\frac{1}{2}\\right) - 1$."
+      ],
+      "solutionSteps": [
+        "Reducimos cada ángulo al primer cuadrante respetando signos ASTC: $\\cos\\left(\\frac{5\\pi}{3}\\right) = \\cos\\left(2\\pi - \\frac{\\pi}{3}\\right) = +\\cos\\left(\\frac{\\pi}{3}\\right) = \\frac{1}{2}$.",
+        "Análogamente, $\\sin\\left(\\frac{7\\pi}{6}\\right) = \\sin\\left(\\pi + \\frac{\\pi}{6}\\right) = -\\sin\\left(\\frac{\\pi}{6}\\right) = -\\frac{1}{2}$ y $\\tan\\left(\\frac{3\\pi}{4}\\right) = \\tan\\left(\\pi - \\frac{\\pi}{4}\\right) = -\\tan\\left(\\frac{\\pi}{4}\\right) = -1$.",
+        "Sustituimos en la expresión original: $2\\left(\\frac{1}{2}\\right) - 4\\left(-\\frac{1}{2}\\right) + (-1) = 1 + 2 - 1 = 2 \\implies \\therefore\\; 2 \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "reduccion-primer-cuadrante-astc": [
+          "Ubica cada ángulo y su ángulo de referencia: $\\frac{5\\pi}{3} \\in Q\\text{IV}$ (ref. $\\frac{\\pi}{3}$), $\\frac{7\\pi}{6} \\in Q\\text{III}$ (ref. $\\frac{\\pi}{6}$) y $\\frac{3\\pi}{4} \\in Q\\text{II}$ (ref. $\\frac{\\pi}{4}$).",
+          "Aplica los signos ASTC: $\\cos\\left(\\frac{5\\pi}{3}\\right) = \\frac{1}{2}$, $\\sin\\left(\\frac{7\\pi}{6}\\right) = -\\frac{1}{2}$ y $\\tan\\left(\\frac{3\\pi}{4}\\right) = -1$.",
+          "Sustituye y simplifica: $2\\left(\\frac{1}{2}\\right) - 4\\left(-\\frac{1}{2}\\right) - 1$."
+        ],
+        "circulo-unitario-referencia": [
+          "Lee las coordenadas en el círculo unitario: en $\\frac{5\\pi}{3}$, $x = \\frac{1}{2}$; en $\\frac{7\\pi}{6}$, $y = -\\frac{1}{2}$; en $\\frac{3\\pi}{4}$, $\\frac{y}{x} = -1$.",
+          "Sustituye esos valores en $2x_1 - 4y_2 + \\frac{y_3}{x_3}$.",
+          "Evalúa $1 + 2 - 1 = 2$."
+        ]
+      }
+    },
+    {
+      "id": "trig-1-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "identidad-pitagorica",
+      "statement": "Si $\\sec(\\theta) = -\\frac{17}{8}$ y $\\theta \\in \\left(\\pi, \\frac{3\\pi}{2}\\right)$ (tercer cuadrante), calcula el valor exacto de $\\sin(\\theta) + \\cos(\\theta)$ (como fracción irreducible).",
+      "answer": "-23/17",
+      "alternatives": [
+        "-23/17"
+      ],
+      "placeholder": "Fracción irreducible (ej. -23/17)...",
+      "whyCorrect": "De $\\sec(\\theta) = -\\frac{17}{8}$ obtenemos $\\cos(\\theta) = -\\frac{8}{17}$. Como $\\theta \\in Q\\text{III}$, $\\sin(\\theta) < 0$, luego $\\sin(\\theta) = -\\sqrt{1 - \\frac{64}{289}} = -\\frac{15}{17}$. Sumando: $-\\frac{15}{17} - \\frac{8}{17} = -\\frac{23}{17}$.",
+      "reviewTip": "Cuando extraigas una raíz cuadrada desde $\\sin^2\\theta + \\cos^2\\theta = 1$, el signo ($+$ o $-$) SIEMPRE lo decide el cuadrante de $\\theta$.",
+      "hints": [
+        "Invierte la secante para obtener el coseno: $\\cos(\\theta) = \\frac{1}{\\sec(\\theta)} = -\\frac{8}{17}$.",
+        "Aplica $\\sin^2(\\theta) = 1 - \\cos^2(\\theta) = 1 - \\frac{64}{289} = \\frac{225}{289}$, y elige el signo negativo porque $\\theta \\in \\left(\\pi, \\frac{3\\pi}{2}\\right)$.",
+        "Suma $\\sin(\\theta) + \\cos(\\theta) = -\\frac{15}{17} + \\left(-\\frac{8}{17}\\right)$."
+      ],
+      "solutionSteps": [
+        "Por definición de secante ($\\cos\\theta \\neq 0$): $\\cos(\\theta) = \\frac{1}{\\sec(\\theta)} = -\\frac{8}{17}$.",
+        "Usamos la identidad pitagórica: $\\sin^2(\\theta) = 1 - \\cos^2(\\theta) = 1 - \\frac{64}{289} = \\frac{225}{289} \\implies \\sin(\\theta) = -\\frac{15}{17}$ ($\\because \\theta \\in \\left(\\pi, \\frac{3\\pi}{2}\\right) \\implies \\sin\\theta < 0$).",
+        "Sumamos ambas razones: $\\sin(\\theta) + \\cos(\\theta) = -\\frac{15}{17} - \\frac{8}{17} = -\\frac{23}{17} \\implies \\therefore\\; -\\frac{23}{17} \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "identidad-pitagorica": [
+          "Invierte la secante para obtener el coseno: $\\cos(\\theta) = \\frac{1}{\\sec(\\theta)} = -\\frac{8}{17}$.",
+          "Aplica $\\sin^2(\\theta) = 1 - \\cos^2(\\theta) = 1 - \\frac{64}{289} = \\frac{225}{289}$, y elige el signo negativo porque $\\theta \\in \\left(\\pi, \\frac{3\\pi}{2}\\right)$.",
+          "Suma $\\sin(\\theta) + \\cos(\\theta) = -\\frac{15}{17} + \\left(-\\frac{8}{17}\\right)$."
+        ],
+        "triangulo-auxiliar": [
+          "Dibuja un triángulo auxiliar en el tercer cuadrante con hipotenusa $r = 17$ y cateto horizontal $x = -8$.",
+          "Por Pitágoras (terna $8, 15, 17$) y estando en $Q\\text{III}$, el cateto vertical es $y = -15$.",
+          "Lee $\\sin\\theta = \\frac{-15}{17}$ y $\\cos\\theta = \\frac{-8}{17}$, y suma $-\\frac{23}{17}$."
+        ]
+      }
     }
   ],
   "quiz": [

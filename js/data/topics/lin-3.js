@@ -890,6 +890,81 @@
             "El menor valor propio de la diagonal es $-1$."
           ]
         }
+      },
+      {
+        "id": "lin-3-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "inversa-gauss-adjunta",
+        "statement": "Dada la matriz invertible $$A = \\begin{pmatrix} 5 & 2 \\\\ 7 & 3 \\end{pmatrix}$$ calcula la **suma de las cuatro entradas** de su matriz inversa $A^{-1}$.",
+        "placeholder": "Ej: -1",
+        "answer": "-1",
+        "alternatives": [
+          "-1",
+          "-1.0"
+        ],
+        "hints": [
+          "Calcula primero el determinante $\\det(A) = 5(3) - 2(7)$ para confirmar que $A$ es invertible.",
+          "Aplica la fórmula de la inversa $2 \\times 2$: $\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}^{-1} = \\dfrac{1}{ad - bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$.",
+          "Obtienes $A^{-1} = \\begin{pmatrix} 3 & -2 \\\\ -7 & 5 \\end{pmatrix}$ y sumas sus cuatro entradas."
+        ],
+        "hintsByMethod": {
+          "inversa-gauss-adjunta": [
+            "Calcula $\\det(A) = 15 - 14 = 1 \\neq 0$.",
+            "Intercambia la diagonal principal y cambia el signo de la secundaria: $A^{-1} = \\begin{pmatrix} 3 & -2 \\\\ -7 & 5 \\end{pmatrix}$.",
+            "Suma las entradas: $3 + (-2) + (-7) + 5 = -1$."
+          ],
+          "determinante-sarrus-cofactores": [
+            "Halla $\\det(A) = 5(3) - 2(7) = 1$.",
+            "Construye la matriz de cofactores $\\begin{pmatrix} 3 & -7 \\\\ -2 & 5 \\end{pmatrix}$ y transpónla para obtener $\\operatorname{adj}(A) = \\begin{pmatrix} 3 & -2 \\\\ -7 & 5 \\end{pmatrix}$.",
+            "Como $A^{-1} = \\frac{1}{1}\\operatorname{adj}(A)$, la suma de sus cuatro entradas es $3 - 2 - 7 + 5 = -1$."
+          ]
+        },
+        "solutionSteps": [
+          "Calculamos el determinante: $\\det(A) = 5(3) - 2(7) = 15 - 14 = 1$. $\\because \\det(A) \\neq 0$, la matriz $A$ es invertible.",
+          "Aplicamos la fórmula de la matriz inversa $2 \\times 2$: $A^{-1} = \\dfrac{1}{1}\\begin{pmatrix} 3 & -2 \\\\ -7 & 5 \\end{pmatrix} = \\begin{pmatrix} 3 & -2 \\\\ -7 & 5 \\end{pmatrix}$.",
+          "Verificamos $A A^{-1} = \\begin{pmatrix} 15 - 14 & -10 + 10 \\\\ 21 - 21 & -14 + 15 \\end{pmatrix} = I_2$.",
+          "Sumamos todas las entradas de $A^{-1}$: $3 + (-2) + (-7) + 5 = -1$. $\\therefore$ La suma es $-1$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Como $\\det(A) = 1$, la inversa es $A^{-1} = \\begin{pmatrix} 3 & -2 \\\\ -7 & 5 \\end{pmatrix}$, cuyas entradas suman $3 - 2 - 7 + 5 = -1$.",
+        "reviewTip": "Al invertir una matriz $2 \\times 2$, recuerda cambiar de signo la diagonal secundaria e intercambiar la diagonal principal, dividiendo por $\\det(A)$."
+      },
+      {
+        "id": "lin-3-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "vectores-propios-diagonalizacion",
+        "statement": "La matriz $A = \\begin{pmatrix} 4 & 1 \\\\ 2 & 3 \\end{pmatrix}$ es diagonalizable como $A = P D P^{-1}$. Calcula la **traza** de $A^3$, sabiendo que $\\operatorname{tr}(A^3) = \\lambda_1^3 + \\lambda_2^3$.",
+        "placeholder": "Ej: 133",
+        "answer": "133",
+        "alternatives": [
+          "133",
+          "133.0"
+        ],
+        "hints": [
+          "Plantea la ecuación característica $\\det(A - \\lambda I) = (4 - \\lambda)(3 - \\lambda) - 2 = 0$.",
+          "Resuelve la cuadrática $\\lambda^2 - 7\\lambda + 10 = (\\lambda - 5)(\\lambda - 2) = 0$ para hallar los valores propios $\\lambda_1 = 5$ y $\\lambda_2 = 2$.",
+          "Como $A^3 = P D^3 P^{-1}$ y la traza es invariante bajo semejanza, evalúa $\\operatorname{tr}(A^3) = 5^3 + 2^3$."
+        ],
+        "hintsByMethod": {
+          "vectores-propios-diagonalizacion": [
+            "Halla los valores propios de $A$ resolviendo $\\lambda^2 - 7\\lambda + 10 = 0 \\implies \\lambda_1 = 5,\\; \\lambda_2 = 2$.",
+            "Como los dos valores propios son distintos, $A$ es diagonalizable con $D = \\operatorname{diag}(5, 2)$ y $A^3 = P D^3 P^{-1}$.",
+            "Usa la invariancia de la traza: $\\operatorname{tr}(A^3) = \\operatorname{tr}(D^3) = 5^3 + 2^3 = 125 + 8 = 133$."
+          ],
+          "valores-propios-caracteristico": [
+            "Recuerda la fórmula rápida $2 \\times 2$: $\\lambda^2 - \\operatorname{tr}(A)\\lambda + \\det(A) = 0$.",
+            "Con $\\operatorname{tr}(A) = 7$ y $\\det(A) = 12 - 2 = 10$, factoriza $(\\lambda - 5)(\\lambda - 2) = 0$.",
+            "Eleva ambos valores propios al cubo y súmalos: $5^3 + 2^3 = 133$."
+          ]
+        },
+        "solutionSteps": [
+          "Planteamos el polinomio característico de $A$: $\\det(A - \\lambda I) = (4 - \\lambda)(3 - \\lambda) - (1)(2) = \\lambda^2 - 7\\lambda + 10$.",
+          "Factorizamos: $(\\lambda - 5)(\\lambda - 2) = 0 \\iff \\lambda_1 = 5,\\; \\lambda_2 = 2$. $\\because$ Los dos valores propios son reales y distintos, $A$ es diagonalizable: $A = P D P^{-1}$ con $D = \\begin{pmatrix} 5 & 0 \\\\ 0 & 2 \\end{pmatrix}$.",
+          "Por semejanza matricial, $A^3 = P D^3 P^{-1}$, y como $\\operatorname{tr}(P D^3 P^{-1}) = \\operatorname{tr}(D^3)$, resulta $\\operatorname{tr}(A^3) = 5^3 + 2^3 = 125 + 8 = 133$. $\\therefore \\operatorname{tr}(A^3) = 133$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Los valores propios de $A$ son $\\lambda_1 = 5$ y $\\lambda_2 = 2$, por lo que $\\operatorname{tr}(A^3) = 5^3 + 2^3 = 125 + 8 = 133$.",
+        "reviewTip": "Diagonalizar te evita multiplicar matrices a potencias altas: si $A$ tiene eigenvalores $\\lambda_i$, entonces $A^k$ tiene eigenvalores $\\lambda_i^k$."
       }
     ],
     "quiz": [

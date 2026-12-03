@@ -847,6 +847,82 @@
           "Confirma los dos pasos: $2 \\to 3 \\to 5$."
         ]
       }
+    },
+    {
+      "id": "calc-2-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "separables-definida",
+      "statement": "Resuelve el problema de valor inicial separable (con $y > 0$): $$\\frac{dy}{dx} = 2x y^2, \\qquad y(0) = \\frac{1}{3}$$ y calcula el valor exacto de $y(1)$.",
+      "placeholder": "Ej: 1/2 o 0.5",
+      "answer": "1/2",
+      "alternatives": [
+        "1/2",
+        "0.5"
+      ],
+      "hints": [
+        "Como $y > 0$, divide entre $y^2$ para separar variables: $y^{-2}\\,dy = 2x\\,dx$.",
+        "Integra ambos lados con límites definidos desde $(0, \\frac{1}{3})$ hasta $(1, y(1))$, o indefinidamente obteniendo $-\\dfrac{1}{y} = x^2 + C$.",
+        "Con $y(0) = \\frac{1}{3}$ resulta $C = -3$, es decir $y(x) = \\dfrac{1}{3 - x^2}$ (válida en $(-\\sqrt{3}, \\sqrt{3})$); evalúa en $x = 1$."
+      ],
+      "hintsByMethod": {
+        "separables-definida": [
+          "Separa e integra de forma definida: $\\int_{1/3}^{y(1)} u^{-2}\\,du = \\int_{0}^{1} 2x\\,dx$.",
+          "Evalúa ambos lados: $\\left[-\\frac{1}{u}\\right]_{1/3}^{y(1)} = [x^2]_{0}^{1} \\implies -\\frac{1}{y(1)} + 3 = 1$.",
+          "Despeja $\\frac{1}{y(1)} = 2 \\implies y(1) = \\frac{1}{2}$."
+        ],
+        "separables-indefinida": [
+          "Integra $\\int y^{-2}\\,dy = \\int 2x\\,dx \\implies -\\frac{1}{y} = x^2 + C$.",
+          "Sustituye $x = 0, y = \\frac{1}{3}$: $-3 = 0 + C \\implies C = -3$, luego $y(x) = \\frac{1}{3 - x^2}$.",
+          "Evalúa en $x = 1 \\in (-\\sqrt{3}, \\sqrt{3})$: $y(1) = \\frac{1}{3 - 1} = \\frac{1}{2}$."
+        ]
+      },
+      "solutionSteps": [
+        "$\\because y > 0$, separamos variables: $y^{-2}\\,dy = 2x\\,dx$.",
+        "Integramos en ambos miembros desde $(0, \\frac{1}{3})$ hasta $(x, y(x))$: $\\int_{1/3}^{y} u^{-2}\\,du = \\int_{0}^{x} 2t\\,dt \\implies -\\dfrac{1}{y} + 3 = x^2$.",
+        "Despejamos $y(x) = \\dfrac{1}{3 - x^2}$ (solución única en el intervalo maximal $(-\\sqrt{3}, \\sqrt{3})$).",
+        "Evaluamos en $x = 1 \\in (-\\sqrt{3}, \\sqrt{3})$: $y(1) = \\dfrac{1}{3 - 1^2} = \\dfrac{1}{2}$. $\\therefore y(1) = \\dfrac{1}{2}$. $\\blacksquare$"
+      ],
+      "whyCorrect": "Al separar $y^{-2}\\,dy = 2x\\,dx$ y aplicar $y(0) = \\frac{1}{3}$ resulta $y(x) = \\frac{1}{3 - x^2}$, luego $y(1) = \\frac{1}{2}$.",
+      "reviewTip": "Recuerda el signo negativo al integrar $y^{-2}$: $\\int y^{-2}\\,dy = -y^{-1} + C$."
+    },
+    {
+      "id": "calc-2-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "edo-factor-integrante-exactas",
+      "statement": "Resuelve el problema de valor inicial lineal de primer orden para $x > 0$: $$x\\frac{dy}{dx} + 2y = 4x^2, \\qquad y(1) = 3$$ y calcula el valor exacto de $y(2)$.",
+      "placeholder": "Ej: 9/2 o 4.5",
+      "answer": "9/2",
+      "alternatives": [
+        "9/2",
+        "4.5"
+      ],
+      "hints": [
+        "Normaliza primero dividiendo entre $x > 0$ para llevarla a la forma estándar $y' + P(x)y = Q(x)$: $y' + \\dfrac{2}{x}y = 4x$.",
+        "Calcula el factor integrante para $x > 0$: $\\mu(x) = \\exp\\!\\left(\\int \\frac{2}{x}\\,dx\\right) = e^{2\\ln x} = x^2$.",
+        "Multiplica la ecuación estándar por $x^2$ para obtener $\\frac{d}{dx}(x^2 y) = 4x^3$, integra, determina $C$ con $y(1) = 3$ y evalúa en $x = 2$."
+      ],
+      "hintsByMethod": {
+        "edo-factor-integrante-exactas": [
+          "Lleva a forma estándar: $y' + \\frac{2}{x}y = 4x$ ($x > 0$), con factor integrante $\\mu(x) = x^2$.",
+          "Multiplica por $x^2$: $(x^2 y)' = 4x^3 \\implies x^2 y = x^4 + C \\implies y(x) = x^2 + \\frac{C}{x^2}$.",
+          "Impón $y(1) = 1 + C = 3 \\implies C = 2$; entonces $y(2) = 4 + \\frac{2}{4} = \\frac{9}{2}$."
+        ],
+        "verificacion-edo": [
+          "Multiplica directamente la EDO original por $x$: $x^2 y' + 2xy = 4x^3$, y reconoce el lado izquierdo como la derivada del producto $(x^2 y)'$.",
+          "Integra ambos miembros: $x^2 y = x^4 + C$, y usa $(1, 3)$ para fijar $C = 2$.",
+          "Verifica que $y(x) = x^2 + \\frac{2}{x^2}$ cumple $xy' + 2y = 4x^2$ y calcula $y(2) = \\frac{9}{2}$."
+        ]
+      },
+      "solutionSteps": [
+        "$\\because x > 0$, dividimos entre $x$ para obtener la forma estándar $y' + \\dfrac{2}{x}y = 4x$, con $P(x) = \\dfrac{2}{x}$.",
+        "El factor integrante en $(0, +\\infty)$ es $\\mu(x) = \\exp\\!\\left(\\int \\frac{2}{x}\\,dx\\right) = e^{2\\ln|x|} = x^2$ (pues $x > 0$).",
+        "Multiplicamos la forma estándar por $x^2$: $x^2 y' + 2xy = 4x^3 \\iff \\dfrac{d}{dx}(x^2 y) = 4x^3 \\implies x^2 y = x^4 + C \\implies y(x) = x^2 + \\dfrac{C}{x^2}$.",
+        "Con $y(1) = 3$: $1 + C = 3 \\iff C = 2$. Evaluamos en $x = 2$: $y(2) = 2^2 + \\dfrac{2}{2^2} = 4 + \\dfrac{1}{2} = \\dfrac{9}{2}$. $\\therefore y(2) = \\dfrac{9}{2}$. $\\blacksquare$"
+      ],
+      "whyCorrect": "Con el factor integrante $\\mu(x) = x^2$ se obtiene $y(x) = x^2 + \\frac{2}{x^2}$, cuyo valor en $x = 2$ es $\\frac{9}{2}$.",
+      "reviewTip": "Antes de calcular el factor integrante $\\mu(x) = e^{\\int P(x)\\,dx}$, divide siempre toda la ecuación para que el coeficiente de $y'$ sea $1$."
     }
   ],
   "quiz": [

@@ -755,6 +755,80 @@
           "Divide las dos fracciones: $\\frac{7/12}{5/12} = \\frac{7}{12} \\cdot \\frac{12}{5} = \\frac{7}{5}$."
         ]
       }
+    },
+    {
+      "id": "arit-2-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "limpiar-complejas-mcm",
+      "statement": "Simplifica la fracción continua hasta obtener una fracción irreducible: $$1 + \\cfrac{1}{2 + \\cfrac{1}{3 + \\frac{1}{2}}}$$",
+      "answer": "23/16",
+      "alternatives": [
+        "23/16",
+        "1.4375"
+      ],
+      "placeholder": "Fracción irreducible (ej. 23/16)...",
+      "whyCorrect": "De abajo hacia arriba: $3 + \\frac{1}{2} = \\frac{7}{2}$, su inverso es $\\frac{2}{7}$; luego $2 + \\frac{2}{7} = \\frac{16}{7}$, cuyo inverso es $\\frac{7}{16}$; finalmente $1 + \\frac{7}{16} = \\frac{23}{16}$.",
+      "reviewTip": "En fracciones continuas reduce siempre desde el nivel más profundo hacia afuera invirtiendo cada cociente $\\frac{1}{a/b} = \\frac{b}{a}$.",
+      "hints": [
+        "Comienza por la suma del nivel más bajo: $3 + \\frac{1}{2} = \\frac{7}{2}$.",
+        "Invierte ese resultado y suma $2$: $2 + \\frac{1}{7/2} = 2 + \\frac{2}{7} = \\frac{16}{7}$.",
+        "Invierte nuevamente y suma $1$: $1 + \\frac{7}{16}$."
+      ],
+      "solutionSteps": [
+        "Reducimos el denominador más interno: $3 + \\frac{1}{2} = \\frac{6 + 1}{2} = \\frac{7}{2} \\implies \\frac{1}{3 + 1/2} = \\frac{2}{7}$.",
+        "Sustituimos en el nivel intermedio: $2 + \\frac{2}{7} = \\frac{14 + 2}{7} = \\frac{16}{7} \\implies \\frac{1}{16/7} = \\frac{7}{16}$.",
+        "Sumamos el entero inicial: $1 + \\frac{7}{16} = \\frac{16 + 7}{16} = \\frac{23}{16}$ ($\\because \\operatorname{MCD}(23, 16) = 1$) $\\implies \\therefore\\; \\frac{23}{16} \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "limpiar-complejas-mcm": [
+          "Comienza por la suma del nivel más bajo: $3 + \\frac{1}{2} = \\frac{7}{2}$.",
+          "Invierte ese resultado y suma $2$: $2 + \\frac{1}{7/2} = 2 + \\frac{2}{7} = \\frac{16}{7}$.",
+          "Invierte nuevamente y suma $1$: $1 + \\frac{7}{16}$."
+        ],
+        "mcm-denominadores": [
+          "Escribe cada nivel como una fracción impropia usando mínimo común denominador: $3 + \\frac{1}{2} = \\frac{7}{2}$.",
+          "Aplica la división de fracciones: $\\frac{1}{7/2} = \\frac{2}{7}$, luego $2 + \\frac{2}{7} = \\frac{16}{7}$.",
+          "Finaliza con $1 + \\frac{7}{16} = \\frac{23}{16}$ y verifica que es irreducible."
+        ]
+      }
+    },
+    {
+      "id": "arit-2-ex10",
+      "level": "avanzado",
+      "style": "aplicado",
+      "methodId": "regla-tres-compuesta-porcentaje",
+      "statement": "En una planta industrial, $8$ máquinas idénticas trabajando $6\\text{ horas}$ diarias fabrican $480$ piezas en $5\\text{ días}$. ¿Cuántas horas diarias deben trabajar $10$ máquinas iguales durante $4\\text{ días}$ para fabricar $600$ piezas? (Escribe la fracción exacta o decimal).",
+      "answer": "15/2",
+      "alternatives": [
+        "15/2",
+        "7.5"
+      ],
+      "placeholder": "Horas diarias (ej. 15/2 o 7.5)...",
+      "whyCorrect": "Cada máquina produce $\\frac{480}{8 \\cdot 6 \\cdot 5} = 2$ piezas por hora. Para $600$ piezas se requieren $300$ horas-máquina; repartidas entre $10$ máquinas y $4$ días dan $h = \\frac{300}{40} = \\frac{15}{2} = 7.5$ horas diarias.",
+      "reviewTip": "En regla de tres compuesta identifica la tasa unitaria constante (piezas por máquina-hora) o clasifica cada magnitud como directa o inversamente proporcional.",
+      "hints": [
+        "Calcula el total de horas-máquina del primer escenario: $8 \\times 6 \\times 5 = 240$ horas-máquina para $480$ piezas.",
+        "Halla la tasa unitaria: cada máquina produce $\\frac{480}{240} = 2$ piezas por hora.",
+        "Para $600$ piezas se necesitan $\\frac{600}{2} = 300$ horas-máquina, así que resuelve $10 \\cdot 4 \\cdot h = 300$."
+      ],
+      "solutionSteps": [
+        "Determinamos la tasa de producción por máquina-hora: $r = \\frac{480}{8 \\cdot 6 \\cdot 5} = \\frac{480}{240} = 2\\text{ piezas/(máq}\\cdot\\text{h)}$.",
+        "Planteamos la igualdad de producción en el segundo escenario ($h > 0$): $10 \\cdot 4 \\cdot h \\cdot 2 = 600 \\iff 80h = 600$.",
+        "Despejamos y simplificamos: $h = \\frac{600}{80} = \\frac{15}{2} = 7.5\\text{ h/día}$ ($\\because 10 \\cdot 4 \\cdot 7.5 \\cdot 2 = 600$) $\\implies \\therefore\\; h = \\frac{15}{2} \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "regla-tres-compuesta-porcentaje": [
+          "Relaciona $h$ con cada magnitud: más piezas $\\implies$ más horas (directa); más máquinas o más días $\\implies$ menos horas (inversa).",
+          "Plantea $h = 6 \\cdot \\frac{600}{480} \\cdot \\frac{8}{10} \\cdot \\frac{5}{4}$.",
+          "Simplifica los factores: $6 \\cdot \\frac{5}{4} \\cdot \\frac{4}{5} \\cdot \\frac{5}{4} = \\frac{15}{2}$."
+        ],
+        "proporciones-unidad": [
+          "Calcula el total de horas-máquina del primer escenario: $8 \\times 6 \\times 5 = 240$ horas-máquina para $480$ piezas.",
+          "Halla la tasa unitaria: cada máquina produce $\\frac{480}{240} = 2$ piezas por hora.",
+          "Para $600$ piezas se necesitan $\\frac{600}{2} = 300$ horas-máquina, así que resuelve $10 \\cdot 4 \\cdot h = 300$."
+        ]
+      }
     }
   ],
   "quiz": [

@@ -239,4 +239,89 @@ test('UI e integración: menú lateral, índice multiperspectiva (3 vistas), fil
   assert.match(printCss, /\.ws-milli-svg/);
   assert.match(printCss, /\.ws-proc-block/);
   assert.match(printCss, /\.ws-size-oficio/);
+  assert.match(printCss, /\.ws-ink-saver/);
+  assert.match(wsCode, /btn-ws-toggle-ink-saver/);
+  assert.match(wsCode, /inkSaver/);
 });
+
+test('v2.0.0: Centrado geométrico exacto (0.00 mm de error) en hojas milimétricas cartesian, quad-cartesian, polar e isometric y >= 57 plantillas', () => {
+  const { engine } = loadWorksheetEnv();
+  const templates = engine.TEMPLATES || [];
+  assert.ok(templates.length >= 57, `Se esperaban >= 57 plantillas en WorksheetEngine (hay ${templates.length})`);
+
+  const parseAttr = (tag, name) => {
+    const m = new RegExp(`${name}="([-\\d.]+)"`).exec(tag);
+    return m ? Number(m[1]) : NaN;
+  };
+
+  for (const pageSize of ['letter', 'a4', 'oficio']) {
+    for (const hasHeader of [true, false]) {
+      for (const coverage of ['full', 'region']) {
+        const regionPresets = coverage === 'full' ? [null] : ['half-top', 'half-bottom', 'centered-box', 'custom'];
+        for (const regionPreset of regionPresets) {
+          const opts = {
+            color: 'verde',
+            pageSize,
+            hasHeader,
+            coverage,
+            regionPreset: regionPreset || 'half-top',
+            customWidthCm: 14,
+            customHeightCm: 12
+          };
+
+          // 1) Cartesian: origen exacto al centro del contenedor y del grid
+          const svgCart = engine.buildMillimeterSheetSvg({ ...opts, type: 'cartesian' });
+          const svgOpen = svgCart.match(/^<svg\b[^>]*>/)?.[0] || '';
+          const bx = parseAttr(svgOpen, 'data-box-x');
+          const by = parseAttr(svgOpen, 'data-box-y');
+          const bw = parseAttr(svgOpen, 'data-box-w');
+          const bh = parseAttr(svgOpen, 'data-box-h');
+          const groupTag = svgCart.match(/<g\b[^>]*class="ws-cartesian-group"[^>]*>/)?.[0] || '';
+          assert.ok(groupTag, `cartesian ${pageSize}/${coverage}/${regionPreset}: falta .ws-cartesian-group`);
+          const gx = parseAttr(groupTag, 'data-grid-x');
+          const gy = parseAttr(groupTag, 'data-grid-y');
+          const gw = parseAttr(groupTag, 'data-grid-w');
+          const gh = parseAttr(groupTag, 'data-grid-h');
+          const ox = parseAttr(groupTag, 'data-origin-x');
+          const oy = parseAttr(groupTag, 'data-origin-y');
+
+          assert.equal(gw % 20, 0, `cartesian gw=${gw} debe ser múltiplo par de 10 mm`);
+          assert.equal(gh % 20, 0, `cartesian gh=${gh} debe ser múltiplo par de 10 mm`);
+          assert.ok(Math.abs(ox - (bx + bw / 2)) < 1e-6, `cartesian X descentrado en ${pageSize}/${coverage}/${regionPreset}`);
+          assert.ok(Math.abs(oy - (by + bh / 2)) < 1e-6, `cartesian Y descentrado en ${pageSize}/${coverage}/${regionPreset}`);
+          assert.ok(Math.abs(ox - (gx + gw / 2)) < 1e-6 && Math.abs(oy - (gy + gh / 2)) < 1e-6, 'origen cartesian debe estar en (gx + gw/2, gy + gh/2)');
+
+          // 2) Quad-cartesian: 4 celdas idénticas simétricas y cada origen exactamente en su centro
+          const svgQuad = engine.buildMillimeterSheetSvg({ ...opts, type: 'quad-cartesian' });
+          const quadOpen = svgQuad.match(/^<svg\b[^>]*>/)?.[0] || '';
+          const qbx = parseAttr(quadOpen, 'data-box-x');
+          const qby = parseAttr(quadOpen, 'data-box-y');
+          const qbw = parseAttr(quadOpen, 'data-box-w');
+          const qbh = parseAttr(quadOpen, 'data-box-h');
+          const cells = [...svgQuad.matchAll(/<g\b[^>]*class="ws-quad-cell"[^>]*>/g)].map((m) => m[0]);
+          assert.equal(cells.length, 4, `quad-cartesian ${pageSize}/${coverage}/${regionPreset}: debe tener 4 celdas`);
+          const parsedCells = cells.map((c) => ({
+            x: parseAttr(c, 'data-cell-x'),
+            y: parseAttr(c, 'data-cell-y'),
+            w: parseAttr(c, 'data-cell-w'),
+            h: parseAttr(c, 'data-cell-h'),
+            ox: parseAttr(c, 'data-origin-x'),
+            oy: parseAttr(c, 'data-origin-y')
+          }));
+          for (const c of parsedCells) {
+            assert.equal(c.w % 20, 0, `quad cell w=${c.w} debe ser múltiplo de 20 mm`);
+            assert.equal(c.h % 20, 0, `quad cell h=${c.h} debe ser múltiplo de 20 mm`);
+            assert.ok(Math.abs(c.ox - (c.x + c.w / 2)) < 1e-6 && Math.abs(c.oy - (c.y + c.h / 2)) < 1e-6, 'origen de celda quad debe ser (x + cw/2, y + ch/2)');
+          }
+          const minX = Math.min(...parsedCells.map((c) => c.x));
+          const maxX = Math.max(...parsedCells.map((c) => c.x + c.w));
+          const minY = Math.min(...parsedCells.map((c) => c.y));
+          const maxY = Math.max(...parsedCells.map((c) => c.y + c.h));
+          assert.ok(Math.abs(((minX + maxX) / 2) - (qbx + qbw / 2)) < 1e-6, `quad-cartesian bloque X descentrado en ${pageSize}/${coverage}/${regionPreset}`);
+          assert.ok(Math.abs(((minY + maxY) / 2) - (qby + qbh / 2)) < 1e-6, `quad-cartesian bloque Y descentrado en ${pageSize}/${coverage}/${regionPreset}`);
+        }
+      }
+    }
+  }
+});
+

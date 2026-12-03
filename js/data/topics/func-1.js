@@ -694,6 +694,81 @@
           "Verifica que $x = \\frac{16}{3} \\neq 3$ y concluye $f^{-1}(5) = \\frac{16}{3}$."
         ]
       }
+    },
+    {
+      "id": "func-1-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "inversa-intercambio",
+      "statement": "Dadas las funciones $f(x) = \\frac{x + 1}{x - 2}$ ($x \\neq 2$) y $g(x) = 2x - 3$, calcula el valor exacto de $(f^{-1} \\circ g)(4)$ (como fracción irreducible).",
+      "answer": "11/4",
+      "alternatives": [
+        "11/4",
+        "2.75"
+      ],
+      "placeholder": "Fracción irreducible (ej. 11/4)...",
+      "whyCorrect": "Primero evaluamos $g(4) = 2(4) - 3 = 5$. Luego hallamos $f^{-1}(5)$ resolviendo $f(x) = 5 \\iff \\frac{x + 1}{x - 2} = 5 \\iff x + 1 = 5x - 10 \\iff x = \\frac{11}{4}$ (con $\\frac{11}{4} \\neq 2$).",
+      "reviewTip": "Para evaluar $f^{-1}(c)$ no es obligatorio hallar toda la fórmula de $f^{-1}(x)$: basta resolver la ecuación $f(x) = c$ dentro del dominio de $f$.",
+      "hints": [
+        "Evalúa primero la función interna: $g(4) = 2(4) - 3 = 5$, de modo que buscas $f^{-1}(5)$.",
+        "Por definición de inversa, $f^{-1}(5) = x \\iff f(x) = 5$ (con $x \\neq 2$).",
+        "Resuelve $\\frac{x + 1}{x - 2} = 5 \\iff x + 1 = 5(x - 2)$ y verifica que $x \\neq 2$."
+      ],
+      "solutionSteps": [
+        "Evaluamos la composición de adentro hacia afuera: $(f^{-1} \\circ g)(4) = f^{-1}(g(4))$, con $g(4) = 2(4) - 3 = 5$.",
+        "Usamos la equivalencia de función inversa ($x \\neq 2$): $f^{-1}(5) = x \\iff \\frac{x + 1}{x - 2} = 5 \\iff x + 1 = 5(x - 2)$.",
+        "Despejamos $x$: $x + 1 = 5x - 10 \\iff 11 = 4x \\iff x = \\frac{11}{4}$.",
+        "Comprobación: $\\frac{11}{4} \\neq 2$ y $f\\left(\\frac{11}{4}\\right) = \\frac{15/4}{3/4} = 5 \\implies \\therefore\\; (f^{-1} \\circ g)(4) = \\frac{11}{4} \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "inversa-intercambio": [
+          "Evalúa primero la función interna: $g(4) = 2(4) - 3 = 5$, de modo que buscas $f^{-1}(5)$.",
+          "Por definición de inversa, $f^{-1}(5) = x \\iff f(x) = 5$ (con $x \\neq 2$).",
+          "Resuelve $\\frac{x + 1}{x - 2} = 5 \\iff x + 1 = 5(x - 2)$ y verifica que $x \\neq 2$."
+        ],
+        "reflexion-inversa-simetria": [
+          "Halla la fórmula explícita de la inversa intercambiando $x$ e $y$ en $y = \\frac{x + 1}{x - 2}$: resulta $f^{-1}(x) = \\frac{2x + 1}{x - 1}$ ($x \\neq 1$).",
+          "Evalúa $g(4) = 5$ y sustituye en $f^{-1}(5) = \\frac{2(5) + 1}{5 - 1}$.",
+          "Simplifica: $\\frac{11}{4}$."
+        ]
+      }
+    },
+    {
+      "id": "func-1-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "filtros-dominio",
+      "statement": "Determina **cuántos números enteros** $x$ pertenecen al dominio real de la función $$h(x) = \\frac{\\sqrt{16 - x^2}}{\\sqrt{x + 2}\\,(x - 1)}$$",
+      "answer": "5",
+      "alternatives": [
+        "5"
+      ],
+      "placeholder": "Cantidad de enteros en Dom(h)...",
+      "whyCorrect": "Las tres restricciones simultáneas son $16 - x^2 \\ge 0 \\iff x \\in [-4, 4]$, $x + 2 > 0 \\iff x > -2$ (raíz en denominador) y $x - 1 \\neq 0 \\iff x \\neq 1$. Así $\\operatorname{Dom}(h) = (-2, 1) \\cup (1, 4]$, que contiene $5$ enteros: $-1, 0, 2, 3, 4$.",
+      "reviewTip": "Una raíz cuadrada en el numerador exige radicando $\\ge 0$, pero en el denominador exige radicando ESTRICTAMENTE $> 0$ para evitar dividir entre cero.",
+      "hints": [
+        "Aplica los tres filtros de dominio: (1) $16 - x^2 \\ge 0 \\iff -4 \\le x \\le 4$; (2) $x + 2 > 0 \\iff x > -2$; (3) $x - 1 \\neq 0 \\iff x \\neq 1$.",
+        "Interseca las tres condiciones: $\\operatorname{Dom}(h) = (-2, 1) \\cup (1, 4]$.",
+        "Enumera todos los enteros en $(-2, 1) \\cup (1, 4]$ (cuidado: $-2$ y $1$ quedan excluidos, mientras $4$ sí entra) y cuéntalos."
+      ],
+      "solutionSteps": [
+        "Planteamos las tres restricciones simultáneas de existencia en $\\mathbb{R}$: $16 - x^2 \\ge 0$, $x + 2 > 0$ ($\\because \\sqrt{x + 2}$ está en el denominador) y $x - 1 \\neq 0$.",
+        "Resolvemos cada condición: $x \\in [-4, 4]$, $x \\in (-2, +\\infty)$ y $x \\neq 1$.",
+        "Intersecamos los conjuntos: $\\operatorname{Dom}(h) = [-4, 4] \\cap (-2, +\\infty) \\setminus \\{1\\} = (-2, 1) \\cup (1, 4]$.",
+        "Los enteros en $(-2, 1) \\cup (1, 4]$ son $\\{-1, 0, 2, 3, 4\\}$, en total $5$ enteros $\\implies \\therefore\\; 5 \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "filtros-dominio": [
+          "Aplica los tres filtros de dominio: (1) $16 - x^2 \\ge 0 \\iff -4 \\le x \\le 4$; (2) $x + 2 > 0 \\iff x > -2$; (3) $x - 1 \\neq 0 \\iff x \\neq 1$.",
+          "Interseca las tres condiciones: $\\operatorname{Dom}(h) = (-2, 1) \\cup (1, 4]$.",
+          "Enumera todos los enteros en $(-2, 1) \\cup (1, 4]$ (cuidado: $-2$ y $1$ quedan excluidos, mientras $4$ sí entra) y cuéntalos."
+        ],
+        "transformaciones-y-tramos": [
+          "Dibuja sobre la recta real el tramo cerrado $[-4, 4]$ y recórtalo desde $-2$ abierto hacia la derecha: $(-2, 4]$.",
+          "Perfora el punto $x = 1$ porque anula el factor $(x - 1)$ del denominador.",
+          "Cuenta los puntos enteros que quedan en $(-2, 4] \\setminus \\{1\\}$: $-1, 0, 2, 3, 4$ ($5$ en total)."
+        ]
+      }
     }
   ],
   "quiz": [

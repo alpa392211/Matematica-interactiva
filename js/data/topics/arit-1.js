@@ -737,6 +737,79 @@
           "Sustituye $5^0 = 1$ y calcula $9 + 1 - 1 = 9$."
         ]
       }
+    },
+    {
+      "id": "arit-1-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "potencias-fraccionarias",
+      "statement": "Evalúa el valor exacto (como fracción irreducible): $$\\left(\\frac{2}{3}\\right)^{-2} - \\left(\\frac{1}{4}\\right)^{-1} + 8^{-\\frac{2}{3}}$$",
+      "answer": "-3/2",
+      "alternatives": [
+        "-3/2",
+        "-1.5"
+      ],
+      "placeholder": "Fracción irreducible (ej. -3/2)...",
+      "whyCorrect": "Aplicando leyes de exponentes negativos y fraccionarios: $\\left(\\frac{2}{3}\\right)^{-2} = \\frac{9}{4}$, $\\left(\\frac{1}{4}\\right)^{-1} = 4 = \\frac{16}{4}$ y $8^{-2/3} = \\frac{1}{(\\sqrt[3]{8})^2} = \\frac{1}{4}$. Sumando: $\\frac{9 - 16 + 1}{4} = -\\frac{6}{4} = -\\frac{3}{2}$.",
+      "reviewTip": "Un exponente negativo invierte la base ($a^{-n} = \\frac{1}{a^n}$ para $a \\neq 0$); en exponentes fraccionarios extrae la raíz antes de elevar.",
+      "hints": [
+        "Invierte las fracciones con exponente negativo: $\\left(\\frac{2}{3}\\right)^{-2} = \\left(\\frac{3}{2}\\right)^2 = \\frac{9}{4}$ y $\\left(\\frac{1}{4}\\right)^{-1} = 4$.",
+        "Evalúa $8^{-2/3} = \\frac{1}{(\\sqrt[3]{8})^2} = \\frac{1}{2^2} = \\frac{1}{4}$.",
+        "Combina con denominador común $4$: $\\frac{9}{4} - \\frac{16}{4} + \\frac{1}{4}$ y simplifica la fracción."
+      ],
+      "solutionSteps": [
+        "Aplicamos $\\left(\\frac{a}{b}\\right)^{-n} = \\left(\\frac{b}{a}\\right)^n$ ($\\because a, b \\neq 0$): $\\left(\\frac{2}{3}\\right)^{-2} = \\frac{9}{4}$ y $\\left(\\frac{1}{4}\\right)^{-1} = 4$.",
+        "Convertimos la potencia fraccionaria negativa: $8^{-\\frac{2}{3}} = \\frac{1}{(\\sqrt[3]{8})^2} = \\frac{1}{2^2} = \\frac{1}{4}$.",
+        "Operamos con denominador común $4$: $\\frac{9}{4} - 4 + \\frac{1}{4} = \\frac{9 - 16 + 1}{4} = -\\frac{6}{4} = -\\frac{3}{2} \\implies \\therefore\\; -\\frac{3}{2} \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "potencias-fraccionarias": [
+          "Invierte las fracciones con exponente negativo: $\\left(\\frac{2}{3}\\right)^{-2} = \\left(\\frac{3}{2}\\right)^2 = \\frac{9}{4}$ y $\\left(\\frac{1}{4}\\right)^{-1} = 4$.",
+          "Evalúa $8^{-2/3} = \\frac{1}{(\\sqrt[3]{8})^2} = \\frac{1}{2^2} = \\frac{1}{4}$.",
+          "Combina con denominador común $4$: $\\frac{9}{4} - \\frac{16}{4} + \\frac{1}{4}$ y simplifica la fracción."
+        ],
+        "raiz-primero": [
+          "Reescribe $8 = 2^3$ para obtener $8^{-2/3} = (2^3)^{-2/3} = 2^{-2} = \\frac{1}{4}$.",
+          "Calcula los otros dos términos: $\\frac{9}{4}$ y $-4$.",
+          "Suma primero las fracciones con denominador $4$: $\\frac{9}{4} + \\frac{1}{4} = \\frac{10}{4} = \\frac{5}{2}$, luego resta $4 = \\frac{8}{2}$."
+        ]
+      }
+    },
+    {
+      "id": "arit-1-ex10",
+      "level": "avanzado",
+      "style": "aplicado",
+      "methodId": "notacion-cientifica",
+      "statement": "Una central solar genera una potencia constante $P = 3.6 \\times 10^{8}\\text{ W}$ durante un intervalo $t = 2.5 \\times 10^{3}\\text{ s}$, produciendo una energía total $E = P \\cdot t$. Si cada módulo de baterías almacena exactamente $E_0 = 1.5 \\times 10^{10}\\text{ J}$, calcula el número exacto de módulos que se cargan por completo.",
+      "answer": "60",
+      "alternatives": [
+        "60"
+      ],
+      "placeholder": "Número exacto de módulos...",
+      "whyCorrect": "La energía total es $E = (3.6 \\times 10^8)(2.5 \\times 10^3) = 9.0 \\times 10^{11}\\text{ J}$. Al dividir entre $E_0 = 1.5 \\times 10^{10}\\text{ J}$ resulta $\\frac{9.0}{1.5} \\times 10^{11 - 10} = 6 \\times 10^1 = 60$ módulos.",
+      "reviewTip": "En notación científica opera mantisas por un lado y potencias de $10$ por otro usando $10^m \\cdot 10^n = 10^{m+n}$ y $\\frac{10^m}{10^n} = 10^{m-n}$.",
+      "hints": [
+        "Calcula la energía total $E = P \\cdot t = (3.6 \\times 2.5) \\times 10^{8 + 3}\\text{ J}$.",
+        "Verifica que $3.6 \\times 2.5 = 9.0$, así que $E = 9.0 \\times 10^{11}\\text{ J}$.",
+        "Divide $N = \\frac{E}{E_0} = \\frac{9.0 \\times 10^{11}}{1.5 \\times 10^{10}} = \\frac{9.0}{1.5} \\times 10^{11 - 10}$."
+      ],
+      "solutionSteps": [
+        "Calculamos la energía total generada: $E = P \\cdot t = (3.6 \\times 10^8)(2.5 \\times 10^3) = (3.6 \\cdot 2.5) \\times 10^{8 + 3} = 9.0 \\times 10^{11}\\text{ J}$.",
+        "Planteamos el cociente de módulos: $N = \\frac{E}{E_0} = \\frac{9.0 \\times 10^{11}}{1.5 \\times 10^{10}}$ ($\\because E_0 > 0$).",
+        "Simplificamos mantisas y potencias de $10$: $N = \\frac{9.0}{1.5} \\times 10^{11 - 10} = 6 \\times 10^1 = 60 \\implies \\therefore\\; N = 60 \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "notacion-cientifica": [
+          "Calcula la energía total $E = P \\cdot t = (3.6 \\times 2.5) \\times 10^{8 + 3}\\text{ J}$.",
+          "Verifica que $3.6 \\times 2.5 = 9.0$, así que $E = 9.0 \\times 10^{11}\\text{ J}$.",
+          "Divide $N = \\frac{E}{E_0} = \\frac{9.0 \\times 10^{11}}{1.5 \\times 10^{10}} = \\frac{9.0}{1.5} \\times 10^{11 - 10}$."
+        ],
+        "pemdas": [
+          "Plantea una sola expresión: $N = \\frac{3.6 \\cdot 2.5 \\cdot 10^{8+3}}{1.5 \\cdot 10^{10}}$.",
+          "Simplifica $\\frac{3.6}{1.5} = 2.4$ y multiplica por $2.5$: $2.4 \\times 2.5 = 6$.",
+          "Multiplica el coeficiente $6$ por $10^{11-10} = 10$ para obtener $60$."
+        ]
+      }
     }
   ],
   "quiz": [

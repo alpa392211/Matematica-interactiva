@@ -888,6 +888,81 @@
           "Evalúa en $x = 1$: $e^0(0 + 1) = 1$."
         ]
       }
+    },
+    {
+      "id": "der-3-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "derivada-funcion-inversa",
+      "statement": "Sea $f(x) = x^3 + 2x + 1$ (estrictamente creciente en $\\mathbb{R}$ porque $f'(x) = 3x^2 + 2 > 0$). Calcula el valor exacto de $$(f^{-1})'(4)$$",
+      "placeholder": "Ej: 1/5",
+      "answer": "1/5",
+      "alternatives": [
+        "1/5",
+        "0.2"
+      ],
+      "hints": [
+        "No intentes despejar $f^{-1}(y)$ explícitamente; utiliza el teorema de la derivada de la función inversa: $(f^{-1})'(b) = \\dfrac{1}{f'(a)}$ donde $f(a) = b$.",
+        "Encuentra el único $a \\in \\mathbb{R}$ tal que $f(a) = a^3 + 2a + 1 = 4$ (prueba valores enteros pequeños).",
+        "Con $a = 1$, evalúa $f'(1) = 3(1)^2 + 2$ y toma su recíproco."
+      ],
+      "hintsByMethod": {
+        "derivada-funcion-inversa": [
+          "Resuelve $f(a) = 4$: $a^3 + 2a + 1 = 4 \\implies a = 1$ (única solución real por ser $f$ estrictamente creciente).",
+          "Calcula $f'(x) = 3x^2 + 2$ y evalúa en $a = 1$: $f'(1) = 5 \\neq 0$.",
+          "Aplica $(f^{-1})'(4) = \\dfrac{1}{f'(1)} = \\dfrac{1}{5}$."
+        ],
+        "derivacion-implicita": [
+          "Escribe $x = g(y)$ donde $g = f^{-1}$, de modo que $[g(y)]^3 + 2g(y) + 1 = y$.",
+          "Deriva implícitamente respecto a $y$: $(3[g(y)]^2 + 2)g'(y) = 1$.",
+          "En $y = 4$ se tiene $g(4) = 1$, luego $(3(1)^2 + 2)g'(4) = 1 \\implies g'(4) = \\frac{1}{5}$."
+        ]
+      },
+      "solutionSteps": [
+        "$\\because f'(x) = 3x^2 + 2 > 0$ para todo $x \\in \\mathbb{R}$, $f$ es estrictamente creciente e invertible en todo $\\mathbb{R}$ con $f'(x) \\neq 0$.",
+        "Buscamos el único $a \\in \\mathbb{R}$ tal que $f(a) = 4$: $a^3 + 2a + 1 = 4 \\iff a^3 + 2a - 3 = 0 \\iff (a - 1)(a^2 + a + 3) = 0$. Como $a^2 + a + 3 > 0$, la única raíz real es $a = 1$, esto es, $f^{-1}(4) = 1$.",
+        "Aplicamos el Teorema de la Derivada de la Función Inversa: $(f^{-1})'(4) = \\dfrac{1}{f'(f^{-1}(4))} = \\dfrac{1}{f'(1)} = \\dfrac{1}{3(1)^2 + 2} = \\dfrac{1}{5}$. $\\therefore (f^{-1})'(4) = \\dfrac{1}{5}$. $\\blacksquare$"
+      ],
+      "whyCorrect": "Como $f(1) = 4$ y $f'(1) = 5 \\neq 0$, el teorema de la función inversa da $(f^{-1})'(4) = \\frac{1}{f'(1)} = \\frac{1}{5}$.",
+      "reviewTip": "No confundas $f'(4)$ con $f'(f^{-1}(4))$: primero debes encontrar la preimagen $a$ que cumple $f(a) = 4$, y luego evaluar $\\frac{1}{f'(a)}$."
+    },
+    {
+      "id": "der-3-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "derivacion-implicita",
+      "statement": "Dada la curva implícita $x e^y + 3y = 4x - 3$ (verifica que el punto $(1, 0)$ pertenece a la curva), calcula el valor exacto de $\\dfrac{dy}{dx}$ en $(1, 0)$.",
+      "placeholder": "Ej: 3/4",
+      "answer": "3/4",
+      "alternatives": [
+        "3/4",
+        "0.75"
+      ],
+      "hints": [
+        "Comprueba que $(1, 0)$ está en la curva: $1\\cdot e^0 + 3(0) = 1 = 4(1) - 3$.",
+        "Deriva ambos miembros respecto a $x$ usando regla del producto y de la cadena en $x e^y$: $\\frac{d}{dx}(x e^y) = e^y + x e^y y'$.",
+        "Sustituye $x = 1$ e $y = 0$ inmediatamente después de derivar y despeja $y'$."
+      ],
+      "hintsByMethod": {
+        "derivacion-implicita": [
+          "Deriva término a término respecto a $x$: $e^y + x e^y \\frac{dy}{dx} + 3\\frac{dy}{dx} = 4$.",
+          "Sustituye $(x, y) = (1, 0)$ usando $e^0 = 1$: $1 + 1\\cdot y' + 3y' = 4$.",
+          "Resuelve la ecuación lineal $4y' = 3 \\implies y' = \\frac{3}{4}$."
+        ],
+        "despeje-vs-implicita": [
+          "Observa que $y$ aparece dentro y fuera de la exponencial ($e^y$ y $3y$), por lo que no es posible despejar $y$ en forma elemental; la derivación implícita es indispensable.",
+          "Diferencia ambos lados: $(e^y - 4)\\,dx + (x e^y + 3)\\,dy = 0 \\implies \\frac{dy}{dx} = \\frac{4 - e^y}{x e^y + 3}$.",
+          "Evalúa en $(1, 0)$: $\\frac{4 - 1}{1 + 3} = \\frac{3}{4}$."
+        ]
+      },
+      "solutionSteps": [
+        "Verificamos que $(1, 0)$ pertenece a la curva: $1\\cdot e^0 + 3(0) = 1$ y $4(1) - 3 = 1$.",
+        "Derivamos ambos lados respecto a $x$ aplicando la regla del producto y la regla de la cadena: $\\frac{d}{dx}(x e^y) + \\frac{d}{dx}(3y) = \\frac{d}{dx}(4x - 3) \\implies e^y + x e^y y' + 3y' = 4$.",
+        "Agrupamos $y'$ (notando que $x e^y + 3 \\neq 0$ en $(1, 0)$): $(x e^y + 3)y' = 4 - e^y \\implies \\dfrac{dy}{dx} = \\dfrac{4 - e^y}{x e^y + 3}$.",
+        "Evaluamos en $(1, 0)$: $\\left.\\dfrac{dy}{dx}\\right|_{(1,0)} = \\dfrac{4 - e^0}{1\\cdot e^0 + 3} = \\dfrac{3}{4}$. $\\therefore \\dfrac{dy}{dx} = \\dfrac{3}{4}$. $\\blacksquare$"
+      ],
+      "whyCorrect": "Al derivar implícitamente se obtiene $(x e^y + 3)y' = 4 - e^y$, que en $(1, 0)$ da $4y' = 3 \\implies y' = \\frac{3}{4}$.",
+      "reviewTip": "No olvides aplicar la regla del producto a $x e^y$ ni multiplicar por $y'$ cada vez que derives una expresión en $y$ respecto a $x$."
     }
   ],
   "quiz": [

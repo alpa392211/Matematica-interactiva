@@ -781,6 +781,81 @@
           "Como $\\lim_{u \\to 0^+}(1 + u)^{1/u} = e$, el resultado es $e^{12}$."
         ]
       }
+    },
+    {
+      "id": "lim-3-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "dividir-mayor-potencia",
+      "statement": "Calcula $$\\lim_{x \\to +\\infty} \\left(\\sqrt{x^2 + 6x} - x\\right)$$",
+      "placeholder": "Ej: 3",
+      "answer": "3",
+      "alternatives": [
+        "3",
+        "3.0"
+      ],
+      "hints": [
+        "Al evaluar cuando $x \\to +\\infty$ aparece la forma indeterminada $\\infty - \\infty$; multiplica y divide por el conjugado $\\sqrt{x^2 + 6x} + x$.",
+        "Aplica $(a - b)(a + b) = a^2 - b^2$ en el numerador para obtener $\\dfrac{6x}{\\sqrt{x^2 + 6x} + x}$.",
+        "Como $x > 0$ al tender a $+\\infty$, divide numerador y denominador entre $x = \\sqrt{x^2}$ y evalúa el límite."
+      ],
+      "hintsByMethod": {
+        "dividir-mayor-potencia": [
+          "Racionaliza multiplicando por $\\dfrac{\\sqrt{x^2 + 6x} + x}{\\sqrt{x^2 + 6x} + x}$ para pasar de $\\infty - \\infty$ a $\\frac{\\infty}{\\infty}$.",
+          "Simplifica el numerador: $(x^2 + 6x) - x^2 = 6x$.",
+          "Divide arriba y abajo entre $x > 0$: $\\dfrac{6}{\\sqrt{1 + 6/x} + 1} \\to \\dfrac{6}{1 + 1} = 3$."
+        ],
+        "inversion-uno-sobre-x": [
+          "Haz el cambio de variable $t = \\frac{1}{x}$, de modo que $x \\to +\\infty \\iff t \\to 0^+$.",
+          "Reescribe $\\sqrt{t^{-2} + 6t^{-1}} - t^{-1} = \\dfrac{\\sqrt{1 + 6t} - 1}{t}$ (forma $\\frac{0}{0}$).",
+          "Racionaliza respecto a $t$: $\\dfrac{6}{\\sqrt{1 + 6t} + 1} \\xrightarrow{t \\to 0^+} 3$."
+        ]
+      },
+      "solutionSteps": [
+        "Identificamos la indeterminación $\\infty - \\infty$ y multiplicamos por el conjugado para $x > 0$: $\\sqrt{x^2 + 6x} - x = \\dfrac{(x^2 + 6x) - x^2}{\\sqrt{x^2 + 6x} + x} = \\dfrac{6x}{\\sqrt{x^2 + 6x} + x}$.",
+        "$\\because x > 0 \\implies \\sqrt{x^2} = x$; dividimos numerador y denominador entre $x$: $\\dfrac{6x}{\\sqrt{x^2 + 6x} + x} = \\dfrac{6}{\\sqrt{1 + \\frac{6}{x}} + 1}$.",
+        "Tomamos el límite cuando $x \\to +\\infty$ usando $\\lim_{x \\to +\\infty} \\frac{6}{x} = 0$: $\\lim_{x \\to +\\infty} \\dfrac{6}{\\sqrt{1 + \\frac{6}{x}} + 1} = \\dfrac{6}{\\sqrt{1 + 0} + 1} = 3$. $\\therefore$ El límite vale $3$. $\\blacksquare$"
+      ],
+      "whyCorrect": "Al racionalizar $\\sqrt{x^2 + 6x} - x$ resulta $\\frac{6x}{\\sqrt{x^2 + 6x} + x}$, y al dividir entre $x > 0$ converge a $\\frac{6}{1 + 1} = 3$.",
+      "reviewTip": "Ante $\\infty - \\infty$ con raíces cuadradas, racionaliza primero por el conjugado y luego divide entre la mayor potencia de $x$ respetando el signo de $x$."
+    },
+    {
+      "id": "lim-3-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "limites-numero-e",
+      "statement": "Calcula el valor exacto del límite (en términos de $e$): $$\\lim_{x \\to +\\infty} \\left(\\frac{x + 3}{x - 2}\\right)^{2x}$$",
+      "placeholder": "Ej: e^10",
+      "answer": "e^10",
+      "alternatives": [
+        "exp(10)",
+        "e^(10)"
+      ],
+      "hints": [
+        "Verifica que la base tiende a $1$ y el exponente a $+\\infty$, por lo que es una indeterminación de tipo $1^\\infty$.",
+        "Realiza división polinomial en la base: $\\dfrac{x + 3}{x - 2} = 1 + \\dfrac{5}{x - 2}$.",
+        "Aplica la fórmula exponencial $\\lim [f(x)]^{g(x)} = \\exp\\!\\left(\\lim g(x)[f(x) - 1]\\right)$ o haz el cambio $u = \\frac{x - 2}{5}$."
+      ],
+      "hintsByMethod": {
+        "limites-numero-e": [
+          "Reescribe la base como $1 + \\dfrac{5}{x - 2}$ para acercarla al patrón clásico $\\left(1 + \\frac{1}{u}\\right)^u \\to e$.",
+          "Multiplica y divide el exponente $2x$ por $\\frac{x - 2}{5}$: $\\left[\\left(1 + \\frac{5}{x - 2}\\right)^{\\frac{x - 2}{5}}\\right]^{\\frac{10x}{x - 2}}$.",
+          "El corchete tiende a $e$ y el exponente externo $\\frac{10x}{x - 2} \\to 10$, dando $e^{10}$."
+        ],
+        "dividir-mayor-potencia": [
+          "Para la forma $1^\\infty$, calcula el exponente límite $K = \\lim_{x \\to +\\infty} 2x\\left(\\dfrac{x + 3}{x - 2} - 1\\right)$.",
+          "Simplifica la fracción: $2x \\cdot \\dfrac{5}{x - 2} = \\dfrac{10x}{x - 2}$.",
+          "Divide arriba y abajo entre $x$ para obtener $K = 10$, y concluye $e^{10}$."
+        ]
+      },
+      "solutionSteps": [
+        "$\\because \\lim_{x \\to +\\infty} \\frac{x + 3}{x - 2} = 1$ y $\\lim_{x \\to +\\infty} 2x = +\\infty$, tenemos una forma indeterminada $1^\\infty$.",
+        "Reescribimos la base para $x > 2$: $\\dfrac{x + 3}{x - 2} = \\dfrac{(x - 2) + 5}{x - 2} = 1 + \\dfrac{5}{x - 2}$, y ajustamos el exponente: $\\left(1 + \\dfrac{5}{x - 2}\\right)^{2x} = \\left[\\left(1 + \\dfrac{5}{x - 2}\\right)^{\\frac{x - 2}{5}}\\right]^{\\frac{10x}{x - 2}}$.",
+        "Sea $u = \\frac{x - 2}{5}$; cuando $x \\to +\\infty \\iff u \\to +\\infty$, luego $\\lim_{u \\to +\\infty} \\left(1 + \\frac{1}{u}\\right)^u = e$, mientras que $\\lim_{x \\to +\\infty} \\frac{10x}{x - 2} = \\lim_{x \\to +\\infty} \\frac{10}{1 - 2/x} = 10$.",
+        "$\\therefore$ Por continuidad de la potencia exponencial, $\\lim_{x \\to +\\infty} \\left(\\frac{x + 3}{x - 2}\\right)^{2x} = e^{10}$. $\\blacksquare$"
+      ],
+      "whyCorrect": "Al reescribir $\\frac{x + 3}{x - 2} = 1 + \\frac{5}{x - 2}$, el límite del exponente equivalente $2x \\cdot \\frac{5}{x - 2}$ es $10$, por lo que el límite vale $e^{10}$.",
+      "reviewTip": "En toda forma $1^\\infty$ con cociente racional, escribe primero la base como $1 + \\frac{r}{q(x)}$ y calcula $\\lim g(x)\\cdot\\frac{r}{q(x)}$."
     }
   ],
   "quiz": [

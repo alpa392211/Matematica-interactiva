@@ -88,15 +88,25 @@
           <span>Apóyame en Ko-fi</span>
         </a>
 
-        <button
-          type="button"
-          class="sidebar-settings-btn"
-          id="btn-open-settings"
-          aria-haspopup="dialog"
-          aria-controls="settings-modal">
-          <span aria-hidden="true">⚙️</span>
-          <span>Ajustes</span>
-        </button>
+        <div class="sidebar-footer-btn-row">
+          <button
+            type="button"
+            class="sidebar-settings-btn"
+            id="btn-open-settings"
+            aria-haspopup="dialog"
+            aria-controls="settings-modal">
+            <span aria-hidden="true">⚙️</span>
+            <span>Ajustes</span>
+          </button>
+          <button
+            type="button"
+            class="sidebar-settings-btn sidebar-legal-btn"
+            id="btn-open-legal-sidebar"
+            title="Aviso y Responsabilidades Legales">
+            <span aria-hidden="true">⚖️</span>
+            <span>Legal</span>
+          </button>
+        </div>
       </div>
     </aside>
 
@@ -347,6 +357,51 @@
                 <span class="settings-control-note">Animación interactiva menú por menú explicando cada función</span>
               </div>
               <button type="button" class="btn btn-outline btn-sm" id="btn-start-welcome-tour">🎬 Ver recorrido guiado</button>
+            </div>
+
+            <div class="settings-control-row settings-wrappable-row">
+              <div class="settings-control-text">
+                <span class="settings-control-label">Responsabilidades legales y privacidad</span>
+                <span class="settings-control-note">Aviso educativo, descargo de responsabilidad, licencias MIT locales y privacidad</span>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-open-legal-settings">⚖️ Ver aviso legal</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section" aria-labelledby="settings-sec-morning">
+          <h2 class="settings-section-title" id="settings-sec-morning">☀️ Notificaciones Matutinas (Desactivables)</h2>
+          <div class="settings-group-card">
+            <div class="settings-control-row">
+              <div class="settings-control-text">
+                <span class="settings-control-label">Motivación matemática diaria</span>
+                <span class="settings-control-note" id="settings-morning-status">Recordatorio local cada mañana (desactivable en un clic, sin servidores externos)</span>
+              </div>
+              <button
+                type="button"
+                class="pref-switch-btn settings-switch-only"
+                id="btn-toggle-morning-notif"
+                role="switch"
+                aria-checked="false"
+                aria-label="Activar o desactivar notificaciones matutinas de motivación matemática">
+                <span class="pref-switch-pill" aria-hidden="true"><span class="pref-switch-thumb"></span></span>
+              </button>
+            </div>
+
+            <div class="settings-control-row settings-wrappable-row">
+              <div class="settings-control-text">
+                <span class="settings-control-label">Hora y estilo del mensaje</span>
+                <span class="settings-control-note">Elige tu horario matutino (05:00 – 11:30) y el tipo de inspiración</span>
+              </div>
+              <div class="settings-morning-controls">
+                <input type="time" id="settings-morning-time" class="ws-input-control" value="08:00" min="05:00" max="11:30" aria-label="Hora matutina de notificación" />
+                <select id="settings-morning-style" class="ws-input-control" aria-label="Estilo de mensaje matutino">
+                  <option value="mixto">Mixto (Frase + Micro-reto)</option>
+                  <option value="motivacion">Solo motivación</option>
+                  <option value="reto">Solo micro-reto mental</option>
+                </select>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-test-morning-notif">🔔 Probar</button>
+              </div>
             </div>
           </div>
         </section>
@@ -648,6 +703,8 @@
   <script src="js/engine/radicals.js"></script>
   <script src="js/engine/step-solver.js"></script>
   <script src="js/engine/method-registry.js"></script>
+  <script src="js/engine/gamification.js"></script>
+  <script src="js/engine/notifications.js"></script>
   <script src="js/engine/storage.js"></script>
   <script src="js/engine/curriculum-index.js"></script>
   <script src="js/engine/worksheet-engine.js"></script>
@@ -718,12 +775,14 @@
   <script src="js/tools/guided-solver.js"></script>
   <script src="js/tools/formula-sheets.js"></script>
   <script src="js/tools/printable-worksheets.js"></script>
+  <script src="js/tools/daily-practice.js"></script>
   <script src="js/tools/prepmat.js"></script>
   <script src="js/tools/welcome-tour.js"></script>
 
   <!-- Vistas Modulares y Componentes de Estudio -->
   <script src="js/views/components.js"></script>
   <script src="js/views/dashboard.js"></script>
+  <script src="js/views/legal.js"></script>
   <script src="js/views/topic-theory.js"></script>
   <script src="js/views/topic-practice.js"></script>
   <script src="js/views/quiz.js"></script>

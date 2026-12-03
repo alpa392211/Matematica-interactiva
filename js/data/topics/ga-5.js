@@ -856,6 +856,78 @@
             'Simplifica $\\sqrt{\\frac{25}{16}} = \\frac{5}{4}$.'
           ]
         }
+      },
+      {
+        "id": "ga-5-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "hiperbola-canonica-ejes",
+        "statement": "Una hipérbola horizontal centrada en el origen tiene focos en $F(\\pm 10, 0)$ y asíntotas $y = \\pm \\frac{4}{3}x$. Calcula la longitud exacta de su eje transverso $2a$.",
+        "answer": "12",
+        "alternatives": [
+          "12"
+        ],
+        "placeholder": "Longitud exacta de 2a...",
+        "whyCorrect": "De las asíntotas horizontales $\\frac{b}{a} = \\frac{4}{3} \\implies b = \\frac{4}{3}a$. Sustituyendo en $c^2 = a^2 + b^2$ con $c = 10$: $100 = \\frac{25}{9}a^2 \\iff a^2 = 36 \\implies a = 6$ y $2a = 12$.",
+        "reviewTip": "En la hipérbola horizontal $c^2 = a^2 + b^2$ y la pendiente de las asíntotas es $\\pm\\frac{b}{a}$; combinar ambas ecuaciones permite despejar $a$ y $b$ al instante.",
+        "hints": [
+          "Identifica $c = 10$ de los focos $(\\pm 10, 0)$ y $\\frac{b}{a} = \\frac{4}{3}$ de las asíntotas horizontales.",
+          "Sustituye $b = \\frac{4}{3}a$ en la relación fundamental $c^2 = a^2 + b^2$: $100 = a^2 + \\frac{16}{9}a^2$.",
+          "Resuelve $\\frac{25}{9}a^2 = 100$ para hallar $a = 6$, y recuerda que el eje transverso mide $2a$."
+        ],
+        "solutionSteps": [
+          "De los focos $(\\pm 10, 0)$ leemos $c = 10$ (eje transverso horizontal), y de las asíntotas $y = \\pm\\frac{b}{a}x$ obtenemos $\\frac{b}{a} = \\frac{4}{3} \\iff b = \\frac{4}{3}a$.",
+          "Sustituimos en $c^2 = a^2 + b^2$: $10^2 = a^2 + \\left(\\frac{4}{3}a\\right)^2 \\iff 100 = \\frac{25}{9}a^2 \\iff a^2 = 36$.",
+          "Como $a > 0$, resulta $a = 6$ (y $b = 8$), luego el eje transverso mide $2a = 2(6) = 12 \\implies \\therefore\\; 2a = 12 \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "hiperbola-canonica-ejes": [
+            "Identifica $c = 10$ de los focos $(\\pm 10, 0)$ y $\\frac{b}{a} = \\frac{4}{3}$ de las asíntotas horizontales.",
+            "Sustituye $b = \\frac{4}{3}a$ en la relación fundamental $c^2 = a^2 + b^2$: $100 = a^2 + \\frac{16}{9}a^2$.",
+            "Resuelve $\\frac{25}{9}a^2 = 100$ para hallar $a = 6$, y recuerda que el eje transverso mide $2a$."
+          ],
+          "asintotas-rectangulo-fundamental": [
+            "Como $\\frac{b}{a} = \\frac{4}{3}$, los semiejes y la distancia focal forman un triángulo semejante al $(3, 4, 5)$: $a = 3k$, $b = 4k$, $c = 5k$.",
+            "Iguala $5k = 10 \\iff k = 2$, lo cual da $a = 6$ y $b = 8$.",
+            "El eje transverso completo es $2a = 12$."
+          ]
+        }
+      },
+      {
+        "id": "ga-5-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "hiperbola-equilatera-conjugada",
+        "statement": "Dada la hipérbola $\\frac{x^2}{9} - \\frac{y^2}{16} = 1$ con excentricidad $e_1$ y su hipérbola conjugada $\\frac{y^2}{16} - \\frac{x^2}{9} = 1$ con excentricidad $e_2$, calcula el valor exacto de $e_1^2 + e_2^2$ (como fracción irreducible).",
+        "answer": "625/144",
+        "alternatives": [
+          "625/144"
+        ],
+        "placeholder": "Fracción irreducible (ej. 625/144)...",
+        "whyCorrect": "Ambas hipérbolas comparten $c = \\sqrt{9 + 16} = 5$. Para la primera $a_1 = 3 \\implies e_1 = \\frac{5}{3}$; para su conjugada $a_2 = 4 \\implies e_2 = \\frac{5}{4}$. Así $e_1^2 + e_2^2 = \\frac{25}{9} + \\frac{25}{16} = \\frac{625}{144}$.",
+        "reviewTip": "Dos hipérbolas conjugadas comparten el mismo $c$ y cumplen siempre la identidad notable $\\frac{1}{e_1^2} + \\frac{1}{e_2^2} = 1$, equivalente a $e_1^2 + e_2^2 = e_1^2 e_2^2$.",
+        "hints": [
+          "Calcula la semidistancia focal común: $c = \\sqrt{9 + 16} = 5$.",
+          "Obtén cada excentricidad: en la primera el semieje transverso es $a_1 = 3$ ($e_1 = \\frac{5}{3}$); en la conjugada es $a_2 = 4$ ($e_2 = \\frac{5}{4}$).",
+          "Suma $e_1^2 + e_2^2 = \\frac{25}{9} + \\frac{25}{16}$ con denominador común $144$."
+        ],
+        "solutionSteps": [
+          "Ambas hipérbolas tienen la misma semidistancia focal: $c = \\sqrt{9 + 16} = \\sqrt{25} = 5$.",
+          "Calculamos las excentricidades: para $\\frac{x^2}{9} - \\frac{y^2}{16} = 1$, $a_1 = 3 \\implies e_1 = \\frac{5}{3}$; para su conjugada $\\frac{y^2}{16} - \\frac{x^2}{9} = 1$, $a_2 = 4 \\implies e_2 = \\frac{5}{4}$.",
+          "Sumamos los cuadrados: $e_1^2 + e_2^2 = \\frac{25}{9} + \\frac{25}{16} = \\frac{25(16 + 9)}{144} = \\frac{25 \\cdot 25}{144} = \\frac{625}{144}$ ($\\because \\operatorname{MCD}(625, 144) = 1$) $\\implies \\therefore\\; \\frac{625}{144} \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "hiperbola-equilatera-conjugada": [
+            "Calcula la semidistancia focal común: $c = \\sqrt{9 + 16} = 5$.",
+            "Obtén cada excentricidad: en la primera el semieje transverso es $a_1 = 3$ ($e_1 = \\frac{5}{3}$); en la conjugada es $a_2 = 4$ ($e_2 = \\frac{5}{4}$).",
+            "Suma $e_1^2 + e_2^2 = \\frac{25}{9} + \\frac{25}{16}$ con denominador común $144$."
+          ],
+          "excentricidad-lado-recto-hiperbola": [
+            "Recuerda que para cualquier par de hipérbolas conjugadas $\\frac{1}{e_1^2} + \\frac{1}{e_2^2} = \\frac{a_1^2 + b_1^2}{c^2} = 1$.",
+            "Multiplica por $e_1^2 e_2^2$: $e_1^2 + e_2^2 = (e_1 e_2)^2$.",
+            "Como $e_1 e_2 = \\frac{5}{3} \\cdot \\frac{5}{4} = \\frac{25}{12}$, resulta $\\left(\\frac{25}{12}\\right)^2 = \\frac{625}{144}$."
+          ]
+        }
       }
     ],
     quiz: [

@@ -1,8 +1,9 @@
 /* ==========================================================================
    MATETIC - Formularios Matemáticos de Estudio e Impresión
    Archivo: js/tools/formula-sheets.js
-   Fase 5A: Arquitectura completa, Modalidad A (Por Tema) y Modalidad B
-   (Compendio General con Índice), Módulos 1 a 5 exhaustivos y estructura base 6 a 9.
+   13 módulos exhaustivos con fórmulas y métodos paso a paso, Modalidad A
+   (Por Tema) y Modalidad B (Compendio General), filtros, favoritas, repaso
+   tipo flashcards y selector de tamaño de papel (Carta, A4, Oficio).
    ========================================================================== */
 
 window.MatInteractiva = window.MatInteractiva || {};
@@ -249,7 +250,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               name: 'Factorización de Diferencia de Potencias $n$-ésimas',
               latex: 'x^n - a^n = (x - a)\\left(x^{n-1} + a x^{n-2} + a^2 x^{n-3} + \\dots + a^{n-1}\\right)',
               variables: 'Donde $x$ es la variable, $a \\in \\mathbb{R}$ una constante y $n \\in \\mathbb{N}$ ($n \\ge 2$) el grado del binomio.',
-              conditions: 'Fórmula clave para cancelar indeterminaciones $\\frac{0}{0}$ del tipo $\\lim_{x \\to a} \\frac{x^n - a^n}{x - a} = n a^{n-1}$.'
+              conditions: 'Fórmula clave para cancelar indeterminaciones $\\frac{0}{0}$ (con $x \\neq a$) del tipo $\\lim_{x \\to a} \\frac{x^n - a^n}{x - a} = n a^{n-1}$.'
             },
             {
               code: '2.2.3',
@@ -269,7 +270,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               name: 'Fórmula General para Ecuaciones de Segundo Grado (Bhaskara)',
               latex: 'ax^2 + bx + c = 0 \\implies x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}',
               variables: 'Donde $a$ es el coeficiente cuadrático, $b$ el coeficiente lineal y $c$ el término independiente.',
-              conditions: 'Condición estricta: $a \\neq 0$. La ecuación debe estar igualada a cero en su forma canónica antes de identificar $a, b, c$.'
+              conditions: 'Condición estricta: $a \\neq 0$ (y $\\Delta = b^2 - 4ac \\ge 0$ para soluciones reales). La ecuación debe estar igualada a cero en su forma canónica antes de identificar $a, b, c$.'
             },
             {
               code: '2.3.2',
@@ -348,7 +349,7 @@ window.MatInteractiva = window.MatInteractiva || {};
                 'Toma la mitad del coeficiente lineal, elévala al cuadrado y súmala y réstala: $\\pm (b/2)^2$.',
                 'Agrupa el TCP $(x + b/2)^2$; para factorizar aplica diferencia de cuadrados $A^2 - B^2$, y para resolver ecuaciones saca raíz $\\pm$ a ambos lados.'
               ],
-              conditions: 'Método universal: funciona incluso con raíces irracionales, halla el vértice $(h, k)$ de parábolas y simplifica integrales con cuadráticas.'
+              conditions: 'Requiere $a \\neq 0$ (y $b^2 - 4ac \\ge 0$ para raíces reales). Método universal: funciona incluso con raíces irracionales, halla el vértice $(h, k)$ de parábolas y simplifica integrales con cuadráticas.'
             },
             {
               code: '2.5.4',
@@ -692,7 +693,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               name: 'Ley de los Senos',
               latex: '\\frac{a}{\\text{sen}(A)} = \\frac{b}{\\text{sen}(B)} = \\frac{c}{\\text{sen}(C)} = 2R',
               variables: 'Donde $a, b, c$ son las longitudes de los lados opuestos a los ángulos interiores $A, B, C$ respectivamente, y $R$ el circunradio.',
-              conditions: 'Se aplica cuando se conocen: dos ángulos y un lado (AAL o ALA), o dos lados y el ángulo opuesto a uno de ellos (LLA).'
+              conditions: 'Se aplica con $A, B, C \\in (0, \\pi)$ ($\\text{sen}(A), \\text{sen}(B), \\text{sen}(C) > 0$) cuando se conocen: dos ángulos y un lado (AAL o ALA), o dos lados y el ángulo opuesto a uno de ellos (LLA, revisando posible caso ambiguo).'
             },
             {
               code: '4.4.2',
@@ -995,14 +996,14 @@ window.MatInteractiva = window.MatInteractiva || {};
               name: 'Resolución de Indeterminación 0/0 por Factorización y Cancelación Algebraica',
               latex: '\\lim_{x \\to a} \\frac{P(x)}{Q(x)} = \\lim_{x \\to a} \\frac{(x - a) \\cdot P_1(x)}{(x - a) \\cdot Q_1(x)} = \\lim_{x \\to a} \\frac{P_1(x)}{Q_1(x)} = \\frac{P_1(a)}{Q_1(a)}',
               variables: 'Donde $P(a) = 0$ y $Q(a) = 0$, demostrando por el Teorema del Factor que $(x - a)$ es factor común del numerador y denominador.',
-              conditions: 'Puesto que $x \\to a$, $x \\neq a$ y por ende $(x - a) \\neq 0$, lo que legitima algebraicamente cancelar el factor nulo antes de sustituir.'
+              conditions: 'Puesto que $x \\to a$, $x \\neq a$ y por ende $(x - a) \\neq 0$, lo que legitima algebraicamente cancelar el factor nulo antes de sustituir (con $Q_1(a) \\neq 0$).'
             },
             {
               code: '6.2.2',
               name: 'Resolución de Indeterminación 0/0 por Racionalización (Binomio Conjugado)',
               latex: '\\lim_{x \\to a} \\frac{\\sqrt{f(x)} - \\sqrt{g(x)}}{h(x)} = \\lim_{x \\to a} \\frac{\\Big(\\sqrt{f(x)} - \\sqrt{g(x)}\\Big)\\Big(\\sqrt{f(x)} + \\sqrt{g(x)}\\Big)}{h(x)\\Big(\\sqrt{f(x)} + \\sqrt{g(x)}\\Big)} = \\lim_{x \\to a} \\frac{f(x) - g(x)}{h(x)\\Big(\\sqrt{f(x)} + \\sqrt{g(x)}\\Big)}',
               variables: 'Donde el numerador contiene radicales de índice 2 que generan diferencia de cuadrados: $(A - B)(A + B) = A^2 - B^2$.',
-              conditions: 'Condición: $f(x) \\ge 0$ y $g(x) \\ge 0$ en un entorno de $a$, y el factor conjugado debe ser estrictamente positivo.'
+              conditions: 'Condición: $f(x) \\ge 0$ y $g(x) \\ge 0$ en un entorno de $a$ ($x \\neq a$), y el factor conjugado debe ser estrictamente positivo.'
             },
             {
               code: '6.2.3',
@@ -1036,7 +1037,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               name: 'Límites Exponenciales Notables y Definición del Número $e$',
               latex: '\\lim_{x \\to \\pm\\infty} \\left(1 + \\frac{1}{x}\\right)^x = e \\qquad \\lim_{u \\to 0} (1 + u)^{\\frac{1}{u}} = e \\qquad \\lim_{x \\to 0} \\frac{e^x - 1}{x} = 1 \\qquad \\lim_{x \\to 0} \\frac{\\ln(1 + x)}{x} = 1',
               variables: 'Donde $e \\approx 2.718281828...$ es la base de los logaritmos naturales (número de Euler).',
-              conditions: 'Resuelven la indeterminación exponencial del tipo $1^\\infty$. La forma general es: $\\lim [f(x)]^{g(x)} = e^{\\lim [f(x) - 1]\\cdot g(x)}$.'
+              conditions: 'Resuelven la indeterminación exponencial del tipo $1^\\infty$ cuando $f(x) \\to 1$ ($f(x) > 0$) y $g(x) \\to \\pm\\infty$: $\\lim [f(x)]^{g(x)} = e^{\\lim [f(x) - 1]\\cdot g(x)}$.'
             },
             {
               code: '6.3.4',
@@ -1170,7 +1171,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               name: 'Reglas de la Constante, Identidad, Potencia y Múltiplo Constante',
               latex: "\\frac{d}{dx}[c] = 0 \\qquad \\frac{d}{dx}[x] = 1 \\qquad \\frac{d}{dx}\\left[x^n\\right] = n x^{n-1} \\qquad \\frac{d}{dx}\\Big[ c \\cdot f(x) \\Big] = c \\cdot f'(x)",
               variables: 'Donde $c \\in \\mathbb{R}$ es una constante y $n \\in \\mathbb{R}$ es cualquier exponente real (positivo, negativo o fraccionario).',
-              conditions: 'Válida para todo $x$ en el dominio de $x^n$. Si $n < 1$, $x=0$ queda excluido del dominio de la derivada.'
+              conditions: 'Válida para todo $x$ en el dominio de $x^n$. Si $n \\le 0$ se exige $x \\neq 0$; si $n < 1$, $x = 0$ queda excluido de la derivada (y para exponente fraccionario de denominador par o irracional, $x > 0$).'
             },
             {
               code: '7.1.3',
@@ -1382,17 +1383,17 @@ window.MatInteractiva = window.MatInteractiva || {};
             },
             {
               code: '8.1.2',
-              name: 'Regla de la Potencia para Integrales y Caso Logarítmico Fundamental',
-              latex: '\\int u^n\\,du = \\frac{u^{n+1}}{n + 1} + C \\quad (n \\neq -1) \\qquad \\quad \\int \\frac{1}{u}\\,du = \\int \\frac{u\'}{u}\\,dx = \\ln|u| + C',
-              variables: 'Donde $u = u(x)$, $du = u\'(x)dx$, $n \\in \\mathbb{R}$ es un exponente constante y $C$ es la constante de integración.',
-              conditions: 'Cuando $n = -1$, la división entre $n+1 = 0$ está indefinida, dando origen a la primitiva logarítmica con valor absoluto $\\ln|u| + C$ ($u \\neq 0$).'
+              name: 'Regla de la Potencia para Integrales y Caso Logarítmico Fundamental ($1/x$ y $du/u$)',
+              latex: '\\int u^n\\,du = \\frac{u^{n+1}}{n + 1} + C \\;(n \\neq -1) \\qquad \\int \\frac{1}{x}\\,dx = \\ln|x| + C \\;(x \\neq 0) \\qquad \\int \\frac{1}{u}\\,du = \\int \\frac{u\'}{u}\\,dx = \\ln|u| + C \\;(u \\neq 0)',
+              variables: 'Donde $u = u(x)$, $du = u\'(x)\\,dx$, $n \\in \\mathbb{R}$ es un exponente constante y $C \\in \\mathbb{R}$ es la constante de integración.',
+              conditions: 'Cuando $n = -1$, la división entre $n + 1 = 0$ está indefinida, originando $\\ln|x| + C$ (con $x \\neq 0$) y $\\ln|u| + C$ (con $u \\neq 0$). Incluye siempre $+ C$ en toda integral indefinida.'
             },
             {
               code: '8.1.3',
               name: 'Integrales de Funciones Exponenciales (Base Natural y Base General)',
               latex: '\\int e^u\\,du = e^u + C \\qquad \\quad \\int a^u\\,du = \\frac{a^u}{\\ln(a)} + C',
               variables: 'Donde $u = u(x)$ es la función exponente, $e \\approx 2.71828$ y $a > 0$ con $a \\neq 1$.',
-              conditions: 'Condición: $a \\neq 1$. Se deriva de $\\frac{d}{dx}[a^u] = a^u \\ln(a) u\'$.'
+              conditions: 'Condición: $a > 0$ y $a \\neq 1$ (para que $\\ln(a) \\neq 0$). Se deriva de $\\frac{d}{dx}[a^u] = a^u \\ln(a) u\'$.'
             }
           ]
         },
@@ -1409,17 +1410,17 @@ window.MatInteractiva = window.MatInteractiva || {};
             },
             {
               code: '8.2.2',
-              name: 'Integrales de Tangente, Cotangente, Secante y Cosecante',
+              name: 'Integrales de Tangente y Cotangente',
               latex: '\\int \\tan(u)\\,du = \\ln|\\sec(u)| + C \\qquad \\quad \\int \\cot(u)\\,du = \\ln|\\text{sen}(u)| + C',
-              variables: 'Donde $u$ está medido en radianes y la constante de integración es $C$.',
-              conditions: 'También se escribe $\\int \\tan(u)\\,du = -\\ln|\\cos(u)| + C$. Se obtienen por sustitución simple mediante $u = \\cos(x)$ o $u = \\text{sen}(x)$.'
+              variables: 'Donde $u$ está medido en radianes y $C \\in \\mathbb{R}$ es la constante de integración.',
+              conditions: 'Requiere $\\cos(u) \\neq 0$ para $\\tan(u)$ (equivalente a $-\\ln|\\cos(u)| + C$) y $\\text{sen}(u) \\neq 0$ para $\\cot(u)$. Se obtienen por sustitución simple con $w = \\cos(u)$ o $w = \\text{sen}(u)$.'
             },
             {
               code: '8.2.3',
               name: 'Integrales de Secante y Cosecante',
               latex: '\\int \\sec(u)\\,du = \\ln|\\sec(u) + \\tan(u)| + C \\qquad \\int \\csc(u)\\,du = -\\ln|\\csc(u) + \\cot(u)| + C',
               variables: 'Donde $u = u(x)$ y $du = u\'(x)dx$.',
-              conditions: 'Formas alternativas equivalentes: $\\int \\sec(u)\\,du = \\ln|\\tan(\\frac{u}{2} + \\frac{\\pi}{4})| + C$ y $\\int \\csc(u)\\,du = \\ln|\\tan(\\frac{u}{2})| + C$.'
+              conditions: 'Requiere $\\cos(u) \\neq 0$ para $\\sec(u)$ y $\\text{sen}(u) \\neq 0$ para $\\csc(u)$. Formas equivalentes: $\\ln|\\tan(\\frac{u}{2} + \\frac{\\pi}{4})| + C$ y $\\ln|\\tan(\\frac{u}{2})| + C$.'
             },
             {
               code: '8.2.4',
@@ -1480,7 +1481,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               name: 'Guía de Sustituciones Trigonométricas para Radicales Cuadráticos',
               latex: '\\begin{cases} \\sqrt{a^2 - x^2} & \\implies x = a\\,\\text{sen}(\\theta), & dx = a\\cos(\\theta)d\\theta, & \\sqrt{a^2-x^2} = a\\cos(\\theta) \\\\ \\sqrt{a^2 + x^2} & \\implies x = a\\tan(\\theta), & dx = a\\sec^2(\\theta)d\\theta, & \\sqrt{a^2+x^2} = a\\sec(\\theta) \\\\ \\sqrt{x^2 - a^2} & \\implies x = a\\sec(\\theta), & dx = a\\sec(\\theta)\\tan(\\theta)d\\theta, & \\sqrt{x^2-a^2} = a\\tan(\\theta) \\end{cases}',
               variables: 'Donde $a > 0$ es la constante del cateto o hipotenusa y $\\theta$ es el ángulo del triángulo auxiliar.',
-              conditions: 'Permite transformar integrales algebraicas con raíces de segundo grado en integrales trigonométricas inmediatas mediante identidades pitagóricas.'
+              conditions: 'Con $a > 0$: exige $|x| \\le a$ ($-\\frac{\\pi}{2} \\le \\theta \\le \\frac{\\pi}{2}$), $x \\in \\mathbb{R}$ ($-\\frac{\\pi}{2} < \\theta < \\frac{\\pi}{2}$) y $|x| \\ge a$ ($\\theta \\in [0, \\frac{\\pi}{2}) \\cup [\\pi, \\frac{3\\pi}{2})$) respectivamente para evitar ambigüedades de signo.'
             }
           ]
         },
@@ -1619,22 +1620,22 @@ window.MatInteractiva = window.MatInteractiva || {};
               code: '9.2.1',
               name: 'Teorema de Rolle',
               latex: 'f \\in C[a, b], \\; f \\in D(a, b) \\;\\text{ y }\\; f(a) = f(b) \\implies \\exists\\, c \\in (a, b) \\;\\text{ tal que }\\; f\'(c) = 0',
-              variables: 'Donde $f$ es continua en $[a, b]$, derivable en $(a, b)$ y toma valores iguales en los extremos.',
-              conditions: 'Garantiza la existencia geométrica de al menos un punto intermedio $c$ donde la recta tangente es estrictamente horizontal.'
+              variables: 'Donde $f$ es continua en $[a, b]$, derivable en $(a, b)$ ($a < b$) y toma valores iguales en los extremos.',
+              conditions: 'Hipótesis indispensables: continuidad en $[a, b]$, derivabilidad en $(a, b)$ y $f(a) = f(b)$. Garantiza la existencia geométrica de al menos un punto intermedio $c$ con tangente horizontal.'
             },
             {
               code: '9.2.2',
               name: 'Teorema del Valor Medio de Lagrange (TVM del Cálculo Diferencial)',
               latex: "f \\in C[a, b] \\;\\text{ y }\\; f \\in D(a, b) \\implies \\exists\\, c \\in (a, b) \\;\\text{ tal que }\\; f'(c) = \\frac{f(b) - f(a)}{b - a}",
               variables: 'Donde $\\frac{f(b) - f(a)}{b - a}$ es la pendiente secante promedio y $f\'(c)$ es la pendiente tangente instantánea.',
-              conditions: 'Establece que en algún punto intermedio la velocidad o razón instantánea iguala exactamente a la velocidad o razón media del recorrido.'
+              conditions: 'Hipótesis indispensables: $f$ continua en $[a, b]$ y derivable en $(a, b)$ ($a < b$). Establece que en algún $c \\in (a, b)$ la razón instantánea iguala exactamente a la razón media.'
             },
             {
               code: '9.2.3',
               name: 'Regla de L’Hôpital para Indeterminaciones $\\frac{0}{0}$ e $\\frac{\\infty}{\\infty}$',
               latex: "\\lim_{x \\to a} \\frac{f(x)}{g(x)} = \\lim_{x \\to a} \\frac{f'(x)}{g'(x)}",
-              variables: 'Donde $f(x)$ y $g(x)$ son diferenciables en un entorno perforado de $a$, y $g\'(x) \\neq 0$.',
-              conditions: 'Aplica ÚNICAMENTE si el límite produce directamente las formas $\\frac{0}{0}$ o $\\frac{\\pm\\infty}{\\pm\\infty}$. Se derivan numerador y denominador por separado (NUNCA como cociente).'
+              variables: 'Donde $f(x)$ y $g(x)$ son derivables en un entorno perforado de $a$ ($x \\neq a$), con $g\'(x) \\neq 0$ en dicho entorno.',
+              conditions: 'Aplica ÚNICAMENTE ante las formas $\\frac{0}{0}$ o $\\frac{\\pm\\infty}{\\pm\\infty}$, exigiendo $g\'(x) \\neq 0$ cerca de $a$ y que $\\lim_{x \\to a} \\frac{f\'(x)}{g\'(x)}$ exista (o sea $\\pm\\infty$). Se derivan numerador y denominador por separado (NUNCA como cociente).'
             }
           ]
         },
@@ -1653,15 +1654,15 @@ window.MatInteractiva = window.MatInteractiva || {};
               code: '9.3.2',
               name: 'Primer Teorema Fundamental del Cálculo (Derivación de Integrales Acumuladoras)',
               latex: '\\frac{d}{dx} \\left[ \\int_a^{u(x)} f(t)\\,dt \\right] = f(u(x)) \\cdot u\'(x) \\qquad \\quad \\frac{d}{dx} \\left[ \\int_{v(x)}^{u(x)} f(t)\\,dt \\right] = f(u(x))u\'(x) - f(v(x))v\'(x)',
-              variables: 'Donde $f(t)$ es continua en el intervalo y $u(x), v(x)$ son funciones límite diferenciables (Regla de Leibniz).',
-              conditions: 'Demuestra rigurosamente que la integración y la diferenciación son procesos matemáticos inversos.'
+              variables: 'Donde $f(t)$ es continua en el intervalo y $u(x), v(x)$ son funciones límite derivables (Regla de Leibniz).',
+              conditions: 'Hipótesis: $f$ continua en un intervalo que contiene a $a$ y a las imágenes de $u(x), v(x)$, con $u$ y $v$ derivables en $x$. Demuestra que integración y derivación son procesos inversos.'
             },
             {
               code: '9.3.3',
               name: 'Segundo Teorema Fundamental del Cálculo (Regla de Barrow)',
               latex: '\\int_a^b f(x)\\,dx = \\Big[ F(x) \\Big]_a^b = F(b) - F(a) \\qquad \\text{donde } F\'(x) = f(x)',
               variables: 'Donde $F(x)$ es cualquier función primitiva o antiderivada de $f(x)$ y $[a, b]$ son los límites de integración.',
-              conditions: 'Condición indispensable: la función integrando $f(x)$ debe ser continua en todo el intervalo cerrado $[a, b]$.'
+              conditions: 'Condición indispensable: $f(x)$ debe ser continua en todo el intervalo cerrado $[a, b]$ y $F(x)$ continua en $[a, b]$ con $F\'(x) = f(x)$ en $(a, b)$.'
             }
           ]
         },
@@ -1789,52 +1790,178 @@ window.MatInteractiva = window.MatInteractiva || {};
       symbol: '⊕',
       color: '#0369A1',
       levelTag: 'Coordenadas y Cónicas',
-      description: 'Recta avanzada, circunferencia, parábola, elipse, hipérbola, ecuación general de 2.º grado, rotación de ejes, coordenadas polares, curvas paramétricas, curvatura y áreas polares.',
+      description: 'Recta avanzada, división de segmentos, ángulo entre rectas, áreas por coordenadas, circunferencia, parábola, elipse, hipérbola, completar cuadrados, ecuación general de 2.º grado, rotación de ejes, coordenadas polares y curvas paramétricas.',
       sections: [
         {
           id: 'ga-sec-1',
-          title: '10.1 Secciones Cónicas Canónicas y Trasladadas',
+          title: '10.1 Recta, Distancia y Ángulo',
           formulas: [
             {
               code: '10.1.1',
-              name: 'Circunferencia y Parábola con Centro/Vértice en (h, k)',
-              latex: '(x - h)^2 + (y - k)^2 = r^2 \\qquad (x - h)^2 = 4p(y - k) \\qquad (y - k)^2 = 4p(x - h)',
-              variables: 'Centro o vértice $(h, k)$, radio $r > 0$, parámetro focal $p$ (distancia dirigida del vértice al foco); lado recto $LR = |4p|$.',
-              conditions: 'En la parábola vertical el foco es $(h, k+p)$ y la directriz $y = k-p$; en la horizontal el foco es $(h+p, k)$ y la directriz $x = h-p$.'
+              name: 'División de un Segmento en Razón Dada $r$, Punto Medio y Baricentro',
+              latex: 'P = \\left(\\frac{x_1 + r\\,x_2}{1 + r},\\; \\frac{y_1 + r\\,y_2}{1 + r}\\right) \\qquad M = \\left(\\frac{x_1 + x_2}{2},\\; \\frac{y_1 + y_2}{2}\\right) \\qquad G = \\left(\\frac{x_1 + x_2 + x_3}{3},\\; \\frac{y_1 + y_2 + y_3}{3}\\right)',
+              variables: 'Donde $P_1(x_1, y_1)$ y $P_2(x_2, y_2)$ son extremos del segmento, $r = \\frac{P_1 P}{P P_2}$ la razón dirigida, $M$ el punto medio ($r = 1$) y $G$ el baricentro de $\\triangle P_1 P_2 P_3$.',
+              conditions: 'Condición indispensable: $r \\neq -1$. Si $r > 0$, el punto $P$ es interior al segmento; si $r < 0$ ($r \\neq -1$), es exterior.'
             },
             {
               code: '10.1.2',
-              name: 'Elipse e Hipérbola con Centro en (h, k) y Excentricidad',
-              latex: '\\frac{(x-h)^2}{a^2} + \\frac{(y-k)^2}{b^2} = 1 \\; (a^2 = b^2 + c^2) \\qquad \\frac{(x-h)^2}{a^2} - \\frac{(y-k)^2}{b^2} = 1 \\; (c^2 = a^2 + b^2)',
-              variables: 'Semiejes $a, b > 0$, distancia semifocal $c > 0$, excentricidad $e = \\frac{c}{a}$ y asíntotas de la hipérbola horizontal $y - k = \\pm \\frac{b}{a}(x - h)$.',
-              conditions: 'Para toda elipse $0 < e < 1$; para toda hipérbola $e > 1$; en la circunferencia $e = 0$ y en la parábola $e = 1$.'
+              name: 'Formas Canónicas de la Recta (Simétrica, General y Normal de Hesse)',
+              latex: '\\frac{x}{a} + \\frac{y}{b} = 1 \\qquad Ax + By + C = 0 \\qquad x\\cos\\omega + y\\,\\text{sen}\\,\\omega - p = 0 \\quad \\left(p = \\frac{|C|}{\\sqrt{A^2 + B^2}}\\right)',
+              variables: 'Donde $a, b$ son las intersecciones con los ejes $X$ e $Y$; $p \\ge 0$ es la distancia del origen a la recta y $\\omega$ el ángulo de su normal.',
+              conditions: 'La forma simétrica exige $a \\neq 0$ y $b \\neq 0$ (recta que no pasa por el origen ni es paralela a los ejes); la forma general exige $A^2 + B^2 > 0$.'
             },
             {
               code: '10.1.3',
-              name: 'Discriminante de la Ecuación General de 2.º Grado y Rotación de Ejes',
-              latex: 'Ax^2 + Bxy + Cy^2 + Dx + Ey + F = 0 \\qquad I = B^2 - 4AC \\qquad \\cot(2\\theta) = \\frac{A - C}{B}',
-              variables: '$I < 0$ identifica elipse/circunferencia, $I = 0$ parábola e $I > 0$ hipérbola (salvo casos degenerados).',
-              conditions: 'Si $B \\neq 0$, el giro de ejes $x = x\'\\cos\\theta - y\'\\sin\\theta$, $y = x\'\\sin\\theta + y\'\\cos\\theta$ elimina el término mixto $xy$.'
+              name: 'Ángulo entre Dos Rectas y Distancia entre Rectas Paralelas',
+              latex: '\\tan(\\theta) = \\frac{m_2 - m_1}{1 + m_1 m_2} \\qquad \\quad d(L_1, L_2) = \\frac{|C_2 - C_1|}{\\sqrt{A^2 + B^2}}',
+              variables: 'Donde $m_1$ es la pendiente de la recta inicial, $m_2$ la de la recta final (en sentido antihorario) y $L_1: Ax + By + C_1 = 0$, $L_2: Ax + By + C_2 = 0$.',
+              conditions: 'Para $\\tan(\\theta)$ se requiere $1 + m_1 m_2 \\neq 0$ (si $m_1 m_2 = -1$, son perpendiculares y $\\theta = 90^\\circ$). En $d(L_1, L_2)$ ambas rectas deben compartir los mismos coeficientes $A$ y $B$ con $A^2 + B^2 > 0$.'
+            },
+            {
+              code: '10.1.4',
+              name: 'Área de un Polígono por Coordenadas (Fórmula de la Agujeta / Determinante de Gauss)',
+              latex: 'A = \\frac{1}{2}\\left|\\sum_{i=1}^{n} (x_i y_{i+1} - x_{i+1} y_i)\\right| = \\frac{1}{2}\\left|\\begin{vmatrix} x_1 & y_1 & 1 \\\\ x_2 & y_2 & 1 \\\\ x_3 & y_3 & 1 \\end{vmatrix}\\right|',
+              variables: 'Donde $(x_1, y_1), \\dots, (x_n, y_n)$ son los vértices del polígono recorridos en orden antihorario, cerrando con $(x_{n+1}, y_{n+1}) = (x_1, y_1)$.',
+              conditions: 'Válida para cualquier polígono simple no autointersecado. Tres puntos son colineales si y solo si el determinante del triángulo es exactamente $0$.'
             }
           ]
         },
         {
           id: 'ga-sec-2',
-          title: '10.2 Polares, Paramétricas y Geometría Analítica con Cálculo',
+          title: '10.2 Circunferencia y Parábola',
           formulas: [
             {
               code: '10.2.1',
-              name: 'Transformación Cartesiana ↔ Polar y Ecuación Polar de Cónicas',
-              latex: 'x = r\\cos\\theta, \\quad y = r\\sin\\theta, \\quad r^2 = x^2 + y^2 \\qquad r = \\frac{e\\,d}{1 \\pm e\\cos\\theta}',
-              variables: 'Radio vector $r$, ángulo polar $\\theta$, excentricidad $e$ y distancia $d$ del foco a la directriz.',
-              conditions: 'El signo y la función ($\\cos\\theta$ o $\\sin\\theta$) determinan la orientación horizontal o vertical de la cónica.'
+              name: 'Circunferencia Canónica, General y Recta Tangente en $(x_0, y_0)$',
+              latex: '(x - h)^2 + (y - k)^2 = r^2 \\qquad x^2 + y^2 + Dx + Ey + F = 0 \\qquad (x_0 - h)(x - h) + (y_0 - k)(y - k) = r^2',
+              variables: 'Donde el centro es $C(h, k) = \\left(-\\frac{D}{2}, -\\frac{E}{2}\\right)$, el radio es $r = \\frac{1}{2}\\sqrt{D^2 + E^2 - 4F}$ y $(x_0, y_0)$ es un punto sobre la circunferencia.',
+              conditions: 'Representa una circunferencia real si $D^2 + E^2 - 4F > 0$; si vale $0$ es un solo punto $(h, k)$, y si es $< 0$ el lugar geométrico real es vacío.'
             },
             {
               code: '10.2.2',
-              name: 'Derivadas Paramétricas, Longitud de Arco y Curvatura',
-              latex: '\\frac{dy}{dx} = \\frac{y\'(t)}{x\'(t)}, \\quad \\frac{d^2y}{dx^2} = \\frac{\\frac{d}{dt}(dy/dx)}{x\'(t)}, \\quad L = \\int_{t_1}^{t_2} \\sqrt{[x\'(t)]^2 + [y\'(t)]^2}\\,dt, \\quad \\kappa = \\frac{|y\'\'|}{(1 + (y\')^2)^{3/2}}',
-              variables: 'Curva suave $(x(t), y(t))$ con $x\'(t) \\neq 0$; curvatura $\\kappa$ y radio de curvatura $R = 1/\\kappa$.',
-              conditions: 'En coordenadas polares el área encerrada es $A = \\frac{1}{2}\\int_{\\alpha}^{\\beta} [r(\\theta)]^2\\,d\\theta$ y la longitud $L = \\int_{\\alpha}^{\\beta} \\sqrt{r^2 + (r\')^2}\\,d\\theta$.'
+              name: 'Parábola Vertical y Horizontal con Vértice en $(h, k)$',
+              latex: '(x - h)^2 = 4p(y - k) \\qquad \\quad (y - k)^2 = 4p(x - h) \\qquad \\quad LR = |4p|',
+              variables: 'Donde $V(h, k)$ es el vértice, $p \\neq 0$ el parámetro focal dirigido (distancia vértice–foco) y $LR = |4p|$ la longitud del lado recto.',
+              conditions: 'Vertical: foco $(h, k + p)$, directriz $y = k - p$ (abre arriba si $p > 0$, abajo si $p < 0$). Horizontal: foco $(h + p, k)$, directriz $x = h - p$ (derecha si $p > 0$, izquierda si $p < 0$).'
+            },
+            {
+              code: '10.2.3',
+              name: 'Definición Foco-Directriz y Recta Tangente a la Parábola',
+              latex: 'd(P, F) = d(P, \\mathcal{D}) \\qquad \\quad (x_0 - h)(x - h) = 2p(y + y_0 - 2k) \\qquad \\quad (y_0 - k)(y - k) = 2p(x + x_0 - 2h)',
+              variables: 'Donde $P(x, y)$ es cualquier punto de la parábola, $F$ el foco, $\\mathcal{D}$ la directriz y $(x_0, y_0)$ el punto de tangencia.',
+              conditions: 'Propiedad óptica: todo rayo paralelo al eje de simetría que incide sobre la parábola se refleja pasando exactamente por el foco $F$ ($p \\neq 0$).'
+            },
+            {
+              code: '10.2.4',
+              kind: 'method',
+              name: 'Método de Completar Cuadrados para Circunferencia y Parábola',
+              latex: 'x^2 + Dx + y^2 + Ey + F = 0 \\iff \\left(x + \\frac{D}{2}\\right)^2 + \\left(y + \\frac{E}{2}\\right)^2 = \\frac{D^2 + E^2 - 4F}{4}',
+              variables: 'Donde $D, E, F \\in \\mathbb{R}$ son los coeficientes lineales e independiente de la ecuación general desarrollada.',
+              steps: [
+                'Si ambos términos cuadráticos aparecen con igual coeficiente ($Ax^2 + Ay^2$, $A \\neq 0$), divide toda la ecuación entre $A$ para dejar coeficiente $1$ en $x^2$ y $y^2$.',
+                'Agrupa las variables $(x^2 + Dx)$ y $(y^2 + Ey)$ y suma a ambos lados $\\left(\\frac{D}{2}\\right)^2$ y $\\left(\\frac{E}{2}\\right)^2$ (en parábolas solo se completa la variable que está al cuadrado).',
+                'Factoriza cada TCP como $(x - h)^2$ o $(y - k)^2$; en la parábola factoriza el coeficiente de la variable lineal para leer directamente $4p$, el vértice $(h, k)$, el foco y la directriz.'
+              ],
+              conditions: 'Comprueba siempre el signo del lado derecho: en la circunferencia debe resultar $r^2 > 0$ para existir en $\\mathbb{R}^2$; en la parábola $4p \\neq 0$.'
+            }
+          ]
+        },
+        {
+          id: 'ga-sec-3',
+          title: '10.3 Elipse e Hipérbola',
+          formulas: [
+            {
+              code: '10.3.1',
+              name: 'Elipse Horizontal y Vertical con Centro en $(h, k)$',
+              latex: '\\frac{(x - h)^2}{a^2} + \\frac{(y - k)^2}{b^2} = 1 \\qquad \\frac{(x - h)^2}{b^2} + \\frac{(y - k)^2}{a^2} = 1 \\qquad c = \\sqrt{a^2 - b^2}, \\quad LR = \\frac{2b^2}{a}',
+              variables: 'Donde $(h, k)$ es el centro, $a$ el semieje mayor, $b$ el semieje menor ($a > b > 0$), $c$ la distancia semifocal y $LR$ el lado recto.',
+              conditions: 'Suma constante de distancias focales: $d(P, F_1) + d(P, F_2) = 2a$. Excentricidad $e = \\frac{c}{a} \\in (0, 1)$; el eje focal coincide con la variable que tiene el denominador mayor $a^2$.'
+            },
+            {
+              code: '10.3.2',
+              name: 'Hipérbola Horizontal y Vertical, Relación Focal y Asíntotas',
+              latex: '\\frac{(x - h)^2}{a^2} - \\frac{(y - k)^2}{b^2} = 1 \\qquad c = \\sqrt{a^2 + b^2} \\qquad y - k = \\pm\\frac{b}{a}(x - h) \\quad \\left(\\text{vertical: } \\pm\\frac{a}{b}\\right)',
+              variables: 'Donde $a > 0$ es el semieje transverso (bajo el término positivo), $b > 0$ el semieje conjugado, $c > a$ la distancia semifocal y $LR = \\frac{2b^2}{a}$.',
+              conditions: 'Diferencia constante de distancias focales: $|d(P, F_1) - d(P, F_2)| = 2a$. Excentricidad $e = \\frac{c}{a} > 1$; en la hipérbola vertical el término positivo es $\\frac{(y - k)^2}{a^2}$.'
+            },
+            {
+              code: '10.3.3',
+              name: 'Excentricidad Unificada y Definición Foco-Directriz de las Cónicas',
+              latex: 'e = \\frac{d(P, F)}{d(P, \\mathcal{D})} \\implies \\begin{cases} e = 0, & \\text{Circunferencia} \\\\ 0 < e < 1, & \\text{Elipse} \\\\ e = 1, & \\text{Parábola} \\\\ e > 1, & \\text{Hipérbola} \\end{cases}',
+              variables: 'Donde $e \\ge 0$ es la excentricidad, $F$ un foco y $\\mathcal{D}$ la directriz asociada (en elipse e hipérbola dista $\\frac{a}{e} = \\frac{a^2}{c}$ del centro).',
+              conditions: 'Cuanto más cerca de $0$ está $e$, más circular es la elipse; cuanto mayor es $e > 1$, más abiertas son las ramas de la hipérbola.'
+            },
+            {
+              code: '10.3.4',
+              kind: 'method',
+              name: 'Completar Cuadrados para Elipse e Hipérbola y Trazado con Caja de Asíntotas',
+              latex: 'A(x - h)^2 + C(y - k)^2 = M \\iff \\frac{(x - h)^2}{M/A} + \\frac{(y - k)^2}{M/C} = 1 \\quad (M \\neq 0)',
+              variables: 'Donde $A, C \\neq 0$ son los coeficientes de $x^2$ y $y^2$ (mismo signo $\\to$ elipse; signos opuestos $\\to$ hipérbola) y $M$ la constante acumulada a la derecha.',
+              steps: [
+                'Agrupa $x$ y $y$, y factoriza $A$ de los términos en $x$ y $C$ de los términos en $y$ (respetando el signo negativo si $C < 0$).',
+                'Completa cuadrados dentro de cada paréntesis sumando al lado derecho $A(D/2A)^2$ y $C(E/2C)^2$ (¡nunca olvides multiplicar por el factor externo $A$ o $C$!).',
+                'Divide ambos lados entre $M$ para obtener $= 1$: identifica $a^2, b^2, c$, vértices, focos y, en hipérbolas, dibuja el rectángulo central de semilados $a, b$ cuyas diagonales son las asíntotas.'
+              ],
+              conditions: 'Si $M = 0$ con $A, C$ del mismo signo resulta un solo punto; con signos opuestos resulta un par de rectas secantes (hipérbola degenerada).'
+            }
+          ]
+        },
+        {
+          id: 'ga-sec-4',
+          title: '10.4 Ecuación General, Rotación, Polares y Paramétricas',
+          formulas: [
+            {
+              code: '10.4.1',
+              name: 'Ecuación General de 2.º Grado, Discriminante Invariante y Rotación de Ejes',
+              latex: 'Ax^2 + Bxy + Cy^2 + Dx + Ey + F = 0 \\qquad I = B^2 - 4AC \\qquad \\cot(2\\theta) = \\frac{A - C}{B}',
+              variables: 'Donde $I = B^2 - 4AC$ es el discriminante invariante bajo traslación y rotación, y $\\theta \\in (0, \\frac{\\pi}{2})$ es el ángulo de rotación de ejes.',
+              conditions: 'Salvo casos degenerados: $I < 0$ elipse (o circunferencia si $A = C$ y $B = 0$), $I = 0$ parábola, $I > 0$ hipérbola. Requiere $B \\neq 0$ para $\\cot(2\\theta)$; si $A = C$, entonces $\\theta = 45^\\circ$.'
+            },
+            {
+              code: '10.4.2',
+              kind: 'method',
+              name: 'Identificación por Discriminante y Eliminación del Término Mixto $Bxy$',
+              latex: '\\begin{cases} x = x\'\\cos\\theta - y\'\\,\\text{sen}\\,\\theta \\\\ y = x\'\\,\\text{sen}\\,\\theta + y\'\\cos\\theta \\end{cases} \\qquad \\cos\\theta = \\sqrt{\\frac{1 + \\cos(2\\theta)}{2}}, \\quad \\text{sen}\\,\\theta = \\sqrt{\\frac{1 - \\cos(2\\theta)}{2}}',
+              variables: 'Donde $(x\', y\')$ son las coordenadas en los ejes rotados un ángulo $\\theta$ en sentido antihorario, en los cuales $B\' = 0$.',
+              steps: [
+                'Calcula $I = B^2 - 4AC$ para diagnosticar el tipo de cónica antes de rotar (recuerda que $A\' + C\' = A + C$ y $B\'^2 - 4A\'C\' = B^2 - 4AC$).',
+                'Halla $\\cot(2\\theta) = \\frac{A - C}{B}$ (si $A = C$, toma directamente $\\theta = \\frac{\\pi}{4}$); construye el triángulo rectángulo de $2\\theta$ para obtener $\\cos(2\\theta)$ y usa ángulo medio para $\\cos\\theta$ y $\\text{sen}\\,\\theta$.',
+                'Sustituye $x$ y $y$ en la ecuación general: el coeficiente de $x\'y\'$ debe cancelarse exactamente ($B\' = 0$) y la ecuación queda lista para completar cuadrados en $(x\', y\')$.'
+              ],
+              conditions: 'Se elige $2\\theta \\in (0, \\pi)$, de modo que $\\theta \\in (0, \\frac{\\pi}{2})$ garantiza $\\cos\\theta > 0$ y $\\text{sen}\\,\\theta > 0$.'
+            },
+            {
+              code: '10.4.3',
+              name: 'Coordenadas Polares, Cónicas Polares, Área y Longitud de Arco Polar',
+              latex: 'x = r\\cos\\theta, \\quad y = r\\,\\text{sen}\\,\\theta, \\quad r^2 = x^2 + y^2 \\qquad r = \\frac{e\\,d}{1 \\pm e\\cos\\theta} \\qquad A = \\frac{1}{2}\\int_{\\alpha}^{\\beta} [r(\\theta)]^2\\,d\\theta',
+              variables: 'Donde $(r, \\theta)$ son las coordenadas polares, $e$ la excentricidad, $d > 0$ la distancia del foco (en el polo) a la directriz y $[\\alpha, \\beta]$ el barrido angular.',
+              conditions: 'La longitud de arco polar es $L = \\int_{\\alpha}^{\\beta} \\sqrt{[r(\\theta)]^2 + [r\'(\\theta)]^2}\\,d\\theta$ con $r$ diferenciable y $\\beta - \\alpha \\le 2\\pi$ sin autointersecciones.'
+            },
+            {
+              code: '10.4.4',
+              kind: 'method',
+              name: 'Conversión Sistemática entre Ecuaciones Polares y Cartesianas',
+              latex: 'r = \\pm\\sqrt{x^2 + y^2}, \\qquad \\tan\\theta = \\frac{y}{x} \\;(x \\neq 0), \\qquad r\\cos\\theta = x, \\qquad r\\,\\text{sen}\\,\\theta = y',
+              variables: 'Relaciones puente entre $(r, \\theta)$ y $(x, y)$ para traducir rectas, circunferencias y curvas notables.',
+              steps: [
+                'De cartesiana a polar: reemplaza $x = r\\cos\\theta$, $y = r\\,\\text{sen}\\,\\theta$, $x^2 + y^2 = r^2$ y despeja $r = f(\\theta)$ (o $\\theta = c$).',
+                'De polar a cartesiana: multiplica ambos lados por $r$ si aparece $r = a\\cos\\theta$ o $r = a\\,\\text{sen}\\,\\theta$ para generar $r^2 = ax \\implies x^2 + y^2 = ax$; si hay $r\\cos\\theta$ o $r\\,\\text{sen}\\,\\theta$ sustituye directo por $x, y$.',
+                'Al hallar $\\theta = \\arctan(y/x)$ para un punto $(x, y)$, ajusta el cuadrante sumando $\\pi$ si $x < 0$ (y usa $\\theta = \\pm\\frac{\\pi}{2}$ si $x = 0, y \\neq 0$).'
+              ],
+              conditions: 'Al multiplicar por $r$ verifica si el polo ($r = 0$) ya pertenecía a la curva original para no introducir soluciones espurias.'
+            },
+            {
+              code: '10.4.5',
+              kind: 'method',
+              name: 'Eliminación del Parámetro $t$, Derivadas Paramétricas, Longitud y Curvatura',
+              latex: '\\frac{dy}{dx} = \\frac{y\'(t)}{x\'(t)}, \\qquad \\frac{d^2y}{dx^2} = \\frac{\\frac{d}{dt}(dy/dx)}{x\'(t)}, \\qquad L = \\int_{t_1}^{t_2} \\sqrt{[x\'(t)]^2 + [y\'(t)]^2}\\,dt, \\qquad \\kappa = \\frac{|x\'y\'\' - y\'x\'\'|}{\\big([x\']^2 + [y\']^2\\big)^{3/2}}',
+              variables: 'Donde $C(t) = (x(t), y(t))$ es una curva suave en $t \\in [t_1, t_2]$, $\\kappa$ es la curvatura y $R = \\frac{1}{\\kappa}$ el radio de curvatura.',
+              steps: [
+                'Eliminación algebraica: despeja $t$ de la ecuación más simple (ej. $x(t)$) y sustitúyelo en $y(t)$, conservando siempre las restricciones de rango de $t$ (dominio recorrido).',
+                'Eliminación trigonométrica: si $x = h + a\\cos t$, $y = k + b\\,\\text{sen}\\,t$, despeja $\\cos t$ y $\\text{sen}\\,t$ y aplica $\\cos^2 t + \\text{sen}^2 t = 1$ (o $\\sec^2 t - \\tan^2 t = 1$ en hipérbolas).',
+                'Cálculo geométrico: usa $\\frac{dy}{dx} = \\frac{y\'(t)}{x\'(t)}$ ($x\'(t) \\neq 0$) para tangentes (horizontal si $y\'=0, x\'\\neq 0$; vertical si $x\'=0, y\'\\neq 0$) y deriva de nuevo dividiendo entre $x\'(t)$ para concavidad.'
+              ],
+              conditions: 'Para $\\frac{dy}{dx}$ y $\\frac{d^2y}{dx^2}$ se exige $x\'(t) \\neq 0$; para la curvatura $\\kappa$ se exige $[x\'(t)]^2 + [y\'(t)]^2 > 0$. Para $y = f(x)$, $\\kappa = \\frac{|y\'\'|}{(1 + (y\')^2)^{3/2}}$.'
             }
           ]
         }
@@ -1851,38 +1978,165 @@ window.MatInteractiva = window.MatInteractiva || {};
       symbol: '𝕄',
       color: '#6D28D9',
       levelTag: 'Espacios y Matrices',
-      description: 'Vectores en ℝ² y ℝ³, producto punto, producto cruz, rectas y planos en el espacio, matrices, Gauss-Jordan, determinantes, Regla de Cramer y valores propios.',
+      description: 'Vectores en ℝ² y ℝ³, norma, producto punto, proyección, producto cruz, rectas y planos en ℝ³, álgebra matricial, Gauss-Jordan, rango, determinantes, matriz inversa, Regla de Cramer, eigenvalores y ortogonalización de Gram-Schmidt.',
       sections: [
         {
           id: 'lin-sec-1',
-          title: '11.1 Vectores, Rectas y Planos en ℝ³',
+          title: '11.1 Vectores en ℝ² y ℝ³, Rectas y Planos',
           formulas: [
             {
               code: '11.1.1',
-              name: 'Producto Punto, Ángulo entre Vectores y Proyección Ortogonal',
-              latex: '\\vec{u} \\cdot \\vec{v} = \\sum u_i v_i = \\|\\vec{u}\\|\\|\\vec{v}\\|\\cos\\theta \\qquad \\operatorname{proy}_{\\vec{v}}\\vec{u} = \\frac{\\vec{u}\\cdot\\vec{v}}{\\|\\vec{v}\\|^2}\\vec{v}',
-              variables: 'Vectores $\\vec{u}, \\vec{v} \\in \\mathbb{R}^n$ y ángulo $\\theta \\in [0, \\pi]$ entre ellos.',
-              conditions: 'Dos vectores no nulos son ortogonales si y solo si $\\vec{u} \\cdot \\vec{v} = 0$.'
+              name: 'Norma Euclidiana, Vector Unitario y Cosenos Directores',
+              latex: '\\|\\vec{v}\\| = \\sqrt{v_1^2 + v_2^2 + v_3^2} \\qquad \\hat{u} = \\frac{\\vec{v}}{\\|\\vec{v}\\|} \\qquad \\cos^2\\alpha + \\cos^2\\beta + \\cos^2\\gamma = 1',
+              variables: 'Donde $\\vec{v} = \\langle v_1, v_2, v_3 \\rangle \\in \\mathbb{R}^3$, $\\hat{u}$ es el vector unitario ($\\|\\hat{u}\\| = 1$) y $\\cos\\alpha = \\frac{v_1}{\\|\\vec{v}\\|}$, $\\cos\\beta = \\frac{v_2}{\\|\\vec{v}\\|}$, $\\cos\\gamma = \\frac{v_3}{\\|\\vec{v}\\|}$.',
+              conditions: 'El vector unitario y los cosenos directores requieren $\\vec{v} \\neq \\vec{0}$ ($\\|\\vec{v}\\| > 0$). La distancia entre dos puntos $P, Q$ es $\\|\\overrightarrow{PQ}\\| = \\|Q - P\\|$.'
             },
             {
               code: '11.1.2',
-              name: 'Producto Cruz, Ecuación del Plano y Distancia Punto-Plano',
-              latex: '\\vec{n} = \\vec{u} \\times \\vec{v} \\qquad A(x-x_0) + B(y-y_0) + C(z-z_0) = 0 \\qquad d = \\frac{|Ax_1+By_1+Cz_1+D|}{\\sqrt{A^2+B^2+C^2}}',
-              variables: 'Vector normal $\\vec{n} = \\langle A, B, C \\rangle$, punto del plano $(x_0, y_0, z_0)$ y punto externo $(x_1, y_1, z_1)$.',
-              conditions: 'El área del paralelogramo generado por $\\vec{u}$ y $\\vec{v}$ es $\\|\\vec{u} \\times \\vec{v}\\|$.'
+              name: 'Producto Punto (Escalar), Ángulo entre Vectores y Cauchy-Schwarz',
+              latex: '\\vec{u} \\cdot \\vec{v} = \\sum_{i=1}^{n} u_i v_i = \\|\\vec{u}\\|\\|\\vec{v}\\|\\cos\\theta \\qquad \\cos\\theta = \\frac{\\vec{u}\\cdot\\vec{v}}{\\|\\vec{u}\\|\\|\\vec{v}\\|} \\qquad |\\vec{u}\\cdot\\vec{v}| \\le \\|\\vec{u}\\|\\|\\vec{v}\\|',
+              variables: 'Donde $\\vec{u}, \\vec{v} \\in \\mathbb{R}^n$ y $\\theta \\in [0, \\pi]$ es el ángulo no obtuso o convexo comprendido entre ellos.',
+              conditions: 'Para $\\cos\\theta$ se exige $\\vec{u} \\neq \\vec{0}$ y $\\vec{v} \\neq \\vec{0}$. Dos vectores no nulos son ortogonales ($\\vec{u} \\perp \\vec{v}$) si y solo si $\\vec{u} \\cdot \\vec{v} = 0$.'
+            },
+            {
+              code: '11.1.3',
+              name: 'Proyección Ortogonal, Componente Escalar y Descomposición Vectorial',
+              latex: '\\operatorname{comp}_{\\vec{v}}\\vec{u} = \\frac{\\vec{u}\\cdot\\vec{v}}{\\|\\vec{v}\\|} \\qquad \\operatorname{proy}_{\\vec{v}}\\vec{u} = \\frac{\\vec{u}\\cdot\\vec{v}}{\\|\\vec{v}\\|^2}\\vec{v} \\qquad \\vec{u}_{\\perp} = \\vec{u} - \\operatorname{proy}_{\\vec{v}}\\vec{u}',
+              variables: 'Donde $\\operatorname{proy}_{\\vec{v}}\\vec{u}$ es la parte de $\\vec{u}$ paralela a $\\vec{v}$, y $\\vec{u}_{\\perp}$ es la componente ortogonal ($\\vec{u}_{\\perp} \\cdot \\vec{v} = 0$).',
+              conditions: 'Requiere obligatoriamente $\\vec{v} \\neq \\vec{0}$ ($\\|\\vec{v}\\| > 0$). Siempre se cumple $\\vec{u} = \\operatorname{proy}_{\\vec{v}}\\vec{u} + \\vec{u}_{\\perp}$.'
+            },
+            {
+              code: '11.1.4',
+              name: 'Producto Cruz (Vectorial), Área y Triple Producto Escalar (Volumen)',
+              latex: '\\vec{u} \\times \\vec{v} = \\begin{vmatrix} \\hat{\\imath} & \\hat{\\jmath} & \\hat{k} \\\\ u_1 & u_2 & u_3 \\\\ v_1 & v_2 & v_3 \\end{vmatrix} \\qquad \\|\\vec{u} \\times \\vec{v}\\| = \\|\\vec{u}\\|\\|\\vec{v}\\|\\,\\text{sen}\\,\\theta \\qquad V = |\\vec{u} \\cdot (\\vec{v} \\times \\vec{w})|',
+              variables: 'Donde $\\vec{u}, \\vec{v}, \\vec{w} \\in \\mathbb{R}^3$. $\\|\\vec{u} \\times \\vec{v}\\|$ es el área del paralelogramo y $|\\vec{u} \\cdot (\\vec{v} \\times \\vec{w})|$ el volumen del paralelepípedo.',
+              conditions: 'Definido exclusivamente en $\\mathbb{R}^3$. Es anticonmutativo ($\\vec{u} \\times \\vec{v} = -\\vec{v} \\times \\vec{u}$); $\\vec{u} \\times \\vec{v} = \\vec{0}$ si y solo si son paralelos; $V = 0$ si y solo si son coplanares.'
+            },
+            {
+              code: '11.1.5',
+              kind: 'method',
+              name: 'Ecuaciones de Rectas y Planos en $\\mathbb{R}^3$ y Distancia Punto-Plano',
+              latex: '\\vec{r}(t) = \\vec{r}_0 + t\\,\\vec{d} \\qquad A(x - x_0) + B(y - y_0) + C(z - z_0) = 0 \\qquad d(P_1, \\Pi) = \\frac{|Ax_1 + By_1 + Cz_1 + D|}{\\sqrt{A^2 + B^2 + C^2}}',
+              variables: 'Donde $P_0(x_0, y_0, z_0)$ es un punto de paso, $\\vec{d} = \\langle a, b, c \\rangle$ el vector director de la recta y $\\vec{n} = \\langle A, B, C \\rangle$ el vector normal al plano $\\Pi$.',
+              steps: [
+                'Recta por $P_0$ y $P_1$: forma $\\vec{d} = P_1 - P_0$ y escribe las paramétricas $x = x_0 + at, y = y_0 + bt, z = z_0 + ct$ (y simétricas $\\frac{x-x_0}{a} = \\frac{y-y_0}{b} = \\frac{z-z_0}{c}$ si $a, b, c \\neq 0$).',
+                'Plano por tres puntos no colineales $P, Q, R$: calcula $\\vec{u} = Q - P$, $\\vec{v} = R - P$, obtén el normal $\\vec{n} = \\vec{u} \\times \\vec{v}$ y sustituye en $\\vec{n} \\cdot (X - P) = 0$.',
+                'Distancias: para punto $P_1$ a plano $\\Pi$ evalúa $\\frac{|Ax_1 + By_1 + Cz_1 + D|}{\\|\\vec{n}\\|}$; para punto $P_1$ a recta usa $d = \\frac{\\|(P_1 - P_0) \\times \\vec{d}\\|}{\\|\\vec{d}\\|}$.'
+              ],
+              conditions: 'Exige $\\vec{d} \\neq \\vec{0}$ para la recta y $\\vec{n} \\neq \\vec{0}$ ($A^2 + B^2 + C^2 > 0$) para el plano.'
             }
           ]
         },
         {
           id: 'lin-sec-2',
-          title: '11.2 Matrices, Determinantes y Valores Propios',
+          title: '11.2 Matrices y Eliminación de Gauss-Jordan',
           formulas: [
             {
               code: '11.2.1',
-              name: 'Regla de Cramer y Ecuación Característica (Eigenvalores)',
-              latex: 'x_i = \\frac{\\det(A_i)}{\\det(A)} \\qquad \\det(A - \\lambda I) = 0',
-              variables: '$A_i$ sustituye la columna $i$ de $A$ por el vector de términos independientes $\\vec{b}$; $\\lambda$ es un valor propio.',
-              conditions: 'Cramer requiere $\\det(A) \\neq 0$. Todo vector propio $\\vec{v} \\neq \\vec{0}$ satisface $(A - \\lambda I)\\vec{v} = \\vec{0}$.'
+              name: 'Multiplicación Matricial, Transpuesta y Leyes Algebraicas',
+              latex: '(AB)_{ij} = \\sum_{k=1}^{p} a_{ik} b_{kj} \\qquad (AB)^T = B^T A^T \\qquad (AB)^{-1} = B^{-1} A^{-1}',
+              variables: 'Donde $A \\in \\mathbb{R}^{m \\times p}$ y $B \\in \\mathbb{R}^{p \\times n}$ producen $AB \\in \\mathbb{R}^{m \\times n}$; $A^T$ intercambia filas por columnas.',
+              conditions: 'El producto $AB$ existe solo si las columnas de $A$ igualan a las filas de $B$. En general NO es conmutativo ($AB \\neq BA$) y la transpuesta/inversa de un producto invierte el orden.'
+            },
+            {
+              code: '11.2.2',
+              name: 'Matrices Especiales (Identidad, Simétrica, Ortogonal) y Traza',
+              latex: 'A I_n = I_n A = A \\qquad A^T = A \\;(\\text{simétrica}) \\qquad Q^T Q = I \\iff Q^{-1} = Q^T \\qquad \\operatorname{tr}(A) = \\sum_{i=1}^{n} a_{ii}',
+              variables: 'Donde $I_n$ es la matriz identidad $n \\times n$, $Q$ una matriz ortogonal (columnas ortonormales) y $\\operatorname{tr}(A)$ la suma de la diagonal principal.',
+              conditions: 'Toda matriz ortogonal preserva longitudes y ángulos ($\\|Q\\vec{x}\\| = \\|\\vec{x}\\|$) y cumple $\\det(Q) = \\pm 1$. La traza cumple $\\operatorname{tr}(AB) = \\operatorname{tr}(BA)$.'
+            },
+            {
+              code: '11.2.3',
+              name: 'Sistemas Lineales $A\\mathbf{x} = \\mathbf{b}$ y Teorema de Rouché-Frobenius (Rango)',
+              latex: 'A\\mathbf{x} = \\mathbf{b} \\implies \\begin{cases} \\operatorname{rg}(A) < \\operatorname{rg}([A \\mid \\mathbf{b}]), & \\text{Incompatible (sin solución)} \\\\ \\operatorname{rg}(A) = \\operatorname{rg}([A \\mid \\mathbf{b}]) = n, & \\text{Compatible determinado (única)} \\\\ \\operatorname{rg}(A) = \\operatorname{rg}([A \\mid \\mathbf{b}]) < n, & \\text{Compatible indeterminado (}\\infty\\text{ sol.)} \\end{cases}',
+              variables: 'Donde $n$ es el número de incógnitas, $\\operatorname{rg}(A)$ el número de pivotes de $A$ y $n - \\operatorname{rg}(A)$ el número de variables libres (nulidad).',
+              conditions: 'Teorema Rango-Nulidad: $\\operatorname{rg}(A) + \\operatorname{nul}(A) = n$. Todo sistema homogéneo $A\\mathbf{x} = \\mathbf{0}$ es siempre compatible (al menos tiene la solución trivial $\\mathbf{x} = \\mathbf{0}$).'
+            },
+            {
+              code: '11.2.4',
+              kind: 'method',
+              name: 'Eliminación de Gauss y Gauss-Jordan (Operaciones Elementales por Renglón)',
+              latex: '[A \\mid \\mathbf{b}] \\;\\xrightarrow{\\;R_i \\leftrightarrow R_j,\\; k R_i,\\; R_i + c R_j\\;}\\; [I \\mid \\mathbf{x}]',
+              variables: 'Donde $R_i$ denota el renglón $i$ de la matriz aumentada $[A \\mid \\mathbf{b}]$, con escalar $k \\neq 0$ y $c \\in \\mathbb{R}$.',
+              steps: [
+                'Escribe la matriz aumentada $[A \\mid \\mathbf{b}]$ y ubica el primer pivote no nulo en la columna izquierda (intercambia renglones $R_i \\leftrightarrow R_j$ si hay un $0$ en la posición pivote).',
+                'Escala el renglón pivote ($\\frac{1}{p}R_i$) para hacer pivote $= 1$ y elimina con $R_k \\leftarrow R_k - a_{ki}R_i$ todos los elementos DEBAJO del pivote (Forma Escalonada / Gauss).',
+                'Para Gauss-Jordan (FERR), continúa de derecha a izquierda haciendo ceros ENCIMA de cada pivote; lee directamente las soluciones o parametriza las columnas sin pivote.'
+              ],
+              conditions: 'Solo son válidas las 3 operaciones elementales (intercambiar filas, multiplicar una fila por $k \\neq 0$, sumar un múltiplo de otra fila). Nunca multipliques una fila por $0$.'
+            },
+            {
+              code: '11.2.5',
+              kind: 'method',
+              name: 'Inversión Matricial por Gauss-Jordan ($[A \\mid I] \\to [I \\mid A^{-1}]$) e Independencia Lineal',
+              latex: '[A \\mid I_n] \\;\\xrightarrow{\\text{Gauss-Jordan}}\\; [I_n \\mid A^{-1}] \\qquad \\quad c_1\\vec{v}_1 + \\dots + c_k\\vec{v}_k = \\vec{0} \\implies c_1 = \\dots = c_k = 0',
+              variables: 'Donde $A$ es una matriz cuadrada $n \\times n$ y $\\{\\vec{v}_1, \\dots, \\vec{v}_k\\}$ un conjunto de vectores en $\\mathbb{R}^n$.',
+              steps: [
+                'Para invertir $A$: adosa la identidad $I_n$ a la derecha formando $[A \\mid I_n]$ y aplica Gauss-Jordan a toda la matriz aumentada hasta convertir el bloque izquierdo en $I_n$.',
+                'Si aparece un renglón de ceros en el bloque izquierdo, $A$ es singular ($\\det(A) = 0$) y NO tiene inversa; de lo contrario el bloque derecho es $A^{-1}$ (verifica $A A^{-1} = I_n$).',
+                'Para probar independencia lineal o hallar una base: coloca los vectores como columnas de $M$ y escalona; son linealmente independientes si y solo si toda columna tiene pivote ($\\operatorname{rg}(M) = k$).'
+              ],
+              conditions: 'Un conjunto de $n$ vectores en $\\mathbb{R}^n$ forma una base si y solo si la matriz formada por ellos es invertible ($\\det(M) \\neq 0$).'
+            }
+          ]
+        },
+        {
+          id: 'lin-sec-3',
+          title: '11.3 Determinantes, Inversa, Cramer y Eigenvalores',
+          formulas: [
+            {
+              code: '11.3.1',
+              name: 'Determinante $2 \\times 2$, $3 \\times 3$ (Sarrus) y Expansión por Cofactores (Laplace)',
+              latex: '\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix} = ad - bc \\qquad \\det(A) = \\sum_{j=1}^{n} (-1)^{i+j} a_{ij} M_{ij} = \\sum_{j=1}^{n} a_{ij} C_{ij}',
+              variables: 'Donde $M_{ij}$ es el menor (determinante de la submatriz al eliminar fila $i$ y columna $j$) y $C_{ij} = (-1)^{i+j}M_{ij}$ el cofactor.',
+              conditions: 'El determinante solo existe para matrices cuadradas $n \\times n$. Al expandir por Laplace, elige siempre la fila o columna con mayor cantidad de ceros.'
+            },
+            {
+              code: '11.3.2',
+              name: 'Propiedades Operativas del Determinante',
+              latex: '\\det(AB) = \\det(A)\\det(B) \\qquad \\det(A^T) = \\det(A) \\qquad \\det(kA) = k^n\\det(A) \\qquad \\det(A^{-1}) = \\frac{1}{\\det(A)}',
+              variables: 'Donde $A, B \\in \\mathbb{R}^{n \\times n}$ son matrices cuadradas de orden $n$ y $k \\in \\mathbb{R}$ es un escalar.',
+              conditions: 'Intercambiar dos filas cambia el signo del determinante; sumar a una fila un múltiplo de otra NO altera $\\det(A)$. En matrices triangulares, $\\det(A)$ es el producto de su diagonal.'
+            },
+            {
+              code: '11.3.3',
+              name: 'Inversa por Matriz Adjunta y Regla de Cramer para Sistemas $n \\times n$',
+              latex: 'A^{-1} = \\frac{1}{\\det(A)}\\operatorname{adj}(A) = \\frac{1}{\\det(A)} C^T \\qquad \\quad x_i = \\frac{\\det(A_i)}{\\det(A)} \\quad (i = 1, \\dots, n)',
+              variables: 'Donde $\\operatorname{adj}(A) = C^T$ es la transpuesta de la matriz de cofactores, y $A_i$ se obtiene sustituyendo la columna $i$ de $A$ por $\\mathbf{b}$.',
+              conditions: 'Condición indispensable: $\\det(A) \\neq 0$ (matriz no singular). La Regla de Cramer es ideal para sistemas $2 \\times 2$ y $3 \\times 3$ o cuando solo se necesita una incógnita $x_i$.'
+            },
+            {
+              code: '11.3.4',
+              name: 'Valores Propios (Eigenvalores), Vectores Propios y Relación Traza-Determinante',
+              latex: 'A\\vec{v} = \\lambda\\vec{v} \\;(\\vec{v} \\neq \\vec{0}) \\iff \\det(A - \\lambda I) = 0 \\qquad \\sum_{i=1}^{n} \\lambda_i = \\operatorname{tr}(A), \\quad \\prod_{i=1}^{n} \\lambda_i = \\det(A)',
+              variables: 'Donde $\\lambda$ es un valor propio (raíz del polinomio característico $p(\\lambda)$) y $\\vec{v} \\neq \\vec{0}$ un vector propio asociado del espacio propio $E_\\lambda = \\operatorname{Nul}(A - \\lambda I)$.',
+              conditions: 'En matrices $2 \\times 2$, el polinomio característico es $\\lambda^2 - \\operatorname{tr}(A)\\lambda + \\det(A) = 0$. El vector nulo $\\vec{0}$ NUNCA es un vector propio.'
+            },
+            {
+              code: '11.3.5',
+              kind: 'method',
+              name: 'Cálculo de Eigenvalores, Eigenvectores y Diagonalización $A = P D P^{-1}$',
+              latex: 'p(\\lambda) = \\det(A - \\lambda I) = 0 \\;\\longrightarrow\\; (A - \\lambda_i I)\\vec{v} = \\vec{0} \\;\\longrightarrow\\; A = P D P^{-1}, \\quad A^k = P D^k P^{-1}',
+              variables: 'Donde $D = \\operatorname{diag}(\\lambda_1, \\dots, \\lambda_n)$ contiene los eigenvalores en la diagonal y las columnas de $P$ son los eigenvectores linealmente independientes correspondientes.',
+              steps: [
+                'Plantea y factoriza el polinomio característico $\\det(A - \\lambda I) = 0$ para hallar todos los eigenvalores $\\lambda_i$ (verifica con $\\sum \\lambda_i = \\operatorname{tr}(A)$ y $\\prod \\lambda_i = \\det(A)$).',
+                'Para cada $\\lambda_i$, resuelve el sistema homogéneo $(A - \\lambda_i I)\\vec{v} = \\vec{0}$ por Gauss-Jordan y extrae una base de eigenvectores no nulos.',
+                'Si reúnes exactamente $n$ eigenvectores linealmente independientes, forma $P = [\\vec{v}_1 \\dots \\vec{v}_n]$ y $D = \\operatorname{diag}(\\lambda_1, \\dots, \\lambda_n)$ en el MISMO orden; entonces $A = P D P^{-1}$.'
+              ],
+              conditions: 'Una matriz $n \\times n$ es diagonalizable si y solo si tiene $n$ eigenvectores linealmente independientes (suficiente: $n$ eigenvalores distintos, o $A$ simétrica real).'
+            },
+            {
+              code: '11.3.6',
+              kind: 'method',
+              name: 'Proceso de Ortogonalización de Gram-Schmidt y Cambio de Base',
+              latex: '\\vec{w}_1 = \\vec{v}_1, \\qquad \\vec{w}_k = \\vec{v}_k - \\sum_{j=1}^{k-1} \\frac{\\vec{v}_k \\cdot \\vec{w}_j}{\\|\\vec{w}_j\\|^2}\\vec{w}_j, \\qquad \\hat{q}_k = \\frac{\\vec{w}_k}{\\|\\vec{w}_k\\|}',
+              variables: 'Donde $\\{\\vec{v}_1, \\dots, \\vec{v}_m\\}$ es una base inicial, $\\{\\vec{w}_k\\}$ una base ortogonal y $\\{\\hat{q}_k\\}$ la base ortonormal resultante.',
+              steps: [
+                'Fija el primer vector ortogonal $\\vec{w}_1 = \\vec{v}_1$.',
+                'Para cada vector siguiente $\\vec{v}_k$, réstale sus proyecciones ortogonales sobre TODOS los vectores ortogonales ya construidos $\\vec{w}_1, \\dots, \\vec{w}_{k-1}$.',
+                'Al final normaliza cada vector dividiendo entre su norma: $\\hat{q}_k = \\vec{w}_k / \\|\\vec{w}_k\\|$ (verifica que $\\hat{q}_i \\cdot \\hat{q}_j = 0$ para $i \\neq j$ y $\\|\\hat{q}_i\\| = 1$).'
+              ],
+              conditions: 'Requiere que los vectores iniciales $\\{\\vec{v}_1, \\dots, \\vec{v}_m\\}$ sean linealmente independientes (así ningún $\\vec{w}_k$ resulta nulo). Para cambio de base, $[\\vec{x}]_{\\mathcal{B}} = P_{\\mathcal{B}}^{-1}\\vec{x}$.'
             }
           ]
         }
@@ -1899,32 +2153,165 @@ window.MatInteractiva = window.MatInteractiva || {};
       symbol: 'P(A)',
       color: '#047857',
       levelTag: 'Datos e Incertidumbre',
-      description: 'Medidas de tendencia central, varianza y desviación estándar, probabilidad condicional, Teorema de Bayes, distribución Binomial y estandarización Normal Z.',
+      description: 'Medidas de tendencia central, varianza y desviación estándar, cuartiles e IQR, correlación y regresión lineal, combinatoria, axiomas de probabilidad, Teorema de Bayes, esperanza matemática, Binomial, Poisson, Normal Z y Teorema del Límite Central.',
       sections: [
         {
           id: 'prob-sec-1',
-          title: '12.1 Estadística Descriptiva, Bayes y Distribuciones',
+          title: '12.1 Estadística Descriptiva y Dispersión',
           formulas: [
             {
               code: '12.1.1',
-              name: 'Media, Varianza y Desviación Estándar',
-              latex: '\\mu = \\frac{1}{N}\\sum_{i=1}^{N} x_i \\qquad \\sigma^2 = \\frac{1}{N}\\sum_{i=1}^{N}(x_i - \\mu)^2 \\qquad s^2 = \\frac{1}{n-1}\\sum_{i=1}^{n}(x_i - \\bar{x})^2',
-              variables: '$\\sigma^2$ varianza poblacional ($N$ datos); $s^2$ varianza muestral insesgada ($n - 1$ grados de libertad).',
-              conditions: 'La desviación estándar es la raíz positiva $\\sigma = \\sqrt{\\sigma^2}$ y conserva las unidades originales.'
+              name: 'Medidas de Tendencia Central: Media Aritmética, Media Ponderada y Mediana',
+              latex: '\\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_i \\qquad \\bar{x}_w = \\frac{\\sum_{i=1}^{k} w_i x_i}{\\sum_{i=1}^{k} w_i} \\qquad \\text{Me} = \\begin{cases} x_{(n+1)/2}, & n \\text{ impar} \\\\ \\dfrac{x_{n/2} + x_{n/2+1}}{2}, & n \\text{ par} \\end{cases}',
+              variables: 'Donde $x_1 \\le x_2 \\le \\dots \\le x_n$ son los datos ordenados, $n \\ge 1$ el tamaño de muestra y $w_i \\ge 0$ los pesos o frecuencias.',
+              conditions: 'En la media ponderada se exige $\\sum w_i > 0$. La mediana $\\text{Me}$ requiere ordenar los datos previamente y es robusta frente a valores atípicos (outliers).'
             },
             {
               code: '12.1.2',
-              name: 'Probabilidad Condicional y Teorema de Bayes',
-              latex: 'P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)} \\qquad P(A_k \\mid B) = \\frac{P(B \\mid A_k)\\,P(A_k)}{\\sum_i P(B \\mid A_i)\\,P(A_i)}',
-              variables: '$\\{A_i\\}$ es una partición del espacio muestral con $P(A_i) > 0$ y $P(B) > 0$.',
-              conditions: 'Si $A$ y $B$ son independientes, $P(A \\cap B) = P(A)\\,P(B)$ y $P(A \\mid B) = P(A)$.'
+              name: 'Varianza Poblacional ($\\sigma^2$), Varianza Muestral ($s^2$) y Desviación Estándar',
+              latex: '\\sigma^2 = \\frac{1}{N}\\sum_{i=1}^{N}(x_i - \\mu)^2 \\qquad s^2 = \\frac{1}{n-1}\\sum_{i=1}^{n}(x_i - \\bar{x})^2 = \\frac{\\sum x_i^2 - n\\bar{x}^2}{n - 1} \\qquad \\sigma = \\sqrt{\\sigma^2},\\; s = \\sqrt{s^2}',
+              variables: 'Donde $\\mu$ es la media poblacional ($N$ elementos), $\\bar{x}$ la media muestral ($n$ observaciones) y $n - 1$ son los grados de libertad (corrección de Bessel).',
+              conditions: 'La varianza muestral $s^2$ exige $n \\ge 2$ y siempre cumple $s^2 \\ge 0$. La desviación estándar ($\\sigma$ o $s$) es la raíz positiva y conserva las unidades originales de los datos.'
             },
             {
               code: '12.1.3',
-              name: 'Distribución Binomial y Puntaje Z de la Distribución Normal',
-              latex: 'P(X = k) = \\binom{n}{k} p^k (1-p)^{n-k} \\qquad Z = \\frac{X - \\mu}{\\sigma} \\sim N(0, 1)',
-              variables: '$n$ ensayos independientes, probabilidad de éxito $p$, media binomial $\\mu = np$, varianza $\\sigma^2 = np(1-p)$.',
-              conditions: 'Válida la Binomial para ensayos Bernoulli independientes; la estandarización $Z$ requiere $\\sigma > 0$.'
+              name: 'Rango, Cuartiles, Rango Intercuartílico (IQR) y Coeficiente de Variación',
+              latex: 'R = x_{\\max} - x_{\\min} \\qquad \\text{IQR} = Q_3 - Q_1 \\qquad \\text{CV} = \\frac{s}{|\\bar{x}|} \\times 100\\%',
+              variables: 'Donde $Q_1$ es el percentil 25, $Q_2 = \\text{Me}$ el percentil 50, $Q_3$ el percentil 75 y $\\text{CV}$ mide la dispersión relativa adimensional.',
+              conditions: 'El coeficiente de variación requiere $\\bar{x} \\neq 0$ y se usa típicamente en variables con cero absoluto positivo para comparar dispersiones en distintas unidades.'
+            },
+            {
+              code: '12.1.4',
+              name: 'Covarianza, Correlación Lineal de Pearson ($r$) y Regresión por Mínimos Cuadrados',
+              latex: 'r = \\frac{\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{\\sqrt{\\sum (x_i - \\bar{x})^2}\\sqrt{\\sum (y_i - \\bar{y})^2}} \\qquad \\hat{y} = b_0 + b_1 x, \\quad b_1 = r\\frac{s_y}{s_x}, \\quad b_0 = \\bar{y} - b_1\\bar{x}',
+              variables: 'Donde $r \\in [-1, 1]$ mide la fuerza y dirección de la asociación lineal, $b_1$ es la pendiente y $b_0$ el intercepto de la recta de regresión $\\hat{y}$.',
+              conditions: 'Exige $s_x > 0$ y $s_y > 0$ ($n \\ge 2$). El coeficiente de determinación $R^2 = r^2 \\in [0, 1]$ indica la proporción de varianza de $y$ explicada linealmente por $x$.'
+            },
+            {
+              code: '12.1.5',
+              kind: 'method',
+              name: 'Datos Agrupados en Intervalos y Detección de Valores Atípicos ($1.5\\,\\text{IQR}$)',
+              latex: '\\bar{x} \\approx \\frac{1}{n}\\sum_{j=1}^{k} f_j m_j, \\qquad \\text{Me} \\approx L_i + \\left(\\frac{\\frac{n}{2} - F_{i-1}}{f_i}\\right) h \\qquad [Q_1 - 1.5\\,\\text{IQR},\\; Q_3 + 1.5\\,\\text{IQR}]',
+              variables: 'Donde $m_j$ es la marca de clase (punto medio del intervalo $j$), $f_j$ su frecuencia absoluta, $F_{i-1}$ la frecuencia acumulada anterior a la clase mediana, $L_i$ el límite inferior y $h$ la amplitud.',
+              steps: [
+                'Para tablas agrupadas: calcula la marca de clase $m_j = \\frac{L_{\\inf} + L_{\\sup}}{2}$, evalúa $\\bar{x} \\approx \\frac{\\sum f_j m_j}{n}$ y $s^2 \\approx \\frac{\\sum f_j (m_j - \\bar{x})^2}{n - 1}$.',
+                'Para la mediana agrupada: localiza la primera clase donde la frecuencia acumulada $F_i \\ge \\frac{n}{2}$ y aplica la interpolación lineal desde $L_i$.',
+                'Para detectar atípicos (diagrama de caja): halla $Q_1, Q_3$ e $\\text{IQR} = Q_3 - Q_1$; todo dato menor que $Q_1 - 1.5\\,\\text{IQR}$ o mayor que $Q_3 + 1.5\\,\\text{IQR}$ es atípico.'
+              ],
+              conditions: 'Exige $f_i > 0$ en la clase mediana y $n \\ge 2$ para $s^2$. En datos agrupados las medidas son aproximaciones por asumir distribución uniforme dentro de cada clase.'
+            }
+          ]
+        },
+        {
+          id: 'prob-sec-2',
+          title: '12.2 Combinatoria, Axiomas y Teorema de Bayes',
+          formulas: [
+            {
+              code: '12.2.1',
+              name: 'Permutaciones (Sin y Con Repetición) y Combinaciones',
+              latex: 'P(n, r) = \\frac{n!}{(n - r)!} \\qquad P_n^{n_1, \\dots, n_k} = \\frac{n!}{n_1!\\,n_2!\\cdots n_k!} \\qquad \\binom{n}{r} = \\frac{n!}{r!\\,(n - r)!}',
+              variables: 'Donde $n$ es el total de elementos disponibles, $r$ los seleccionados y $n_1 + \\dots + n_k = n$ las multiplicidades de elementos repetidos.',
+              conditions: 'Condición: $n, r \\in \\mathbb{Z}$ con $0 \\le r \\le n$ y convención $0! = 1$. Combinaciones con repetición: $\\binom{n + r - 1}{r}$.'
+            },
+            {
+              code: '12.2.2',
+              name: 'Axiomas de Kolmogorov, Probabilidad Clásica, Complemento y Regla de la Adición',
+              latex: '0 \\le P(A) \\le 1, \\quad P(\\Omega) = 1 \\qquad P(A^c) = 1 - P(A) \\qquad P(A \\cup B) = P(A) + P(B) - P(A \\cap B)',
+              variables: 'Donde $\\Omega$ es el espacio muestral, $A, B \\subseteq \\Omega$ eventos y $A^c$ el evento complementario («no ocurre $A$»).',
+              conditions: 'En espacios equiprobables finitos (Laplace): $P(A) = \\frac{|A|}{|\\Omega|}$. Si $A$ y $B$ son mutuamente excluyentes ($A \\cap B = \\emptyset$), entonces $P(A \\cup B) = P(A) + P(B)$.'
+            },
+            {
+              code: '12.2.3',
+              name: 'Probabilidad Condicional, Regla del Producto e Independencia',
+              latex: 'P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)} \\qquad P(A \\cap B) = P(B)\\,P(A \\mid B) \\qquad A \\perp B \\iff P(A \\cap B) = P(A)\\,P(B)',
+              variables: 'Donde $P(A \\mid B)$ es la probabilidad de que ocurra $A$ sabiendo que ya ocurrió el evento condicionante $B$.',
+              conditions: 'Condición estricta: $P(B) > 0$. Si $A$ y $B$ son independientes ($P(B) > 0$), entonces $P(A \\mid B) = P(A)$. ¡No confundir independencia con eventos mutuamente excluyentes!'
+            },
+            {
+              code: '12.2.4',
+              name: 'Ley de Probabilidad Total y Teorema de Bayes',
+              latex: 'P(B) = \\sum_{i=1}^{k} P(B \\mid A_i)\\,P(A_i) \\qquad \\quad P(A_j \\mid B) = \\frac{P(B \\mid A_j)\\,P(A_j)}{\\sum_{i=1}^{k} P(B \\mid A_i)\\,P(A_i)}',
+              variables: 'Donde $\\{A_1, \\dots, A_k\\}$ forma una partición exhaustiva y disjunta de $\\Omega$ ($\\bigcup A_i = \\Omega$, $A_i \\cap A_j = \\emptyset$), $P(A_j)$ es la probabilidad a priori y $P(A_j \\mid B)$ la a posteriori.',
+              conditions: 'Exige $P(A_i) > 0$ para cada hipótesis de la partición y $P(B) > 0$. Permite invertir el condicionamiento: pasar de $P(\\text{síntoma} \\mid \\text{causa})$ a $P(\\text{causa} \\mid \\text{síntoma})$.'
+            },
+            {
+              code: '12.2.5',
+              kind: 'method',
+              name: 'Método del Diagrama de Árbol y Tabla de Contingencia para Teorema de Bayes',
+              latex: 'P(\\text{rama } i) = P(A_i) \\cdot P(B \\mid A_i) \\implies P(A_j \\mid B) = \\frac{P(\\text{rama favorable } j)}{\\sum P(\\text{todas las ramas con } B)}',
+              variables: 'Donde el primer nivel del árbol representa las causas o categorías $A_i$ y el segundo nivel las probabilidades condicionales del resultado observado $B$.',
+              steps: [
+                'Dibuja las ramas primarias con las probabilidades a priori $P(A_i)$ (deben sumar $1$) y, desde cada nodo, las ramas condicionales $P(B \\mid A_i)$ y $P(B^c \\mid A_i)$.',
+                'Multiplica a lo largo de cada trayectoria para obtener las probabilidades conjuntas $P(A_i \\cap B) = P(A_i)\\,P(B \\mid A_i)$ (o llena una tabla $2 \\times 2$ con una base de $1000$ o $10\\,000$ casos).',
+                'Suma todas las trayectorias que terminan en $B$ para obtener el denominador $P(B)$ y divide la trayectoria específica de $A_j$ entre ese total.'
+              ],
+              conditions: 'Comprueba siempre que la suma de las ramas hijas de cada nodo valga $1$ y que el resultado final cumpla $0 \\le P(A_j \\mid B) \\le 1$.'
+            },
+            {
+              code: '12.2.6',
+              kind: 'method',
+              name: 'Árbol de Decisión Combinatorio (Orden vs. Repetición)',
+              latex: '\\text{Con orden: } \\begin{cases} \\text{sin rep.: } P(n,r) \\\\ \\text{con rep.: } n^r \\end{cases} \\qquad \\text{Sin orden: } \\begin{cases} \\text{sin rep.: } \\binom{n}{r} \\\\ \\text{con rep.: } \\binom{n+r-1}{r} \\end{cases}',
+              variables: 'Donde $n$ es el número de tipos u objetos disponibles y $r$ el número de selecciones o posiciones por llenar.',
+              steps: [
+                'Pregunta 1 (¿Importa el orden?): intercambia dos elementos elegidos; si cambia el resultado (claves, podio, cargos distintos) usa permutaciones/variaciones; si es el mismo grupo (comités, manos de cartas) usa combinaciones.',
+                'Pregunta 2 (¿Se pueden repetir elementos?): si el muestreo es con reemplazo usa $n^r$ (con orden) o $\\binom{n+r-1}{r}$ (sin orden); si es sin reemplazo usa $P(n,r)$ o $\\binom{n}{r}$.',
+                'Si un problema exige «al menos uno», calcula con el complemento: $\\text{Total} - \\text{Ninguno}$ para evitar conteos dobles.'
+              ],
+              conditions: 'Para eventos compuestos independientes multiplica conteos (principio multiplicativo); para casos disjuntos súmalos (principio aditivo).'
+            }
+          ]
+        },
+        {
+          id: 'prob-sec-3',
+          title: '12.3 Variables Aleatorias, Binomial y Normal Z',
+          formulas: [
+            {
+              code: '12.3.1',
+              name: 'Variables Aleatorias Discretas: Esperanza Matemática $E[X]$ y Varianza $\\operatorname{Var}(X)$',
+              latex: 'E[X] = \\mu = \\sum_i x_i P(X = x_i) \\qquad \\operatorname{Var}(X) = E\\big[(X - \\mu)^2\\big] = E[X^2] - (E[X])^2',
+              variables: 'Donde $p(x_i) = P(X = x_i)$ es la función de masa de probabilidad ($p(x_i) \\ge 0$ y $\\sum p(x_i) = 1$) y $E[X^2] = \\sum x_i^2 p(x_i)$.',
+              conditions: 'Propiedades lineales: $E[aX + b] = aE[X] + b$ y $\\operatorname{Var}(aX + b) = a^2\\operatorname{Var}(X)$. Para variables continuas las sumas se reemplazan por $\\int_{-\\infty}^{\\infty} x f(x)\\,dx$.'
+            },
+            {
+              code: '12.3.2',
+              name: 'Distribución Binomial $B(n, p)$ y Distribución de Poisson $\\operatorname{Pois}(\\lambda)$',
+              latex: 'P(X = k) = \\binom{n}{k} p^k (1 - p)^{n - k} \\;\\big(\\mu = np,\\; \\sigma^2 = np(1 - p)\\big) \\qquad P(Y = k) = \\frac{e^{-\\lambda}\\lambda^k}{k!} \\;\\big(\\mu = \\sigma^2 = \\lambda\\big)',
+              variables: 'En Binomial: $n \\in \\mathbb{N}$ ensayos Bernoulli independientes, $p \\in [0, 1]$ probabilidad de éxito, $k \\in \\{0, 1, \\dots, n\\}$. En Poisson: tasa media $\\lambda > 0$ por intervalo y $k = 0, 1, 2, \\dots$',
+              conditions: 'La Binomial exige $n$ fijo, exactamente 2 resultados, $p$ constante e independencia. Poisson modela conteos de eventos raros a tasa constante $\\lambda > 0$ (y aproxima a $B(n, p)$ cuando $n$ es grande y $p$ muy pequeño, con $\\lambda = np$).'
+            },
+            {
+              code: '12.3.3',
+              name: 'Distribución Normal $N(\\mu, \\sigma^2)$, Puntaje $Z$ y Regla Empírica 68–95–99.7',
+              latex: 'f(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}}\\,e^{-\\frac{1}{2}\\left(\\frac{x - \\mu}{\\sigma}\\right)^2} \\qquad Z = \\frac{X - \\mu}{\\sigma} \\sim N(0, 1) \\qquad X = \\mu + Z\\sigma',
+              variables: 'Donde $\\mu \\in \\mathbb{R}$ es la media (centro de simetría), $\\sigma > 0$ la desviación estándar y $Z$ el número de desviaciones estándar respecto a la media.',
+              conditions: 'Exige $\\sigma > 0$. Regla empírica: $\\approx 68.27\\%$ cae en $\\mu \\pm 1\\sigma$, $\\approx 95.45\\%$ en $\\mu \\pm 2\\sigma$ y $\\approx 99.73\\%$ en $\\mu \\pm 3\\sigma$. Al ser continua, $P(X = c) = 0$.'
+            },
+            {
+              code: '12.3.4',
+              kind: 'method',
+              name: 'Cálculo de Probabilidades con la Tabla Normal Estándar $Z$ (Colas, Intervalos e Inverso)',
+              latex: 'P(X \\le a) = \\Phi\\!\\left(\\frac{a - \\mu}{\\sigma}\\right), \\qquad P(X > a) = 1 - \\Phi(z_a), \\qquad P(a \\le X \\le b) = \\Phi(z_b) - \\Phi(z_a)',
+              variables: 'Donde $\\Phi(z) = P(Z \\le z)$ es el área acumulada a la izquierda de $z$ en la tabla $N(0, 1)$, con simetría $\\Phi(-z) = 1 - \\Phi(z)$.',
+              steps: [
+                'Estandariza cada frontera convirtiendo $x$ a $z = \\frac{x - \\mu}{\\sigma}$ (dibuja siempre la campana sombreando la región pedida para no confundir cola izquierda con derecha).',
+                'Aplica el caso correspondiente: cola izquierda $= \\Phi(z)$; cola derecha $= 1 - \\Phi(z)$; intervalo $[a, b] = \\Phi(z_b) - \\Phi(z_a)$.',
+                'Problema inverso (hallar percentil $x$ dada una probabilidad $p$): busca el área $p$ en el interior de la tabla para leer $z_p$ y desestandariza con $x = \\mu + z_p\\sigma$.'
+              ],
+              conditions: 'Exige $\\sigma > 0$. Valores críticos clave de dos colas: $90\\% \\to z = 1.645$, $95\\% \\to z = 1.960$, $99\\% \\to z = 2.576$.'
+            },
+            {
+              code: '12.3.5',
+              kind: 'method',
+              name: 'Teorema del Límite Central (TLC) y Aproximación Normal a la Binomial',
+              latex: '\\bar{X} \\approx N\\!\\left(\\mu,\\; \\frac{\\sigma^2}{n}\\right) \\implies Z = \\frac{\\bar{X} - \\mu}{\\sigma / \\sqrt{n}} \\qquad \\quad P(X \\le k) \\approx \\Phi\\!\\left(\\frac{k + 0.5 - np}{\\sqrt{np(1 - p)}}\\right)',
+              variables: 'Donde $\\bar{X}$ es la media de una muestra aleatoria de tamaño $n$, $\\sigma / \\sqrt{n}$ es el error estándar y $\\pm 0.5$ es la corrección por continuidad.',
+              steps: [
+                'Para medias muestrales $\\bar{X}$: calcula el error estándar $\\sigma_{\\bar{X}} = \\frac{\\sigma}{\\sqrt{n}}$ y estandariza $Z = \\frac{\\bar{X} - \\mu}{\\sigma / \\sqrt{n}}$ antes de consultar la tabla $\\Phi(z)$.',
+                'Para aproximar $X \\sim B(n, p)$ con la Normal: verifica primero que $np \\ge 5$ y $n(1 - p) \\ge 5$ (o $\\ge 10$ para mayor precisión), y calcula $\\mu = np$, $\\sigma = \\sqrt{np(1 - p)}$.',
+                'Aplica la corrección por continuidad de $0.5$ ($P(X \\le k) \\to k + 0.5$, $P(X \\ge k) \\to k - 0.5$, $P(X = k) \\to [k - 0.5, k + 0.5]$) y evalúa con $\\Phi(z)$.'
+              ],
+              conditions: 'El TLC requiere muestras independientes (regla práctica $n \\ge 30$ si la población no es normal, o cualquier $n \\ge 1$ si la población ya es normal) con $\\sigma > 0$.'
             }
           ]
         }
@@ -1941,47 +2328,140 @@ window.MatInteractiva = window.MatInteractiva || {};
       symbol: '∴',
       color: '#0F766E',
       levelTag: 'Lenguaje Formal',
-      description: 'Conectores lógicos de implicación, equivalencia, conclusión y justificación (⇒, ⇔, ∴, ∵), cuantificadores, conjuntos e intervalos para redactar soluciones impecables.',
+      description: 'Conectores lógicos deductivos (⇒, ⇔, ∴, ∵), leyes de De Morgan, contrarrecíproca, símbolos de precisión (=, ≈, ≡, →), conjuntos numéricos, intervalos, cuantificadores (∀, ∃, ∃!), operadores abreviados y protocolos de redacción impecable en álgebra y cálculo.',
       sections: [
         {
           id: 'not-sec-1',
-          title: '13.1 Conectores Lógicos, Relaciones y Protocolo de Redacción',
+          title: '13.1 Conectores Lógicos Deductivos',
           formulas: [
             {
               code: '13.1.1',
               name: 'Conectores Deductivos Fundamentales (Entonces, Si y solo si, Por lo tanto, Porque)',
               latex: 'P \\implies Q \\qquad P \\iff Q \\qquad \\therefore\\; R \\qquad \\because\\; H',
-              variables: '$\\implies$ «entonces / implica»; $\\iff$ «si y solo si / equivale a»; $\\therefore$ «por lo tanto / en conclusión»; $\\because$ «porque / puesto que».',
-              conditions: 'Usa $\\iff$ entre ecuaciones con el mismo conjunto solución y $\\implies$ en pasos deductivos unidireccionales (como elevar al cuadrado). Nunca encadenes signos $=$ falsos entre ecuaciones.'
+              variables: 'Donde $\\implies$ significa «entonces / implica»; $\\iff$ «si y solo si / equivale a»; $\\therefore$ «por lo tanto / en conclusión»; $\\because$ «porque / puesto que».',
+              conditions: 'Usa $\\iff$ entre ecuaciones con el mismo conjunto solución y $\\implies$ en pasos deductivos unidireccionales. Jamás encadenes signos $=$ falsos entre ecuaciones distintas.'
             },
             {
               code: '13.1.2',
-              name: 'Símbolos de Relación, Precisión y Tendencia',
-              latex: 'a = b \\qquad x \\approx 3.1416 \\qquad f(x) \\equiv g(x) \\qquad x \\to a \\qquad f: A \\to B',
-              variables: '$=$ igualdad exacta; $\\approx$ valor aproximado; $\\equiv$ identidad válida para todo valor; $\\to$ flecha de límite o asignación de función (distinta de $\\implies$).',
-              conditions: 'Reserva $=$ para expresiones idénticas en valor exacto; al redondear decimales cambia obligatoriamente a $\\approx$.'
+              name: 'Conectivos Proposicionales ($\\land, \\lor, \\neg$) y Leyes de De Morgan',
+              latex: '\\neg(P \\land Q) \\equiv (\\neg P) \\lor (\\neg Q) \\qquad \\quad \\neg(P \\lor Q) \\equiv (\\neg P) \\land (\\neg Q)',
+              variables: 'Donde $\\land$ es conjunción («y», ambas verdaderas), $\\lor$ disyunción inclusiva («o», al menos una verdadera) y $\\neg$ negación («no»).',
+              conditions: 'La conjunción corresponde a intersección de conjuntos ($\\cap$, sistemas de condiciones simultáneas) y la disyunción a unión ($\\cup$, soluciones alternativas como $x = 2 \\lor x = -2$).'
             },
             {
               code: '13.1.3',
-              name: 'Cuantificadores, Pertenencia y Cierre Formal de Solución',
-              latex: '\\forall x \\in \\mathbb{R},\\; \\exists y \\in \\mathbb{R} : y = x^2 \\ge 0 \\quad \\blacksquare',
-              variables: '$\\forall$ «para todo»; $\\exists$ «existe al menos uno»; $\\exists!$ «existe un único»; $\\in$ «pertenece a»; $\\mid$ o $:$ «tal que»; $\\blacksquare$ fin de demostración o resolución.',
-              conditions: 'Declara siempre restricciones de dominio ($x \\neq 0$, $x \\ge 0$) y la constante $+C$ en integrales indefinidas.'
+              name: 'Implicación Directa, Contrarrecíproca, Recíproca e Inversa',
+              latex: '(P \\implies Q) \\equiv (\\neg Q \\implies \\neg P) \\qquad \\quad \\neg(P \\implies Q) \\equiv (P \\land \\neg Q)',
+              variables: 'Donde $P$ es la hipótesis (antecedente) y $Q$ la tesis (consecuente). Recíproca: $Q \\implies P$; inversa: $\\neg P \\implies \\neg Q$.',
+              conditions: 'Solo la contrarrecíproca ($\\neg Q \\implies \\neg P$) es lógicamente equivalente a $P \\implies Q$. Un contraejemplo que cumpla $P \\land \\neg Q$ refuta completamente la implicación.'
             },
             {
               code: '13.1.4',
+              kind: 'method',
+              name: 'Decisión Rigurosa: Cuándo Usar Equivalencia ($\\iff$) frente a Implicación ($\\implies$)',
+              latex: '2x - 6 = 0 \\iff x = 3 \\qquad \\text{vs.} \\qquad \\sqrt{x + 2} = x \\implies x + 2 = x^2 \\iff (x - 2)(x + 1) = 0',
+              variables: 'Donde $\\iff$ garantiza reversibilidad exacta del conjunto solución y $\\implies$ advierte que pueden haberse agregado soluciones extrañas.',
+              steps: [
+                'Usa $\\iff$ en operaciones 100% reversibles: sumar/restar la misma expresión a ambos lados, multiplicar/dividir por una constante $c \\neq 0$, o aplicar una función inyectiva ($e^x, \\ln x$ en dominio válido).',
+                'Cambia obligatoriamente a $\\implies$ al elevar ambos lados a una potencia par ($u = v \\implies u^2 = v^2$) o al multiplicar por una expresión con variable que podría anularse.',
+                'Cada vez que aparezca $\\implies$ en la cadena, sustituye TODAS las raíces candidatas en la ecuación original para descartar soluciones extrañas (ej. $x = -1$ falla en $\\sqrt{x+2} = x$).'
+              ],
+              conditions: 'La escritura correcta de $\\implies$ avisa al lector (y a ti mismo) que la verificación final es un paso obligatorio de la demostración.'
+            }
+          ]
+        },
+        {
+          id: 'not-sec-2',
+          title: '13.2 Relaciones de Precisión, Conjuntos y Cuantificadores',
+          formulas: [
+            {
+              code: '13.2.1',
+              name: 'Símbolos de Relación, Precisión y Tendencia ($=, \\approx, \\equiv, \\propto, \\to$)',
+              latex: 'a = b \\qquad \\pi \\approx 3.1416 \\qquad \\text{sen}^2 x + \\cos^2 x \\equiv 1 \\qquad y \\propto x \\qquad x \\to a \\qquad f: A \\to B',
+              variables: 'Donde $=$ es igualdad exacta; $\\approx$ valor aproximado; $\\equiv$ identidad universal; $\\propto$ proporcionalidad directa; $\\to$ tendencia de límite o asignación de función.',
+              conditions: 'Reserva $=$ para valores exactos ($\\sqrt{2}, \\frac{1}{3}, \\pi$); en cuanto redondees decimales cambia a $\\approx$. Nunca uses $\\to$ como sustituto de $\\implies$ entre ecuaciones.'
+            },
+            {
+              code: '13.2.2',
+              name: 'Conjuntos Numéricos Estándar y Notación por Comprensión',
+              latex: '\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{Q} \\subset \\mathbb{R} \\subset \\mathbb{C} \\qquad \\quad S = \\{x \\in \\mathbb{R} \\mid x > 0 \\land x \\neq 2\\}',
+              variables: 'Donde $\\mathbb{N}$ naturales, $\\mathbb{Z}$ enteros, $\\mathbb{Q}$ racionales, $\\mathbb{R} \\setminus \\mathbb{Q}$ irracionales, $\\mathbb{R}$ reales, $\\mathbb{C}$ complejos; la barra $|$ (o $:$) se lee «tal que».',
+              conditions: 'Al especificar dominios o conjuntos solución, declara explícitamente el universo ($x \\in \\mathbb{R}$ o $n \\in \\mathbb{N}$) y todas las exclusiones.'
+            },
+            {
+              code: '13.2.3',
+              name: 'Operaciones entre Conjuntos e Intervalos en la Recta Real $\\mathbb{R}$',
+              latex: 'A \\cup B, \\quad A \\cap B, \\quad A \\setminus B, \\quad A^c, \\quad \\emptyset \\qquad (a, b) = \\{x : a < x < b\\}, \\quad [a, b] = \\{x : a \\le x \\le b\\}',
+              variables: 'Donde $\\in$ es pertenencia (elemento a conjunto), $\\subseteq$ inclusión (conjunto a conjunto), $\\emptyset$ el conjunto vacío, paréntesis $(\\,)$ extremo abierto y corchete $[\\,]$ extremo cerrado.',
+              conditions: 'Los símbolos $-\\infty$ y $+\\infty$ NO son números reales: llevan SIEMPRE paréntesis abierto, jamás corchete (ej. $[2, +\\infty)$). Escribe $x \\in A$ (no $x \\subseteq A$).'
+            },
+            {
+              code: '13.2.4',
+              name: 'Cuantificadores Lógicos ($\\forall, \\exists, \\exists!, \\nexists$), Negación y Cierre Formal',
+              latex: '\\forall x \\in \\mathbb{R},\\; \\exists y \\in \\mathbb{R} : y = x^2 \\ge 0 \\qquad \\neg(\\forall x,\\, P(x)) \\equiv \\exists x,\\, \\neg P(x) \\qquad \\blacksquare',
+              variables: 'Donde $\\forall$ es «para todo», $\\exists$ «existe al menos uno», $\\exists!$ «existe un único», $\\nexists$ «no existe» y $\\blacksquare$ (o Q.E.D.) marca el cierre formal de una demostración o solución.',
+              conditions: 'Al negar una proposición cuantificada, el cuantificador cambia ($\\forall \\leftrightarrow \\exists$) y la negación pasa al predicado interno. El orden de $\\forall$ y $\\exists$ SÍ altera el significado.'
+            },
+            {
+              code: '13.2.5',
+              name: 'Operadores Abreviados: Sumatoria ($\\sum$), Productoria ($\\prod$), Factorial y Norma',
+              latex: '\\sum_{k=1}^{n} a_k = a_1 + \\dots + a_n \\qquad \\prod_{k=1}^{n} a_k = a_1 \\cdots a_n \\qquad n! = \\prod_{k=1}^{n} k \\qquad |x|,\\; \\|\\vec{v}\\|',
+              variables: 'Donde $k$ es el índice mudo (puede renombrarse libremente sin cambiar el valor), $1$ el límite inferior y $n$ el límite superior.',
+              conditions: 'Convenciones estándar: suma vacía $= 0$, producto vacío $= 1$, $0! = 1$. Las constantes que no dependen del índice salen fuera: $\\sum c\\,a_k = c\\sum a_k$.'
+            }
+          ]
+        },
+        {
+          id: 'not-sec-3',
+          title: '13.3 Protocolo de Redacción en Álgebra y Cálculo',
+          formulas: [
+            {
+              code: '13.3.1',
+              name: 'Notación Rigurosa en Límites, Derivadas e Integrales',
+              latex: '\\lim_{x \\to a} f(x) = L \\qquad f\'(x) = \\frac{dy}{dx}, \\quad \\left.\\frac{dy}{dx}\\right|_{x=a} \\qquad \\int f(x)\\,dx = F(x) + C \\qquad \\Big[F(x)\\Big]_a^b = F(b) - F(a)',
+              variables: 'Donde $\\lim_{x \\to a}$ se conserva hasta el paso exacto de sustitución, $dx$ cierra el integrando y la barra vertical $|_{x=a}$ indica evaluación puntual.',
+              conditions: 'Reglas de oro: (1) nunca suprimas $\\lim_{x \\to a}$ antes de evaluar $x = a$; (2) nunca escribas $f(x) = f\'(x)$ al derivar; (3) incluye siempre $dx$ y $+ C$ en integrales indefinidas.'
+            },
+            {
+              code: '13.3.2',
               kind: 'method',
               name: 'Método de Redacción Formal de Respuestas en 5 Bloques',
               latex: '\\text{Datos} \\;\\to\\; \\text{Fórmula} \\;\\to\\; (\\text{Ecuación}_1 \\iff \\text{Ecuación}_2 \\implies x = r) \\;\\to\\; \\therefore\\; x = r \\;\\blacksquare',
               variables: 'Estructura estándar para exámenes, tareas a lápiz y demostraciones paso a paso.',
               steps: [
-                'Anota los datos conocidos, las incógnitas y las restricciones de dominio ($x \\neq a$).',
-                'Escribe la fórmula, teorema o identidad general antes de sustituir números.',
+                'Anota los datos conocidos, las incógnitas y las restricciones de dominio ($x \\neq a$, $x \\ge 0$).',
+                'Escribe la fórmula, teorema o identidad general antes de sustituir valores numéricos.',
                 'Conecta cada transformación de ecuación con $\\iff$ o $\\implies$ (jamás encadenes $=$ entre ecuaciones distintas).',
                 'Justifica pasos clave con $\\because$ (puesto que) y verifica la solución sustituyendo en el enunciado original.',
                 'Enuncia la conclusión final precedida por $\\therefore$ (por lo tanto), incluyendo unidades o $+C$, y cierra con $\\blacksquare$.'
               ],
               conditions: 'Si un paso no es reversible (por ejemplo, elevar ambos lados al cuadrado), usa $\\implies$ y comprueba obligatoriamente si aparecieron raíces extrañas.'
+            },
+            {
+              code: '13.3.3',
+              kind: 'method',
+              name: 'Auditoría «Antes vs. Después»: Corregir Errores Típicos de Notación',
+              latex: '\\cancel{2x + 4 = 10 = 2x = 6 = x = 3} \\quad\\longrightarrow\\quad 2x + 4 = 10 \\iff 2x = 6 \\iff x = 3 \\quad\\therefore\\; x = 3\\;\\blacksquare',
+              variables: 'Revisión sistemática para eliminar igualdades falsas, símbolos sueltos y ambigüedades de paréntesis.',
+              steps: [
+                'Revisa cada signo $=$: confirma que la expresión a su izquierda y la de su derecha sean realmente el MISMO número o función (si son dos ecuaciones, reemplaza $=$ por $\\iff$ o $\\implies$).',
+                'Verifica los operadores de cálculo: en límites mantén $\\lim_{x \\to a}$ en cada paso algebraico hasta sustituir; al derivar escribe explícitamente $f\'(x) = \\dots$ en nueva línea en vez de continuar con $=$.',
+                'Revisa paréntesis críticos: protege signos negativos $(-3)^2$ vs. $-3^2$, argumentos de funciones $\\ln(x + 1)$ y restas en Barrow $F(b) - (F(a))$.'
+              ],
+              conditions: 'Una redacción limpia reduce los errores de signo y garantiza puntuación completa en evaluaciones escritas.'
+            },
+            {
+              code: '13.3.4',
+              kind: 'method',
+              name: 'Esquemas Formales de Demostración (Directa, Contrarrecíproca, Contradicción e Inducción)',
+              latex: '\\text{Directa: } P \\implies \\dots \\implies Q \\qquad \\text{Contradicción: } (P \\land \\neg Q) \\implies \\bot \\qquad \\text{Inducción: } P(1) \\land [P(k) \\implies P(k+1)] \\implies \\forall n,\\, P(n)',
+              variables: 'Donde $P$ es la hipótesis, $Q$ la tesis, $\\bot$ una contradicción lógica y $P(n)$ una propiedad sobre $n \\in \\mathbb{N}$.',
+              steps: [
+                'Directa / Contrarrecíproca: asume $P$ y deduce $Q$ mediante definiciones y teoremas; si $P$ es difícil de manipular, asume $\\neg Q$ y deduce $\\neg P$.',
+                'Reducción al absurdo (contradicción): supón verdaderas la hipótesis $P$ y la negación $\\neg Q$ hasta deducir una imposibilidad ($\\bot$), concluyendo $\\therefore\\; Q$.',
+                'Inducción matemática (para $\\forall n \\ge n_0$): (1) prueba el caso base $P(n_0)$, (2) formula la hipótesis inductiva $P(k)$ y (3) demuestra el paso inductivo $P(k) \\implies P(k + 1)$, cerrando con $\\blacksquare$.'
+              ],
+              conditions: 'Para refutar una afirmación universal $\\forall x,\\, P(x)$ basta exhibir UN solo contraejemplo explícito que cumpla $\\neg P(x_0)$.'
             }
           ]
         }
@@ -1993,8 +2473,216 @@ window.MatInteractiva = window.MatInteractiva || {};
   const sheetState = {
     modality: 'single',      // 'single' (Modalidad A: Por Tema) | 'all' (Modalidad B: Compendio General)
     selectedSubjectId: 'aritmetica',
-    searchQuery: ''
+    searchQuery: '',
+    kindFilter: 'all',       // 'all' | 'formula' | 'method' | 'favorites'
+    flashcardMode: false,
+    pageSize: 'letter',      // 'letter' | 'a4' | 'oficio'
+    revealedCards: new Set(),
+    localFavs: new Set()
   };
+
+  const LOCAL_PAGE_SIZES = {
+    letter: {
+      id: 'letter',
+      label: 'Carta (Letter)',
+      shortLabel: 'Carta',
+      dimsLabel: '215.9 × 279.4 mm',
+      cssPageSize: 'letter portrait'
+    },
+    a4: {
+      id: 'a4',
+      label: 'A4 (ISO)',
+      shortLabel: 'A4',
+      dimsLabel: '210 × 297 mm',
+      cssPageSize: 'A4 portrait'
+    },
+    oficio: {
+      id: 'oficio',
+      label: 'Oficio (Legal)',
+      shortLabel: 'Oficio',
+      dimsLabel: '215.9 × 355.6 mm',
+      cssPageSize: '215.9mm 355.6mm'
+    }
+  };
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getFormulaPageSizeSpec(sizeId) {
+    const key = LOCAL_PAGE_SIZES[sizeId] ? sizeId : 'letter';
+    if (ns.WorksheetEngine && typeof ns.WorksheetEngine.getPageSizeSpec === 'function') {
+      const wsSpec = ns.WorksheetEngine.getPageSizeSpec(key);
+      if (wsSpec && wsSpec.cssPageSize) {
+        return Object.assign({}, LOCAL_PAGE_SIZES[key], wsSpec);
+      }
+    }
+    return LOCAL_PAGE_SIZES[key];
+  }
+
+  function syncFormulaPageSizeStyle(sizeId) {
+    if (typeof document === 'undefined' || !document.head) return;
+    const spec = getFormulaPageSizeSpec(sizeId);
+    let styleEl = document.getElementById('fs-dynamic-page-size');
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = 'fs-dynamic-page-size';
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = `@media print { @page { size: ${spec.cssPageSize}; margin: 1cm; } }`;
+  }
+
+  function ensureEnhancedUxStyles() {
+    if (typeof document === 'undefined' || !document.head) return;
+    if (document.getElementById('fs-enhanced-ux-styles')) return;
+    const styleEl = document.createElement('style');
+    styleEl.id = 'fs-enhanced-ux-styles';
+    styleEl.textContent = `
+      .fs-study-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.7rem 1rem;
+        padding-top: 0.85rem;
+        border-top: 1px solid var(--border-light);
+      }
+      .fs-kind-filter-group,
+      .fs-study-actions-group,
+      .fs-page-size-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+      }
+      .fs-filter-pill,
+      .fs-page-size-btn {
+        font-family: var(--font-sans);
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 0.36rem 0.72rem;
+        border-radius: var(--radius-full, 999px);
+        border: 1.5px solid var(--border-light);
+        background: var(--bg-surface-alt);
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all var(--transition-fast, 0.15s ease);
+      }
+      .fs-filter-pill:hover,
+      .fs-page-size-btn:hover {
+        border-color: var(--primary-400, #60A5FA);
+        color: var(--primary-700, #1D4ED8);
+        background: var(--primary-50, #EFF6FF);
+      }
+      .fs-filter-pill.active,
+      .fs-page-size-btn.active {
+        background: var(--primary-600, #2563EB);
+        border-color: var(--primary-600, #2563EB);
+        color: #FFFFFF;
+      }
+      .fs-page-size-label {
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        margin-right: 0.15rem;
+      }
+      .fs-flashcard-toggle.active {
+        background: #7C3AED;
+        border-color: #7C3AED;
+        color: #FFFFFF;
+      }
+      .fs-btn-fav {
+        min-width: 2rem;
+        font-size: 0.92rem;
+        line-height: 1;
+      }
+      .fs-btn-fav.is-fav,
+      .fs-btn-fav.active {
+        color: #D97706;
+        border-color: #F59E0B;
+        background: #FFFBEB;
+      }
+      .fs-formula-equation-box {
+        position: relative;
+      }
+      .fs-formula-equation-box .fs-equation-content {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: filter 0.2s ease, opacity 0.2s ease;
+      }
+      .fs-formula-equation-box.fs-flashcard-hidden {
+        min-height: 3.4rem;
+      }
+      .fs-formula-equation-box.fs-flashcard-hidden .fs-equation-content {
+        filter: blur(11px);
+        opacity: 0.18;
+        pointer-events: none;
+        user-select: none;
+      }
+      .fs-flashcard-reveal-btn {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: fit-content;
+        height: fit-content;
+        z-index: 2;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+      }
+      @media print {
+        .fs-formula-equation-box.fs-flashcard-hidden .fs-equation-content {
+          filter: none !important;
+          opacity: 1 !important;
+          pointer-events: auto !important;
+          user-select: auto !important;
+        }
+        .fs-flashcard-reveal-btn {
+          display: none !important;
+        }
+      }
+    `;
+    document.head.appendChild(styleEl);
+  }
+
+  function getFavoriteFormulaSet() {
+    if (ns.Preferences && typeof ns.Preferences.getFavoriteFormulas === 'function') {
+      try {
+        const list = ns.Preferences.getFavoriteFormulas();
+        if (Array.isArray(list)) return new Set(list.map(String));
+        if (list instanceof Set) return new Set([...list].map(String));
+      } catch (_) {
+        // fallback en memoria
+      }
+    }
+    return new Set(sheetState.localFavs);
+  }
+
+  function isFormulaFavorite(code) {
+    return getFavoriteFormulaSet().has(String(code));
+  }
+
+  function toggleFavorite(code) {
+    const key = String(code);
+    if (ns.Preferences && typeof ns.Preferences.toggleFavoriteFormula === 'function') {
+      try {
+        ns.Preferences.toggleFavoriteFormula(key);
+        return getFavoriteFormulaSet().has(key);
+      } catch (_) {
+        // fallback en memoria
+      }
+    }
+    if (sheetState.localFavs.has(key)) {
+      sheetState.localFavs.delete(key);
+      return false;
+    }
+    sheetState.localFavs.add(key);
+    return true;
+  }
 
   /**
    * Cuenta el total de fórmulas dentro de un módulo o de toda la colección.
@@ -2019,7 +2707,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   /**
-   * Filtra los módulos y sus secciones según la modalidad activa y el término de búsqueda.
+   * Filtra los módulos y sus secciones según modalidad, tipo/favoritas y término de búsqueda.
    */
   function getFilteredModules() {
     const baseModules = sheetState.modality === 'all'
@@ -2027,13 +2715,20 @@ window.MatInteractiva = window.MatInteractiva || {};
       : FORMULA_SHEETS_DATA.filter(m => m.id === sheetState.selectedSubjectId);
 
     const q = normalizeSearchText(sheetState.searchQuery.trim());
-    if (!q) return baseModules;
+    const kindFilter = sheetState.kindFilter || 'all';
+    const favSet = kindFilter === 'favorites' ? getFavoriteFormulaSet() : null;
+
+    if (!q && kindFilter === 'all') return baseModules;
 
     const result = [];
     for (const mod of baseModules) {
       const matchedSections = [];
       for (const sec of mod.sections) {
         const matchedFormulas = sec.formulas.filter(f => {
+          if (kindFilter === 'formula' && f.kind === 'method') return false;
+          if (kindFilter === 'method' && f.kind !== 'method') return false;
+          if (kindFilter === 'favorites' && !favSet.has(String(f.code))) return false;
+          if (!q) return true;
           const stepsText = Array.isArray(f.steps) ? f.steps.join(' ') : '';
           const kindText = f.kind === 'method' ? 'metodo procedimiento estrategia' : 'formula propiedad';
           const haystack = normalizeSearchText(`${f.code} ${f.name} ${f.latex} ${f.variables} ${f.conditions} ${stepsText} ${kindText} ${sec.title} ${mod.name}`);
@@ -2053,7 +2748,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   /**
    * Renderiza una ficha individual de fórmula o método de resolución con sus componentes pedagógicos:
    * Nombre, Expresión Matemática, Significado de Variables, Procedimiento paso a paso (si aplica)
-   * y Condiciones/Restricciones, más acciones interactivas (.no-print) para copiar LaTeX y abrir en el Editor.
+   * y Condiciones/Restricciones, más acciones interactivas (.no-print) para favorita, copiar LaTeX y abrir en el Editor.
    */
   function renderFormulaCardHtml(f, accentColor) {
     const nameHtml = ns.MathRenderer ? ns.MathRenderer.formatRichText(f.name) : f.name;
@@ -2064,6 +2759,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       ? f.steps.map(step => `<li>${ns.MathRenderer ? ns.MathRenderer.formatRichText(step) : step}</li>`).join('')
       : '';
     const isMethod = f.kind === 'method';
+    const isFav = isFormulaFavorite(f.code);
+    const isHidden = Boolean(sheetState.flashcardMode && !sheetState.revealedCards.has(String(f.code)));
     const encodedLatex = encodeURIComponent(f.latex);
 
     return `
@@ -2073,6 +2770,14 @@ window.MatInteractiva = window.MatInteractiva || {};
           ${isMethod ? '<span class="fs-formula-kind-badge">⚙️ Método</span>' : ''}
           <h4 class="fs-formula-name">${nameHtml}</h4>
           <div class="fs-card-actions no-print">
+            <button
+              type="button"
+              class="btn btn-outline btn-sm fs-fav-btn fs-btn-fav fs-card-action-btn ${isFav ? 'active is-fav' : ''}"
+              data-fs-fav="${f.code}"
+              aria-pressed="${isFav ? 'true' : 'false'}"
+              title="${isFav ? 'Quitar de fórmulas favoritas' : 'Guardar en fórmulas favoritas'}">
+              ${isFav ? '★' : '☆'}
+            </button>
             <button
               type="button"
               class="btn btn-outline btn-sm fs-btn-copy fs-card-action-btn"
@@ -2090,8 +2795,17 @@ window.MatInteractiva = window.MatInteractiva || {};
           </div>
         </div>
 
-        <div class="fs-formula-equation-box">
-          ${mathHtml}
+        <div class="fs-formula-equation-box ${isHidden ? 'fs-flashcard-hidden' : ''}" data-fs-eq-code="${f.code}">
+          <div class="fs-equation-content">${mathHtml}</div>
+          ${isHidden ? `
+            <button
+              type="button"
+              class="btn btn-primary btn-sm fs-flashcard-mask fs-flashcard-reveal-btn no-print"
+              data-fs-reveal="${f.code}"
+              aria-label="Revelar fórmula ${f.code}">
+              👁️ Revelar fórmula
+            </button>
+          ` : ''}
         </div>
 
         <div class="fs-formula-meta-grid">
@@ -2123,21 +2837,38 @@ window.MatInteractiva = window.MatInteractiva || {};
     const totalShown = filteredModules.reduce((acc, m) => acc + countFormulasInModule(m), 0);
     const activeMod = FORMULA_SHEETS_DATA.find(m => m.id === sheetState.selectedSubjectId) || FORMULA_SHEETS_DATA[0];
     const isGeneral = sheetState.modality === 'all';
+    const sizeSpec = getFormulaPageSizeSpec(sheetState.pageSize);
 
     const docTitle = isGeneral
       ? `Compendio General de Fórmulas y Métodos Matemáticos (${FORMULA_SHEETS_DATA.length} Módulos)`
       : activeMod.name;
     const docSubtitle = isGeneral
-      ? 'Referencia académica unificada de fórmulas y métodos de resolución desde Aritmética, Álgebra, Geometría Analítica y Cónicas hasta Cálculo Diferencial, Integral, Multivariable, Álgebra Lineal y Probabilidad.'
+      ? 'Referencia académica unificada de fórmulas y métodos de resolución desde Aritmética, Álgebra, Geometría Analítica y Cónicas hasta Cálculo Diferencial, Integral, Álgebra Lineal, Probabilidad y Notación Formal.'
       : activeMod.description;
 
     if (filteredModules.length === 0) {
+      const isFavEmpty = sheetState.kindFilter === 'favorites';
+      const totalFavs = getFavoriteFormulaSet().size;
+      const safeQuery = escapeHtml(sheetState.searchQuery);
       return `
         <div class="content-card" style="text-align:center; padding:2.5rem 1.5rem;">
-          <div style="font-size:2.2rem; margin-bottom:0.5rem;">🔍</div>
-          <h3 style="margin-bottom:0.35rem;">No se encontraron fórmulas ni métodos que coincidan con "${sheetState.searchQuery}"</h3>
-          <p class="theory-paragraph" style="margin-bottom:1rem;">Prueba con otro término (ej. cónica, elipse, Ruffini, Cramer, Pitágoras, Taylor, partes, Bayes, EDO) o cambia al Compendio General.</p>
-          <button type="button" class="btn btn-outline btn-sm" id="btn-fs-clear-search-empty">Limpiar filtro de búsqueda</button>
+          <div style="font-size:2.2rem; margin-bottom:0.5rem;">${isFavEmpty ? '⭐' : '🔍'}</div>
+          <h3 style="margin-bottom:0.35rem;">${isFavEmpty
+            ? (totalFavs > 0 && !isGeneral
+              ? `No tienes fichas favoritas en ${activeMod.shortName}`
+              : 'Aún no has marcado fórmulas o métodos favoritos')
+            : (sheetState.searchQuery.trim()
+              ? `No se encontraron fórmulas ni métodos que coincidan con "${safeQuery}"`
+              : 'No hay fichas que coincidan con el filtro activo')}</h3>
+          <p class="theory-paragraph" style="margin-bottom:1rem;">${isFavEmpty
+            ? 'Pulsa el botón ☆ en cualquier ficha para guardarla en tu colección personal de estudio y repaso.'
+            : 'Prueba con otro término (ej. cónica, elipse, Ruffini, Cramer, Gauss, Bayes, Pitágoras, Taylor, partes, EDO) o cambia al Compendio General.'}</p>
+          <div style="display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap;">
+            ${isFavEmpty && totalFavs > 0 && !isGeneral ? `
+              <button type="button" class="btn btn-primary btn-sm" id="btn-fs-favs-all-modules">Ver mis ${totalFavs} favoritas en el Compendio General</button>
+            ` : ''}
+            <button type="button" class="btn btn-outline btn-sm" id="btn-fs-clear-search-empty">Mostrar todas las fichas</button>
+          </div>
         </div>
       `;
     }
@@ -2145,10 +2876,11 @@ window.MatInteractiva = window.MatInteractiva || {};
     const appName = (ns.Version && ns.Version.APP_NAME) || 'MateTic';
     const appTagline = (ns.Version && ns.Version.APP_TAGLINE) || 'Matemáticas Interactivas';
     const studioName = (ns.Version && ns.Version.STUDIO_NAME) || 'ALPA Studio';
+    const visibleSingleSections = !isGeneral && filteredModules[0] ? filteredModules[0].sections : activeMod.sections;
 
     return `
-      <div class="fs-printable-sheet" id="fs-printable-sheet">
-        <!-- Membrete Académico Oficial (Visible en Pantalla y Encabezado de Impresión Carta) -->
+      <div class="fs-printable-sheet ws-size-${sizeSpec.id}" id="fs-printable-sheet" data-page-size="${sizeSpec.id}">
+        <!-- Membrete Académico Oficial (Visible en Pantalla y Encabezado de Impresión) -->
         <header class="fs-print-letterhead">
           <div class="fs-letterhead-top">
             <div class="fs-letterhead-brand">
@@ -2197,7 +2929,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         ` : `
           <nav class="fs-module-toc no-print" aria-label="Secciones de este formulario">
             <span class="fs-module-toc-label">Secciones incluidas:</span>
-            ${activeMod.sections.map(sec => `
+            ${visibleSingleSections.map(sec => `
               <a href="#fs-sec-${sec.id}" class="fs-module-toc-chip" data-fs-jump="fs-sec-${sec.id}">${sec.title}</a>
             `).join('')}
           </nav>
@@ -2237,7 +2969,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         <!-- Pie de página académico para impresión -->
         <footer class="fs-print-footer">
           <span>${appName} (${appTagline}) — Formulario Académico de Estudio y Consulta</span>
-          <span>${studioName} · Impresión en formato Carta (Letter)</span>
+          <span>${studioName} · Impresión en formato ${sizeSpec.label}</span>
         </footer>
       </div>
     `;
@@ -2246,7 +2978,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   /**
    * Renderiza la vista principal de "Formularios matemáticos".
    * @param {HTMLElement} container Contenedor principal (`#main-view-container`)
-   * @param {string|null} initialPreset Puede ser `'general'` / `'all'` o el ID de uno de los 9 módulos (ej. `'algebra'`).
+   * @param {string|null} initialPreset Puede ser `'general'` / `'all'` o el ID de uno de los 13 módulos (ej. `'algebra'`).
    */
   function renderFormulaSheetsView(container, initialPreset = null) {
     if (!container) return;
@@ -2258,9 +2990,14 @@ window.MatInteractiva = window.MatInteractiva || {};
       sheetState.selectedSubjectId = initialPreset;
     }
 
+    ensureEnhancedUxStyles();
+    syncFormulaPageSizeStyle(sheetState.pageSize);
+
     const totalAll = countAllFormulas();
+    const favCount = getFavoriteFormulaSet().size;
     const isCompactPhone = typeof window !== 'undefined' && window.innerWidth < 768;
     const activeModObj = FORMULA_SHEETS_DATA.find(m => m.id === sheetState.selectedSubjectId) || FORMULA_SHEETS_DATA[0];
+    const activePageSpec = getFormulaPageSizeSpec(sheetState.pageSize);
 
     container.innerHTML = `
       <!-- Cabecera de Herramienta (No imprimible) -->
@@ -2270,18 +3007,18 @@ window.MatInteractiva = window.MatInteractiva || {};
             <div class="subject-big-icon" style="background:linear-gradient(135deg, #1E40AF, #2563EB);">📄</div>
             <div class="subject-title-text">
               <h1>Formularios Matemáticos de Estudio e Impresión</h1>
-              <p>Compendio riguroso de fórmulas, propiedades, métodos de resolución paso a paso y restricciones de dominio para las 9 ramas matemáticas, listo para consultar o imprimir en tamaño Carta (PDF).</p>
+              <p>Compendio riguroso de fórmulas, propiedades, métodos de resolución paso a paso y restricciones de dominio para las ${FORMULA_SHEETS_DATA.length} ramas matemáticas, listo para estudiar o imprimir en Carta, A4 u Oficio (PDF).</p>
             </div>
           </div>
           <div class="fs-header-print-actions">
-            <button type="button" class="btn btn-primary" id="btn-fs-print-main" title="Imprimir o guardar como PDF en tamaño Carta">
+            <button type="button" class="btn btn-primary" id="btn-fs-print-main" title="Imprimir o guardar como PDF en tamaño ${activePageSpec.shortLabel}">
               🖨️ Imprimir / Guardar como PDF
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Panel de Control: Selección de Modalidad (A: Por Tema / B: Compendio General) y Buscador (No imprimible) -->
+      <!-- Panel de Control: Modalidades, Buscador, Filtros, Repaso Flashcards y Tamaño de Papel (No imprimible) -->
       <section class="content-card fs-controls-panel no-print">
         <div class="fs-controls-top-row">
           <!-- Selector de las 2 Modalidades -->
@@ -2314,15 +3051,85 @@ window.MatInteractiva = window.MatInteractiva || {};
                 type="search"
                 id="fs-search-input"
                 class="fn-input fs-search-input"
-                value="${sheetState.searchQuery.replace(/"/g, '&quot;')}"
-                placeholder="Ej: Ruffini, Cramer, método, Pitágoras, Taylor, partes, Simpson, EDO..."
+                value="${escapeHtml(sheetState.searchQuery)}"
+                placeholder="Ej: Ruffini, Cramer, Gauss, Bayes, cónica, Pitágoras, Taylor, partes, EDO..."
                 autocomplete="off"
               />
             </div>
           </div>
         </div>
 
-        <!-- Selector Visual de los 9 Módulos (Activo en Modalidad A o como salto rápido en Modalidad B) -->
+        <!-- Barra de Estudio: Filtros por tipo/favoritas, Modo Repaso (Flashcards) y Tamaño de Papel -->
+        <div class="fs-study-toolbar">
+          <div class="fs-kind-filter-group" role="group" aria-label="Filtrar por tipo de ficha">
+            <button
+              type="button"
+              class="fs-filter-pill ${sheetState.kindFilter === 'all' ? 'active' : ''}"
+              data-fs-kind-filter="all"
+              aria-pressed="${sheetState.kindFilter === 'all' ? 'true' : 'false'}">
+              Todas
+            </button>
+            <button
+              type="button"
+              class="fs-filter-pill ${sheetState.kindFilter === 'formula' ? 'active' : ''}"
+              data-fs-kind-filter="formula"
+              aria-pressed="${sheetState.kindFilter === 'formula' ? 'true' : 'false'}">
+              📐 Solo fórmulas
+            </button>
+            <button
+              type="button"
+              class="fs-filter-pill ${sheetState.kindFilter === 'method' ? 'active' : ''}"
+              data-fs-kind-filter="method"
+              aria-pressed="${sheetState.kindFilter === 'method' ? 'true' : 'false'}">
+              ⚙️ Solo métodos
+            </button>
+            <button
+              type="button"
+              class="fs-filter-pill ${sheetState.kindFilter === 'favorites' ? 'active' : ''}"
+              data-fs-kind-filter="favorites"
+              aria-pressed="${sheetState.kindFilter === 'favorites' ? 'true' : 'false'}">
+              ⭐ Favoritas (${favCount})
+            </button>
+          </div>
+
+          <div class="fs-study-actions-group">
+            <button
+              type="button"
+              id="btn-fs-flashcard-toggle"
+              class="btn btn-outline btn-sm fs-flashcard-toggle ${sheetState.flashcardMode ? 'active' : ''}"
+              aria-pressed="${sheetState.flashcardMode ? 'true' : 'false'}"
+              title="Oculta las expresiones matemáticas para poner a prueba tu memoria (al imprimir siempre salen visibles)">
+              ${sheetState.flashcardMode ? '🧠 Repaso activo (Mostrar todas)' : '🧠 Modo Repaso / Flashcards'}
+            </button>
+
+            <div class="fs-page-size-group" role="group" aria-label="Tamaño de papel para impresión">
+              <span class="fs-page-size-label">📄 Papel:</span>
+              <button
+                type="button"
+                class="fs-page-size-btn ${sheetState.pageSize === 'letter' ? 'active' : ''}"
+                data-fs-page-size="letter"
+                aria-pressed="${sheetState.pageSize === 'letter' ? 'true' : 'false'}">
+                Carta
+              </button>
+              <button
+                type="button"
+                class="fs-page-size-btn ${sheetState.pageSize === 'a4' ? 'active' : ''}"
+                data-fs-page-size="a4"
+                aria-pressed="${sheetState.pageSize === 'a4' ? 'true' : 'false'}">
+                A4
+              </button>
+              <button
+                type="button"
+                class="fs-page-size-btn ${sheetState.pageSize === 'oficio' ? 'active' : ''}"
+                data-fs-page-size="oficio"
+                aria-pressed="${sheetState.pageSize === 'oficio' ? 'true' : 'false'}">
+                Oficio
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selector Visual de los 13 Módulos (Activo en Modalidad A o como salto rápido en Modalidad B) -->
         <details class="fs-subject-selector-wrap fs-subject-details" ${isCompactPhone ? '' : 'open'}>
           <summary class="fs-subject-selector-header">
             <span class="fs-selector-label-desktop">${sheetState.modality === 'single'
@@ -2364,6 +3171,13 @@ window.MatInteractiva = window.MatInteractiva || {};
     bindFormulaSheetsEvents(container);
   }
 
+  function updateFavoritesPillCount(container) {
+    const favPill = container.querySelector('[data-fs-kind-filter="favorites"]');
+    if (favPill) {
+      favPill.textContent = `⭐ Favoritas (${getFavoriteFormulaSet().size})`;
+    }
+  }
+
   function refreshDocumentMount(container) {
     const mount = container.querySelector('#fs-document-mount');
     if (!mount) return;
@@ -2372,12 +3186,18 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function bindDocumentInternalEvents(container) {
-    // Botón limpiar búsqueda cuando no hay resultados
+    // Botón ver favoritas en el Compendio General cuando el módulo actual no tiene favoritas
+    container.querySelector('#btn-fs-favs-all-modules')?.addEventListener('click', () => {
+      sheetState.modality = 'all';
+      sheetState.kindFilter = 'favorites';
+      renderFormulaSheetsView(container);
+    });
+
+    // Botón limpiar búsqueda/filtros cuando no hay resultados
     container.querySelector('#btn-fs-clear-search-empty')?.addEventListener('click', () => {
       sheetState.searchQuery = '';
-      const inp = container.querySelector('#fs-search-input');
-      if (inp) inp.value = '';
-      refreshDocumentMount(container);
+      sheetState.kindFilter = 'all';
+      renderFormulaSheetsView(container);
     });
 
     // Enlaces del índice para desplazamiento suave en pantalla
@@ -2399,6 +3219,38 @@ window.MatInteractiva = window.MatInteractiva || {};
         if (ns.App && typeof ns.App.openSubject === 'function') {
           ns.App.openSubject(subjId);
         }
+      });
+    });
+
+    // Botones de Favoritas (★ / ☆)
+    container.querySelectorAll('[data-fs-fav]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const code = btn.getAttribute('data-fs-fav');
+        if (!code) return;
+        const nowFav = toggleFavorite(code);
+        btn.classList.toggle('active', nowFav);
+        btn.classList.toggle('is-fav', nowFav);
+        btn.setAttribute('aria-pressed', nowFav ? 'true' : 'false');
+        btn.setAttribute('title', nowFav ? 'Quitar de fórmulas favoritas' : 'Guardar en fórmulas favoritas');
+        btn.textContent = nowFav ? '★' : '☆';
+        updateFavoritesPillCount(container);
+        if (sheetState.kindFilter === 'favorites') {
+          refreshDocumentMount(container);
+        }
+      });
+    });
+
+    // Botones de revelar fórmula en Modo Repaso / Flashcards
+    container.querySelectorAll('[data-fs-reveal]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const code = btn.getAttribute('data-fs-reveal');
+        if (!code) return;
+        sheetState.revealedCards.add(String(code));
+        const eqBox = btn.closest('.fs-formula-equation-box');
+        if (eqBox) {
+          eqBox.classList.remove('fs-flashcard-hidden');
+        }
+        btn.remove();
       });
     });
 
@@ -2446,6 +3298,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   function bindFormulaSheetsEvents(container) {
     // Botón principal de Impresión / Guardar como PDF
     container.querySelector('#btn-fs-print-main')?.addEventListener('click', () => {
+      syncFormulaPageSizeStyle(sheetState.pageSize);
       window.print();
     });
 
@@ -2458,7 +3311,59 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
     });
 
-    // Selección de uno de los 9 módulos
+    // Filtros por tipo: Todas, Solo fórmulas, Solo métodos, Favoritas
+    container.querySelectorAll('[data-fs-kind-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextFilter = btn.getAttribute('data-fs-kind-filter') || 'all';
+        sheetState.kindFilter = ['all', 'formula', 'method', 'favorites'].includes(nextFilter)
+          ? nextFilter
+          : 'all';
+        container.querySelectorAll('[data-fs-kind-filter]').forEach(pill => {
+          const isAct = pill.getAttribute('data-fs-kind-filter') === sheetState.kindFilter;
+          pill.classList.toggle('active', isAct);
+          pill.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+        });
+        refreshDocumentMount(container);
+      });
+    });
+
+    // Modo Repaso / Flashcards toggle
+    container.querySelector('#btn-fs-flashcard-toggle')?.addEventListener('click', () => {
+      sheetState.flashcardMode = !sheetState.flashcardMode;
+      sheetState.revealedCards = new Set();
+      const toggleBtn = container.querySelector('#btn-fs-flashcard-toggle');
+      if (toggleBtn) {
+        toggleBtn.classList.toggle('active', sheetState.flashcardMode);
+        toggleBtn.setAttribute('aria-pressed', sheetState.flashcardMode ? 'true' : 'false');
+        toggleBtn.textContent = sheetState.flashcardMode
+          ? '🧠 Repaso activo (Mostrar todas)'
+          : '🧠 Modo Repaso / Flashcards';
+      }
+      refreshDocumentMount(container);
+    });
+
+    // Selector de tamaño de papel (Carta, A4, Oficio)
+    container.querySelectorAll('[data-fs-page-size]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sizeId = btn.getAttribute('data-fs-page-size');
+        if (!LOCAL_PAGE_SIZES[sizeId]) return;
+        sheetState.pageSize = sizeId;
+        syncFormulaPageSizeStyle(sizeId);
+        container.querySelectorAll('[data-fs-page-size]').forEach(sizeBtn => {
+          const isAct = sizeBtn.getAttribute('data-fs-page-size') === sizeId;
+          sizeBtn.classList.toggle('active', isAct);
+          sizeBtn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+        });
+        const printBtn = container.querySelector('#btn-fs-print-main');
+        if (printBtn) {
+          const spec = getFormulaPageSizeSpec(sizeId);
+          printBtn.setAttribute('title', `Imprimir o guardar como PDF en tamaño ${spec.shortLabel}`);
+        }
+        refreshDocumentMount(container);
+      });
+    });
+
+    // Selección de uno de los 13 módulos
     container.querySelectorAll('[data-fs-select-subj]').forEach(btn => {
       btn.addEventListener('click', () => {
         const subjId = btn.getAttribute('data-fs-select-subj');
@@ -2480,6 +3385,12 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   ns.FormulaSheetsTool = {
     FORMULA_SHEETS_DATA,
-    renderFormulaSheetsView
+    renderFormulaSheetsView,
+    getFormulaCount: countAllFormulas,
+    countFormulasInModule,
+    getFavoriteFormulas: () => Array.from(getFavoriteFormulaSet()),
+    toggleFavoriteFormula: toggleFavorite,
+    getPageSizeSpec: getFormulaPageSizeSpec,
+    sheetState
   };
 })(window.MatInteractiva);

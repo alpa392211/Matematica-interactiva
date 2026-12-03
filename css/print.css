@@ -2253,10 +2253,20 @@
     padding: 0.12cm 0.2cm !important;
   }
 
-  /* Hojas milimétricas exactas en mm: respetan el width/height intrínseco en mm de Carta, A4 u Oficio */
+  /* Hojas milimétricas exactas en mm: centradas y respetando width/height intrínseco en mm de Carta, A4 u Oficio */
+  .ws-milli-svg-wrap {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 auto !important;
+  }
+
   .ws-milli-svg {
     max-width: 100% !important;
     max-height: 100% !important;
+    margin: 0 auto !important;
+    display: block !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
@@ -2274,5 +2284,84 @@
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
+
+  /* En Formularios, siempre mostrar la fórmula real aunque esté activo el Modo Flashcards */
+  .fs-flashcard-hidden {
+    display: block !important;
+  }
+  .fs-flashcard-mask,
+  .fs-fav-btn {
+    display: none !important;
+  }
 }
+
+/* ==========================================================================
+   Rediseño Editorial y Modo Ahorro de Tinta / Alto Contraste B&N
+   ========================================================================== */
+.ws-paper-sheet {
+  border-top: 3.5px solid #1E3A8A;
+}
+
+.ws-milli-svg-wrap {
+  align-items: center;
+  margin: 0 auto;
+}
+
+.ws-milli-svg {
+  margin: 0 auto;
+}
+
+.ws-ink-saver .ws-paper-sheet {
+  border-top-color: #0F172A;
+}
+
+.ws-ink-saver .ws-sheet-header {
+  border-bottom-color: #0F172A;
+}
+
+.ws-ink-saver .ws-sheet-logo,
+.ws-ink-saver .ws-ex-num {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 1.5px solid #0F172A !important;
+}
+
+.ws-ink-saver .ws-sheet-org,
+.ws-ink-saver .ws-proc-sec-label,
+.ws-ink-saver .ws-sol-alt-heading,
+.ws-ink-saver .ws-notation-strip-title {
+  color: #0F172A !important;
+}
+
+.ws-ink-saver .ws-meta-tag,
+.ws-ink-saver .ws-step-badge,
+.ws-ink-saver .ws-ex-lvl,
+.ws-ink-saver .ws-ex-style-tag,
+.ws-ink-saver .ws-notation-strip,
+.ws-ink-saver .ws-sol-problem,
+.ws-ink-saver .ws-sol-given,
+.ws-ink-saver .ws-sol-primary-method-bar,
+.ws-ink-saver .ws-sol-alt-methods,
+.ws-ink-saver .ws-sol-verify,
+.ws-ink-saver .ws-sol-final,
+.ws-ink-saver .ws-proc-steps-head,
+.ws-ink-saver .ws-proc-step-num,
+.ws-ink-saver .ws-proc-final-box,
+.ws-ink-saver .ws-step-math {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #334155 !important;
+}
+
+.ws-ink-saver .ws-exercise-box,
+.ws-ink-saver .ws-solution-card,
+.ws-ink-saver .ws-proc-block {
+  border-color: #0F172A !important;
+}
+
+.ws-ink-saver .ws-milli-svg {
+  filter: grayscale(100%) contrast(1.2);
+}
+
+
 

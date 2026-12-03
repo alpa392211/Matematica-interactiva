@@ -94,7 +94,7 @@
       {
         "label": "Teorema Fundamental del Cálculo (Regla de Barrow)",
         "expr": "\\int_a^b f(x)\\,dx = \\Big[F(x)\\Big]_a^b = F(b) - F(a) \\quad (\\text{donde } F'(x) = f(x))",
-        "note": "Evalúa siempre primero el límite superior b y réstale la evaluación en el límite inferior a.",
+        "note": "Requiere que el integrando $f$ sea **continuo en $[a, b]$** (si hay discontinuidad infinita en $[a, b]$, la integral es impropia y no aplica Barrow directo); evalúa siempre primero $F(b)$ y resta $F(a)$.",
         "simple": "Calcula tu antiderivada $F(x)$, sustituye el número de arriba $b$, sustituye el número de abajo $a$ entre paréntesis, y réstalos."
       },
       {
@@ -136,7 +136,7 @@
       "idea": "Encuentra $F(x)$ (sin necesidad de escribir $+C$), evalúa $[F(b)] - [F(a)]$ protegiendo el segundo bloque con corchetes.",
       "simple": "Primero sustituyes el número de arriba en toda tu integral, abres un menos con paréntesis grande y sustituyes el de abajo.",
       "steps": [
-        "Obtén cualquier antiderivada $F(x)$.",
+        "Verifica que el integrando $f(x)$ sea continuo en $[a, b]$ y obtén una antiderivada $F(x)$ con $F'(x) = f(x)$.",
         "Calcula $F(b)$ y por separado $F(a)$.",
         "Resta $F(b) - F(a)$ simplificando signos."
       ],
@@ -827,7 +827,7 @@
         "Evalúa $3[\\ln(e) - \\ln(1)]$ usando $\\ln(e) = 1$ y $\\ln(1) = 0$."
       ],
       "solutionSteps": [
-        "Extraemos la constante y antiderivamos: $3\\int_{1}^{e} \\frac{1}{x}\\,dx = 3\\left[\\ln(x)\\right]_{1}^{e}$.",
+        "Extraemos la constante y antiderivamos en $[1, e]$ (donde $x > 0$): $3\\int_{1}^{e} \\frac{1}{x}\\,dx = 3\\left[\\ln|x|\\right]_{1}^{e}$.",
         "Aplicamos la Regla de Barrow: $3(\\ln(e) - \\ln(1))$.",
         "Sustituimos $\\ln(e) = 1$ y $\\ln(1) = 0$: $3(1 - 0) = 3$."
       ],
@@ -835,7 +835,7 @@
       "hintsByMethod": {
         "regla-barrow": [
           "Saca la constante $3$ fuera de la integral: $3\\int_{1}^{e} \\frac{1}{x}\\,dx$.",
-          "Antideriva con $\\ln(x)$: $3[\\ln(x)]_{1}^{e}$.",
+          "Antideriva con $\\ln|x|$ (que es $\\ln(x)$ en $[1, e]$): $3[\\ln|x|]_{1}^{e}$.",
           "Evalúa $3(\\ln(e) - \\ln(1)) = 3(1 - 0) = 3$."
         ],
         "valor-promedio-integral": [
@@ -881,6 +881,81 @@
           "Al restar $F(2) - F(-2)$, las potencias pares se cancelan y resulta $8 - (-8) = 16$."
         ]
       }
+    },
+    {
+      "id": "int-3-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "cambio-limites",
+      "statement": "Evalúa mediante cambio de límites de integración la integral definida: $$\\int_{0}^{2} \\frac{6x}{(x^2 + 1)^2}\\,dx$$",
+      "placeholder": "Ej: 12/5 o 2.4",
+      "answer": "12/5",
+      "alternatives": [
+        "12/5",
+        "2.4"
+      ],
+      "hints": [
+        "Comprueba que el integrando es continuo en $[0, 2]$ (pues $x^2 + 1 \\ge 1 > 0$) y elige $u = x^2 + 1$.",
+        "Como $du = 2x\\,dx$, se cumple $6x\\,dx = 3\\,du$; actualiza los límites: $u(0) = 1$ y $u(2) = 5$.",
+        "Evalúa $3\\int_{1}^{5} u^{-2}\\,du = \\left[-\\dfrac{3}{u}\\right]_{1}^{5}$ sin regresar a la variable $x$."
+      ],
+      "hintsByMethod": {
+        "cambio-limites": [
+          "Haz $u = x^2 + 1 \\implies du = 2x\\,dx$, y transforma los extremos: $u(0) = 1$, $u(2) = 5$.",
+          "Reescribe la integral definida en $u$: $\\int_{1}^{5} \\frac{3}{u^2}\\,du$.",
+          "Evalúa $\\left[-\\frac{3}{u}\\right]_{1}^{5} = -\\frac{3}{5} - (-3) = \\frac{12}{5}$."
+        ],
+        "regla-barrow": [
+          "Encuentra primero la antiderivada en $x$: $F(x) = -\\dfrac{3}{x^2 + 1}$.",
+          "Verifica $F'(x) = \\frac{6x}{(x^2 + 1)^2}$ y continuidad en $[0, 2]$.",
+          "Aplica Barrow: $F(2) - F(0) = -\\frac{3}{5} - (-3) = \\frac{12}{5}$."
+        ]
+      },
+      "solutionSteps": [
+        "$\\because x^2 + 1 \\ge 1 > 0$ en $[0, 2]$, el integrando es continuo en $[0, 2]$ y aplica el Teorema Fundamental del Cálculo.",
+        "Elegimos $u = x^2 + 1$, luego $du = 2x\\,dx \\implies 6x\\,dx = 3\\,du$, con nuevos límites $u(0) = 1$ y $u(2) = 5$.",
+        "Evaluamos directamente en $u$: $\\int_{0}^{2} \\dfrac{6x}{(x^2 + 1)^2}\\,dx = \\int_{1}^{5} 3u^{-2}\\,du = \\left[-\\dfrac{3}{u}\\right]_{1}^{5} = -\\dfrac{3}{5} - (-3) = \\dfrac{12}{5}$. $\\therefore$ El valor exacto es $\\dfrac{12}{5}$. $\\blacksquare$"
+      ],
+      "whyCorrect": "Con $u = x^2 + 1$ y límites $[1, 5]$, la integral pasa a $3\\int_1^5 u^{-2}\\,du = -\\frac{3}{5} + 3 = \\frac{12}{5}$.",
+      "reviewTip": "Al hacer sustitución en una integral definida, cambia siempre los límites $a, b$ a $u(a), u(b)$ y evalúa directamente en $u$."
+    },
+    {
+      "id": "int-3-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "regla-barrow",
+      "statement": "Aplica la Parte I del Teorema Fundamental del Cálculo y la regla de la cadena para calcular $g'(2)$, donde $$g(x) = \\int_{1}^{x^2} \\sqrt{t^2 + 9}\\,dt$$",
+      "placeholder": "Ej: 20",
+      "answer": "20",
+      "alternatives": [
+        "20",
+        "20.0"
+      ],
+      "hints": [
+        "No intentes integrar $\\sqrt{t^2 + 9}$; usa directamente la Parte I del TFC.",
+        "Como el integrando $h(t) = \\sqrt{t^2 + 9}$ es continuo en $\\mathbb{R}$ y el límite superior es $u(x) = x^2$, aplica $\\frac{d}{dx}\\int_{1}^{u(x)} h(t)\\,dt = h(u(x))\\cdot u'(x)$.",
+        "Obtienes $g'(x) = \\sqrt{(x^2)^2 + 9} \\cdot (2x)$ y evalúas en $x = 2$."
+      ],
+      "hintsByMethod": {
+        "regla-barrow": [
+          "Verifica que $h(t) = \\sqrt{t^2 + 9}$ es continua para todo $t \\in \\mathbb{R}$, cumpliendo la hipótesis del TFC Parte I.",
+          "Deriva con regla de la cadena: $g'(x) = \\sqrt{(x^2)^2 + 9} \\cdot 2x = 2x\\sqrt{x^4 + 9}$.",
+          "Sustituye $x = 2$: $g'(2) = 4\\sqrt{16 + 9} = 4 \\cdot 5 = 20$."
+        ],
+        "cambio-limites": [
+          "Define $G(u) = \\int_1^u \\sqrt{t^2 + 9}\\,dt$, de modo que $g(x) = G(x^2)$.",
+          "Por TFC Parte I, $G'(u) = \\sqrt{u^2 + 9}$; por regla de la cadena, $g'(x) = G'(x^2)\\cdot 2x$.",
+          "En $x = 2$ es $u = 4$, luego $g'(2) = \\sqrt{4^2 + 9}\\cdot 4 = 5 \\cdot 4 = 20$."
+        ]
+      },
+      "solutionSteps": [
+        "Sea $h(t) = \\sqrt{t^2 + 9}$. $\\because t^2 + 9 \\ge 9 > 0$, $h$ es continua en todo $\\mathbb{R}$, por lo que se satisface la hipótesis de continuidad de la Parte I del Teorema Fundamental del Cálculo.",
+        "Escribimos $g(x) = G(u(x))$ con $G(u) = \\int_{1}^{u} h(t)\\,dt$ y $u(x) = x^2$. Por TFC Parte I, $G'(u) = h(u) = \\sqrt{u^2 + 9}$.",
+        "Por la regla de la cadena: $g'(x) = G'(x^2)\\cdot \\frac{d}{dx}(x^2) = 2x\\sqrt{x^4 + 9}$.",
+        "Evaluamos en $x = 2$: $g'(2) = 2(2)\\sqrt{2^4 + 9} = 4\\sqrt{25} = 20$. $\\therefore g'(2) = 20$. $\\blacksquare$"
+      ],
+      "whyCorrect": "Por la Parte I del TFC y la regla de la cadena, $g'(x) = 2x\\sqrt{x^4 + 9}$, que en $x = 2$ vale $4\\sqrt{25} = 20$.",
+      "reviewTip": "Al derivar $\\int_a^{u(x)} h(t)\\,dt$, nunca olvides multiplicar por la derivada interna $u'(x)$ del límite superior."
     }
   ],
   "quiz": [

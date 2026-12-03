@@ -802,6 +802,81 @@
             "De $\\frac{|x + 3|}{5} < 1$ concluyes $R = 5$."
           ]
         }
+      },
+      {
+        "id": "calc-3-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "geometricas-telescopicas",
+        "statement": "Calcula la suma exacta de la serie telescópica convergente: $$\\sum_{n=1}^{\\infty} \\frac{2}{n(n + 2)}$$",
+        "placeholder": "Ej: 3/2 o 1.5",
+        "answer": "3/2",
+        "alternatives": [
+          "3/2",
+          "1.5"
+        ],
+        "hints": [
+          "Descompón el término general en fracciones parciales: $\\dfrac{2}{n(n + 2)} = \\dfrac{1}{n} - \\dfrac{1}{n + 2}$.",
+          "Escribe la $N$-ésima suma parcial $S_N$ desarrollando los primeros y últimos términos para ver cuáles sobreviven a la cancelación.",
+          "Obtienes $S_N = 1 + \\dfrac{1}{2} - \\dfrac{1}{N + 1} - \\dfrac{1}{N + 2}$ y tomas el límite $N \\to \\infty$."
+        ],
+        "hintsByMethod": {
+          "geometricas-telescopicas": [
+            "Descompón $\\frac{2}{n(n + 2)} = \\frac{1}{n} - \\frac{1}{n + 2}$.",
+            "En $S_N = \\left(1 - \\frac{1}{3}\\right) + \\left(\\frac{1}{2} - \\frac{1}{4}\\right) + \\left(\\frac{1}{3} - \\frac{1}{5}\\right) + \\dots + \\left(\\frac{1}{N} - \\frac{1}{N+2}\\right)$ se cancelan los términos intermedios.",
+            "Queda $S_N = 1 + \\frac{1}{2} - \\frac{1}{N+1} - \\frac{1}{N+2} \\xrightarrow{N \\to \\infty} \\frac{3}{2}$."
+          ],
+          "criterio-integral-pseries": [
+            "Compara primero: $\\frac{2}{n(n+2)} < \\frac{2}{n^2}$ ($p$-serie con $p = 2 > 1$), lo que confirma convergencia.",
+            "Para hallar la suma exacta (que el criterio integral no da), usa descomposición telescópica $\\frac{1}{n} - \\frac{1}{n+2}$.",
+            "Al tomar $\\lim_{N \\to \\infty} S_N$ sobreviven los dos primeros términos positivos: $1 + \\frac{1}{2} = \\frac{3}{2}$."
+          ]
+        },
+        "solutionSteps": [
+          "Descomponemos en fracciones parciales: $\\dfrac{2}{n(n + 2)} = \\dfrac{1}{n} - \\dfrac{1}{n + 2}$ para todo $n \\ge 1$.",
+          "Para $N \\ge 2$, la $N$-ésima suma parcial es $S_N = \\sum_{n=1}^{N} \\left(\\dfrac{1}{n} - \\dfrac{1}{n + 2}\\right) = \\sum_{n=1}^{N} \\dfrac{1}{n} - \\sum_{k=3}^{N+2} \\dfrac{1}{k}$.",
+          "Al cancelar los términos desde $k = 3$ hasta $k = N$, sobreviven únicamente $S_N = 1 + \\dfrac{1}{2} - \\dfrac{1}{N + 1} - \\dfrac{1}{N + 2}$.",
+          "Tomamos el límite cuando $N \\to \\infty$: $\\lim_{N \\to \\infty} S_N = 1 + \\dfrac{1}{2} - 0 - 0 = \\dfrac{3}{2}$. $\\therefore$ La suma exacta es $\\dfrac{3}{2}$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Al descomponer en $\\frac{1}{n} - \\frac{1}{n+2}$, la suma parcial colapsa a $1 + \\frac{1}{2} - \\frac{1}{N+1} - \\frac{1}{N+2}$, cuyo límite es $\\frac{3}{2}$.",
+        "reviewTip": "Cuando los índices de una telescópica difieren en $2$ ($n$ y $n + 2$), sobreviven DOS términos al inicio y DOS al final."
+      },
+      {
+        "id": "calc-3-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "series-potencias-taylor",
+        "statement": "Determina el **radio de convergencia** $R$ de la serie de potencias: $$\\sum_{n=1}^{\\infty} \\frac{2^n (x + 1)^n}{n \\cdot 5^n}$$",
+        "placeholder": "Ej: 5/2 o 2.5",
+        "answer": "5/2",
+        "alternatives": [
+          "5/2",
+          "2.5"
+        ],
+        "hints": [
+          "Aplica el Criterio de la Razón (o de la Raíz) sobre el término general $u_n(x) = \\dfrac{2^n (x + 1)^n}{n \\cdot 5^n}$.",
+          "Calcula $L = \\lim_{n \\to \\infty} \\left|\\dfrac{u_{n+1}(x)}{u_n(x)}\\right| = \\dfrac{2}{5}|x + 1|\\lim_{n \\to \\infty} \\dfrac{n}{n + 1}$.",
+          "Impón la condición de convergencia absoluta $L < 1$ y despeja $|x + 1| < R$."
+        ],
+        "hintsByMethod": {
+          "series-potencias-taylor": [
+            "Identifica el coeficiente $c_n = \\dfrac{2^n}{n \\cdot 5^n}$ y usa $R = \\lim_{n \\to \\infty} \\left|\\dfrac{c_n}{c_{n+1}}\\right|$.",
+            "Simplifica $\\dfrac{c_n}{c_{n+1}} = \\dfrac{5}{2} \\cdot \\dfrac{n + 1}{n}$.",
+            "Al tomar $n \\to \\infty$, $\\frac{n + 1}{n} \\to 1$, resultando $R = \\frac{5}{2}$."
+          ],
+          "criterio-razon-raiz": [
+            "Por el criterio de la raíz: $\\lim_{n \\to \\infty} \\sqrt[n]{|u_n(x)|} = \\lim_{n \\to \\infty} \\dfrac{2|x + 1|}{5\\sqrt[n]{n}}$.",
+            "Usa el límite notable $\\lim_{n \\to \\infty} \\sqrt[n]{n} = 1$, obteniendo $L = \\frac{2}{5}|x + 1|$.",
+            "Exige $\\frac{2}{5}|x + 1| < 1 \\iff |x + 1| < \\frac{5}{2}$, luego $R = \\frac{5}{2}$."
+          ]
+        },
+        "solutionSteps": [
+          "Para $x \\neq -1$, aplicamos el Criterio de la Razón a $u_n(x) = \\dfrac{2^n (x + 1)^n}{n\\cdot 5^n}$: $\\left|\\dfrac{u_{n+1}(x)}{u_n(x)}\\right| = \\dfrac{2^{n+1}|x + 1|^{n+1}}{(n + 1)5^{n+1}} \\cdot \\dfrac{n\\cdot 5^n}{2^n |x + 1|^n} = \\dfrac{2}{5} \\cdot \\dfrac{n}{n + 1}|x + 1|$.",
+          "Tomamos el límite cuando $n \\to \\infty$: $L = \\lim_{n \\to \\infty} \\dfrac{2}{5}\\cdot\\dfrac{n}{n + 1}|x + 1| = \\dfrac{2}{5}|x + 1|$.",
+          "La serie converge absolutamente si $L < 1$: $\\dfrac{2}{5}|x + 1| < 1 \\iff |x + 1| < \\dfrac{5}{2}$, y diverge si $|x + 1| > \\dfrac{5}{2}$. $\\therefore$ El radio de convergencia es $R = \\dfrac{5}{2}$. $\\blacksquare$"
+        ],
+        "whyCorrect": "El criterio de la razón entrega $\\frac{2}{5}|x + 1| < 1 \\iff |x + 1| < \\frac{5}{2}$, de modo que el radio de convergencia es $R = \\frac{5}{2}$.",
+        "reviewTip": "El centro $x_0 = -1$ desplaza el intervalo de convergencia, pero NO cambia el radio $R$: recuerda despejar $|x - x_0| < R$."
       }
     ],
     "quiz": [

@@ -762,6 +762,81 @@
           "Evalúa $3 + [t^3 + t^2 + t]_{0}^{2} = 3 + 14 = 17$."
         ]
       }
+    },
+    {
+      "id": "calc-1-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "reglas-trapecio-simpson",
+      "statement": "Aplica la **regla compuesta del trapecio** con $n = 4$ subintervalos para calcular la aproximación $T_4$ de $$\\int_{0}^{2} x^2\\,dx$$",
+      "placeholder": "Ej: 11/4 o 2.75",
+      "answer": "11/4",
+      "alternatives": [
+        "11/4",
+        "2.75"
+      ],
+      "hints": [
+        "Calcula el ancho de cada subintervalo: $h = \\dfrac{b - a}{n} = \\dfrac{2 - 0}{4} = 0.5$, generando los nodos $x_0 = 0, x_1 = 0.5, x_2 = 1, x_3 = 1.5, x_4 = 2$.",
+        "Recuerda los pesos de la regla del trapecio ($1, 2, 2, 2, 1$): $T_4 = \\dfrac{h}{2}\\big[f(x_0) + 2f(x_1) + 2f(x_2) + 2f(x_3) + f(x_4)\\big]$.",
+        "Evalúa $f(x) = x^2$ en los cinco nodos ($0, 0.25, 1, 2.25, 4$) y suma ponderadamente."
+      ],
+      "hintsByMethod": {
+        "reglas-trapecio-simpson": [
+          "Halla el paso $h = \\frac{2 - 0}{4} = \\frac{1}{2}$ y los nodos $0, \\frac{1}{2}, 1, \\frac{3}{2}, 2$.",
+          "Evalúa $f(x_i) = x_i^2$: $0,\\; \\frac{1}{4},\\; 1,\\; \\frac{9}{4},\\; 4$.",
+          "Aplica $T_4 = \\frac{1/2}{2}\\left[0 + 2\\left(\\frac{1}{4}\\right) + 2(1) + 2\\left(\\frac{9}{4}\\right) + 4\\right] = \\frac{1}{4}(11) = \\frac{11}{4}$."
+        ],
+        "rebanadas-verticales": [
+          "Compara con el valor exacto por Barrow: $\\int_0^2 x^2\\,dx = \\frac{8}{3} \\approx 2.6667$.",
+          "Como $f(x) = x^2$ es cóncava hacia arriba ($f'' > 0$), los trapecios sobrestiman ligeramente el área exacta.",
+          "Sumando las cuatro áreas trapezoidales $\\frac{1}{16} + \\frac{5}{16} + \\frac{13}{16} + \\frac{25}{16}$ obtienes $\\frac{44}{16} = \\frac{11}{4} = 2.75$."
+        ]
+      },
+      "solutionSteps": [
+        "Dividimos $[0, 2]$ en $n = 4$ subintervalos de paso $h = \\dfrac{2 - 0}{4} = \\dfrac{1}{2}$, obteniendo los nodos $x_0 = 0,\\; x_1 = \\frac{1}{2},\\; x_2 = 1,\\; x_3 = \\frac{3}{2},\\; x_4 = 2$.",
+        "Evaluamos $f(x) = x^2$ en cada nodo: $f(x_0) = 0$, $f(x_1) = \\frac{1}{4}$, $f(x_2) = 1$, $f(x_3) = \\frac{9}{4}$ y $f(x_4) = 4$.",
+        "Aplicamos la regla del trapecio: $T_4 = \\dfrac{h}{2}\\big[f(x_0) + 2f(x_1) + 2f(x_2) + 2f(x_3) + f(x_4)\\big] = \\dfrac{1}{4}\\left[0 + \\dfrac{1}{2} + 2 + \\dfrac{9}{2} + 4\\right] = \\dfrac{11}{4} = 2.75$. $\\therefore T_4 = \\dfrac{11}{4}$. $\\blacksquare$"
+      ],
+      "whyCorrect": "Con paso $h = 0.5$ y pesos $(1, 2, 2, 2, 1)$ sobre $x^2$, la suma ponderada vale $11$, por lo que $T_4 = \\frac{0.5}{2}(11) = \\frac{11}{4} = 2.75$.",
+      "reviewTip": "No confundas los pesos del trapecio ($1, 2, 2, \\dots, 2, 1$ con factor $\\frac{h}{2}$) con los de Simpson ($1, 4, 2, 4, \\dots, 1$ con factor $\\frac{h}{3}$)."
+    },
+    {
+      "id": "calc-1-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "cinematica-bidireccional",
+      "statement": "Una partícula se desplaza sobre una recta con velocidad $v(t) = t^2 - 4t + 3$ (en $\\text{m/s}$) durante $t \\in [0, 4]$. Calcula la **distancia total recorrida** $$D = \\int_{0}^{4} |v(t)|\\,dt$$",
+      "placeholder": "Ej: 4",
+      "answer": "4",
+      "alternatives": [
+        "4",
+        "4.0"
+      ],
+      "hints": [
+        "Recuerda la diferencia entre desplazamiento neto ($\\int_0^4 v(t)\\,dt$) y distancia total ($\\int_0^4 |v(t)|\\,dt$): primero busca los ceros de $v(t)$ en $(0, 4)$.",
+        "Factoriza $v(t) = (t - 1)(t - 3)$: el signo cambia en $t = 1$ y $t = 3$ ($v > 0$ en $[0, 1)$ y $(3, 4]$, $v < 0$ en $(1, 3)$).",
+        "Usa la antiderivada $F(t) = \\frac{t^3}{3} - 2t^2 + 3t$ y suma $|F(1) - F(0)| + |F(3) - F(1)| + |F(4) - F(3)|$."
+      ],
+      "hintsByMethod": {
+        "cinematica-bidireccional": [
+          "Encuentra los instantes de reposo: $t^2 - 4t + 3 = (t - 1)(t - 3) = 0 \\implies t = 1, 3$.",
+          "Divide la integral en $[0, 1]$, $[1, 3]$ (cambiando el signo porque $v < 0$) y $[3, 4]$.",
+          "Suma los tres tramos positivos: $\\frac{4}{3} + \\frac{4}{3} + \\frac{4}{3} = 4$."
+        ],
+        "rebanadas-verticales": [
+          "Interpreta $D$ como el área geométrica total entre $y = t^2 - 4t + 3$ y el eje $t$ en $[0, 4]$.",
+          "Con $F(t) = \\frac{t^3}{3} - 2t^2 + 3t$, evalúa $F(0) = 0$, $F(1) = \\frac{4}{3}$, $F(3) = 0$ y $F(4) = \\frac{4}{3}$.",
+          "Suma las áreas absolutas: $\\frac{4}{3} + |-\\frac{4}{3}| + \\frac{4}{3} = 4$."
+        ]
+      },
+      "solutionSteps": [
+        "Factorizamos $v(t) = (t - 1)(t - 3)$ e igualamos a cero para detectar cambios de sentido en $(0, 4)$: $(t - 1)(t - 3) = 0 \\iff t = 1 \\text{ o } t = 3$.",
+        "Analizamos el signo de $v(t)$: $v(t) \\ge 0$ en $[0, 1] \\cup [3, 4]$ y $v(t) \\le 0$ en $[1, 3]$. Por tanto, $D = \\int_{0}^{1} v(t)\\,dt - \\int_{1}^{3} v(t)\\,dt + \\int_{3}^{4} v(t)\\,dt$.",
+        "Con la antiderivada $F(t) = \\frac{t^3}{3} - 2t^2 + 3t$, calculamos $F(0) = 0$, $F(1) = \\frac{4}{3}$, $F(3) = 0$ y $F(4) = \\frac{4}{3}$.",
+        "Sumamos los desplazamientos en valor absoluto: $D = \\left(\\frac{4}{3} - 0\\right) - \\left(0 - \\frac{4}{3}\\right) + \\left(\\frac{4}{3} - 0\\right) = \\frac{4}{3} + \\frac{4}{3} + \\frac{4}{3} = 4$. $\\therefore D = 4$. $\\blacksquare$"
+      ],
+      "whyCorrect": "La partícula recorre $\\frac{4}{3}\\text{ m}$ hacia adelante, retrocede $\\frac{4}{3}\\text{ m}$ en $[1, 3]$ y avanza $\\frac{4}{3}\\text{ m}$ en $[3, 4]$, sumando $4\\text{ m}$ totales.",
+      "reviewTip": "Si hubieras integrado directo $\\int_0^4 v(t)\\,dt = \\frac{4}{3}$ habrías calculado el desplazamiento neto, no la distancia total recorrida."
     }
   ],
   "quiz": [

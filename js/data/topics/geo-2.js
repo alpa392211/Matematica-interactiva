@@ -753,6 +753,83 @@
           "Evalúa $\\frac{1}{2}\\sqrt{144} = \\frac{12}{2} = 6$."
         ]
       }
+    },
+    {
+      "id": "geo-2-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "tangente-discriminante-cero",
+      "statement": "Determina el valor exacto de $k$ para que la recta $y = 2x + k$ sea tangente a la parábola $y = x^2 + 5$ (imponiendo la condición de discriminante $\\Delta = 0$).",
+      "answer": "4",
+      "alternatives": [
+        "4",
+        "k = 4"
+      ],
+      "placeholder": "Valor exacto de k...",
+      "whyCorrect": "Al igualar $x^2 + 5 = 2x + k \\iff x^2 - 2x + (5 - k) = 0$. La tangencia exige una única intersección ($\\Delta = 0$): $(-2)^2 - 4(1)(5 - k) = 4k - 16 = 0 \\iff k = 4$.",
+      "reviewTip": "Una recta es tangente a una parábola (no paralela a su eje) si y solo si la cuadrática de intersección tiene discriminante $\\Delta = b^2 - 4ac = 0$.",
+      "hints": [
+        "Iguala ambas ecuaciones para buscar los puntos de intersección: $x^2 + 5 = 2x + k$.",
+        "Escribe la ecuación cuadrática estándar: $x^2 - 2x + (5 - k) = 0$.",
+        "Impón $\\Delta = (-2)^2 - 4(1)(5 - k) = 0$ y despeja $k$."
+      ],
+      "solutionSteps": [
+        "Igualamos las ordenadas para hallar la intersección: $x^2 + 5 = 2x + k \\iff x^2 - 2x + (5 - k) = 0$.",
+        "Para que la recta sea tangente, la ecuación debe tener una raíz real doble ($\\Delta = 0$): $(-2)^2 - 4(1)(5 - k) = 0$.",
+        "Resolvemos mediante equivalencias: $4 - 20 + 4k = 0 \\iff 4k = 16 \\iff k = 4$.",
+        "Comprobación: con $k = 4$, $x^2 - 2x + 1 = (x - 1)^2 = 0$ da un único punto de tangencia $(1, 6)$ $\\implies \\therefore\\; k = 4 \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "tangente-discriminante-cero": [
+          "Iguala ambas ecuaciones para buscar los puntos de intersección: $x^2 + 5 = 2x + k$.",
+          "Escribe la ecuación cuadrática estándar: $x^2 - 2x + (5 - k) = 0$.",
+          "Impón $\\Delta = (-2)^2 - 4(1)(5 - k) = 0$ y despeja $k$."
+        ],
+        "conicas-completar-cuadrados": [
+          "En $x^2 - 2x + (5 - k) = 0$, completa el cuadrado: $(x - 1)^2 + (4 - k) = 0$.",
+          "Para tener solución única (vértice tocando el eje), el término constante debe anularse: $4 - k = 0$.",
+          "Por tanto $k = 4$."
+        ]
+      }
+    },
+    {
+      "id": "geo-2-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "conicas-completar-cuadrados",
+      "statement": "La circunferencia $x^2 + y^2 - 4x + 2y - 20 = 0$ pasa por el punto $P(5, 3)$. Halla la ordenada al origen $b$ de la recta tangente a dicha circunferencia en el punto $P$ (como fracción irreducible).",
+      "answer": "27/4",
+      "alternatives": [
+        "27/4",
+        "6.75",
+        "b = 27/4"
+      ],
+      "placeholder": "Ordenada al origen b (ej. 27/4)...",
+      "whyCorrect": "Completando cuadrados: $(x - 2)^2 + (y + 1)^2 = 25$, centro $C(2, -1)$. El radio $CP$ tiene pendiente $m_N = \\frac{3 - (-1)}{5 - 2} = \\frac{4}{3}$, por lo que la tangente perpendicular tiene $m_T = -\\frac{3}{4}$. Con $P(5, 3)$, $y = -\\frac{3}{4}x + \\frac{27}{4}$, luego $b = \\frac{27}{4}$.",
+      "reviewTip": "La recta tangente a una circunferencia en un punto $P$ es siempre perpendicular al radio $CP$: halla el centro, calcula $m_{CP}$, toma el recíproco negativo y aplica punto-pendiente.",
+      "hints": [
+        "Completa cuadrados en $x^2 - 4x + y^2 + 2y = 20$ para hallar el centro $C(2, -1)$ y verificar que $r = 5$ y $P(5, 3)$ está sobre la circunferencia.",
+        "Calcula la pendiente del radio (recta normal) $CP$: $m_N = \\frac{3 - (-1)}{5 - 2} = \\frac{4}{3}$, y obtén la pendiente tangente $m_T = -\\frac{1}{m_N} = -\\frac{3}{4}$.",
+        "Aplica $y - 3 = -\\frac{3}{4}(x - 5)$ y despeja $y = mx + b$ para leer $b$."
+      ],
+      "solutionSteps": [
+        "Completamos cuadrados: $(x - 2)^2 + (y + 1)^2 = 20 + 4 + 1 = 25 \\implies C(2, -1),\\; r = 5$. Verificamos $P(5, 3)$: $(5 - 2)^2 + (3 + 1)^2 = 9 + 16 = 25$.",
+        "Calculamos la pendiente del radio normal $CP$: $m_N = \\frac{3 - (-1)}{5 - 2} = \\frac{4}{3} \\implies m_T = -\\frac{3}{4}$ ($\\because$ la tangente es perpendicular al radio en $P$).",
+        "Construimos la recta tangente por punto-pendiente: $y - 3 = -\\frac{3}{4}(x - 5) \\iff y = -\\frac{3}{4}x + \\frac{15}{4} + 3 = -\\frac{3}{4}x + \\frac{27}{4}$.",
+        "Leemos la ordenada al origen $b$: $\\therefore\\; b = \\frac{27}{4} \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "conicas-completar-cuadrados": [
+          "Completa cuadrados en $x^2 - 4x + y^2 + 2y = 20$ para hallar el centro $C(2, -1)$ y verificar que $r = 5$ y $P(5, 3)$ está sobre la circunferencia.",
+          "Calcula la pendiente del radio (recta normal) $CP$: $m_N = \\frac{3 - (-1)}{5 - 2} = \\frac{4}{3}$, y obtén la pendiente tangente $m_T = -\\frac{1}{m_N} = -\\frac{3}{4}$.",
+          "Aplica $y - 3 = -\\frac{3}{4}(x - 5)$ y despeja $y = mx + b$ para leer $b$."
+        ],
+        "punto-pendiente": [
+          "Con el centro $C(2, -1)$ y el punto $P(5, 3)$, la pendiente normal es $m_N = \\frac{4}{3}$ y la tangente es $m_T = -\\frac{3}{4}$.",
+          "Sustituye $P(5, 3)$ en $y = m_T x + b$: $3 = -\\frac{3}{4}(5) + b$.",
+          "Despeja $b = 3 + \\frac{15}{4} = \\frac{27}{4}$."
+        ]
+      }
     }
   ],
   "quiz": [

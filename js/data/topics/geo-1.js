@@ -36,7 +36,7 @@
       "El **Teorema de Pitágoras** ($a^2 + b^2 = c^2$) permite relacionar lados perpendiculares en cualquier configuración plana o espacial."
     ],
     "prerequisites": [
-      "Unidades de longitud ($\text{m}$), superficie ($\text{m}^2$) y volumen ($\text{m}^3$).",
+      "Unidades de longitud ($\\text{m}$), superficie ($\\text{m}^2$) y volumen ($\\text{m}^3$).",
       "Despeje de variables cuadráticas mediante raíz cuadrada positiva."
     ],
     "detailedExplanation": [
@@ -698,6 +698,79 @@
           "Forma dos vectores desde el vértice $A(1, 2)$: $\\vec{AB} = \\langle 6, 2 \\rangle$ y $\\vec{AC} = \\langle 2, 8 \\rangle$.",
           "Calcula la magnitud de su producto cruz 2D: $|6 \\cdot 8 - 2 \\cdot 2| = |48 - 4| = 44$.",
           "El área del triángulo es la mitad del paralelogramo: $A = \\frac{44}{2} = 22$."
+        ]
+      }
+    },
+    {
+      "id": "geo-1-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "vectores-punto-cruz",
+      "statement": "Dados los vértices $A(2, -1)$, $B(6, 2)$ y $C(4, 7)$, calcula el área exacta del triángulo $\\triangle ABC$ mediante el producto cruz bidimensional de los vectores $\\vec{u} = \\overrightarrow{AB}$ y $\\vec{v} = \\overrightarrow{AC}$.",
+      "answer": "13",
+      "alternatives": [
+        "13"
+      ],
+      "placeholder": "Área exacta del triángulo...",
+      "whyCorrect": "Los vectores son $\\vec{u} = (6 - 2, 2 - (-1)) = (4, 3)$ y $\\vec{v} = (4 - 2, 7 - (-1)) = (2, 8)$. El área es $\\frac{1}{2}|u_x v_y - u_y v_x| = \\frac{1}{2}|4(8) - 3(2)| = \\frac{26}{2} = 13$.",
+      "reviewTip": "Resta siempre las coordenadas del vértice común $A$ para formar $\\overrightarrow{AB}$ y $\\overrightarrow{AC}$, y recuerda multiplicar el determinante por $\\frac{1}{2}$.",
+      "hints": [
+        "Construye los dos vectores desde el vértice $A(2, -1)$: $\\vec{u} = B - A = (4, 3)$ y $\\vec{v} = C - A = (2, 8)$.",
+        "Calcula el determinante (producto cruz 2D): $u_x v_y - u_y v_x = 4(8) - 3(2) = 26$.",
+        "Divide el valor absoluto entre $2$ para hallar el área del triángulo: $\\frac{|26|}{2}$."
+      ],
+      "solutionSteps": [
+        "Obtenemos los vectores de dos lados concurrentes en $A$: $\\vec{u} = \\overrightarrow{AB} = (6 - 2,\\; 2 - (-1)) = (4, 3)$ y $\\vec{v} = \\overrightarrow{AC} = (4 - 2,\\; 7 - (-1)) = (2, 8)$.",
+        "Evaluamos la magnitud del producto cruz bidimensional: $|\\vec{u} \\times \\vec{v}| = |4(8) - 3(2)| = |32 - 6| = 26$.",
+        "El área del triángulo es la mitad del área del paralelogramo generado: $A = \\frac{1}{2}(26) = 13 \\implies \\therefore\\; A = 13 \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "vectores-punto-cruz": [
+          "Construye los dos vectores desde el vértice $A(2, -1)$: $\\vec{u} = B - A = (4, 3)$ y $\\vec{v} = C - A = (2, 8)$.",
+          "Calcula el determinante (producto cruz 2D): $u_x v_y - u_y v_x = 4(8) - 3(2) = 26$.",
+          "Divide el valor absoluto entre $2$ para hallar el área del triángulo: $\\frac{|26|}{2}$."
+        ],
+        "determinante-shoelace": [
+          "Aplica la fórmula del cordón (Shoelace): $A = \\frac{1}{2}|x_A(y_B - y_C) + x_B(y_C - y_A) + x_C(y_A - y_B)|$.",
+          "Sustituye: $\\frac{1}{2}|2(2 - 7) + 6(7 - (-1)) + 4(-1 - 2)| = \\frac{1}{2}|-10 + 48 - 12|$.",
+          "Evalúa $\\frac{1}{2}|26| = 13$."
+        ]
+      }
+    },
+    {
+      "id": "geo-1-ex10",
+      "level": "avanzado",
+      "style": "aplicado",
+      "methodId": "diferencia-cuadrados-pitagoras",
+      "statement": "Un contenedor prismático rectangular tiene aristas de longitudes $a = 3\\text{ m}$, $b = 4\\text{ m}$ y altura $c = 12\\text{ m}$. Calcula la longitud exacta de su diagonal espacial interior $D$ (en metros).",
+      "answer": "13",
+      "alternatives": [
+        "13",
+        "D = 13"
+      ],
+      "placeholder": "Longitud exacta D en metros...",
+      "whyCorrect": "La diagonal de la base mide $d = \\sqrt{3^2 + 4^2} = 5\\text{ m}$. Aplicando Pitágoras en el triángulo rectángulo vertical formado por $d$ y $c$, $D = \\sqrt{5^2 + 12^2} = \\sqrt{169} = 13\\text{ m}$.",
+      "reviewTip": "La diagonal espacial de un ortoedro de aristas $a, b, c$ cumple el Teorema de Pitágoras en 3D: $D = \\sqrt{a^2 + b^2 + c^2}$.",
+      "hints": [
+        "Calcula primero la diagonal $d$ de la base rectangular usando la terna pitagórica $(3, 4, 5)$.",
+        "Forma un segundo triángulo rectángulo perpendicular a la base con catetos $d = 5$ y $c = 12$.",
+        "Aplica Pitágoras: $D = \\sqrt{5^2 + 12^2} = \\sqrt{169}$."
+      ],
+      "solutionSteps": [
+        "Calculamos la diagonal $d$ de la base rectangular: $d = \\sqrt{a^2 + b^2} = \\sqrt{3^2 + 4^2} = \\sqrt{25} = 5\\text{ m}$ ($\\because d > 0$).",
+        "Como la arista vertical $c = 12\\text{ m}$ es perpendicular a la base, $d$ y $c$ son los catetos de un triángulo rectángulo cuya hipotenusa es $D$.",
+        "Aplicamos Pitágoras en 3D: $D = \\sqrt{d^2 + c^2} = \\sqrt{5^2 + 12^2} = \\sqrt{169} = 13\\text{ m} \\implies \\therefore\\; D = 13\\text{ m} \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "diferencia-cuadrados-pitagoras": [
+          "Calcula primero la diagonal $d$ de la base rectangular usando la terna pitagórica $(3, 4, 5)$.",
+          "Forma un segundo triángulo rectángulo perpendicular a la base con catetos $d = 5$ y $c = 12$.",
+          "Aplica Pitágoras: $D = \\sqrt{5^2 + 12^2} = \\sqrt{169}$."
+        ],
+        "ternas-pitagoricas": [
+          "Reconoce dos ternas pitagóricas encadenadas: primero $(3, 4, 5)$ en la base.",
+          "Luego usa la hipotenusa $5$ como cateto junto con la altura $12$ en la terna $(5, 12, 13)$.",
+          "Así la diagonal espacial mide directamente $D = 13\\text{ m}$."
         ]
       }
     }

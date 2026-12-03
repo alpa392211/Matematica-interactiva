@@ -139,7 +139,7 @@
         "Factoriza la diferencia de cuadrados en dos paréntesis.",
         "Cancela el paréntesis repetido arriba y abajo."
       ],
-      "miniExample": "$\\frac{\\operatorname{sen}^2 x}{1 - \\cos x} = \\frac{(1 - \\cos x)(1 + \\cos x)}{1 - \\cos x} = 1 + \\cos x$.",
+      "miniExample": "$\\frac{\\operatorname{sen}^2 x}{1 - \\cos x} = \\frac{(1 - \\cos x)(1 + \\cos x)}{1 - \\cos x} = 1 + \\cos x \\; (\\cos x \\neq 1)$.",
       "moreExamples": [
         {
           "title": "Conjugado trigonométrico en el denominador",
@@ -294,9 +294,9 @@
           "reason": "Despejamos sen²(x) de la identidad pitagórica fundamental."
         },
         {
-          "title": "Factorizar el numerador como diferencia de cuadrados y cancelar",
-          "math": "\\frac{(1 - \\cos(x))(1 + \\cos(x))}{1 - \\cos(x)} = 1 + \\cos(x)",
-          "reason": "1 - cos²(x) = (1 - cos(x))(1 + cos(x)), cancelando el denominador."
+          "title": "Factorizar el numerador como diferencia de cuadrados y cancelar (cos(x) ≠ 1)",
+          "math": "\\frac{(1 - \\cos(x))(1 + \\cos(x))}{1 - \\cos(x)} = 1 + \\cos(x) \\quad (\\cos(x) \\neq 1)",
+          "reason": "Como 1 - cos²(x) = (1 - cos(x))(1 + cos(x)) y cos(x) ≠ 1, la cancelación del denominador es válida."
         }
       ],
       "simple": "Cambiamos $\\operatorname{sen}^2 x$ por $1 - \\cos^2 x$ y lo factorizamos como resta de cuadrados; así aparece $(1 - \\cos x)$ arriba y cancela exactamente al $(1 - \\cos x)$ de abajo.",
@@ -708,6 +708,78 @@
           "Recuerda la fórmula de reducción de potencia $\\sin^2(x) = \\frac{1 - \\cos(2x)}{2}$, es decir $1 - \\cos(2x) = 2\\sin^2(x)$.",
           "Divide entre $\\sin(2x) = 2\\sin(x)\\cos(x)$: queda $\\frac{2\\sin^2(x)}{2\\sin(x)\\cos(x)}$.",
           "Cancela $2\\sin(x)$ para llegar a $\\frac{\\sin(x)}{\\cos(x)} = \\tan(x)$."
+        ]
+      }
+    },
+    {
+      "id": "trig-2-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "suma-angulo-doble-producto",
+      "statement": "Si $\\cos(\\theta) = -\\frac{5}{13}$ con $\\theta \\in \\left(\\frac{\\pi}{2}, \\pi\\right)$, calcula el valor exacto de $\\cos(2\\theta)$ (como fracción irreducible).",
+      "answer": "-119/169",
+      "alternatives": [
+        "-119/169"
+      ],
+      "placeholder": "Fracción irreducible (ej. -119/169)...",
+      "whyCorrect": "Usando la identidad del ángulo doble $\\cos(2\\theta) = 2\\cos^2(\\theta) - 1$, obtenemos $2\\left(-\\frac{5}{13}\\right)^2 - 1 = \\frac{50}{169} - \\frac{169}{169} = -\\frac{119}{169}$.",
+      "reviewTip": "Cuando solo te dan $\\cos\\theta$, la versión $\\cos(2\\theta) = 2\\cos^2\\theta - 1$ ahorra calcular $\\sin\\theta$ por separado.",
+      "hints": [
+        "Selecciona la identidad de ángulo doble en términos de coseno: $\\cos(2\\theta) = 2\\cos^2(\\theta) - 1$.",
+        "Calcula $\\cos^2(\\theta) = \\left(-\\frac{5}{13}\\right)^2 = \\frac{25}{169}$.",
+        "Evalúa $2\\left(\\frac{25}{169}\\right) - 1 = \\frac{50 - 169}{169}$."
+      ],
+      "solutionSteps": [
+        "Aplicamos la identidad del ángulo doble: $\\cos(2\\theta) = 2\\cos^2(\\theta) - 1$.",
+        "Sustituimos $\\cos(\\theta) = -\\frac{5}{13}$: $\\cos(2\\theta) = 2\\left(-\\frac{5}{13}\\right)^2 - 1 = 2\\left(\\frac{25}{169}\\right) - 1 = \\frac{50}{169} - \\frac{169}{169}$.",
+        "Simplificamos: $\\cos(2\\theta) = -\\frac{119}{169}$ ($\\because \\operatorname{MCD}(119, 169) = 1$, pues $169 = 13^2$ y $13 \\nmid 119$) $\\implies \\therefore\\; -\\frac{119}{169} \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "suma-angulo-doble-producto": [
+          "Selecciona la identidad de ángulo doble en términos de coseno: $\\cos(2\\theta) = 2\\cos^2(\\theta) - 1$.",
+          "Calcula $\\cos^2(\\theta) = \\left(-\\frac{5}{13}\\right)^2 = \\frac{25}{169}$.",
+          "Evalúa $2\\left(\\frac{25}{169}\\right) - 1 = \\frac{50 - 169}{169}$."
+        ],
+        "todo-senos-cosenos": [
+          "Con $\\theta \\in Q\\text{II}$, halla $\\sin\\theta = \\sqrt{1 - \\frac{25}{169}} = \\frac{12}{13}$.",
+          "Aplica $\\cos(2\\theta) = \\cos^2\\theta - \\sin^2\\theta = \\frac{25}{169} - \\frac{144}{169}$.",
+          "Obtienes directamente $-\\frac{119}{169}$."
+        ]
+      }
+    },
+    {
+      "id": "trig-2-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "suma-angulo-doble-producto",
+      "statement": "Si los ángulos agudos $\\alpha, \\beta \\in \\left(0, \\frac{\\pi}{2}\\right)$ satisfacen $\\sin(\\alpha) = \\frac{3}{5}$ y $\\cos(\\beta) = \\frac{5}{13}$, calcula el valor exacto de $\\sin(\\alpha + \\beta)$ (como fracción irreducible).",
+      "answer": "63/65",
+      "alternatives": [
+        "63/65"
+      ],
+      "placeholder": "Fracción irreducible (ej. 63/65)...",
+      "whyCorrect": "En el primer cuadrante, $\\cos(\\alpha) = \\frac{4}{5}$ y $\\sin(\\beta) = \\frac{12}{13}$. Por la fórmula de suma de ángulos, $\\sin(\\alpha + \\beta) = \\sin\\alpha\\cos\\beta + \\cos\\alpha\\sin\\beta = \\frac{3}{5}\\cdot\\frac{5}{13} + \\frac{4}{5}\\cdot\\frac{12}{13} = \\frac{63}{65}$.",
+      "reviewTip": "Recuerda que $\\sin(\\alpha + \\beta) \\neq \\sin\\alpha + \\sin\\beta$: usa siempre $\\sin(\\alpha + \\beta) = \\sin\\alpha\\cos\\beta + \\cos\\alpha\\sin\\beta$.",
+      "hints": [
+        "Calcula las razones faltantes en el primer cuadrante (ambas positivas): $\\cos(\\alpha) = \\sqrt{1 - \\frac{9}{25}} = \\frac{4}{5}$ y $\\sin(\\beta) = \\sqrt{1 - \\frac{25}{169}} = \\frac{12}{13}$.",
+        "Aplica la identidad de suma: $\\sin(\\alpha + \\beta) = \\sin\\alpha\\cos\\beta + \\cos\\alpha\\sin\\beta$.",
+        "Sustituye: $\\frac{3}{5} \\cdot \\frac{5}{13} + \\frac{4}{5} \\cdot \\frac{12}{13} = \\frac{15 + 48}{65}$."
+      ],
+      "solutionSteps": [
+        "Como $\\alpha, \\beta \\in \\left(0, \\frac{\\pi}{2}\\right)$, todas sus razones son positivas: $\\cos(\\alpha) = \\sqrt{1 - \\left(\\frac{3}{5}\\right)^2} = \\frac{4}{5}$ y $\\sin(\\beta) = \\sqrt{1 - \\left(\\frac{5}{13}\\right)^2} = \\frac{12}{13}$.",
+        "Aplicamos la fórmula del seno de la suma: $\\sin(\\alpha + \\beta) = \\sin(\\alpha)\\cos(\\beta) + \\cos(\\alpha)\\sin(\\beta)$.",
+        "Sustituimos y simplificamos: $\\sin(\\alpha + \\beta) = \\frac{3}{5} \\cdot \\frac{5}{13} + \\frac{4}{5} \\cdot \\frac{12}{13} = \\frac{15}{65} + \\frac{48}{65} = \\frac{63}{65}$ ($\\because \\operatorname{MCD}(63, 65) = 1$) $\\implies \\therefore\\; \\frac{63}{65} \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "suma-angulo-doble-producto": [
+          "Calcula las razones faltantes en el primer cuadrante (ambas positivas): $\\cos(\\alpha) = \\sqrt{1 - \\frac{9}{25}} = \\frac{4}{5}$ y $\\sin(\\beta) = \\sqrt{1 - \\frac{25}{169}} = \\frac{12}{13}$.",
+          "Aplica la identidad de suma: $\\sin(\\alpha + \\beta) = \\sin\\alpha\\cos\\beta + \\cos\\alpha\\sin\\beta$.",
+          "Sustituye: $\\frac{3}{5} \\cdot \\frac{5}{13} + \\frac{4}{5} \\cdot \\frac{12}{13} = \\frac{15 + 48}{65}$."
+        ],
+        "todo-senos-cosenos": [
+          "Asocia $\\alpha$ al triángulo pitagórico $(3, 4, 5)$ y $\\beta$ al $(5, 12, 13)$.",
+          "Construye los dos productos cruzados $\\sin\\alpha\\cos\\beta = \\frac{15}{65}$ y $\\cos\\alpha\\sin\\beta = \\frac{48}{65}$.",
+          "Suma ambos términos para obtener $\\frac{63}{65}$."
         ]
       }
     }

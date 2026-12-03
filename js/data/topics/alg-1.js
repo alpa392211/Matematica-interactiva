@@ -464,9 +464,9 @@
           "reason": "Aplicamos a² - b² = (a - b)(a + b)."
         },
         {
-          "title": "Cancelar el factor común (x - 2)",
-          "math": "\\frac{(x - 2)(x^2 + 2x + 4)}{(x - 2)(x + 2)} = \\frac{x^2 + 2x + 4}{x + 2}",
-          "reason": "Esta simplificación elimina la indeterminación 0/0 cuando x tiende a 2."
+          "title": "Cancelar el factor común (x - 2) para x ≠ 2",
+          "math": "\\frac{(x - 2)(x^2 + 2x + 4)}{(x - 2)(x + 2)} = \\frac{x^2 + 2x + 4}{x + 2} \\quad (x \\neq \\pm 2)",
+          "reason": "Como x ≠ 2 (y x ≠ -2 en el denominador), cancelar (x - 2) es válido y elimina la indeterminación 0/0 cuando x → 2."
         }
       ],
       "graphPayload": {
@@ -852,6 +852,85 @@
           "Escribe los coeficientes completos de $x^3 + 0x^2 + 0x + 8$: $[1, 0, 0, 8]$ y aplica Ruffini con $c = -2$.",
           "Al bajar el $1$ y multiplicar sucesivamente por $-2$ obtienes los coeficientes del cociente $[1, -2, 4]$ con residuo $0$.",
           "Lee el polinomio cociente de grado $2$: $x^2 - 2x + 4$."
+        ]
+      }
+    },
+    {
+      "id": "alg-1-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "ruffini",
+      "statement": "Factoriza completamente en $\\mathbb{R}$ el polinomio cúbico: $$x^3 - 4x^2 + x + 6$$",
+      "answer": "(x + 1)*(x - 2)*(x - 3)",
+      "alternatives": [
+        "(x + 1)*(x - 2)*(x - 3)",
+        "(x+1)(x-2)(x-3)",
+        "(x - 3)*(x - 2)*(x + 1)",
+        "(x - 2)*(x - 3)*(x + 1)"
+      ],
+      "placeholder": "Producto de factores lineales...",
+      "whyCorrect": "Al probar divisores de $6$, $P(-1) = -1 - 4 - 1 + 6 = 0$, luego $(x + 1)$ es factor. Por Ruffini el cociente es $x^2 - 5x + 6 = (x - 2)(x - 3)$, obteniendo $(x + 1)(x - 2)(x - 3)$.",
+      "reviewTip": "Busca primero una raíz racional entre los divisores del término independiente, divide con Ruffini y factoriza la cuadrática resultante.",
+      "hints": [
+        "Los posibles ceros racionales son los divisores de $6$: $\\pm 1, \\pm 2, \\pm 3, \\pm 6$. Evalúa $P(-1)$.",
+        "Como $P(-1) = 0$, aplica división sintética (Ruffini) a $[1, -4, 1, 6]$ con $r = -1$ para obtener el cociente $x^2 - 5x + 6$.",
+        "Factoriza el trinomio cuadrático $x^2 - 5x + 6 = (x - 2)(x - 3)$ y reúne los tres factores."
+      ],
+      "solutionSteps": [
+        "Evaluamos posibles raíces racionales en $P(x) = x^3 - 4x^2 + x + 6$: $P(-1) = (-1)^3 - 4(-1)^2 + (-1) + 6 = 0 \\implies (x + 1)$ es factor.",
+        "Dividimos por Ruffini entre $(x + 1)$: coeficientes $[1, -4, 1, 6]$ con $r = -1$ producen $[1, -5, 6]$ y residuo $0$, es decir $P(x) = (x + 1)(x^2 - 5x + 6)$.",
+        "Factorizamos el trinomio cuadrático: $x^2 - 5x + 6 = (x - 2)(x - 3)$ ($\\because (-2) + (-3) = -5$ y $(-2)(-3) = 6$).",
+        "Concluimos la factorización completa en $\\mathbb{R}$: $\\therefore\\; x^3 - 4x^2 + x + 6 = (x + 1)(x - 2)(x - 3) \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "ruffini": [
+          "Los posibles ceros racionales son los divisores de $6$: $\\pm 1, \\pm 2, \\pm 3, \\pm 6$. Evalúa $P(-1)$.",
+          "Como $P(-1) = 0$, aplica división sintética (Ruffini) a $[1, -4, 1, 6]$ con $r = -1$ para obtener el cociente $x^2 - 5x + 6$.",
+          "Factoriza el trinomio cuadrático $x^2 - 5x + 6 = (x - 2)(x - 3)$ y reúne los tres factores."
+        ],
+        "teorema-residuo-raices-racionales": [
+          "Evalúa $P(2) = 8 - 16 + 2 + 6 = 0$ y $P(3) = 27 - 36 + 3 + 6 = 0$.",
+          "Como ya tienes dos raíces ($2$ y $3$) y el producto de las tres raíces es $-6$ (por Vieta, $(-1)^3 \\cdot 6 = -6$), la tercera raíz es $-1$.",
+          "Construye la factorización mónica: $(x + 1)(x - 2)(x - 3)$."
+        ]
+      }
+    },
+    {
+      "id": "alg-1-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "completar-cuadrados-fact",
+      "statement": "Factoriza el numerador completando el cuadrado (identidad de Sophie Germain) y simplifica la fracción racional (válida $\\forall x \\in \\mathbb{R}$, pues el denominador nunca se anula en $\\mathbb{R}$): $$\\frac{x^4 + 4}{x^2 + 2x + 2}$$",
+      "answer": "x^2 - 2*x + 2",
+      "alternatives": [
+        "x^2 - 2*x + 2",
+        "x^2 - 2x + 2",
+        "x^2-2x+2"
+      ],
+      "placeholder": "Polinomio simplificado...",
+      "whyCorrect": "Sumando y restando $4x^2$ en el numerador, $x^4 + 4 = (x^2 + 2)^2 - (2x)^2 = (x^2 - 2x + 2)(x^2 + 2x + 2)$. Como $x^2 + 2x + 2 = (x + 1)^2 + 1 \\ge 1 > 0$, la cancelación es válida para todo $x \\in \\mathbb{R}$ y resulta $x^2 - 2x + 2$.",
+      "reviewTip": "Para factorizar $a^4 + 4b^4$, suma y resta $4a^2b^2$ para formar un trinomio cuadrado perfecto menos un cuadrado y aplicar diferencia de cuadrados.",
+      "hints": [
+        "Completa el cuadrado en $x^4 + 4$ sumando y restando $4x^2$: $x^4 + 4x^2 + 4 - 4x^2$.",
+        "Reconoce la diferencia de cuadrados: $(x^2 + 2)^2 - (2x)^2 = (x^2 - 2x + 2)(x^2 + 2x + 2)$.",
+        "Verifica que $x^2 + 2x + 2 = (x + 1)^2 + 1 > 0\\;\\forall x \\in \\mathbb{R}$ y cancela el factor común."
+      ],
+      "solutionSteps": [
+        "Verificamos el dominio: $x^2 + 2x + 2 = (x + 1)^2 + 1 \\ge 1 > 0 \\implies x^2 + 2x + 2 \\neq 0\\; \\forall x \\in \\mathbb{R}$.",
+        "Completamos el cuadrado en el numerador: $x^4 + 4 = (x^4 + 4x^2 + 4) - 4x^2 = (x^2 + 2)^2 - (2x)^2$.",
+        "Aplicamos diferencia de cuadrados: $x^4 + 4 = (x^2 - 2x + 2)(x^2 + 2x + 2)$.",
+        "Cancelamos el denominador ($\\because x^2 + 2x + 2 \\neq 0\\; \\forall x \\in \\mathbb{R}$): $\\frac{(x^2 - 2x + 2)(x^2 + 2x + 2)}{x^2 + 2x + 2} = x^2 - 2x + 2 \\implies \\therefore\\; x^2 - 2x + 2 \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "completar-cuadrados-fact": [
+          "Completa el cuadrado en $x^4 + 4$ sumando y restando $4x^2$: $x^4 + 4x^2 + 4 - 4x^2$.",
+          "Reconoce la diferencia de cuadrados: $(x^2 + 2)^2 - (2x)^2 = (x^2 - 2x + 2)(x^2 + 2x + 2)$.",
+          "Verifica que $x^2 + 2x + 2 = (x + 1)^2 + 1 > 0\\;\\forall x \\in \\mathbb{R}$ y cancela el factor común."
+        ],
+        "diagnostico-terminos": [
+          "El numerador es una suma de potencias pares $x^4 + 4$ que no tiene raíces reales, así que busca una diferencia de cuadrados oculta.",
+          "Al sumar y restar $4x^2$ aparece $(x^2 + 2)^2 - (2x)^2$, uno de cuyos factores es exactamente el denominador $x^2 + 2x + 2$.",
+          "Al dividir (válido $\\forall x \\in \\mathbb{R}$) sobrevive el otro factor cuadrático $x^2 - 2x + 2$."
         ]
       }
     }

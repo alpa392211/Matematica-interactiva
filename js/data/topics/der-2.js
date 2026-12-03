@@ -897,6 +897,82 @@
           "Sustituye $x = 2$ para obtener $3(2) \\cdot 16^{-1/2} = \\frac{6}{4} = \\frac{3}{2}$."
         ]
       }
+    },
+    {
+      "id": "der-2-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "regla-cadena",
+      "statement": "Calcula $f'(1)$ para la función racional compuesta $$f(x) = \\left(\\frac{x^2 + 1}{x + 1}\\right)^3 \\qquad (x \\neq -1)$$",
+      "placeholder": "Ej: 3/2",
+      "answer": "3/2",
+      "alternatives": [
+        "3/2",
+        "1.5"
+      ],
+      "hints": [
+        "Identifica la función externa $g(u) = u^3$ y la función interna $u(x) = \\dfrac{x^2 + 1}{x + 1}$.",
+        "Por regla de la cadena, $f'(x) = 3[u(x)]^2 \\cdot u'(x)$; evalúa primero $u(1) = \\dfrac{1^2 + 1}{1 + 1} = 1$.",
+        "Calcula $u'(x)$ con la regla del cociente, evalúa $u'(1) = \\frac{1}{2}$ y sustituye en $f'(1) = 3[u(1)]^2 u'(1)$."
+      ],
+      "hintsByMethod": {
+        "regla-cadena": [
+          "Aplica la regla de la cadena: $f'(x) = 3\\left(\\frac{x^2 + 1}{x + 1}\\right)^2 \\cdot \\frac{d}{dx}\\left(\\frac{x^2 + 1}{x + 1}\\right)$.",
+          "Deriva el cociente interno: $u'(x) = \\dfrac{2x(x + 1) - (x^2 + 1)(1)}{(x + 1)^2} = \\dfrac{x^2 + 2x - 1}{(x + 1)^2}$.",
+          "Evalúa en $x = 1$: $u(1) = 1$ y $u'(1) = \\frac{2}{4} = \\frac{1}{2} \\implies f'(1) = 3(1)^2\\left(\\frac{1}{2}\\right) = \\frac{3}{2}$."
+        ],
+        "cociente-vs-producto": [
+          "También puedes reescribir $f(x) = (x^2 + 1)^3 (x + 1)^{-3}$ y usar la regla del producto.",
+          "Deriva: $f'(x) = 3(x^2+1)^2(2x)(x+1)^{-3} + (x^2+1)^3(-3)(x+1)^{-4}$.",
+          "Evalúa en $x = 1$: $3(4)(2)(1/8) + (8)(-3)(1/16) = 3 - \\frac{3}{2} = \\frac{3}{2}$."
+        ]
+      },
+      "solutionSteps": [
+        "Definimos $u(x) = \\dfrac{x^2 + 1}{x + 1}$ (derivable para $x \\neq -1$), de modo que $f(x) = [u(x)]^3$. Por regla de la cadena, $f'(x) = 3[u(x)]^2 u'(x)$.",
+        "Aplicamos la regla del cociente a $u(x)$: $u'(x) = \\dfrac{2x(x + 1) - (x^2 + 1)\\cdot 1}{(x + 1)^2} = \\dfrac{x^2 + 2x - 1}{(x + 1)^2}$.",
+        "Evaluamos en $x = 1$: $u(1) = \\dfrac{1 + 1}{1 + 1} = 1$ y $u'(1) = \\dfrac{1 + 2 - 1}{2^2} = \\dfrac{1}{2}$.",
+        "Sustituimos en la regla de la cadena: $f'(1) = 3(1)^2\\left(\\dfrac{1}{2}\\right) = \\dfrac{3}{2}$. $\\therefore f'(1) = \\dfrac{3}{2}$. $\\blacksquare$"
+      ],
+      "whyCorrect": "Con $u(1) = 1$ y $u'(1) = \\frac{1}{2}$, la regla de la cadena produce $f'(1) = 3(1)^2(\\frac{1}{2}) = \\frac{3}{2}$.",
+      "reviewTip": "Cuando solo te piden $f'(a)$ en un número concreto, evalúa $u(a)$ y $u'(a)$ por separado antes de expandir expresiones grandes."
+    },
+    {
+      "id": "der-2-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "orden-superior-leibniz",
+      "statement": "Para la función $f(x) = x^2 e^{2x}$, calcula el valor exacto de la tercera derivada evaluada en el origen: $$f'''(0)$$",
+      "placeholder": "Ej: 12",
+      "answer": "12",
+      "alternatives": [
+        "12",
+        "12.0"
+      ],
+      "hints": [
+        "Puedes usar la regla de Leibniz para derivadas de orden superior de un producto: $(u\\cdot v)^{(3)} = \\sum_{k=0}^{3} \\binom{3}{k} u^{(k)} v^{(3 - k)}$.",
+        "Elige $u(x) = x^2$ y $v(x) = e^{2x}$. En $x = 0$, calcula $u(0) = 0$, $u'(0) = 0$, $u''(0) = 2$ y $u'''(0) = 0$.",
+        "Observa que en $x = 0$ solo sobrevive el término $k = 2$: $\\binom{3}{2} u''(0) v'(0)$."
+      ],
+      "hintsByMethod": {
+        "orden-superior-leibniz": [
+          "Aplica Leibniz con $u = x^2$ y $v = e^{2x}$: $(uv)^{(3)} = u v''' + 3u'v'' + 3u''v' + u'''v$.",
+          "Como $u(0) = u'(0) = u'''(0) = 0$ y $u''(0) = 2$, solo queda $3 u''(0) v'(0)$.",
+          "Como $v'(x) = 2e^{2x} \\implies v'(0) = 2$, obtienes $3(2)(2) = 12$."
+        ],
+        "expandir-vs-producto": [
+          "Deriva paso a paso factorizando $e^{2x}$: $f'(x) = (2x + 2x^2)e^{2x}$.",
+          "Segunda derivada: $f''(x) = (2 + 4x)e^{2x} + 2(2x + 2x^2)e^{2x} = (2 + 8x + 4x^2)e^{2x}$.",
+          "Tercera derivada: $f'''(x) = (8 + 8x)e^{2x} + 2(2 + 8x + 4x^2)e^{2x} = (12 + 24x + 8x^2)e^{2x}$; en $x = 0$ vale $12$."
+        ]
+      },
+      "solutionSteps": [
+        "Aplicamos la regla general de Leibniz para $n = 3$ con $u(x) = x^2$ y $v(x) = e^{2x}$: $f'''(x) = \\sum_{k=0}^{3} \\binom{3}{k} u^{(k)}(x)\\,v^{(3-k)}(x)$.",
+        "Calculamos las derivadas de $u(x) = x^2$ en $x = 0$: $u(0) = 0$, $u'(0) = 0$, $u''(0) = 2$ y $u'''(0) = 0$.",
+        "Para $v(x) = e^{2x}$ tenemos $v'(x) = 2e^{2x} \\implies v'(0) = 2$. Al evaluar la suma de Leibniz en $x = 0$, los términos con $k \\neq 2$ se anulan.",
+        "Por tanto, $f'''(0) = \\binom{3}{2} u''(0)\\,v'(0) = 3 \\cdot 2 \\cdot 2 = 12$. $\\therefore f'''(0) = 12$. $\\blacksquare$"
+      ],
+      "whyCorrect": "Por la regla de Leibniz en $x = 0$, el único término no nulo es $\\binom{3}{2} (x^2)''|_{0} (e^{2x})'|_{0} = 3 \\cdot 2 \\cdot 2 = 12$.",
+      "reviewTip": "La regla de Leibniz es especialmente poderosa cuando un factor es un polinomio de grado bajo evaluado en $x = 0$, pues casi todos sus términos se anulan."
     }
   ],
   "quiz": [

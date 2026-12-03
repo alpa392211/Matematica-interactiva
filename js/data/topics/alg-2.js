@@ -148,25 +148,25 @@
         "Sustituye $x$ y $\\sqrt{g(x)}$ en toda la fracción.",
         "Factoriza el polinomio resultante y simplifica el factor común (luego regresa $u$ a $\\sqrt{g(x)}$)."
       ],
-      "miniExample": "En $\\frac{\\sqrt{x+9}-3}{x}$, haz $u=\\sqrt{x+9}$ ($x=u^2-9$): queda $\\frac{u-3}{(u-3)(u+3)} = \\frac{1}{u+3} = \\frac{1}{\\sqrt{x+9}+3}$.",
+      "miniExample": "En $\\frac{\\sqrt{x+9}-3}{x}$ ($x \\ge -9,\\; x \\neq 0$), haz $u=\\sqrt{x+9}$ ($x=u^2-9$): queda $\\frac{u-3}{(u-3)(u+3)} = \\frac{1}{u+3} = \\frac{1}{\\sqrt{x+9}+3}$ ($\\because u \\neq 3$).",
       "moreExamples": [
         {
           "title": "Cociente con raíz cuadrada",
-          "problem": "Simplifica $\\frac{\\sqrt{x} - 5}{x - 25}$ usando cambio de variable.",
+          "problem": "Simplifica $\\frac{\\sqrt{x} - 5}{x - 25}$ para $x \\ge 0,\\; x \\neq 25$ usando cambio de variable.",
           "steps": [
-            "Sea $u = \\sqrt{x} \\ge 0$, entonces $x = u^2$ y la fracción se vuelve $\\frac{u - 5}{u^2 - 25}$.",
-            "Factoriza $\\frac{u - 5}{(u - 5)(u + 5)} = \\frac{1}{u + 5}$ y regresa a $x$."
+            "Sea $u = \\sqrt{x} \\ge 0$ ($u \\neq 5$), entonces $x = u^2$ y la fracción se vuelve $\\frac{u - 5}{u^2 - 25}$.",
+            "Factoriza y cancela $(u - 5)$ ($\\because u \\neq 5$): $\\frac{u - 5}{(u - 5)(u + 5)} = \\frac{1}{u + 5}$ y regresa a $x$."
           ],
-          "result": "$\\frac{1}{\\sqrt{x} + 5}$"
+          "result": "$\\frac{1}{\\sqrt{x} + 5}$ ($x \\ge 0,\\; x \\neq 25$)"
         },
         {
           "title": "Cociente con raíz desplazada",
-          "problem": "Simplifica $\\frac{\\sqrt{x + 1} - 3}{x - 8}$ con $u = \\sqrt{x + 1}$.",
+          "problem": "Simplifica $\\frac{\\sqrt{x + 1} - 3}{x - 8}$ para $x \\ge -1,\\; x \\neq 8$ con $u = \\sqrt{x + 1}$.",
           "steps": [
-            "Despeja $x = u^2 - 1$, de modo que $x - 8 = u^2 - 9 = (u - 3)(u + 3)$.",
-            "Cancela $(u - 3)$ para obtener $\\frac{1}{u + 3} = \\frac{1}{\\sqrt{x + 1} + 3}$."
+            "Despeja $x = u^2 - 1$ (con $u \\ge 0,\\; u \\neq 3$), de modo que $x - 8 = u^2 - 9 = (u - 3)(u + 3)$.",
+            "Cancela $(u - 3)$ ($\\because u \\neq 3$) para obtener $\\frac{1}{u + 3} = \\frac{1}{\\sqrt{x + 1} + 3}$."
           ],
-          "result": "$\\frac{1}{\\sqrt{x + 1} + 3}$"
+          "result": "$\\frac{1}{\\sqrt{x + 1} + 3}$ ($x \\ge -1,\\; x \\neq 8$)"
         }
       ],
       "tags": [
@@ -193,18 +193,18 @@
           "problem": "Simplifica $\\frac{x - 8}{\\sqrt[3]{x} - 2}$ para $x \\neq 8$.",
           "steps": [
             "Escribe $x - 8 = (\\sqrt[3]{x})^3 - 2^3 = (\\sqrt[3]{x} - 2)(\\sqrt[3]{x^2} + 2\\sqrt[3]{x} + 4)$.",
-            "Cancela el factor común $(\\sqrt[3]{x} - 2)$."
+            "Cancela el factor común $(\\sqrt[3]{x} - 2)$ ($\\because x \\neq 8$)."
           ],
-          "result": "$\\sqrt[3]{x^2} + 2\\sqrt[3]{x} + 4$"
+          "result": "$\\sqrt[3]{x^2} + 2\\sqrt[3]{x} + 4$ ($x \\neq 8$)"
         },
         {
           "title": "Factorización inversa directa de $x - a$",
-          "problem": "Simplifica $\\frac{x - 3}{\\sqrt{x} - \\sqrt{3}}$ sin multiplicar por conjugado.",
+          "problem": "Simplifica $\\frac{x - 3}{\\sqrt{x} - \\sqrt{3}}$ para $x \\ge 0,\\; x \\neq 3$ sin multiplicar por conjugado.",
           "steps": [
             "Descompón directamente $x - 3 = (\\sqrt{x} - \\sqrt{3})(\\sqrt{x} + \\sqrt{3})$.",
-            "Divide entre $(\\sqrt{x} - \\sqrt{3})$."
+            "Divide entre $(\\sqrt{x} - \\sqrt{3})$ ($\\because x \\neq 3$)."
           ],
-          "result": "$\\sqrt{x} + \\sqrt{3}$"
+          "result": "$\\sqrt{x} + \\sqrt{3}$ ($x \\ge 0,\\; x \\neq 3$)"
         }
       ],
       "tags": [
@@ -773,6 +773,81 @@
           "Identifica la forma $\\sqrt{A} - B$ en el numerador con $A = x + 9$ y $B = 3$.",
           "Deja intacto el denominador $x(\\sqrt{x + 9} + 3)$ mientras simplificas el numerador a $(x + 9) - 9 = x$.",
           "Divide arriba y abajo por $x$ para obtener $\\frac{1}{\\sqrt{x + 9} + 3}$."
+        ]
+      }
+    },
+    {
+      "id": "alg-2-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "racionalizar-numerador",
+      "statement": "Racionaliza el numerador y simplifica completamente para $x \\ge \\frac{3}{2}$ y $x \\neq 6$: $$\\frac{\\sqrt{2x - 3} - 3}{x - 6}$$",
+      "answer": "2/(sqrt(2*x - 3) + 3)",
+      "alternatives": [
+        "2/(sqrt(2*x - 3) + 3)",
+        "2/(sqrt(2x - 3) + 3)",
+        "2/(3 + sqrt(2*x - 3))"
+      ],
+      "placeholder": "Expresión simplificada (ej. 2/(sqrt(2*x - 3) + 3))...",
+      "whyCorrect": "Multiplicando por el conjugado $\\frac{\\sqrt{2x - 3} + 3}{\\sqrt{2x - 3} + 3}$, el numerador se vuelve $(2x - 3) - 9 = 2(x - 6)$. Al cancelar $(x - 6)$ ($\\because x \\neq 6$), queda $\\frac{2}{\\sqrt{2x - 3} + 3}$.",
+      "reviewTip": "Después de multiplicar por el conjugado del numerador, factoriza el coeficiente común en el numerador antes de cancelar $(x - 6)$.",
+      "hints": [
+        "Multiplica numerador y denominador por el conjugado del numerador: $(\\sqrt{2x - 3} + 3)$.",
+        "Aplica diferencia de cuadrados arriba: $(\\sqrt{2x - 3})^2 - 3^2 = 2x - 12 = 2(x - 6)$.",
+        "Cancela el factor común $(x - 6)$ (válido porque $x \\neq 6$) y escribe la fracción resultante."
+      ],
+      "solutionSteps": [
+        "Declaramos el dominio: $2x - 3 \\ge 0 \\iff x \\ge \\frac{3}{2}$ y $x - 6 \\neq 0 \\iff x \\neq 6$. Además $\\sqrt{2x - 3} + 3 \\ge 3 > 0$.",
+        "Multiplicamos por el conjugado: $\\frac{\\sqrt{2x - 3} - 3}{x - 6} \\cdot \\frac{\\sqrt{2x - 3} + 3}{\\sqrt{2x - 3} + 3} = \\frac{(2x - 3) - 9}{(x - 6)(\\sqrt{2x - 3} + 3)}$.",
+        "Factorizamos el numerador: $\\frac{2x - 12}{(x - 6)(\\sqrt{2x - 3} + 3)} = \\frac{2(x - 6)}{(x - 6)(\\sqrt{2x - 3} + 3)}$.",
+        "Cancelamos $(x - 6)$ ($\\because x \\neq 6$): $= \\frac{2}{\\sqrt{2x - 3} + 3} \\implies \\therefore\\; \\frac{2}{\\sqrt{2x - 3} + 3} \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "racionalizar-numerador": [
+          "Multiplica numerador y denominador por el conjugado del numerador: $(\\sqrt{2x - 3} + 3)$.",
+          "Aplica diferencia de cuadrados arriba: $(\\sqrt{2x - 3})^2 - 3^2 = 2x - 12 = 2(x - 6)$.",
+          "Cancela el factor común $(x - 6)$ (válido porque $x \\neq 6$) y escribe la fracción resultante."
+        ],
+        "cambio-variable-rad": [
+          "Define $u = \\sqrt{2x - 3} \\ge 0$ ($u \\neq 3$), de modo que $u^2 = 2x - 3 \\implies 2x - 12 = u^2 - 9$, es decir $x - 6 = \\frac{u^2 - 9}{2}$.",
+          "Sustituye: $\\frac{u - 3}{(u^2 - 9)/2} = \\frac{2(u - 3)}{(u - 3)(u + 3)}$.",
+          "Cancela $(u - 3)$ ($\\because u \\neq 3$) y regresa $u = \\sqrt{2x - 3}$: $\\frac{2}{\\sqrt{2x - 3} + 3}$."
+        ]
+      }
+    },
+    {
+      "id": "alg-2-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "conjugado-clasico",
+      "statement": "Racionaliza cada denominador y calcula el valor entero exacto de la suma telescópica de radicales: $$\\frac{1}{\\sqrt{1} + \\sqrt{2}} + \\frac{1}{\\sqrt{2} + \\sqrt{3}} + \\frac{1}{\\sqrt{3} + \\sqrt{4}} + \\cdots + \\frac{1}{\\sqrt{24} + \\sqrt{25}}$$",
+      "answer": "4",
+      "alternatives": [
+        "4"
+      ],
+      "placeholder": "Valor entero exacto...",
+      "whyCorrect": "Al multiplicar cada término por su conjugado, $\\frac{1}{\\sqrt{k} + \\sqrt{k+1}} = \\frac{\\sqrt{k+1} - \\sqrt{k}}{(k+1) - k} = \\sqrt{k+1} - \\sqrt{k}$. En la suma de $k=1$ a $24$ se cancelan todas las raíces intermedias y queda $\\sqrt{25} - \\sqrt{1} = 5 - 1 = 4$.",
+      "reviewTip": "Antes de multiplicar radicales consecutivos, observa si el término general $\\frac{1}{\\sqrt{k+1} + \\sqrt{k}}$ se transforma en una diferencia telescópica.",
+      "hints": [
+        "Racionaliza el término general $\\frac{1}{\\sqrt{k} + \\sqrt{k+1}}$ multiplicando arriba y abajo por $(\\sqrt{k+1} - \\sqrt{k})$.",
+        "Comprueba que el denominador se simplifica a $(k + 1) - k = 1$, dejando $\\sqrt{k+1} - \\sqrt{k}$.",
+        "Suma de $k = 1$ a $24$: $(\\sqrt{2} - \\sqrt{1}) + (\\sqrt{3} - \\sqrt{2}) + \\cdots + (\\sqrt{25} - \\sqrt{24})$ y evalúa los extremos."
+      ],
+      "solutionSteps": [
+        "Racionalizamos el término general para $k \\in \\{1, 2, \\dots, 24\\}$: $\\frac{1}{\\sqrt{k+1} + \\sqrt{k}} = \\frac{\\sqrt{k+1} - \\sqrt{k}}{(\\sqrt{k+1})^2 - (\\sqrt{k})^2} = \\frac{\\sqrt{k+1} - \\sqrt{k}}{1} = \\sqrt{k+1} - \\sqrt{k}$.",
+        "Reescribimos la serie como suma telescópica: $\\sum_{k=1}^{24} (\\sqrt{k+1} - \\sqrt{k}) = (\\sqrt{2} - \\sqrt{1}) + (\\sqrt{3} - \\sqrt{2}) + \\cdots + (\\sqrt{25} - \\sqrt{24})$.",
+        "Cancelamos los términos intermedios opuestos: $= \\sqrt{25} - \\sqrt{1} = 5 - 1 = 4 \\implies \\therefore\\; 4 \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "conjugado-clasico": [
+          "Racionaliza el término general $\\frac{1}{\\sqrt{k} + \\sqrt{k+1}}$ multiplicando arriba y abajo por $(\\sqrt{k+1} - \\sqrt{k})$.",
+          "Comprueba que el denominador se simplifica a $(k + 1) - k = 1$, dejando $\\sqrt{k+1} - \\sqrt{k}$.",
+          "Suma de $k = 1$ a $24$: $(\\sqrt{2} - \\sqrt{1}) + (\\sqrt{3} - \\sqrt{2}) + \\cdots + (\\sqrt{25} - \\sqrt{24})$ y evalúa los extremos."
+        ],
+        "factor-cubico-inverso": [
+          "Escribe el $1$ de cada numerador como $(k + 1) - k = (\\sqrt{k+1} - \\sqrt{k})(\\sqrt{k+1} + \\sqrt{k})$.",
+          "Cancela $(\\sqrt{k+1} + \\sqrt{k}) > 0$ para obtener directamente $\\sqrt{k+1} - \\sqrt{k}$.",
+          "Al sumar todos los términos se cancelan las raíces internas y solo queda $\\sqrt{25} - \\sqrt{1} = 4$."
         ]
       }
     }

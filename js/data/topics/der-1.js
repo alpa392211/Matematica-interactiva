@@ -1027,6 +1027,81 @@
           "Evalúa en $h = 0$ para obtener $-\\frac{1}{4}$."
         ]
       }
+    },
+    {
+      "id": "der-1-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "definicion-h-cero",
+      "statement": "Para $f(x) = \\sqrt{2x + 3}$ (con dominio $x \\ge -\\frac{3}{2}$), calcula $f'(3)$ mediante la definición por límite: $$f'(3) = \\lim_{h \\to 0} \\frac{\\sqrt{2(3 + h) + 3} - 3}{h}$$",
+      "placeholder": "Ej: 1/3",
+      "answer": "1/3",
+      "alternatives": [
+        "1/3",
+        "0.3333"
+      ],
+      "hints": [
+        "Simplifica el radicando: $2(3 + h) + 3 = 9 + 2h$, de modo que queda $\\lim_{h \\to 0} \\frac{\\sqrt{9 + 2h} - 3}{h}$ (forma $\\frac{0}{0}$).",
+        "Multiplica numerador y denominador por el conjugado $\\sqrt{9 + 2h} + 3$.",
+        "Cancela $h \\neq 0$ y evalúa $\\dfrac{2}{\\sqrt{9 + 2h} + 3}$ cuando $h \\to 0$."
+      ],
+      "hintsByMethod": {
+        "definicion-h-cero": [
+          "Reescribe el cociente incremental como $\\dfrac{\\sqrt{9 + 2h} - 3}{h}$.",
+          "Multiplica arriba y abajo por $\\sqrt{9 + 2h} + 3$: el numerador se reduce a $(9 + 2h) - 9 = 2h$.",
+          "Cancela $h$ y sustituye $h = 0$: $\\dfrac{2}{3 + 3} = \\dfrac{1}{3}$."
+        ],
+        "definicion-t-x": [
+          "Plantea $f'(3) = \\lim_{t \\to 3} \\dfrac{\\sqrt{2t + 3} - 3}{t - 3}$.",
+          "Racionaliza multiplicando por $\\sqrt{2t + 3} + 3$: el numerador queda $(2t + 3) - 9 = 2(t - 3)$.",
+          "Cancela $(t - 3)$ y evalúa en $t = 3$: $\\dfrac{2}{3 + 3} = \\dfrac{1}{3}$."
+        ]
+      },
+      "solutionSteps": [
+        "Simplificamos el numerador del cociente incremental: $f(3 + h) = \\sqrt{2(3 + h) + 3} = \\sqrt{9 + 2h}$ y $f(3) = \\sqrt{9} = 3$, dando la forma $\\frac{0}{0}$ en $h = 0$.",
+        "Multiplicamos numerador y denominador por el conjugado $\\sqrt{9 + 2h} + 3$ (para $h \\neq 0$ y $9 + 2h > 0$): $\\dfrac{\\sqrt{9 + 2h} - 3}{h} = \\dfrac{(9 + 2h) - 9}{h(\\sqrt{9 + 2h} + 3)} = \\dfrac{2h}{h(\\sqrt{9 + 2h} + 3)} = \\dfrac{2}{\\sqrt{9 + 2h} + 3}$.",
+        "Tomamos el límite cuando $h \\to 0$: $f'(3) = \\lim_{h \\to 0} \\dfrac{2}{\\sqrt{9 + 2h} + 3} = \\dfrac{2}{3 + 3} = \\dfrac{1}{3}$. $\\therefore f'(3) = \\dfrac{1}{3}$. $\\blacksquare$"
+      ],
+      "whyCorrect": "Al racionalizar el cociente incremental se cancela $h$ y queda $\\frac{2}{\\sqrt{9 + 2h} + 3} \\to \\frac{2}{6} = \\frac{1}{3}$.",
+      "reviewTip": "Cuando calcules derivadas por definición de funciones con raíz cuadrada, multiplica siempre por el conjugado y mantén el denominador factorizado."
+    },
+    {
+      "id": "der-1-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "numerica-laterales",
+      "statement": "Determina el valor de la constante $b \\in \\mathbb{R}$ tal que la función a trozos sea **derivable** en $x = 1$: $$f(x) = \\begin{cases} x^2 + 3x, & x \\le 1 \\\\ ax + b, & x > 1 \\end{cases}$$",
+      "placeholder": "Ej: -1",
+      "answer": "-1",
+      "alternatives": [
+        "-1",
+        "-1.0"
+      ],
+      "hints": [
+        "Recuerda el teorema fundamental: toda función derivable en $x = 1$ debe ser primero **continua** en $x = 1$ y además tener derivadas laterales iguales ($f'_-(1) = f'_+(1)$).",
+        "Iguala las derivadas laterales en $x = 1$: a la izquierda $(x^2 + 3x)'|_{x=1} = 2(1) + 3 = 5$, y a la derecha $(ax + b)' = a$, lo que determina $a = 5$.",
+        "Impón continuidad en $x = 1$: $f(1) = \\lim_{x \\to 1^+} f(x) \\implies 1^2 + 3(1) = a(1) + b$, y despeja $b$."
+      ],
+      "hintsByMethod": {
+        "numerica-laterales": [
+          "Calcula la derivada lateral izquierda: $f'_-(1) = 2(1) + 3 = 5$.",
+          "Iguala con la derivada lateral derecha $f'_+(1) = a \\implies a = 5$.",
+          "Aplica continuidad en $x = 1$: $4 = 5(1) + b \\implies b = -1$."
+        ],
+        "secantes-tangente": [
+          "Para que exista una única recta tangente en $(1, f(1)) = (1, 4)$, la rama lineal $y = ax + b$ debe coincidir exactamente con la tangente a $y = x^2 + 3x$ en $x = 1$.",
+          "La pendiente tangente en $x = 1$ es $m_t = 2(1) + 3 = 5$, luego $y - 4 = 5(x - 1)$.",
+          "Despejando $y = 5x - 1$ identificas directamente $a = 5$ y $b = -1$."
+        ]
+      },
+      "solutionSteps": [
+        "$\\because$ Derivabilidad en $x = 1$ implica continuidad en $x = 1$, exigimos $\\lim_{x \\to 1^-} f(x) = \\lim_{x \\to 1^+} f(x) = f(1)$, es decir, $1^2 + 3(1) = a(1) + b \\iff a + b = 4$.",
+        "Para que exista $f'(1)$, las derivadas laterales deben coincidir: $f'_-(1) = \\left.(2x + 3)\\right|_{x=1} = 5$ y $f'_+(1) = a \\implies a = 5$.",
+        "Sustituimos $a = 5$ en la condición de continuidad $a + b = 4$: $5 + b = 4 \\iff b = -1$.",
+        "Verificación: con $a = 5, b = -1$, $f$ es continua en $1$ ($f(1)=4$) y $f'_-(1) = f'_+(1) = 5$. $\\therefore b = -1$. $\\blacksquare$"
+      ],
+      "whyCorrect": "Igualar las derivadas laterales fija $a = 5$, y la continuidad en $x = 1$ impone $a + b = 4$, de donde $b = -1$.",
+      "reviewTip": "En problemas de derivabilidad por tramos siempre se necesitan dos ecuaciones: una de continuidad ($L_- = L_+ = f(x_0)$) y otra de pendientes ($f'_- = f'_+$)."
     }
   ],
   "quiz": [

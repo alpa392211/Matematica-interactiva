@@ -860,6 +860,81 @@
             'El eje radical siempre es perpendicular a la línea de centros, luego $m = -\\frac{1}{-4/3} = \\frac{3}{4}$.'
           ]
         }
+      },
+      {
+        "id": "ga-2-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "circunferencia-tres-puntos",
+        "statement": "Determina el radio exacto $r$ de la circunferencia circunscrita que pasa por los tres puntos $A(0, 0)$, $B(6, 0)$ y $C(0, 8)$.",
+        "answer": "5",
+        "alternatives": [
+          "5",
+          "r = 5"
+        ],
+        "placeholder": "Radio exacto r...",
+        "whyCorrect": "Los puntos $A(0,0)$, $B(6,0)$ y $C(0,8)$ forman un triángulo rectángulo con ángulo recto en $A$. Por el teorema de Tales, el segmento $BC$ es un diámetro de longitud $\\sqrt{6^2 + 8^2} = 10$, de modo que $r = 5$.",
+        "reviewTip": "Al hallar la circunferencia por tres puntos, revisa si forman un triángulo rectángulo: la hipotenusa es automáticamente un diámetro y su punto medio es el centro.",
+        "hints": [
+          "Observa que $AB$ yace sobre el eje $x$ y $AC$ sobre el eje $y$, luego $\\triangle ABC$ es rectángulo en $A(0, 0)$.",
+          "Por el teorema de Tales, la hipotenusa $BC$ es un diámetro de la circunferencia circunscrita.",
+          "Calcula $d(B, C) = \\sqrt{(6 - 0)^2 + (0 - 8)^2} = 10$ y divide entre $2$ para obtener $r$."
+        ],
+        "solutionSteps": [
+          "Planteamos la ecuación general $x^2 + y^2 + Dx + Ey + F = 0$ e imponemos los tres puntos: $A(0,0) \\implies F = 0$; $B(6,0) \\implies 36 + 6D = 0 \\iff D = -6$; $C(0,8) \\implies 64 + 8E = 0 \\iff E = -8$.",
+          "Completamos cuadrados en $x^2 + y^2 - 6x - 8y = 0$: $(x - 3)^2 + (y - 4)^2 = 9 + 16 = 25$.",
+          "Extraemos el radio positivo: $r = \\sqrt{25} = 5$ ($\\because r > 0$; además coincide con la mitad de la hipotenusa $BC = 10$) $\\implies \\therefore\\; r = 5 \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "circunferencia-tres-puntos": [
+            "Sustituye $A(0,0)$, $B(6,0)$ y $C(0,8)$ en $x^2 + y^2 + Dx + Ey + F = 0$ para hallar $F = 0$, $D = -6$ y $E = -8$.",
+            "Reescribe $(x - 3)^2 + (y - 4)^2 = 25$.",
+            "Toma la raíz cuadrada positiva de $25$ para obtener $r = 5$."
+          ],
+          "forma-ordinaria-centro-radio": [
+            "Como $\\angle BAC = 90^\\circ$, el segmento $BC$ es un diámetro y el centro es su punto medio $M(3, 4)$.",
+            "El radio es la distancia del centro $M(3, 4)$ al origen $A(0, 0)$: $r = \\sqrt{3^2 + 4^2}$.",
+            "Evalúa $r = 5$."
+          ]
+        }
+      },
+      {
+        "id": "ga-2-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "tangente-y-normal-circunferencia",
+        "statement": "Desde el punto exterior $P(0, 5)$ se trazan las dos rectas tangentes a la circunferencia $x^2 + y^2 = 9$. Calcula el valor **positivo** de la pendiente $m$ de dichas rectas tangentes (como fracción irreducible).",
+        "answer": "4/3",
+        "alternatives": [
+          "4/3",
+          "m = 4/3"
+        ],
+        "placeholder": "Pendiente positiva m (ej. 4/3)...",
+        "whyCorrect": "Las rectas por $P(0, 5)$ tienen forma $mx - y + 5 = 0$. Imponiendo $d(O, L) = r = 3$, $\\frac{5}{\\sqrt{m^2 + 1}} = 3 \\iff 25 = 9(m^2 + 1) \\iff m^2 = \\frac{16}{9} \\iff m = \\pm\\frac{4}{3}$. La pendiente positiva es $\\frac{4}{3}$.",
+        "reviewTip": "Para tangentes desde un punto exterior a una circunferencia, igualar la distancia del centro a la recta con el radio $r$ es mucho más rápido que usar el discriminante.",
+        "hints": [
+          "Escribe el haz de rectas que pasan por $P(0, 5)$: $y = mx + 5 \\iff mx - y + 5 = 0$.",
+          "Impón que la distancia desde el centro $O(0, 0)$ a la recta sea el radio $r = 3$: $\\frac{|5|}{\\sqrt{m^2 + 1}} = 3$.",
+          "Eleva al cuadrado (ambos miembros son positivos): $25 = 9(m^2 + 1)$, despeja $m^2$ y elige la raíz positiva."
+        ],
+        "solutionSteps": [
+          "Verificamos que $P(0, 5)$ es exterior ($0^2 + 5^2 = 25 > 9$) y planteamos el haz de rectas por $P$: $y = mx + 5 \\iff mx - y + 5 = 0$.",
+          "Imponemos la condición de tangencia $d(O, L) = r = 3$: $\\frac{|m(0) - 0 + 5|}{\\sqrt{m^2 + 1}} = 3 \\iff 5 = 3\\sqrt{m^2 + 1}$.",
+          "Como ambos lados son positivos, elevamos al cuadrado con equivalencia: $25 = 9(m^2 + 1) \\iff 9m^2 = 16 \\iff m^2 = \\frac{16}{9} \\iff m = \\pm\\frac{4}{3}$.",
+          "Tomamos la pendiente positiva solicitada: $\\therefore\\; m = \\frac{4}{3} \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "tangente-y-normal-circunferencia": [
+            "Escribe el haz de rectas que pasan por $P(0, 5)$: $y = mx + 5 \\iff mx - y + 5 = 0$.",
+            "Impón que la distancia desde el centro $O(0, 0)$ a la recta sea el radio $r = 3$: $\\frac{|5|}{\\sqrt{m^2 + 1}} = 3$.",
+            "Eleva al cuadrado (ambos miembros son positivos): $25 = 9(m^2 + 1)$, despeja $m^2$ y elige la raíz positiva."
+          ],
+          "forma-ordinaria-centro-radio": [
+            "Sustituye $y = mx + 5$ en $x^2 + y^2 = 9$: $(1 + m^2)x^2 + 10mx + 16 = 0$.",
+            "La tangencia exige $\\Delta = (10m)^2 - 4(1 + m^2)(16) = 0 \\iff 100m^2 - 64 - 64m^2 = 0$.",
+            "Simplifica $36m^2 = 64 \\iff m^2 = \\frac{16}{9} \\implies m = \\frac{4}{3}$ (pendiente positiva)."
+          ]
+        }
       }
     ],
     quiz: [

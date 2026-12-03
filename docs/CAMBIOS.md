@@ -666,4 +666,33 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
     - Añadida la cinta de referencia de notación formal (`FORMAL_NOTATION_LEGEND`) en las hojas de Ejercicios, Solucionario y Hoja de Procedimiento, junto con los controles `Sugerir métodos` y `Incluir todos los métodos`.
 - **Verificación**: `node scripts/update-precache.mjs`, `node --check`, suite completa `node --test tests/*.test.js` y verificación E2E en Chromium headless.
 
+---
+
+## Versión 2.0.0 (2026-12-03) — Dinámica Diaria tipo Duolingo, Notificaciones Matutinas, XP Avanzado, 13 Formularios Mejorados, 540 Ejercicios, Centrado Exacto en Hojas Milimétricas, Rigor Matemático y Aviso Legal
+
+- **Qué cambió**:
+  - **Dinámica diaria tipo Duolingo y Sistema Avanzado de XP (`js/engine/gamification.js`, `js/tools/daily-practice.js`, `js/engine/storage.js`, `js/views/dashboard.js`, `js/views/topic-practice.js`, `js/app.js`)**:
+    - Nueva herramienta `🔥 Práctica Diaria` (`practica-diaria`): sesiones rápidas de 5 u 8 ejercicios (Mixto, Repaso de Errores o Por Materia) con **Modo Reto (5 corazones)** y **Modo Libre (∞)**, barra de progreso animada, combos en vivo y pantalla resumen.
+    - Nuevo **Panel Diario** en el Dashboard: meta diaria configurable (`30/60/100/150 XP`), Nivel (`1..60+`), **8 rangos académicos**, **Escudos de Racha (`🛡️`)** que protegen automáticamente ausencias de 1 día, **gráfica semanal de XP de 7 días**, **3 misiones diarias** con bonificación automática y vitrina desplegable de **16 insignias desbloqueables**.
+    - Sistema de XP con multiplicadores de combo (`×1.25`, `×1.5`, `×2.0`), bonos por resolver sin pistas (`+5`), al primer intento (`+5`), bono diario de racha, meta diaria (`+20`) y cola inteligente de repaso espaciado (`mistakeQueue`).
+    - Nueva 4.ª perspectiva `🛤️ Camino` (`data-index-mode="path"`) en el Índice Principal con nodos secuenciales por materia y coronas de dominio (`0` a `3`).
+  - **Notificaciones Matutinas de Motivación Matemática desactivables (`js/engine/notifications.js`, `js/engine/haptics.js`, `sw.js`, `index.html`, `js/views/dashboard.js`)**:
+    - Recordatorio 100 % local y desactivable desde Ajustes o el propio banner, con selector de hora matutina (`05:00`–`11:30`, defecto `08:00`), estilo (`Mixto`, `Frase`, `Micro-reto`), botón `Probar ahora` y banco curado de **60 mensajes y micro-retos**.
+    - Integración con `Notification API`, `Service Worker` (`notificationclick` y `periodicsync`) y tarjeta matutina dentro de la app como respaldo universal sin servidores externos.
+  - **Mejora integral de los 13 Formularios Matemáticos (`js/tools/formula-sheets.js`, `js/engine/haptics.js`, `css/components.css`, `css/print.css`)**:
+    - Expansión profunda de los módulos 10 a 13 (*Geometría Analítica y Cónicas*, *Álgebra Lineal y Vectores*, *Probabilidad y Estadística*, y *Notación Formal*) a 12–16+ fichas con tarjetas de `⚙️ Método` paso a paso, y pulido de rigor en módulos 1–9.
+    - Filtros rápidos (`Todo`, `Fórmulas`, `Métodos`, `Favoritas`), favoritos persistidos en `matematica_interactiva_preferencias_v1`, **Modo Flashcards** interactivo con volteo y selector de impresión **Carta / A4 / Oficio**.
+  - **Más ejercicios matemáticos y plantillas de cuadernillo (`js/data/topics/*.js`, `js/engine/worksheet-engine.js`)**:
+    - Incorporación de `ex9` (`style: "directo"`) y `ex10` (integrador avanzado) en los **54 temas** (`+108` ejercicios → **540 ejercicios interactivos**, conservando intactos todos los IDs `ex1..ex8`).
+    - Incorporación de **10 nuevas plantillas reproducibles** en el Cuaderno Imprimible (`47 → 57` plantillas: números complejos, logarítmicas/exponenciales, ecuaciones trigonométricas, Taylor/Maclaurin, derivación implícita, integrales impropias, sustitución trigonométrica, Gauss-Jordan 2×2, eigenvalores 2×2 y distribución normal $Z$).
+  - **Centrado geométrico exacto (`0.00 mm`) en Hojas Milimétricas y Rediseño Editorial de Impresión (`js/engine/worksheet-engine.js`, `js/tools/printable-worksheets.js`, `css/print.css`)**:
+    - Corregido el desplazamiento en `cartesian` y `quad-cartesian` mediante múltiplos pares de `10 mm` (`20 mm`), grupos `<g transform="translate(gx, gy)">` con `<pattern>` anclado en `(0, 0)` local y origen exacto en `(gw/2, gh/2)` para Carta, A4 y Oficio (hoja completa y área específica), más simetría exacta en `polar` e `isometric`.
+    - Añadido **Modo Ahorro de Tinta / Alto Contraste B&N** (`#btn-ws-toggle-ink-saver` / `.ws-ink-saver`) y pulido editorial en todas las hojas imprimibles.
+  - **Auditoría de rigor matemático (`js/data/topics/*.js`, `js/tools/formula-sheets.js`, `js/engine/worksheet-engine.js`, `tests/math-rigor.test.js`)**:
+    - Corrección de antiderivadas logarítmicas con valor absoluto ($\ln|x| + C$), dominios explícitos ($x \neq a$, $a \ge 0$), hipótesis de teoremas (L’Hôpital, Rolle/TVM, TFC) y consistencia formal de conectores ($\implies$ vs. $\iff$).
+  - **Apartado de Responsabilidades Legales (`js/views/legal.js`, `index.html`, `js/app.js`, `css/components.css`)**:
+    - Nueva vista `⚖️ Aviso y Responsabilidades Legales` accesible desde el menú lateral y Ajustes, cubriendo alcance educativo, descargo de cálculos críticos, privacidad 100 % local, notificaciones voluntarias, propiedad intelectual, licencias MIT locales (`KaTeX` y `MathLive`) y enlace opcional de Ko-fi.
+- **Verificación**: `node scripts/update-precache.mjs`, `node --check` sobre todos los archivos JS/MJS, suite completa `node --test tests/*.test.js` (incluyendo `gamification-and-notifications.test.js`, `math-rigor.test.js`, `legal-and-ui.test.js` y aserciones de centrado `0.00 mm` en `printable-worksheets.test.js`) y verificación visual E2E en Chromium headless (escritorio y móvil, claro y oscuro).
+
+
 

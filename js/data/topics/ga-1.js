@@ -856,6 +856,82 @@
             'Evalúa $\\frac{\\frac{1}{2} + 1}{1 - \\frac{1}{2}} = \\frac{3/2}{1/2} = 3$.'
           ]
         }
+      },
+      {
+        "id": "ga-1-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "forma-normal-hessiana",
+        "statement": "Calcula la distancia perpendicular exacta $d$ entre el par de rectas paralelas $$L_1: 6x - 8y + 15 = 0 \\qquad \\text{y} \\qquad L_2: 3x - 4y - 10 = 0$$",
+        "answer": "7/2",
+        "alternatives": [
+          "7/2",
+          "3.5"
+        ],
+        "placeholder": "Distancia exacta d (ej. 7/2)...",
+        "whyCorrect": "Igualando los coeficientes $A$ y $B$ (multiplicando $L_2$ por $2$): $L_1: 6x - 8y + 15 = 0$ y $L_2: 6x - 8y - 20 = 0$. Entonces $d = \\frac{|15 - (-20)|}{\\sqrt{6^2 + (-8)^2}} = \\frac{35}{10} = \\frac{7}{2}$.",
+        "reviewTip": "Antes de aplicar $d = \\frac{|C_1 - C_2|}{\\sqrt{A^2 + B^2}}$, asegúrate siempre de que ambas rectas paralelas tengan EXACTAMENTE los mismos coeficientes $A$ y $B$.",
+        "hints": [
+          "Multiplica $L_2$ por $2$ para igualar los coeficientes de $x$ e $y$ con $L_1$: $6x - 8y - 20 = 0$.",
+          "Aplica la fórmula de distancia entre rectas paralelas: $d = \\frac{|C_1 - C_2|}{\\sqrt{A^2 + B^2}}$ con $C_1 = 15$ y $C_2 = -20$.",
+          "Calcula $\\frac{|15 - (-20)|}{\\sqrt{36 + 64}} = \\frac{35}{10}$ y simplifica la fracción."
+        ],
+        "solutionSteps": [
+          "Verificamos paralelismo e igualamos los coeficientes $(A, B)$ multiplicando $L_2$ por $2$: $L_1: 6x - 8y + 15 = 0$ y $L_2: 6x - 8y - 20 = 0$.",
+          "Aplicamos la distancia normal de Hesse entre paralelas: $d = \\frac{|C_1 - C_2|}{\\sqrt{A^2 + B^2}} = \\frac{|15 - (-20)|}{\\sqrt{6^2 + (-8)^2}}$.",
+          "Simplificamos: $d = \\frac{35}{\\sqrt{100}} = \\frac{35}{10} = \\frac{7}{2} \\implies \\therefore\\; d = \\frac{7}{2} \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "forma-normal-hessiana": [
+            "Multiplica $L_2$ por $2$ para igualar los coeficientes de $x$ e $y$ con $L_1$: $6x - 8y - 20 = 0$.",
+            "Aplica la fórmula de distancia entre rectas paralelas: $d = \\frac{|C_1 - C_2|}{\\sqrt{A^2 + B^2}}$ con $C_1 = 15$ y $C_2 = -20$.",
+            "Calcula $\\frac{|15 - (-20)|}{\\sqrt{36 + 64}} = \\frac{35}{10}$ y simplifica la fracción."
+          ],
+          "lugar-geometrico-ecuacion": [
+            "Toma un punto cualquiera sobre $L_2$, por ejemplo $P_0(2, -1)$ ($\\because 3(2) - 4(-1) - 10 = 0$).",
+            "Calcula la distancia de $P_0(2, -1)$ a $L_1: 6x - 8y + 15 = 0$: $d = \\frac{|6(2) - 8(-1) + 15|}{10}$.",
+            "Evalúa $\\frac{|12 + 8 + 15|}{10} = \\frac{35}{10} = \\frac{7}{2}$."
+          ]
+        }
+      },
+      {
+        "id": "ga-1-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "familias-de-rectas",
+        "statement": "Del haz de rectas $(3x - y - 5) + k(x + 2y - 4) = 0$, determina el valor exacto del parámetro $k$ para que la recta resultante sea perpendicular a la recta $2x - 5y + 1 = 0$.",
+        "answer": "11/8",
+        "alternatives": [
+          "11/8",
+          "1.375",
+          "k = 11/8"
+        ],
+        "placeholder": "Valor exacto de k (ej. 11/8)...",
+        "whyCorrect": "Agrupando la familia se obtiene $(3 + k)x + (-1 + 2k)y + (-5 - 4k) = 0$, con vector normal $\\vec{n}_1 = (3 + k, -1 + 2k)$. La perpendicularidad con $2x - 5y + 1 = 0$ exige $\\vec{n}_1 \\cdot (2, -5) = 0 \\iff 2(3 + k) - 5(-1 + 2k) = 0 \\iff 11 - 8k = 0 \\iff k = \\frac{11}{8}$.",
+        "reviewTip": "Dos rectas generales $A_1 x + B_1 y + C_1 = 0$ y $A_2 x + B_2 y + C_2 = 0$ son perpendiculares si y solo si $A_1 A_2 + B_1 B_2 = 0$, evitando así dividir por pendientes nulas.",
+        "hints": [
+          "Reagrupa el haz en forma general $Ax + By + C = 0$: $(3 + k)x + (2k - 1)y + (-5 - 4k) = 0$.",
+          "Impón la condición de perpendicularidad $A_1 A_2 + B_1 B_2 = 0$ con $A_2 = 2$ y $B_2 = -5$.",
+          "Resuelve $2(3 + k) - 5(2k - 1) = 0$ para hallar $k$."
+        ],
+        "solutionSteps": [
+          "Agrupamos términos en $x$ e $y$ del haz: $(3 + k)x + (2k - 1)y - (5 + 4k) = 0$.",
+          "Aplicamos la condición exacta de perpendicularidad con $2x - 5y + 1 = 0$: $A_1 A_2 + B_1 B_2 = 0 \\iff 2(3 + k) + (-5)(2k - 1) = 0$.",
+          "Desarrollamos y despejamos $k$: $6 + 2k - 10k + 5 = 0 \\iff 11 - 8k = 0 \\iff k = \\frac{11}{8}$.",
+          "Comprobación: $m_1 = -\\frac{3 + 11/8}{2(11/8) - 1} = -\\frac{35/8}{14/8} = -\\frac{5}{2}$ y $m_2 = \\frac{2}{5}$ cumplen $m_1 m_2 = -1 \\implies \\therefore\\; k = \\frac{11}{8} \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "familias-de-rectas": [
+            "Reagrupa el haz en forma general $Ax + By + C = 0$: $(3 + k)x + (2k - 1)y + (-5 - 4k) = 0$.",
+            "Impón la condición de perpendicularidad $A_1 A_2 + B_1 B_2 = 0$ con $A_2 = 2$ y $B_2 = -5$.",
+            "Resuelve $2(3 + k) - 5(2k - 1) = 0$ para hallar $k$."
+          ],
+          "angulo-entre-rectas": [
+            "La recta $2x - 5y + 1 = 0$ tiene pendiente $m_2 = \\frac{2}{5}$, así que toda perpendicular debe tener pendiente $m_1 = -\\frac{5}{2}$.",
+            "Iguala la pendiente del haz: $-\\frac{3 + k}{2k - 1} = -\\frac{5}{2}$ (con $k \\neq \\frac{1}{2}$).",
+            "Resuelve $2(3 + k) = 5(2k - 1) \\iff 8k = 11 \\iff k = \\frac{11}{8}$."
+          ]
+        }
       }
     ],
     quiz: [

@@ -848,6 +848,81 @@
             "Por Pappus-Guldin: $V = 2\\pi \\bar{x} A = 2\\pi(2)\\left(\\frac{32}{3}\\right) = \\frac{128\\pi}{3}$."
           ]
         }
+      },
+      {
+        "id": "int-5-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "cascarones-cilindricos",
+        "statement": "Calcula el volumen de revolución (en términos de $\\pi$) al girar alrededor del **eje $Y$** la región acotada por $y = 3x - x^2$ y el eje $X$ en $[0, 3]$.",
+        "placeholder": "Ej: 27*pi/2",
+        "answer": "27*pi/2",
+        "alternatives": [
+          "27*pi/2",
+          "(27/2)*pi",
+          "13.5*pi"
+        ],
+        "hints": [
+          "Como la región está dada en función de $x$ y el giro es alrededor del eje $Y$, aplica el método de cascarones cilíndricos: $V = 2\\pi \\int_{a}^{b} x\\,f(x)\\,dx$.",
+          "Plantea $V = 2\\pi \\int_{0}^{3} x(3x - x^2)\\,dx = 2\\pi \\int_{0}^{3} (3x^2 - x^3)\\,dx$.",
+          "Evalúa $2\\pi\\left[x^3 - \\dfrac{x^4}{4}\\right]_{0}^{3}$ y simplifica la fracción."
+        ],
+        "hintsByMethod": {
+          "cascarones-cilindricos": [
+            "Identifica radio $r = x$ y altura $h = 3x - x^2 \\ge 0$ para $x \\in [0, 3]$.",
+            "Integra $V = 2\\pi \\int_{0}^{3} (3x^2 - x^3)\\,dx = 2\\pi\\left[x^3 - \\frac{x^4}{4}\\right]_{0}^{3}$.",
+            "Calcula $2\\pi\\left(27 - \\frac{81}{4}\\right) = 2\\pi\\left(\\frac{27}{4}\\right) = \\frac{27\\pi}{2}$."
+          ],
+          "teorema-pappus": [
+            "Calcula el área de la región: $A = \\int_{0}^{3} (3x - x^2)\\,dx = \\left[\\frac{3}{2}x^2 - \\frac{x^3}{3}\\right]_{0}^{3} = \\frac{9}{2}$.",
+            "Por simetría de la parábola $y = x(3 - x)$ en $[0, 3]$, la abscisa del centroide es $\\bar{x} = \\frac{3}{2}$.",
+            "Aplica Pappus: $V = 2\\pi \\bar{x} A = 2\\pi\\left(\\frac{3}{2}\\right)\\left(\\frac{9}{2}\\right) = \\frac{27\\pi}{2}$."
+          ]
+        },
+        "solutionSteps": [
+          "En $[0, 3]$ se cumple $y = x(3 - x) \\ge 0$. Al girar alrededor del eje $Y$, cada cascarón cilíndrico en $x$ tiene radio $x$ y altura $3x - x^2$.",
+          "Planteamos la integral de volumen: $V = 2\\pi \\int_{0}^{3} x(3x - x^2)\\,dx = 2\\pi \\int_{0}^{3} (3x^2 - x^3)\\,dx$.",
+          "Evaluamos por Barrow: $V = 2\\pi \\left[x^3 - \\dfrac{x^4}{4}\\right]_{0}^{3} = 2\\pi\\left(27 - \\dfrac{81}{4}\\right) = 2\\pi\\left(\\dfrac{27}{4}\\right) = \\dfrac{27\\pi}{2}$. $\\therefore V = \\dfrac{27\\pi}{2}$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Mediante cascarones cilíndricos, $V = 2\\pi\\int_0^3 (3x^2 - x^3)\\,dx = 2\\pi(\\frac{27}{4}) = \\frac{27\\pi}{2}$.",
+        "reviewTip": "Cuando una parábola simétrica en $[a, b]$ gira alrededor del eje $Y$, el Teorema de Pappus ($V = 2\\pi \\bar{x} A$) sirve como comprobación instantánea."
+      },
+      {
+        "id": "int-5-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "secciones-transversales",
+        "statement": "La base de un sólido es la región acotada por $y = \\sqrt{x}$, el eje $X$ y la recta $x = 4$. Cada sección transversal perpendicular al eje $X$ es un **triángulo equilátero** cuya base se apoya sobre dicha región. Calcula el volumen exacto del sólido (en términos de $\\sqrt{3}$).",
+        "placeholder": "Ej: 2*sqrt(3)",
+        "answer": "2*sqrt(3)",
+        "alternatives": [
+          "2*sqrt(3)",
+          "sqrt(12)"
+        ],
+        "hints": [
+          "En cada abscisa $x \\in [0, 4]$, la longitud del lado del triángulo equilátero es $s(x) = \\sqrt{x}$.",
+          "El área de un triángulo equilátero de lado $s$ es $A_{\\triangle} = \\dfrac{\\sqrt{3}}{4}s^2$, luego $A(x) = \\dfrac{\\sqrt{3}}{4}x$.",
+          "Integra el área transversal: $V = \\int_{0}^{4} A(x)\\,dx = \\dfrac{\\sqrt{3}}{4}\\int_{0}^{4} x\\,dx$."
+        ],
+        "hintsByMethod": {
+          "secciones-transversales": [
+            "Determina la longitud de la base del triángulo en $x$: $s(x) = \\sqrt{x} - 0 = \\sqrt{x}$.",
+            "Sustituye en $A(x) = \\frac{\\sqrt{3}}{4}[s(x)]^2 = \\frac{\\sqrt{3}}{4}x$.",
+            "Integra en $[0, 4]$: $V = \\frac{\\sqrt{3}}{4}\\left[\\frac{x^2}{2}\\right]_{0}^{4} = \\frac{\\sqrt{3}}{4}\\cdot 8 = 2\\sqrt{3}$."
+          ],
+          "metodo-discos": [
+            "Aunque no es un sólido de revolución (no hay factor $\\pi$), el principio de rebanadas $V = \\int_a^b A(x)\\,dx$ es idéntico al de discos reemplazando $\\pi r^2$ por $\\frac{\\sqrt{3}}{4}s^2$.",
+            "Aquí $s(x) = \\sqrt{x} \\implies s(x)^2 = x$.",
+            "Integrando $\\frac{\\sqrt{3}}{4}x$ de $0$ a $4$ resulta $2\\sqrt{3}$."
+          ]
+        },
+        "solutionSteps": [
+          "Para cada $x \\in [0, 4]$, el segmento perpendicular al eje $X$ contenido en la base tiene longitud $s(x) = \\sqrt{x}$.",
+          "El área de la sección transversal triangular equilátera de lado $s(x)$ es $A(x) = \\dfrac{\\sqrt{3}}{4}[s(x)]^2 = \\dfrac{\\sqrt{3}}{4}(\\sqrt{x})^2 = \\dfrac{\\sqrt{3}}{4}x$.",
+          "Integramos $A(x)$ en $[0, 4]$: $V = \\int_{0}^{4} \\dfrac{\\sqrt{3}}{4}x\\,dx = \\dfrac{\\sqrt{3}}{4}\\left[\\dfrac{x^2}{2}\\right]_{0}^{4} = \\dfrac{\\sqrt{3}}{4}(8 - 0) = 2\\sqrt{3}$. $\\therefore V = 2\\sqrt{3}$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Cada rebanada equilátera tiene área $A(x) = \\frac{\\sqrt{3}}{4}x$, cuya integral en $[0, 4]$ vale $\\frac{\\sqrt{3}}{4}\\cdot 8 = 2\\sqrt{3}$.",
+        "reviewTip": "Recuerda que en volúmenes por secciones transversales poligonales NO aparece $\\pi$: solo integras el área geométrica $A(x)$ de cada rebanada."
       }
     ],
     "quiz": [

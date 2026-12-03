@@ -806,6 +806,81 @@
           "Sustituye $x = 0$: $\\frac{8(1)}{2(1)} = 4$."
         ]
       }
+    },
+    {
+      "id": "lim-4-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "conjugado-angulo-medio",
+      "statement": "Calcula $$\\lim_{x \\to 0} \\frac{1 - \\cos(6x)}{x\\operatorname{sen}(3x)}$$",
+      "placeholder": "Ej: 6",
+      "answer": "6",
+      "alternatives": [
+        "6",
+        "6.0"
+      ],
+      "hints": [
+        "Al sustituir $x = 0$ resulta la forma indeterminada $\\frac{0}{0}$; recuerda la identidad del ángulo medio $1 - \\cos(2\\theta) = 2\\operatorname{sen}^2(\\theta)$.",
+        "Aplica la identidad con $\\theta = 3x$: $1 - \\cos(6x) = 2\\operatorname{sen}^2(3x)$ y cancela un factor $\\operatorname{sen}(3x)$ para $x$ cerca de $0$ ($x \\neq 0$).",
+        "Te queda $\\lim_{x \\to 0} \\frac{2\\operatorname{sen}(3x)}{x}$; completa el argumento multiplicando y dividiendo entre $3$."
+      ],
+      "hintsByMethod": {
+        "conjugado-angulo-medio": [
+          "Sustituye $1 - \\cos(6x) = 2\\operatorname{sen}^2(3x)$ en el numerador.",
+          "Simplifica $\\operatorname{sen}(3x)$ en numerador y denominador (válido en un entorno perforado de $0$ donde $\\operatorname{sen}(3x) \\neq 0$).",
+          "Evalúa $2 \\cdot 3 \\lim_{x \\to 0} \\frac{\\operatorname{sen}(3x)}{3x} = 6 \\cdot 1 = 6$."
+        ],
+        "completar-argumento-seno": [
+          "Divide numerador y denominador entre $x^2$ para aislar dos límites fundamentales conocidos.",
+          "Reescribe como $\\dfrac{\\frac{1 - \\cos(6x)}{(6x)^2} \\cdot 36}{\\frac{\\operatorname{sen}(3x)}{3x} \\cdot 3}$.",
+          "Usa $\\lim_{u \\to 0} \\frac{1 - \\cos u}{u^2} = \\frac{1}{2}$ y $\\lim_{v \\to 0} \\frac{\\operatorname{sen} v}{v} = 1$: $\\frac{(1/2)\\cdot 36}{1 \\cdot 3} = 6$."
+        ]
+      },
+      "solutionSteps": [
+        "Verificamos la forma indeterminada $\\frac{1 - \\cos(0)}{0 \\cdot \\operatorname{sen}(0)} = \\frac{0}{0}$ y aplicamos la identidad $1 - \\cos(6x) = 2\\operatorname{sen}^2(3x)$.",
+        "En un entorno perforado $0 < |x| < \\frac{\\pi}{3}$ se cumple $\\operatorname{sen}(3x) \\neq 0$, luego $\\dfrac{1 - \\cos(6x)}{x\\operatorname{sen}(3x)} = \\dfrac{2\\operatorname{sen}^2(3x)}{x\\operatorname{sen}(3x)} = 6 \\cdot \\dfrac{\\operatorname{sen}(3x)}{3x}$.",
+        "Sea $u = 3x$; $x \\to 0 \\iff u \\to 0$, y $\\because \\lim_{u \\to 0} \\frac{\\operatorname{sen}(u)}{u} = 1 \\implies \\lim_{x \\to 0} 6\\cdot\\frac{\\operatorname{sen}(3x)}{3x} = 6(1) = 6$. $\\therefore$ El límite es $6$. $\\blacksquare$"
+      ],
+      "whyCorrect": "Al aplicar $1 - \\cos(6x) = 2\\operatorname{sen}^2(3x)$ y simplificar $\\operatorname{sen}(3x)$, queda $\\lim_{x \\to 0} 6\\frac{\\operatorname{sen}(3x)}{3x} = 6$.",
+      "reviewTip": "La identidad $1 - \\cos(2\\theta) = 2\\operatorname{sen}^2(\\theta)$ transforma inmediatamente diferencias con coseno en potencias de seno."
+    },
+    {
+      "id": "lim-4-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "checklist-continuidad",
+      "statement": "Determina el valor de la constante $a \\in \\mathbb{R}$ para que la función definida a trozos sea continua en $x = 0$: $$f(x) = \\begin{cases} \\dfrac{\\operatorname{sen}(ax) + 2x}{x}, & x < 0 \\\\ 7, & x = 0 \\\\ \\dfrac{e^{7x} - 1}{x}, & x > 0 \\end{cases}$$",
+      "placeholder": "Ej: 5",
+      "answer": "5",
+      "alternatives": [
+        "5",
+        "5.0"
+      ],
+      "hints": [
+        "Para que $f$ sea continua en $x = 0$ deben cumplirse las tres condiciones: $f(0)$ existe, existen los límites laterales y ambos coinciden con $f(0) = 7$.",
+        "Calcula el límite lateral izquierdo separando la fracción: $\\lim_{x \\to 0^-} \\left(\\dfrac{\\operatorname{sen}(ax)}{x} + 2\\right) = a + 2$.",
+        "Verifica que el límite lateral derecho vale $\\lim_{x \\to 0^+} \\frac{e^{7x} - 1}{x} = 7$ e iguala $a + 2 = 7$."
+      ],
+      "hintsByMethod": {
+        "checklist-continuidad": [
+          "Comprueba el valor puntual: $f(0) = 7$.",
+          "Evalúa el límite derecho con $u = 7x$: $\\lim_{x \\to 0^+} 7\\cdot\\frac{e^{7x} - 1}{7x} = 7 \\cdot 1 = 7$.",
+          "Exige $\\lim_{x \\to 0^-} f(x) = a + 2 = 7$ para que el límite bilateral exista e iguale a $f(0)$."
+        ],
+        "completar-argumento-seno": [
+          "Para $x < 0$, separa $\\frac{\\operatorname{sen}(ax) + 2x}{x} = \\frac{\\operatorname{sen}(ax)}{x} + 2$.",
+          "Multiplica y divide el primer término por $a$ (si $a = 0$ el cociente ya es $0$): $\\lim_{x \\to 0^-} a\\frac{\\operatorname{sen}(ax)}{ax} = a$.",
+          "Suma $2$ e iguala a $7$: $a + 2 = 7 \\implies a = 5$."
+        ]
+      },
+      "solutionSteps": [
+        "Por definición de continuidad en $x = 0$, requerimos $\\lim_{x \\to 0^-} f(x) = \\lim_{x \\to 0^+} f(x) = f(0) = 7$.",
+        "Calculamos el límite derecho usando $\\lim_{u \\to 0} \\frac{e^u - 1}{u} = 1$ con $u = 7x$: $\\lim_{x \\to 0^+} \\dfrac{e^{7x} - 1}{x} = 7\\lim_{u \\to 0^+} \\dfrac{e^u - 1}{u} = 7$.",
+        "Calculamos el límite izquierdo: $\\lim_{x \\to 0^-} \\dfrac{\\operatorname{sen}(ax) + 2x}{x} = \\lim_{x \\to 0^-} \\left(\\dfrac{\\operatorname{sen}(ax)}{x} + 2\\right) = a + 2$.",
+        "Igualamos ambos límites con $f(0)$: $a + 2 = 7 \\iff a = 5$. $\\therefore$ La función es continua en $x = 0$ únicamente cuando $a = 5$. $\\blacksquare$"
+      ],
+      "whyCorrect": "El límite lateral derecho coincide con $f(0) = 7$, mientras que el límite izquierdo vale $a + 2$; igualando $a + 2 = 7$ resulta $a = 5$.",
+      "reviewTip": "En continuidad a trozos siempre verifica por separado el límite izquierdo, el límite derecho y el valor puntual $f(x_0)$."
     }
   ],
   "quiz": [

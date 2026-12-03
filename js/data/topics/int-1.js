@@ -81,7 +81,7 @@
       },
       {
         "title": "3. Integrales Exponenciales y Logarítmica",
-        "body": "- **Caso $n = -1$ (Logarítmica):** $\\int \\frac{1}{x}\\,dx = \\ln|x| + C$.\n- **Exponencial natural:** $\\int e^x\\,dx = e^x + C$ y $\\int e^{kx}\\,dx = \\frac{1}{k}e^{kx} + C$.\n- **Exponencial en base $a > 0$:** $\\int a^x\\,dx = \\frac{a^x}{\\ln(a)} + C$.",
+        "body": "- **Caso $n = -1$ (Logarítmica):** $\\int \\frac{1}{x}\\,dx = \\ln|x| + C$.\n- **Exponencial natural:** $\\int e^x\\,dx = e^x + C$ y $\\int e^{kx}\\,dx = \\frac{1}{k}e^{kx} + C$.\n- **Exponencial en base $a > 0, a \\neq 1$:** $\\int a^x\\,dx = \\frac{a^x}{\\ln(a)} + C$.",
         "simple": "$e^x$ queda igual porque es su propia derivada; $\\frac{1}{x}$ siempre da $\\ln|x|+C$ (el valor absoluto deja funcionar incluso $x < 0$)."
       },
       {
@@ -743,14 +743,14 @@
       ],
       "solutionSteps": [
         "Dividimos término a término entre $x^2$: $\\int \\left(\\frac{x^3}{x^2} + \\frac{2x}{x^2}\\right)dx = \\int \\left(x + \\frac{2}{x}\\right)dx$.",
-        "Integramos cada sumando: $\\int x\\,dx = \\frac{x^2}{2}$ y $2\\int \\frac{1}{x}\\,dx = 2\\ln(x)$ (para $x > 0$).",
+        "Integramos cada sumando: $\\int x\\,dx = \\frac{x^2}{2}$ y $2\\int \\frac{1}{x}\\,dx = 2\\ln|x| = 2\\ln(x)$ (en el dominio $x > 0$).",
         "Unimos ambos términos con $C = 0$: $\\frac{x^2}{2} + 2\\ln(x)$."
       ],
       "methodId": "int-dividir-expandir",
       "hintsByMethod": {
         "int-dividir-expandir": [
           "Separa la fracción entre el denominador monomio: $\\frac{x^3}{x^2} + \\frac{2x}{x^2} = x + \\frac{2}{x}$.",
-          "Integra cada término por separado: $\\frac{x^2}{2}$ y $2\\ln(x)$.",
+          "Integra cada término por separado: $\\frac{x^2}{2}$ y $2\\ln|x|$ (que es $2\\ln(x)$ para $x > 0$).",
           "Combina el resultado para $x > 0$: $\\frac{x^2}{2} + 2\\ln(x)$."
         ],
         "int-verificacion-derivada": [
@@ -797,6 +797,81 @@
           "Calcula $5 + (3e + 2 - 3) = 3e + 4$."
         ]
       }
+    },
+    {
+      "id": "int-1-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "tablas-formas-inmediatas",
+      "statement": "Calcula la antiderivada principal (con $C = 0$) en el intervalo $\\left(-\\dfrac{\\pi}{2}, \\dfrac{\\pi}{2}\\right)$: $$\\int \\left(3\\sec^2(x) - 2\\cos(x) + 4\\right)\\,dx$$",
+      "placeholder": "Ej: 3*tan(x) - 2*sin(x) + 4*x",
+      "answer": "3*tan(x) - 2*sin(x) + 4*x",
+      "alternatives": [
+        "3*tan(x) - 2*sen(x) + 4*x",
+        "3*tan(x)-2*sin(x)+4*x"
+      ],
+      "hints": [
+        "Aplica la linealidad de la integral indefinida para separar los tres términos.",
+        "Usa las antiderivadas trigonométricas inmediatas: $\\int \\sec^2(x)\\,dx = \\tan(x) + C$ y $\\int \\cos(x)\\,dx = \\operatorname{sen}(x) + C$.",
+        "Integra la constante $4$ como $4x$ y verifica derivando tu resultado."
+      ],
+      "hintsByMethod": {
+        "tablas-formas-inmediatas": [
+          "Separa en $3\\int \\sec^2(x)\\,dx - 2\\int \\cos(x)\\,dx + \\int 4\\,dx$.",
+          "Recuerda que $(\\tan x)' = \\sec^2 x$ y $(\\operatorname{sen} x)' = \\cos x$.",
+          "Combina con $C = 0$: $3\\tan(x) - 2\\operatorname{sen}(x) + 4x$."
+        ],
+        "int-verificacion-derivada": [
+          "Propón $F(x) = 3\\tan(x) - 2\\operatorname{sen}(x) + 4x$ en $(-\\frac{\\pi}{2}, \\frac{\\pi}{2})$.",
+          "Deriva término a término: $F'(x) = 3\\sec^2(x) - 2\\cos(x) + 4$.",
+          "Al coincidir exactamente con el integrando, confirmas la antiderivada principal."
+        ]
+      },
+      "solutionSteps": [
+        "$\\because$ El integrando es continuo en el intervalo conexo $(-\\frac{\\pi}{2}, \\frac{\\pi}{2})$, aplicamos linealidad: $\\int \\left(3\\sec^2(x) - 2\\cos(x) + 4\\right)dx = 3\\int \\sec^2(x)\\,dx - 2\\int \\cos(x)\\,dx + 4\\int 1\\,dx$.",
+        "Aplicamos las antiderivadas inmediatas: $3\\tan(x) - 2\\operatorname{sen}(x) + 4x + C$.",
+        "Verificamos por derivación: $\\frac{d}{dx}[3\\tan(x) - 2\\operatorname{sen}(x) + 4x] = 3\\sec^2(x) - 2\\cos(x) + 4$. Con $C = 0$, $\\therefore F(x) = 3\\tan(x) - 2\\operatorname{sen}(x) + 4x$. $\\blacksquare$"
+      ],
+      "whyCorrect": "Las antiderivadas inmediatas de $\\sec^2(x)$, $\\cos(x)$ y $1$ son $\\tan(x)$, $\\operatorname{sen}(x)$ y $x$, dando $3\\tan(x) - 2\\operatorname{sen}(x) + 4x$.",
+      "reviewTip": "Comprueba siempre los signos trigonométricos derivando tu antiderivada: $(\\operatorname{sen} x)' = +\\cos x$, así que $-2\\cos x$ integra a $-2\\operatorname{sen} x$."
+    },
+    {
+      "id": "int-1-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "int-valor-inicial",
+      "statement": "Una función $f$ satisface $f''(x) = 12x^2 - 6x + 2$ para todo $x \\in \\mathbb{R}$, con $f'(0) = 1$ y $f(1) = 4$. Calcula el valor exacto de $f(2)$.",
+      "placeholder": "Ej: 16",
+      "answer": "16",
+      "alternatives": [
+        "16",
+        "16.0"
+      ],
+      "hints": [
+        "Integra $f''(x)$ una primera vez para hallar $f'(x) = 4x^3 - 3x^2 + 2x + C_1$ y determina $C_1$ con $f'(0) = 1$.",
+        "Integra $f'(x)$ una segunda vez para obtener $f(x) = x^4 - x^3 + x^2 + x + C_2$ y determina $C_2$ con $f(1) = 4$.",
+        "Evalúa la función completamente determinada $f(x)$ en $x = 2$."
+      ],
+      "hintsByMethod": {
+        "int-valor-inicial": [
+          "Primera integración: $f'(x) = 4x^3 - 3x^2 + 2x + C_1$; usando $f'(0) = 1$ resulta $C_1 = 1$.",
+          "Segunda integración: $f(x) = x^4 - x^3 + x^2 + x + C_2$; usando $f(1) = 2 + C_2 = 4$ resulta $C_2 = 2$.",
+          "Evalúa $f(2) = 16 - 8 + 4 + 2 + 2 = 16$."
+        ],
+        "int-convertir-potencias": [
+          "Aplica $\\int x^n\\,dx = \\frac{x^{n+1}}{n+1}$ dos veces consecutivas preservando cada constante de integración.",
+          "Determina paso a paso $C_1 = 1$ y $C_2 = 2$ con las dos condiciones dadas.",
+          "Calcula $f(2) = 2^4 - 2^3 + 2^2 + 2 + 2 = 16$."
+        ]
+      },
+      "solutionSteps": [
+        "Integramos $f''(x) = 12x^2 - 6x + 2$: $f'(x) = \\int (12x^2 - 6x + 2)\\,dx = 4x^3 - 3x^2 + 2x + C_1$.",
+        "Imponemos $f'(0) = 1$: $0 - 0 + 0 + C_1 = 1 \\implies C_1 = 1$, luego $f'(x) = 4x^3 - 3x^2 + 2x + 1$.",
+        "Integramos nuevamente: $f(x) = \\int (4x^3 - 3x^2 + 2x + 1)\\,dx = x^4 - x^3 + x^2 + x + C_2$. Con $f(1) = 4$: $1 - 1 + 1 + 1 + C_2 = 4 \\iff C_2 = 2$.",
+        "Evaluamos $f(x) = x^4 - x^3 + x^2 + x + 2$ en $x = 2$: $f(2) = 16 - 8 + 4 + 2 + 2 = 16$. $\\therefore f(2) = 16$. $\\blacksquare$"
+      ],
+      "whyCorrect": "Integrando dos veces y fijando $C_1 = 1$ y $C_2 = 2$ se obtiene $f(x) = x^4 - x^3 + x^2 + x + 2$, cuyo valor en $2$ es $16$.",
+      "reviewTip": "Cuando integras desde $f''$ hasta $f$, determina $C_1$ antes de realizar la segunda integración para evitar arrastrar términos lineales $C_1 x$."
     }
   ],
   "quiz": [

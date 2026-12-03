@@ -890,6 +890,82 @@
             "Indica el valor de $x = 2$."
           ]
         }
+      },
+      {
+        "id": "lin-2-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "sistemas-homogeneos-parametros",
+        "statement": "Determina el valor de $k \\in \\mathbb{R}$ para el cual el sistema homogéneo admite **infinitas soluciones** (soluciones no triviales): $$\\begin{cases} x + 2y + z = 0 \\\\ 2x + 5y + 4z = 0 \\\\ x + 3y + kz = 0 \\end{cases}$$",
+        "placeholder": "Ej: 3",
+        "answer": "3",
+        "alternatives": [
+          "3",
+          "3.0"
+        ],
+        "hints": [
+          "Un sistema homogéneo cuadrado $A\\mathbf{x} = \\mathbf{0}$ tiene soluciones no triviales si y solo si $\\operatorname{rango}(A) < 3$ (equivalentemente, si al escalonar aparece una fila de ceros).",
+          "Aplica operaciones de fila a la matriz de coeficientes: $F_2 \\leftarrow F_2 - 2F_1$ y $F_3 \\leftarrow F_3 - F_1$.",
+          "Realiza $F_3 \\leftarrow F_3 - F_2$ para obtener el pivote final $k - 3$ e iguálalo a $0$."
+        ],
+        "hintsByMethod": {
+          "sistemas-homogeneos-parametros": [
+            "Reduce $F_2 \\leftarrow F_2 - 2F_1$ obteniendo $[0, 1, 2]$, y $F_3 \\leftarrow F_3 - F_1$ obteniendo $[0, 1, k - 1]$.",
+            "Aplica $F_3 \\leftarrow F_3 - F_2$ para llegar a la tercera fila $[0, 0, k - 3]$.",
+            "Para que exista variable libre ($\\operatorname{rango}(A) < 3$), exige $k - 3 = 0 \\implies k = 3$."
+          ],
+          "rango-rouche-frobenius": [
+            "Por Rouché-Frobenius en un sistema homogéneo con $n = 3$ incógnitas, hay infinitas soluciones $\\iff \\operatorname{rango}(A) < 3$.",
+            "Escalonando $A$ se obtiene la matriz triangular superior con diagonal $(1, 1, k - 3)$.",
+            "El rango cae a $2$ únicamente cuando $k - 3 = 0$, es decir $k = 3$."
+          ]
+        },
+        "solutionSteps": [
+          "Un sistema homogéneo $3 \\times 3$ posee infinitas soluciones $\\iff \\operatorname{rango}(A) < 3$. Escalonamos la matriz de coeficientes $A = \\begin{pmatrix} 1 & 2 & 1 \\\\ 2 & 5 & 4 \\\\ 1 & 3 & k \\end{pmatrix}$.",
+          "Aplicamos $F_2 \\leftarrow F_2 - 2F_1$ y $F_3 \\leftarrow F_3 - F_1$: obtenemos $\\begin{pmatrix} 1 & 2 & 1 \\\\ 0 & 1 & 2 \\\\ 0 & 1 & k - 1 \\end{pmatrix}$.",
+          "Aplicamos $F_3 \\leftarrow F_3 - F_2$: resulta la matriz escalonada $\\begin{pmatrix} 1 & 2 & 1 \\\\ 0 & 1 & 2 \\\\ 0 & 0 & k - 3 \\end{pmatrix}$.",
+          "$\\operatorname{rango}(A) < 3 \\iff k - 3 = 0 \\iff k = 3$. $\\therefore$ El sistema tiene soluciones no triviales exactamente cuando $k = 3$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Al escalonar por Gauss, la tercera fila se reduce a $[0, 0, k - 3]$, por lo que el rango es menor que $3$ solo si $k = 3$.",
+        "reviewTip": "Todo sistema homogéneo es siempre compatible (tiene al menos la solución trivial $\\mathbf{0}$); tiene infinitas soluciones exactamente cuando pierde al menos un pivote."
+      },
+      {
+        "id": "lin-2-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "gauss-jordan-rref",
+        "statement": "Resuelve por eliminación de Gauss-Jordan el sistema lineal $$\\begin{cases} x - y + 2z = 7 \\\\ 2x + y - z = 2 \\\\ 3x + 2y + z = 11 \\end{cases}$$ e indica el valor de la suma $x + y + z$.",
+        "placeholder": "Ej: 6",
+        "answer": "6",
+        "alternatives": [
+          "6",
+          "6.0"
+        ],
+        "hints": [
+          "Escribe la matriz aumentada y elimina la primera columna debajo del pivote $1$ con $F_2 \\leftarrow F_2 - 2F_1$ y $F_3 \\leftarrow F_3 - 3F_1$.",
+          "Obtendrás el subsistema reducido $3y - 5z = -12$ y $5y - 5z = -10$ (esta última se simplifica a $y - z = -2$).",
+          "Resuelve el sistema completo obteniendo $(x, y, z) = (2, 1, 3)$, comprueba en las tres ecuaciones y suma $x + y + z$."
+        ],
+        "hintsByMethod": {
+          "gauss-jordan-rref": [
+            "Aplica $F_2 \\leftarrow F_2 - 2F_1$ ($[0, 3, -5 \\mid -12]$) y $F_3 \\leftarrow F_3 - 3F_1$ ($[0, 5, -5 \\mid -10]$).",
+            "Divide $F_3$ entre $5$ ($[0, 1, -1 \\mid -2]$), intercambia $F_2 \\leftrightarrow F_3$ y reduce hasta obtener $z = 3, y = 1, x = 2$.",
+            "Suma las tres coordenadas de la solución única: $2 + 1 + 3 = 6$."
+          ],
+          "eliminacion-gaussiana": [
+            "Resta las ecuaciones reducidas $5y - 5z = -10$ y $3y - 5z = -12$ para eliminar $z$: $2y = 2 \\implies y = 1$.",
+            "Sustituye hacia atrás: $y - z = -2 \\implies z = 3$, y en la primera ecuación $x - 1 + 6 = 7 \\implies x = 2$.",
+            "Calcula $x + y + z = 2 + 1 + 3 = 6$."
+          ]
+        },
+        "solutionSteps": [
+          "Partimos de la matriz aumentada $\\left(\\begin{array}{ccc|c} 1 & -1 & 2 & 7 \\\\ 2 & 1 & -1 & 2 \\\\ 3 & 2 & 1 & 11 \\end{array}\\right)$ y aplicamos $F_2 \\leftarrow F_2 - 2F_1$ y $F_3 \\leftarrow F_3 - 3F_1$, obteniendo $\\left(\\begin{array}{ccc|c} 1 & -1 & 2 & 7 \\\\ 0 & 3 & -5 & -12 \\\\ 0 & 5 & -5 & -10 \\end{array}\\right)$.",
+          "Restamos $F_2$ de $F_3$ ($F_3 \\leftarrow F_3 - F_2$): obtenemos $2y = 2 \\implies y = 1$. Sustituyendo en $5y - 5z = -10$ resulta $5 - 5z = -10 \\implies z = 3$.",
+          "Finalmente, en la primera ecuación $x - 1 + 2(3) = 7 \\iff x = 2$. Comprobación en las tres ecuaciones: $2 - 1 + 6 = 7$, $4 + 1 - 3 = 2$ y $6 + 2 + 3 = 11$.",
+          "Sumamos las tres componentes: $x + y + z = 2 + 1 + 3 = 6$. $\\therefore x + y + z = 6$. $\\blacksquare$"
+        ],
+        "whyCorrect": "La solución única del sistema es $(x, y, z) = (2, 1, 3)$, cuya suma de componentes es $2 + 1 + 3 = 6$.",
+        "reviewTip": "Sustituye siempre $(x, y, z)$ en las tres ecuaciones originales antes de responder; tarda unos segundos y garantiza cero errores aritméticos."
       }
     ],
     "quiz": [

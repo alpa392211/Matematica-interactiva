@@ -826,6 +826,80 @@
           "Concluye $\\delta = 0.05$."
         ]
       }
+    },
+    {
+      "id": "lim-1-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "lim-tramos-valor-absoluto",
+      "statement": "Calcula el valor exacto de la diferencia entre el límite lateral derecho y el límite lateral izquierdo en $x = 3$: $$\\lim_{x \\to 3^+} \\frac{|x^2 - 9|}{x - 3} - \\lim_{x \\to 3^-} \\frac{|x^2 - 9|}{x - 3}$$",
+      "answer": "12",
+      "alternatives": [
+        "12"
+      ],
+      "placeholder": "Valor numérico exacto...",
+      "whyCorrect": "Para $x \\to 3^+$ ($x > 3$), $x^2 - 9 > 0$ y la fracción se reduce a $x + 3 \\to 6$ ($\\because x \\neq 3$). Para $x \\to 3^-$ ($0 < x < 3$), $x^2 - 9 < 0$ y se reduce a $-(x + 3) \\to -6$. La diferencia es $6 - (-6) = 12$.",
+      "reviewTip": "Elimina las barras de valor absoluto según el signo de su interior en cada vecindad lateral antes de cancelar el factor $(x - 3)$.",
+      "hints": [
+        "Para $x \\to 3^+$ se cumple $x > 3 \\implies x^2 - 9 > 0$, luego $|x^2 - 9| = (x - 3)(x + 3)$.",
+        "Para $x \\to 3^-$ (cerca de $3$, con $0 < x < 3$) se cumple $x^2 - 9 < 0$, luego $|x^2 - 9| = -(x - 3)(x + 3)$.",
+        "Cancela $(x - 3)$ ($\\because x \\neq 3$) en cada límite lateral, evalúa $6$ y $-6$, y calcula $6 - (-6)$."
+      ],
+      "solutionSteps": [
+        "Evaluamos el límite por la derecha ($x > 3 \\implies x^2 - 9 > 0$): $\\lim_{x \\to 3^+} \\frac{|x^2 - 9|}{x - 3} = \\lim_{x \\to 3^+} \\frac{(x - 3)(x + 3)}{x - 3} = \\lim_{x \\to 3^+} (x + 3) = 6$ ($\\because x \\neq 3$).",
+        "Evaluamos el límite por la izquierda ($0 < x < 3 \\implies x^2 - 9 < 0$): $\\lim_{x \\to 3^-} \\frac{|x^2 - 9|}{x - 3} = \\lim_{x \\to 3^-} \\frac{-(x - 3)(x + 3)}{x - 3} = \\lim_{x \\to 3^-} -(x + 3) = -6$ ($\\because x \\neq 3$).",
+        "Restamos ambos límites laterales: $6 - (-6) = 12 \\implies \\therefore\\; 12 \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "lim-tramos-valor-absoluto": [
+          "Para $x \\to 3^+$ se cumple $x > 3 \\implies x^2 - 9 > 0$, luego $|x^2 - 9| = (x - 3)(x + 3)$.",
+          "Para $x \\to 3^-$ (cerca de $3$, con $0 < x < 3$) se cumple $x^2 - 9 < 0$, luego $|x^2 - 9| = -(x - 3)(x + 3)$.",
+          "Cancela $(x - 3)$ ($\\because x \\neq 3$) en cada límite lateral, evalúa $6$ y $-6$, y calcula $6 - (-6)$."
+        ],
+        "limites-laterales": [
+          "Escribe $|x^2 - 9| = |x - 3|\\cdot|x + 3|$. Cerca de $x = 3$, $|x + 3| = x + 3 \\to 6$.",
+          "El factor $\\frac{|x - 3|}{x - 3}$ tiende a $+1$ por la derecha y a $-1$ por la izquierda.",
+          "Multiplica: $(+1)(6) - (-1)(6) = 6 - (-6) = 12$."
+        ]
+      }
+    },
+    {
+      "id": "lim-1-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "epsilon-delta",
+      "statement": "En la demostración formal $\\varepsilon$-$\\delta$ de $$\\lim_{x \\to 3} (x^2 - 1) = 8$$ se fija primero $|x - 3| < 1$ para obtener la cota superior $|x + 3| < M$ (siendo $M$ el menor entero que acota a $|x + 3|$ en ese entorno) y luego se toma $\\delta = \\min\\!\\left(1,\\; \\frac{\\varepsilon}{M}\\right)$. Para $\\varepsilon = 0.35$, calcula el valor exacto de $\\delta$.",
+      "answer": "1/20",
+      "alternatives": [
+        "1/20",
+        "0.05"
+      ],
+      "placeholder": "Valor exacto de delta (ej. 1/20 o 0.05)...",
+      "whyCorrect": "Factorizando $|(x^2 - 1) - 8| = |x - 3||x + 3|$. Si $|x - 3| < 1$, entonces $2 < x < 4 \\implies 5 < x + 3 < 7$, luego $M = 7$. Así $\\delta = \\min\\!\\left(1, \\frac{0.35}{7}\\right) = 0.05 = \\frac{1}{20}$.",
+      "reviewTip": "En demostraciones $\\varepsilon$-$\\delta$ de funciones no lineales, acota siempre el factor variable ($|x + 3|$) suponiendo una vecindad preliminar $|x - a| < 1$.",
+      "hints": [
+        "Factoriza la distancia al límite: $|(x^2 - 1) - 8| = |x^2 - 9| = |x - 3|\\,|x + 3|$.",
+        "Con la cota preliminar $|x - 3| < 1 \\iff 2 < x < 4$, suma $3$ a cada miembro para acotar $5 < x + 3 < 7$, de donde $M = 7$.",
+        "Sustituye $\\varepsilon = 0.35$ y $M = 7$ en $\\delta = \\min\\!\\left(1, \\frac{\\varepsilon}{M}\\right)$."
+      ],
+      "solutionSteps": [
+        "Expresamos la distancia $|f(x) - L|$: $|(x^2 - 1) - 8| = |x^2 - 9| = |x - 3|\\,|x + 3|$.",
+        "Suponemos $|x - 3| < 1 \\iff -1 < x - 3 < 1 \\iff 2 < x < 4 \\iff 5 < x + 3 < 7 \\implies |x + 3| < 7$, por lo que $M = 7$.",
+        "Entonces $0 < |x - 3| < \\delta \\implies |f(x) - 8| < 7|x - 3| < 7\\delta \\le \\varepsilon$ siempre que $\\delta = \\min\\!\\left(1, \\frac{\\varepsilon}{7}\\right)$.",
+        "Para $\\varepsilon = 0.35 = \\frac{7}{20}$: $\\delta = \\min\\!\\left(1, \\frac{7/20}{7}\\right) = \\frac{1}{20} = 0.05 \\implies \\therefore\\; \\delta = \\frac{1}{20} \\;\\blacksquare$"
+      ],
+      "hintsByMethod": {
+        "epsilon-delta": [
+          "Factoriza la distancia al límite: $|(x^2 - 1) - 8| = |x^2 - 9| = |x - 3|\\,|x + 3|$.",
+          "Con la cota preliminar $|x - 3| < 1 \\iff 2 < x < 4$, suma $3$ a cada miembro para acotar $5 < x + 3 < 7$, de donde $M = 7$.",
+          "Sustituye $\\varepsilon = 0.35$ y $M = 7$ en $\\delta = \\min\\!\\left(1, \\frac{\\varepsilon}{M}\\right)$."
+        ],
+        "sustitucion-directa": [
+          "Verifica primero que el límite vale $3^2 - 1 = 8$ y que $x^2 - 9 = (x - 3)(x + 3)$.",
+          "En el intervalo $(2, 4)$ centrado en $3$, el valor máximo al que se acerca $|x + 3|$ es $4 + 3 = 7$.",
+          "Divide $\\varepsilon = 0.35$ entre $7$: $\\frac{0.35}{7} = 0.05 = \\frac{1}{20}$."
+        ]
+      }
     }
   ],
   "quiz": [

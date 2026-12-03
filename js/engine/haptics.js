@@ -24,13 +24,20 @@ window.MatInteractiva = window.MatInteractiva || {};
     fontFamily: 'moderna',
     welcomeTourCompleted: false,
     methodByTopic: {},
-    levelByTopic: {}
+    levelByTopic: {},
+    // Campos opcionales (Notificaciones matutinas + Favoritos de formularios)
+    morningNotifEnabled: false,
+    morningNotifTime: '08:00',
+    morningNotifStyle: 'mixto',
+    morningNotifLastDate: '',
+    favoriteFormulas: []
   };
 
   const VALID_LIGHT_BGS = new Set(['cristal', 'esmeralda', 'aurora']);
   const VALID_DARK_BGS = new Set(['cosmos', 'abismo', 'nebulosa']);
   const VALID_FONTS = new Set(['moderna', 'academica', 'tecnica', 'lectura']);
   const VALID_LEVELS = new Set(['todos', 'basico', 'intermedio', 'avanzado']);
+  const VALID_NOTIF_STYLES = new Set(['mixto', 'motivacion', 'reto']);
 
   /**
    * Patrones hápticos diferenciados (en milisegundos).
@@ -48,7 +55,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     achievement: [18, 40, 18, 40, 60]
   };
 
-  let memoryPrefs = { ...DEFAULT_PREFS, methodByTopic: {}, levelByTopic: {} };
+  let memoryPrefs = { ...DEFAULT_PREFS, methodByTopic: {}, levelByTopic: {}, favoriteFormulas: [] };
 
   function normalizeStringMap(rawMap, allowedSet = null) {
     const out = {};
@@ -63,8 +70,32 @@ window.MatInteractiva = window.MatInteractiva || {};
     return out;
   }
 
+  function normalizeStringArray(rawArr) {
+    if (!Array.isArray(rawArr)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const item of rawArr) {
+      if (typeof item !== 'string') continue;
+      const s = item.trim();
+      if (!s || seen.has(s)) continue;
+      seen.add(s);
+      out.push(s);
+    }
+    return out;
+  }
+
+  function normalizeMorningTime(raw) {
+    const m = /^(\d{2}):(\d{2})$/.exec(String(raw || ''));
+    if (!m) return '08:00';
+    const hh = Math.max(5, Math.min(11, Number(m[1])));
+    const mm = Math.max(0, Math.min(59, Number(m[2])));
+    return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  }
+
   function normalizePrefs(raw) {
-    if (!raw || typeof raw !== 'object') return { ...DEFAULT_PREFS, methodByTopic: {}, levelByTopic: {} };
+    if (!raw || typeof raw !== 'object') {
+      return { ...DEFAULT_PREFS, methodByTopic: {}, levelByTopic: {}, favoriteFormulas: [] };
+    }
     return {
       hapticsEnabled: raw.hapticsEnabled !== false,
       ambientBgEnabled: raw.ambientBgEnabled !== false,
@@ -76,7 +107,21 @@ window.MatInteractiva = window.MatInteractiva || {};
       fontFamily: VALID_FONTS.has(raw.fontFamily) ? raw.fontFamily : 'moderna',
       welcomeTourCompleted: Boolean(raw.welcomeTourCompleted),
       methodByTopic: normalizeStringMap(raw.methodByTopic),
-      levelByTopic: normalizeStringMap(raw.levelByTopic, VALID_LEVELS)
+      levelByTopic: normalizeStringMap(raw.levelByTopic, VALID_LEVELS),
+      morningNotifEnabled: Boolean(raw.morningNotifEnabled),
+      morningNotifTime: normalizeMorningTime(raw.morningNotifTime),
+      morningNotifStyle: VALID_NOTIF_STYLES.has(raw.morningNotifStyle) ? raw.morningNotifStyle : 'mixto',
+      morningNotifLastDate: typeof raw.morningNotifLastDate === 'string' ? raw.morningNotifLastDate.trim() : '',
+      favoriteFormulas: normalizeStringArray(raw.favoriteFormulas)
+    };
+  }
+
+  function clonePrefs(p) {
+    return {
+      ...p,
+      methodByTopic: { ...p.methodByTopic },
+      levelByTopic: { ...p.levelByTopic },
+      favoriteFormulas: p.favoriteFormulas.slice()
     };
   }
 
@@ -86,21 +131,13 @@ window.MatInteractiva = window.MatInteractiva || {};
         const stored = window.localStorage.getItem(PREFS_STORAGE_KEY);
         if (stored) {
           memoryPrefs = normalizePrefs(JSON.parse(stored));
-          return {
-            ...memoryPrefs,
-            methodByTopic: { ...memoryPrefs.methodByTopic },
-            levelByTopic: { ...memoryPrefs.levelByTopic }
-          };
+          return clonePrefs(memoryPrefs);
         }
       }
     } catch (_) {
       // Modo privado o almacenamiento no disponible: usar respaldo en memoria
     }
-    return {
-      ...memoryPrefs,
-      methodByTopic: { ...memoryPrefs.methodByTopic },
-      levelByTopic: { ...memoryPrefs.levelByTopic }
-    };
+    return clonePrefs(memoryPrefs);
   }
 
   function savePreferences(nextPrefs) {
@@ -112,11 +149,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     } catch (_) {
       // Ignorar fallos de escritura en localStorage
     }
-    return {
-      ...memoryPrefs,
-      methodByTopic: { ...memoryPrefs.methodByTopic },
-      levelByTopic: { ...memoryPrefs.levelByTopic }
-    };
+    return clonePrefs(memoryPrefs);
   }
 
   function setPreference(key, value) {
@@ -126,11 +159,18 @@ window.MatInteractiva = window.MatInteractiva || {};
       key === 'ambientBgEnabled' ||
       key === 'showThemeButton' ||
       key === 'graphGestureHintSeen' ||
-      key === 'welcomeTourCompleted'
+      key === 'welcomeTourCompleted' ||
+      key === 'morningNotifEnabled'
     ) {
       current[key] = Boolean(value);
-    } else if (key === 'lastSeenVersion') {
-      current.lastSeenVersion = typeof value === 'string' ? value.trim() : '';
+    } else if (key === 'lastSeenVersion' || key === 'morningNotifLastDate') {
+      current[key] = typeof value === 'string' ? value.trim() : '';
+    } else if (key === 'morningNotifTime') {
+      current.morningNotifTime = normalizeMorningTime(value);
+    } else if (key === 'morningNotifStyle') {
+      current.morningNotifStyle = VALID_NOTIF_STYLES.has(value) ? value : 'mixto';
+    } else if (key === 'favoriteFormulas') {
+      current.favoriteFormulas = normalizeStringArray(value);
     } else if (key === 'lightBgPreset') {
       current.lightBgPreset = VALID_LIGHT_BGS.has(value) ? value : 'cristal';
     } else if (key === 'darkBgPreset') {
@@ -143,6 +183,23 @@ window.MatInteractiva = window.MatInteractiva || {};
       current.levelByTopic = normalizeStringMap(value, VALID_LEVELS);
     }
     return savePreferences(current);
+  }
+
+  function getFavoriteFormulas() {
+    return loadPreferences().favoriteFormulas;
+  }
+
+  function toggleFavoriteFormula(code) {
+    const c = String(code || '').trim();
+    if (!c) return getFavoriteFormulas();
+    const current = loadPreferences();
+    const idx = current.favoriteFormulas.indexOf(c);
+    if (idx >= 0) {
+      current.favoriteFormulas.splice(idx, 1);
+    } else {
+      current.favoriteFormulas.push(c);
+    }
+    return savePreferences(current).favoriteFormulas;
   }
 
   function getTopicMethod(topicId) {
@@ -184,6 +241,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const next = Object.assign({}, DEFAULT_PREFS, {
       methodByTopic: {},
       levelByTopic: {},
+      favoriteFormulas: current.favoriteFormulas,
       lastSeenVersion: opts.includeUpdateNotice ? '' : current.lastSeenVersion,
       welcomeTourCompleted: opts.includeWelcomeTour ? false : current.welcomeTourCompleted
     });
@@ -267,6 +325,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     setTopicMethod,
     getTopicLevel,
     setTopicLevel,
+    getFavoriteFormulas,
+    toggleFavoriteFormula,
     resetPreferences
   };
 

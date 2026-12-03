@@ -113,6 +113,7 @@
           "Si $f'(x) > 0$ en $(a, b)$, entonces $f'(c) > 0$; además $x_2 - x_1 > 0$, luego el producto es positivo: $f(x_2) - f(x_1) > 0 \\implies f(x_1) < f(x_2)$.",
           "Análogamente, si $f'(x) < 0$ en $(a, b)$, resulta $f(x_2) - f(x_1) < 0 \\implies f(x_1) > f(x_2)$, demostrando decrecimiento estricto. $\\blacksquare$"
         ],
+        "note": "**Caso particular (Teorema de Rolle):** Si $f$ es continua en $[a, b]$, derivable en $(a, b)$ y además $f(a) = f(b)$, entonces existe al menos un $c \\in (a, b)$ tal que $f'(c) = 0$. Ambas hipótesis de regularidad ($[a, b]$ cerrado y $(a, b)$ abierto) son indispensables.",
         "simple": "Si viajas en coche de $A$ a $B$ a una velocidad promedio de $80\\text{ km/h}$, en algún instante del recorrido tu velocímetro tuvo que marcar exactamente $80\\text{ km/h}$ (Teorema del Valor Medio)."
       }
     ],
@@ -388,7 +389,7 @@
           "title": "Aplicación del Teorema de Rolle",
           "problem": "Halla $c \\in (0, 4)$ garantizado por Rolle para $f(x) = x^2 - 4x + 5$.",
           "steps": [
-            "Polinomio continuo y derivable, y $f(0) = 5 = f(4)$.",
+            "Como $f$ es polinómica, es continua en $[0, 4]$, derivable en $(0, 4)$ y cumple $f(0) = 5 = f(4)$.",
             "Resolvemos $f'(c) = 2c - 4 = 0 \\implies c = 2 \\in (0, 4)$."
           ],
           "result": "$c = 2$"
@@ -937,6 +938,82 @@
           "El único punto crítico en el interior $(-1, 2)$ es $c = 1$."
         ]
       }
+    },
+    {
+      "id": "der-4-ex9",
+      "level": "intermedio",
+      "style": "directo",
+      "methodId": "criterio-segunda-derivada",
+      "statement": "Para la función $f(x) = x^4 - 6x^2 + 5$, determina la abscisa positiva $x > 0$ de su **punto de inflexión**.",
+      "placeholder": "Ej: 1",
+      "answer": "1",
+      "alternatives": [
+        "1",
+        "1.0"
+      ],
+      "hints": [
+        "Calcula la primera derivada $f'(x)$ y luego la segunda derivada $f''(x)$.",
+        "Resuelve $f''(x) = 12x^2 - 12 = 0$ para hallar los candidatos a punto de inflexión.",
+        "Confirma que $f''(x)$ cambia realmente de signo al cruzar $x = 1$ (de cóncava hacia abajo a cóncava hacia arriba)."
+      ],
+      "hintsByMethod": {
+        "criterio-segunda-derivada": [
+          "Deriva dos veces: $f'(x) = 4x^3 - 12x$ y $f''(x) = 12x^2 - 12 = 12(x - 1)(x + 1)$.",
+          "Los ceros de $f''$ son $x = -1$ y $x = 1$; seleccionamos el positivo $x = 1$.",
+          "Comprueba el cambio de signo: $f''(0) = -12 < 0$ y $f''(2) = 36 > 0$, lo que confirma punto de inflexión en $x = 1$."
+        ],
+        "criterio-primera-derivada": [
+          "Un punto de inflexión de $f$ coincide con un extremo local de $f'(x) = 4x^3 - 12x$.",
+          "Halla los puntos críticos de $f'$: $f''(x) = 12(x^2 - 1) = 0 \\implies x = \\pm 1$.",
+          "En $x = 1$, $f'$ pasa de decrecer a crecer, luego $x = 1$ es punto de inflexión de $f$."
+        ]
+      },
+      "solutionSteps": [
+        "Calculamos las dos primeras derivadas de la función polinómica $f(x) = x^4 - 6x^2 + 5$: $f'(x) = 4x^3 - 12x$ y $f''(x) = 12x^2 - 12$.",
+        "Buscamos candidatos donde $f''(x) = 0$: $12(x^2 - 1) = 0 \\iff 12(x - 1)(x + 1) = 0 \\iff x = -1 \\text{ o } x = 1$.",
+        "Verificamos el cambio de concavidad alrededor de $x = 1$: para $x \\in (-1, 1)$ se tiene $f''(x) < 0$ (cóncava hacia abajo), y para $x \\in (1, +\\infty)$ se tiene $f''(x) > 0$ (cóncava hacia arriba).",
+        "$\\because f''$ cambia de signo en $x = 1 > 0$, $\\therefore$ la abscisa positiva del punto de inflexión es $x = 1$. $\\blacksquare$"
+      ],
+      "whyCorrect": "Al resolver $f''(x) = 12(x^2 - 1) = 0$ y verificar cambio de signo de $-$ a $+$ en $x = 1$, se confirma el punto de inflexión positivo en $x = 1$.",
+      "reviewTip": "Que $f''(c) = 0$ es solo condición necesaria para un punto de inflexión: siempre debes confirmar que $f''$ cambie de signo a ambos lados de $c$."
+    },
+    {
+      "id": "der-4-ex10",
+      "level": "avanzado",
+      "style": "directo",
+      "methodId": "optimizacion-derivada",
+      "statement": "Un rectángulo tiene su base sobre el eje $X$ y sus dos vértices superiores sobre la parábola $y = 12 - x^2$ (con semibase $x \\in (0, \\sqrt{12})$). Determina el **área máxima** posible del rectángulo.",
+      "placeholder": "Ej: 32",
+      "answer": "32",
+      "alternatives": [
+        "32",
+        "32.0"
+      ],
+      "hints": [
+        "Por simetría de la parábola respecto al eje $Y$, si el vértice derecho está en $(x, 12 - x^2)$ con $x > 0$, la base total mide $2x$ y la altura mide $12 - x^2$.",
+        "Escribe la función área $A(x) = 2x(12 - x^2) = 24x - 2x^3$ en $(0, 2\\sqrt{3})$ y resuelve $A'(x) = 0$.",
+        "Verifica con $A''(x)$ que el punto crítico $x = 2$ corresponde a un máximo y calcula $A(2)$."
+      ],
+      "hintsByMethod": {
+        "optimizacion-derivada": [
+          "Expresa el área en una sola variable: $A(x) = 2x(12 - x^2) = 24x - 2x^3$, con $x \\in (0, 2\\sqrt{3})$.",
+          "Deriva e iguala a cero: $A'(x) = 24 - 6x^2 = 0 \\implies x^2 = 4 \\implies x = 2$ (pues $x > 0$).",
+          "Evalúa el área máxima: $A(2) = 2(2)(12 - 4) = 32$."
+        ],
+        "criterio-segunda-derivada": [
+          "Obtén el punto crítico positivo $x = 2$ a partir de $A'(x) = 24 - 6x^2 = 0$.",
+          "Calcula la segunda derivada $A''(x) = -12x$; en $x = 2$, $A''(2) = -24 < 0$ (y de hecho $A''(x) < 0$ en todo $(0, 2\\sqrt{3})$).",
+          "Concluye que $x = 2$ da el máximo global y calcula $A(2) = 32$."
+        ]
+      },
+      "solutionSteps": [
+        "Por simetría de $y = 12 - x^2$, un rectángulo inscrito con semibase $x \\in (0, 2\\sqrt{3})$ tiene base $2x$ y altura $12 - x^2$, luego su área es $A(x) = 2x(12 - x^2) = 24x - 2x^3$.",
+        "Calculamos $A'(x) = 24 - 6x^2$ e igualamos a cero en $(0, 2\\sqrt{3})$: $24 - 6x^2 = 0 \\iff x^2 = 4 \\implies x = 2$ (descartamos $x = -2 < 0$).",
+        "Verificamos naturaleza del extremo: $A''(x) = -12x < 0$ para todo $x \\in (0, 2\\sqrt{3})$, por lo que $A$ es estrictamente cóncava hacia abajo y $x = 2$ alcanza el máximo absoluto.",
+        "Calculamos el valor máximo: $A(2) = 2(2)(12 - 2^2) = 4 \\cdot 8 = 32$. $\\therefore$ El área máxima es $32$. $\\blacksquare$"
+      ],
+      "whyCorrect": "El área $A(x) = 24x - 2x^3$ alcanza su máximo único en $x = 2 \\in (0, 2\\sqrt{3})$ (pues $A''(2) = -24 < 0$), dando $A(2) = 32$.",
+      "reviewTip": "En problemas de optimización, lee con cuidado si preguntan la dimensión óptima ($x = 2$) o el valor óptimo de la función objetivo ($A(2) = 32$)."
     }
   ],
   "quiz": [

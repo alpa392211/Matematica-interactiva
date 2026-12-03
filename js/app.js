@@ -285,6 +285,30 @@ window.MatInteractiva = window.MatInteractiva || {};
       headerThemeBtn.classList.toggle('is-hidden-by-pref', prefs.showThemeButton === false);
     }
 
+    const btnMorning = document.getElementById('btn-toggle-morning-notif');
+    const timeMorning = document.getElementById('settings-morning-time');
+    const styleMorning = document.getElementById('settings-morning-style');
+    const noteMorning = document.getElementById('settings-morning-status');
+    const morningOn = Boolean(prefs.morningNotifEnabled);
+    if (btnMorning) {
+      btnMorning.setAttribute('aria-checked', morningOn ? 'true' : 'false');
+      btnMorning.classList.toggle('is-on', morningOn);
+    }
+    if (timeMorning) timeMorning.value = prefs.morningNotifTime || '08:00';
+    if (styleMorning) styleMorning.value = prefs.morningNotifStyle || 'mixto';
+    if (noteMorning) {
+      const perm = (ns.MorningNotifications && ns.MorningNotifications.getPermissionStatus)
+        ? ns.MorningNotifications.getPermissionStatus()
+        : 'default';
+      if (!morningOn) {
+        noteMorning.textContent = 'Desactivado · Actívalo para recibir una frase o micro-reto cada mañana (sin servidores externos).';
+      } else if (perm === 'denied') {
+        noteMorning.textContent = `Activo en app (${prefs.morningNotifTime || '08:00'}) · Permiso del sistema bloqueado; se mostrará aviso matutino dentro de MateTic.`;
+      } else {
+        noteMorning.textContent = `Activo cada mañana a las ${prefs.morningNotifTime || '08:00'} (local y desactivable en un clic).`;
+      }
+    }
+
     syncThemeSegmentedControl();
     applySavedBgPresets();
     applySavedFont();
@@ -1142,6 +1166,58 @@ window.MatInteractiva = window.MatInteractiva || {};
       startWelcomeTour({ manual: true });
     });
 
+    document.getElementById('btn-open-legal-settings')?.addEventListener('click', (ev) => {
+      haptic('confirm');
+      closeAccessibleDialog(settingsModal);
+      guardNavigation({ view: 'tool', toolId: 'legal' }, () => openTool('legal'), ev.currentTarget);
+    });
+
+    document.getElementById('btn-open-legal-sidebar')?.addEventListener('click', (ev) => {
+      haptic('confirm');
+      closeMobileSidebar();
+      guardNavigation({ view: 'tool', toolId: 'legal' }, () => openTool('legal'), ev.currentTarget);
+    });
+
+    document.getElementById('btn-toggle-morning-notif')?.addEventListener('click', async () => {
+      haptic('light');
+      const cur = (ns.MorningNotifications && ns.MorningNotifications.getSettings)
+        ? ns.MorningNotifications.getSettings().enabled
+        : false;
+      if (ns.MorningNotifications && typeof ns.MorningNotifications.setEnabled === 'function') {
+        await ns.MorningNotifications.setEnabled(!cur);
+      }
+      syncPreferenceSwitches();
+      if (appState.currentView === 'dashboard') navigateToDashboard();
+    });
+
+    document.getElementById('settings-morning-time')?.addEventListener('change', (ev) => {
+      if (ns.MorningNotifications && typeof ns.MorningNotifications.setTime === 'function') {
+        ns.MorningNotifications.setTime(ev.target.value);
+      }
+      syncPreferenceSwitches();
+    });
+
+    document.getElementById('settings-morning-style')?.addEventListener('change', (ev) => {
+      if (ns.MorningNotifications && typeof ns.MorningNotifications.setStyle === 'function') {
+        ns.MorningNotifications.setStyle(ev.target.value);
+      }
+      syncPreferenceSwitches();
+    });
+
+    document.getElementById('btn-test-morning-notif')?.addEventListener('click', async () => {
+      haptic('confirm');
+      const noteMorning = document.getElementById('settings-morning-status');
+      if (ns.MorningNotifications && typeof ns.MorningNotifications.sendTestNotification === 'function') {
+        const res = await ns.MorningNotifications.sendTestNotification();
+        if (noteMorning) {
+          const preview = ns.MorningNotifications.stripLatexForSystemNotif(res.message.body);
+          noteMorning.textContent = res.sentNative
+            ? `✓ Notificación enviada: "${preview}"`
+            : `☀️ Vista previa matutina: "${preview}" (si el navegador bloquea avisos del sistema, la verás en el Panel Principal).`;
+        }
+      }
+    });
+
     const whatsNewModal = document.getElementById('whats-new-modal');
     const closeWhatsNew = () => {
       haptic('confirm');
@@ -1635,6 +1711,15 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (ns.AmbientBackground && typeof ns.AmbientBackground.init === 'function') {
       ns.AmbientBackground.init();
     }
+    ns.refreshGlobalHeaderStats = () => {
+      renderSidebar();
+      updateHeaderStats();
+    };
+    if (ns.MorningNotifications && typeof ns.MorningNotifications.initMorningScheduler === 'function') {
+      ns.MorningNotifications.initMorningScheduler(() => {
+        if (appState.currentView === 'dashboard') navigateToDashboard();
+      });
+    }
     renderSidebar();
     updateHeaderStats();
     bindGlobalHeaderEvents();
@@ -1731,6 +1816,13 @@ window.MatInteractiva = window.MatInteractiva || {};
               <span class="nav-label">Panel Principal</span>
             </button>
           </li>
+          <li>
+            <button class="nav-item nav-item-daily ${appState.currentView === 'tool' && appState.activeToolId === 'practica-diaria' ? 'active' : ''}" data-nav-tool="practica-diaria">
+              <span class="nav-icon">🔥</span>
+              <span class="nav-label">Práctica Diaria Rápida</span>
+              <span class="nav-badge nav-badge-daily">${stats.xpToday || 0}/${stats.dailyGoalXp || 60}</span>
+            </button>
+          </li>
         </ul>
       </div>
 
@@ -1814,8 +1906,15 @@ window.MatInteractiva = window.MatInteractiva || {};
     const stats = ns.Storage.computeProgressStats(ns.Curriculum || []);
     const xpEl = document.getElementById('header-xp-pill');
     const streakEl = document.getElementById('header-streak-pill');
-    if (xpEl) xpEl.innerHTML = `${stats.rank.badge} ${stats.xp} XP`;
-    if (streakEl) streakEl.innerHTML = `🔥 ${stats.streakDays} ${stats.streakDays === 1 ? 'día' : 'días'}`;
+    const lvl = stats.levelInfo ? stats.levelInfo.level : 1;
+    if (xpEl) {
+      xpEl.innerHTML = `${stats.rank.badge} Nv.${lvl} · ${stats.xp} XP`;
+      xpEl.setAttribute('title', `${stats.rank.title} · Hoy: ${stats.xpToday || 0}/${stats.dailyGoalXp || 60} XP`);
+    }
+    if (streakEl) {
+      const shieldPart = (stats.streakFreezes || 0) > 0 ? ` · 🛡️${stats.streakFreezes}` : '';
+      streakEl.innerHTML = `🔥 ${stats.streakDays} ${stats.streakDays === 1 ? 'día' : 'días'}${shieldPart}`;
+    }
   }
 
   function setBreadcrumb(html) {
@@ -2137,19 +2236,21 @@ window.MatInteractiva = window.MatInteractiva || {};
     updateHeaderStats();
 
     const toolNames = {
+      'practica-diaria': 'Práctica Diaria Rápida (Modo Duolingo)',
       prepmat: 'PrepMat · Exámenes',
-      cuaderno: 'Cuaderno Imprimible (Ejercicios a Lápiz · Solucionario · Milimétricas)',
+      cuaderno: 'Cuaderno Imprimible (Ejercicios a Lápiz · Solucionario · Milimétricas · Procedimiento)',
       formularios: 'Formularios Matemáticos de Estudio e Impresión',
       graficador: 'Graficador Interactivo de Funciones',
       calculadora: 'Calculadora Científica',
       editor: 'Editor de Expresiones Matemáticas',
-      solucionador: 'Resolución Guiada por Métodos'
+      solucionador: 'Resolución Guiada por Métodos',
+      legal: 'Aviso y Responsabilidades Legales'
     };
 
     setBreadcrumb(`
       <button type="button" class="breadcrumb-home-btn" id="bc-home-tool">Inicio</button>
       <span aria-hidden="true">›</span>
-      <span>Herramientas Interactivas</span>
+      <span>${toolId === 'legal' ? 'Información Legal' : 'Herramientas Interactivas'}</span>
       <span aria-hidden="true">›</span>
       <strong>${toolNames[toolId] || toolId}</strong>
     `);
@@ -2160,7 +2261,11 @@ window.MatInteractiva = window.MatInteractiva || {};
     const main = document.getElementById('main-view-container');
     if (!main) return;
 
-    if (toolId === 'prepmat' && ns.PrepMatTool) {
+    if (toolId === 'practica-diaria' && ns.DailyPracticeTool) {
+      ns.DailyPracticeTool.renderDailyPracticeView(main, presetExpr);
+    } else if (toolId === 'legal' && ns.Views && ns.Views.Legal) {
+      ns.Views.Legal.renderLegalView(main);
+    } else if (toolId === 'prepmat' && ns.PrepMatTool) {
       ns.PrepMatTool.renderPrepMatView(main, presetExpr);
     } else if (toolId === 'cuaderno' && ns.PrintableWorksheetsTool) {
       ns.PrintableWorksheetsTool.renderPrintableWorksheetsView(main, presetExpr);

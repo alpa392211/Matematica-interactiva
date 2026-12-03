@@ -720,7 +720,7 @@
         ],
         "solutionSteps": [
           "Separamos en fracciones parciales: $\\frac{2}{(x-1)(x+1)} = \\frac{1}{x-1} - \\frac{1}{x+1}$.",
-          "Integramos: $\\left[\\ln\\frac{x-1}{x+1}\\right]_2^3 = \\ln\\!\\left(\\frac{2}{4}\\right) - \\ln\\!\\left(\\frac{1}{3}\\right) = \\ln\\!\\left(\\frac{1/2}{1/3}\\right) = \\ln\\!\\left(\\frac{3}{2}\\right)$."
+          "Integramos en $[2, 3]$ (donde $\\frac{x-1}{x+1} > 0$): $\\left[\\ln\\left|\\frac{x-1}{x+1}\\right|\\right]_2^3 = \\ln\\!\\left(\\frac{2}{4}\\right) - \\ln\\!\\left(\\frac{1}{3}\\right) = \\ln\\!\\left(\\frac{1/2}{1/3}\\right) = \\ln\\!\\left(\\frac{3}{2}\\right)$."
         ],
         "reviewTip": "Al restar logaritmos, $\\ln(1/2) - \\ln(1/3) = \\ln(3/2) > 0$, consistente con un integrando positivo en $[2, 3]$.",
         "whyCorrect": "¡Excelente! Aplicaste fracciones parciales y simplificaste los logaritmos a $\\ln(3/2)$.",
@@ -832,14 +832,14 @@
         ],
         "solutionSteps": [
           "Descomponemos en fracciones parciales: $3 = A(x + 3) + Bx$; en $x = 0$ sale $A = 1$ y en $x = -3$ sale $B = -1$, luego $\\frac{3}{x(x + 3)} = \\frac{1}{x} - \\frac{1}{x + 3}$.",
-          "Integramos en $[1, 2]$: $\\left[\\ln(x) - \\ln(x + 3)\\right]_{1}^{2} = \\left[\\ln\\left(\\frac{x}{x + 3}\\right)\\right]_{1}^{2}$.",
+          "Integramos en $[1, 2]$ (donde $x > 0$ y $x + 3 > 0$): $\\left[\\ln|x| - \\ln|x + 3|\\right]_{1}^{2} = \\left[\\ln\\left|\\frac{x}{x + 3}\\right|\\right]_{1}^{2}$.",
           "Aplicamos Barrow y leyes de logaritmos: $\\ln\\left(\\frac{2}{5}\\right) - \\ln\\left(\\frac{1}{4}\\right) = \\ln\\left(\\frac{2/5}{1/4}\\right) = \\ln\\left(\\frac{8}{5}\\right)$."
         ],
         "methodId": "fracciones-parciales-lineales",
         "hintsByMethod": {
           "fracciones-parciales-lineales": [
             "Plantea $\\frac{3}{x(x + 3)} = \\frac{A}{x} + \\frac{B}{x + 3}$ y usa el método de encubrimiento para hallar $A = 1$ y $B = -1$.",
-            "Integra $\\int \\left(\\frac{1}{x} - \\frac{1}{x + 3}\\right)dx = \\ln\\left(\\frac{x}{x + 3}\\right)$.",
+            "Integra $\\int \\left(\\frac{1}{x} - \\frac{1}{x + 3}\\right)dx = \\ln\\left|\\frac{x}{x + 3}\\right| + C$ (en $[1, 2]$ el cociente es positivo).",
             "Evalúa en $2$ y resta en $1$ para llegar a $\\ln\\left(\\frac{8}{5}\\right)$."
           ],
           "fracciones-parciales-cuadraticos": [
@@ -848,6 +848,82 @@
             "Usando $\\frac{1}{x} - \\frac{1}{x + 3}$ entre $1$ y $2$ resulta $\\ln\\left(\\frac{8}{5}\\right)$."
           ]
         }
+      },
+      {
+        "id": "int-4-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "sustitucion-trigonometrica",
+        "statement": "Evalúa mediante sustitución trigonométrica el valor exacto de: $$\\int_{0}^{3} \\frac{dx}{(x^2 + 9)^{3/2}}$$",
+        "placeholder": "Ej: sqrt(2)/18",
+        "answer": "sqrt(2)/18",
+        "alternatives": [
+          "1/(9*sqrt(2))",
+          "sqrt(2)/18",
+          "0.0786"
+        ],
+        "hints": [
+          "Ante la forma $x^2 + a^2$ con $a = 3$, usa la sustitución $x = 3\\tan(\\theta)$, $dx = 3\\sec^2(\\theta)\\,d\\theta$ con $\\theta \\in [0, \\frac{\\pi}{4}]$.",
+          "Como $\\sec(\\theta) > 0$ en $[0, \\frac{\\pi}{4}]$, simplifica $(x^2 + 9)^{3/2} = (9\\sec^2\\theta)^{3/2} = 27\\sec^3(\\theta)$.",
+          "Reduce el integrando a $\\frac{1}{9}\\cos(\\theta)\\,d\\theta$ e integra entre $\\theta = 0$ y $\\theta = \\frac{\\pi}{4}$."
+        ],
+        "hintsByMethod": {
+          "sustitucion-trigonometrica": [
+            "Haz $x = 3\\tan(\\theta)$ con $\\theta \\in [0, \\frac{\\pi}{4}]$: $x = 0 \\implies \\theta = 0$ y $x = 3 \\implies \\theta = \\frac{\\pi}{4}$.",
+            "Sustituye: $\\int_{0}^{\\pi/4} \\frac{3\\sec^2\\theta}{27\\sec^3\\theta}\\,d\\theta = \\frac{1}{9}\\int_{0}^{\\pi/4} \\cos(\\theta)\\,d\\theta$.",
+            "Evalúa $\\frac{1}{9}[\\operatorname{sen}(\\theta)]_{0}^{\\pi/4} = \\frac{1}{9}\\cdot\\frac{\\sqrt{2}}{2} = \\frac{\\sqrt{2}}{18}$."
+          ],
+          "fracciones-parciales-cuadraticos": [
+            "Observa que el denominador contiene una potencia fraccionaria $(x^2 + 9)^{3/2}$, por lo que no es una función racional y conviene la sustitución trigonométrica $x = 3\\tan\\theta$.",
+            "Al volver al triángulo rectángulo ($\\operatorname{sen}\\theta = \\frac{x}{\\sqrt{x^2 + 9}}$), la antiderivada es $\\frac{x}{9\\sqrt{x^2 + 9}}$.",
+            "Evalúa entre $0$ y $3$: $\\frac{3}{9\\sqrt{18}} - 0 = \\frac{1}{9\\sqrt{2}} = \\frac{\\sqrt{2}}{18}$."
+          ]
+        },
+        "solutionSteps": [
+          "Para $x^2 + 3^2$, elegimos $x = 3\\tan(\\theta)$ con $\\theta \\in \\left[0, \\frac{\\pi}{4}\\right]$, de modo que $dx = 3\\sec^2(\\theta)\\,d\\theta$ y $\\sec(\\theta) > 0$.",
+          "Transformamos el denominador y los límites: $(x^2 + 9)^{3/2} = (9\\sec^2\\theta)^{3/2} = 27\\sec^3(\\theta)$, $x = 0 \\implies \\theta = 0$ y $x = 3 \\implies \\theta = \\frac{\\pi}{4}$.",
+          "Simplificamos e integramos: $\\int_{0}^{\\pi/4} \\dfrac{3\\sec^2(\\theta)}{27\\sec^3(\\theta)}\\,d\\theta = \\dfrac{1}{9}\\int_{0}^{\\pi/4} \\cos(\\theta)\\,d\\theta = \\dfrac{1}{9}\\Big[\\operatorname{sen}(\\theta)\\Big]_{0}^{\\pi/4} = \\dfrac{1}{9}\\left(\\dfrac{\\sqrt{2}}{2} - 0\\right) = \\dfrac{\\sqrt{2}}{18}$. $\\therefore$ El valor exacto es $\\dfrac{\\sqrt{2}}{18}$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Con $x = 3\\tan\\theta$ la integral se reduce a $\\frac{1}{9}\\int_0^{\\pi/4} \\cos\\theta\\,d\\theta = \\frac{\\sqrt{2}}{18}$.",
+        "reviewTip": "Cuando cambies a $\\theta$ en una integral definida, actualizar los límites te ahorra reconstruir el triángulo rectángulo."
+      },
+      {
+        "id": "int-4-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "fracciones-parciales-cuadraticos",
+        "statement": "Evalúa el valor exacto (en términos de $\\ln$ y $\\pi$): $$\\int_{0}^{1} \\frac{2x + 4}{x^2 + 1}\\,dx$$",
+        "placeholder": "Ej: ln(2) + pi",
+        "answer": "ln(2) + pi",
+        "alternatives": [
+          "pi + ln(2)",
+          "ln(2)+pi"
+        ],
+        "hints": [
+          "El denominador $x^2 + 1$ es un cuadrático irreducible en $\\mathbb{R}$; separa el numerador en la derivada del denominador más una constante.",
+          "Escribe $\\dfrac{2x + 4}{x^2 + 1} = \\dfrac{2x}{x^2 + 1} + \\dfrac{4}{x^2 + 1}$.",
+          "Integra el primer término como $\\ln(x^2 + 1)$ (pues $x^2 + 1 > 0$) y el segundo como $4\\arctan(x)$, y evalúa entre $0$ y $1$."
+        ],
+        "hintsByMethod": {
+          "fracciones-parciales-cuadraticos": [
+            "Separa la fracción en $\\int_{0}^{1} \\frac{2x}{x^2 + 1}\\,dx + 4\\int_{0}^{1} \\frac{1}{x^2 + 1}\\,dx$.",
+            "La primera integral da $[\\ln|x^2 + 1|]_0^1 = \\ln(2) - \\ln(1) = \\ln(2)$ (nota que $x^2 + 1 > 0$).",
+            "La segunda da $4[\\arctan(x)]_0^1 = 4\\left(\\frac{\\pi}{4} - 0\\right) = \\pi$; sumando obtienes $\\ln(2) + \\pi$."
+          ],
+          "sustitucion-trigonometrica": [
+            "Con $x = \\tan(\\theta)$, $dx = \\sec^2(\\theta)\\,d\\theta$ y $\\theta \\in [0, \\frac{\\pi}{4}]$, la integral pasa a $\\int_{0}^{\\pi/4} (2\\tan\\theta + 4)\\,d\\theta$.",
+            "Integra término a término: $[2\\ln|\\sec\\theta| + 4\\theta]_{0}^{\\pi/4}$.",
+            "Evalúa usando $\\sec(\\pi/4) = \\sqrt{2}$: $2\\ln(\\sqrt{2}) + \\pi = \\ln(2) + \\pi$."
+          ]
+        },
+        "solutionSteps": [
+          "$\\because x^2 + 1 \\ge 1 > 0$ en $[0, 1]$, el integrando es continuo y se separa en dos integrales elementales: $\\int_{0}^{1} \\dfrac{2x + 4}{x^2 + 1}\\,dx = \\int_{0}^{1} \\dfrac{2x}{x^2 + 1}\\,dx + 4\\int_{0}^{1} \\dfrac{1}{x^2 + 1}\\,dx$.",
+          "Para la primera integral, con $u = x^2 + 1 > 0$ y $du = 2x\\,dx$: $\\Big[\\ln|x^2 + 1|\\Big]_{0}^{1} = \\ln(2) - \\ln(1) = \\ln(2)$.",
+          "Para la segunda integral: $4\\Big[\\arctan(x)\\Big]_{0}^{1} = 4\\left(\\dfrac{\\pi}{4} - 0\\right) = \\pi$.",
+          "Sumamos ambos aportes: $\\therefore \\int_{0}^{1} \\dfrac{2x + 4}{x^2 + 1}\\,dx = \\ln(2) + \\pi$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Al separar en $\\frac{2x}{x^2 + 1}$ y $\\frac{4}{x^2 + 1}$, la integral definida produce $\\ln(2) + 4(\\frac{\\pi}{4}) = \\ln(2) + \\pi$.",
+        "reviewTip": "Toda fracción de la forma $\\frac{Bx + C}{x^2 + a^2}$ se descompone siempre en un término logarítmico (con $2x$) y un término de $\\arctan$."
       }
     ],
     "quiz": [

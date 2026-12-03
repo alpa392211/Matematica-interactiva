@@ -857,6 +857,80 @@
             'Calcula $y_F = -1 + 4 = 3$.'
           ]
         }
+      },
+      {
+        "id": "ga-3-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "elementos-foco-directriz-lr",
+        "statement": "Una parábola tiene su foco en $F(4, 1)$ y su directriz es la recta vertical $x = -2$. Calcula la longitud exacta de su lado recto $LR$.",
+        "answer": "12",
+        "alternatives": [
+          "12",
+          "LR = 12"
+        ],
+        "placeholder": "Longitud exacta de LR...",
+        "whyCorrect": "La distancia perpendicular del foco $F(4, 1)$ a la directriz vertical $x = -2$ es $2|p| = |4 - (-2)| = 6$, por lo que $|p| = 3$ y el lado recto mide $LR = 4|p| = 12$.",
+        "reviewTip": "La distancia del foco a la directriz siempre vale $2|p|$, y el lado recto es el doble de esa distancia: $LR = 4|p|$.",
+        "hints": [
+          "Como la directriz $x = -2$ es vertical, el eje focal es horizontal y la distancia del foco $F(4, 1)$ a la directriz es $|4 - (-2)| = 6$.",
+          "Recuerda que la distancia foco-directriz es $2|p|$, de modo que $|p| = 3$.",
+          "Calcula el lado recto: $LR = 4|p| = 4(3)$."
+        ],
+        "solutionSteps": [
+          "Como la directriz $x = -2$ es vertical y $F(4, 1)$ está a su derecha, la parábola abre horizontalmente hacia la derecha.",
+          "La distancia del foco a la directriz es $2p = 4 - (-2) = 6 \\iff p = 3$ (y el vértice es el punto medio $V(1, 1)$).",
+          "El lado recto mide $LR = |4p| = 4(3) = 12 \\implies \\therefore\\; LR = 12 \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "elementos-foco-directriz-lr": [
+            "Como la directriz $x = -2$ es vertical, el eje focal es horizontal y la distancia del foco $F(4, 1)$ a la directriz es $|4 - (-2)| = 6$.",
+            "Recuerda que la distancia foco-directriz es $2|p|$, de modo que $|p| = 3$.",
+            "Calcula el lado recto: $LR = 4|p| = 4(3)$."
+          ],
+          "parabola-trasladada-vertice": [
+            "Halla el vértice como punto medio entre $F(4, 1)$ y $(-2, 1)$: $V(1, 1)$.",
+            "La distancia $V$ a $F$ es $p = 4 - 1 = 3$, dando $(y - 1)^2 = 12(x - 1)$.",
+            "Lee directamente el coeficiente $4p = 12$, que es la longitud del lado recto $LR$."
+          ]
+        }
+      },
+      {
+        "id": "ga-3-ex10",
+        "level": "avanzado",
+        "style": "aplicado",
+        "methodId": "parabola-trasladada-vertice",
+        "statement": "El cable principal de un puente colgante adopta forma parabólica con su punto más bajo (vértice) a $4\\text{ m}$ sobre la calzada en el centro del puente ($x = 0$). Las dos torres de soporte están separadas $80\\text{ m}$ entre sí ($x = \\pm 40\\text{ m}$) y sostienen el cable a $20\\text{ m}$ de altura sobre la calzada. Calcula la altura $y$ del cable (en metros) a $20\\text{ m}$ del centro del puente.",
+        "answer": "8",
+        "alternatives": [
+          "8",
+          "y = 8"
+        ],
+        "placeholder": "Altura y en metros...",
+        "whyCorrect": "Con vértice $V(0, 4)$, la ecuación es $x^2 = 4p(y - 4)$. Imponiendo $(40, 20)$ resulta $1600 = 4p(16) \\iff 4p = 100$. Evaluando en $x = 20$: $400 = 100(y - 4) \\iff y = 8\\text{ m}$.",
+        "reviewTip": "Sitúa el eje de simetría en $x = 0$ y el vértice en $V(0, k)$ para modelar puentes colgantes con la forma directa $x^2 = 4p(y - k)$.",
+        "hints": [
+          "Plantea la ecuación de la parábola vertical con vértice en $V(0, 4)$: $x^2 = 4p(y - 4)$.",
+          "Sustituye la cima de una torre $(40, 20)$ para determinar $4p$: $40^2 = 4p(20 - 4) \\implies 4p = 100$.",
+          "Evalúa $x = 20$ en $x^2 = 100(y - 4)$ y despeja $y$."
+        ],
+        "solutionSteps": [
+          "Situamos la calzada en $y = 0$ y el vértice en $V(0, 4)$: la parábola vertical tiene ecuación $x^2 = 4p(y - 4)$.",
+          "Usamos el punto de apoyo en la torre derecha $(40, 20)$: $40^2 = 4p(20 - 4) \\iff 1600 = 16(4p) \\iff 4p = 100$.",
+          "Sustituimos $x = 20$ en $x^2 = 100(y - 4)$: $20^2 = 100(y - 4) \\iff 400 = 100(y - 4) \\iff y - 4 = 4 \\iff y = 8\\text{ m} \\implies \\therefore\\; y = 8\\text{ m} \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "parabola-trasladada-vertice": [
+            "Plantea la ecuación de la parábola vertical con vértice en $V(0, 4)$: $x^2 = 4p(y - 4)$.",
+            "Sustituye la cima de una torre $(40, 20)$ para determinar $4p$: $40^2 = 4p(20 - 4) \\implies 4p = 100$.",
+            "Evalúa $x = 20$ en $x^2 = 100(y - 4)$ y despeja $y$."
+          ],
+          "parabola-canonica-origen": [
+            "Mide las alturas respecto al punto más bajo ($Y = y - 4$): el cable sube $Y = 16\\text{ m}$ al desplazarse $x = 40\\text{ m}$.",
+            "Como $Y$ es proporcional a $x^2$, a la mitad de la distancia ($x = 20 = \\frac{40}{2}$) el ascenso es $\\left(\\frac{1}{2}\\right)^2 = \\frac{1}{4}$ de $16\\text{ m}$, es decir $4\\text{ m}$.",
+            "Suma la altura inicial del vértice: $y = 4 + 4 = 8\\text{ m}$."
+          ]
+        }
       }
     ],
     quiz: [

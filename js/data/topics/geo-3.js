@@ -864,6 +864,80 @@
             "Calcula $V = \\frac{1}{3}(6)(144\\pi) = 2(144\\pi) = 288\\pi$."
           ]
         }
+      },
+      {
+        "id": "geo-3-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "potencia-cuerdas-tangentes",
+        "statement": "Desde un punto exterior $P$ a una circunferencia se trazan dos secantes: la primera tiene segmento externo $a = 4$ y segmento interno (cuerda) $b = 11$; la segunda tiene segmento externo $c = 5$. Calcula la longitud del segmento interno $d$ de la segunda secante.",
+        "answer": "7",
+        "alternatives": [
+          "7",
+          "d = 7"
+        ],
+        "placeholder": "Longitud exacta de d...",
+        "whyCorrect": "Por el teorema de las secantes (potencia de un punto), $a(a + b) = c(c + d) \\iff 4(4 + 11) = 5(5 + d) \\iff 60 = 5(5 + d) \\iff 12 = 5 + d \\iff d = 7$.",
+        "reviewTip": "El teorema de las secantes multiplica el segmento EXTERNO por la secante TOTAL ($a(a + b)$, jamás $a \\cdot b$).",
+        "hints": [
+          "Recuerda el teorema de las secantes: $(\\text{externo}) \\times (\\text{total}) = a(a + b) = c(c + d)$.",
+          "Calcula la potencia con la primera secante: $4 \\cdot (4 + 11) = 4 \\cdot 15 = 60$.",
+          "Iguala $5(5 + d) = 60$, divide entre $5$ y despeja $d$."
+        ],
+        "solutionSteps": [
+          "Aplicamos el teorema de las dos secantes desde un punto exterior: $a(a + b) = c(c + d)$ ($\\because$ ambos productos igualan la potencia de $P$).",
+          "Sustituimos los datos conocidos: $4(4 + 11) = 5(5 + d) \\iff 4(15) = 5(5 + d) \\iff 60 = 5(5 + d)$.",
+          "Dividimos entre $5 \\neq 0$ y despejamos: $12 = 5 + d \\iff d = 7$ ($\\because 7 > 0$ es una longitud válida) $\\implies \\therefore\\; d = 7 \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "potencia-cuerdas-tangentes": [
+            "Recuerda el teorema de las secantes: $(\\text{externo}) \\times (\\text{total}) = a(a + b) = c(c + d)$.",
+            "Calcula la potencia con la primera secante: $4 \\cdot (4 + 11) = 4 \\cdot 15 = 60$.",
+            "Iguala $5(5 + d) = 60$, divide entre $5$ y despeja $d$."
+          ],
+          "semejanza-tales": [
+            "Los triángulos formados al unir los extremos alternos de ambas secantes son semejantes por el criterio AA (comparten el ángulo en $P$ y tienen ángulos inscritos iguales).",
+            "La proporción de lados homólogos da $\\frac{a}{c} = \\frac{c + d}{a + b} \\iff \\frac{4}{5} = \\frac{5 + d}{15}$.",
+            "Despeja $5 + d = 12 \\iff d = 7$."
+          ]
+        }
+      },
+      {
+        "id": "geo-3-ex10",
+        "level": "avanzado",
+        "style": "aplicado",
+        "methodId": "solidos-3d-areas-volumenes",
+        "statement": "Un cono circular recto de radio $R = 6\\text{ cm}$ y altura $H = 12\\text{ cm}$ se corta mediante un plano paralelo a su base exactamente a la mitad de su altura (a $6\\text{ cm}$ del vértice), formando un tronco de cono en la parte inferior. Calcula el volumen exacto del tronco de cono en términos de $\\pi$ (escribe p. ej. `k*pi`).",
+        "answer": "126*pi",
+        "alternatives": [
+          "126*pi",
+          "126pi"
+        ],
+        "placeholder": "Volumen exacto en términos de pi (ej. 126*pi)...",
+        "whyCorrect": "El volumen del cono completo es $V_{\\text{total}} = \\frac{1}{3}\\pi(6^2)(12) = 144\\pi$. Por semejanza con razón lineal $k = \\frac{1}{2}$, el cono superior tiene volumen $k^3 V_{\\text{total}} = \\frac{1}{8}(144\\pi) = 18\\pi$. Restando, $V_{\\text{tronco}} = 144\\pi - 18\\pi = 126\\pi$.",
+        "reviewTip": "Cuando un cono o pirámide se secciona paralelamente a la base a razón lineal $k$, el volumen de la punta escala como $k^3$, y el tronco conserva la fracción $1 - k^3$.",
+        "hints": [
+          "Calcula el volumen del cono completo: $V_{\\text{total}} = \\frac{1}{3}\\pi R^2 H = \\frac{1}{3}\\pi (6^2)(12) = 144\\pi$.",
+          "Por semejanza a media altura ($k = \\frac{6}{12} = \\frac{1}{2}$), el cono superior tiene radio $r = 3\\text{ cm}$, altura $h = 6\\text{ cm}$ y volumen $V_{\\text{sup}} = \\frac{1}{3}\\pi(3^2)(6) = 18\\pi$.",
+          "Resta $V_{\\text{tronco}} = V_{\\text{total}} - V_{\\text{sup}}$ y expresa en términos de $\\pi$."
+        ],
+        "solutionSteps": [
+          "Calculamos el volumen del cono original: $V_{\\text{total}} = \\frac{1}{3}\\pi R^2 H = \\frac{1}{3}\\pi (6)^2(12) = 144\\pi\\text{ cm}^3$.",
+          "Por semejanza de triángulos en el corte a altura $h = 6\\text{ cm}$, la razón lineal es $k = \\frac{6}{12} = \\frac{1}{2}$, luego $r = kR = 3\\text{ cm}$ y $V_{\\text{sup}} = k^3 V_{\\text{total}} = \\frac{1}{8}(144\\pi) = 18\\pi\\text{ cm}^3$.",
+          "Restamos para obtener el tronco de cono: $V_{\\text{tronco}} = 144\\pi - 18\\pi = 126\\pi\\text{ cm}^3$ (comprobación: $\\frac{1}{3}\\pi(6)(6^2 + 6\\cdot 3 + 3^2) = 2\\pi(63) = 126\\pi$) $\\implies \\therefore\\; V = 126\\pi\\text{ cm}^3 \\;\\blacksquare$"
+        ],
+        "hintsByMethod": {
+          "solidos-3d-areas-volumenes": [
+            "Calcula el volumen del cono completo: $V_{\\text{total}} = \\frac{1}{3}\\pi R^2 H = \\frac{1}{3}\\pi (6^2)(12) = 144\\pi$.",
+            "Por semejanza a media altura ($k = \\frac{6}{12} = \\frac{1}{2}$), el cono superior tiene radio $r = 3\\text{ cm}$, altura $h = 6\\text{ cm}$ y volumen $V_{\\text{sup}} = \\frac{1}{3}\\pi(3^2)(6) = 18\\pi$.",
+            "Resta $V_{\\text{tronco}} = V_{\\text{total}} - V_{\\text{sup}}$ y expresa en términos de $\\pi$."
+          ],
+          "semejanza-tales": [
+            "La razón lineal entre el cono superior y el cono completo es $k = \\frac{1}{2}$.",
+            "La razón de volúmenes es $k^3 = \\left(\\frac{1}{2}\\right)^3 = \\frac{1}{8}$, por lo que el tronco conserva $\\frac{7}{8}$ del volumen total.",
+            "Calcula $\\frac{7}{8} \\cdot 144\\pi = 7 \\cdot 18\\pi = 126\\pi$."
+          ]
+        }
       }
     ],
     "quiz": [

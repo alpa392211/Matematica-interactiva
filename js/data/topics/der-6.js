@@ -876,6 +876,80 @@
             "La distancia desde $(0, 0)$ al centro $(0, 2)$ es el radio de curvatura $R = 2$."
           ]
         }
+      },
+      {
+        "id": "der-6-ex9",
+        "level": "intermedio",
+        "style": "directo",
+        "methodId": "angulo-entre-curvas-ortogonales",
+        "statement": "Calcula $\\tan(\\theta)$, donde $\\theta \\in \\left(0, \\frac{\\pi}{2}\\right)$ es el ángulo agudo de intersección entre las parábolas $y = x^2$ y $y = 2 - x^2$ en el punto $(1, 1)$.",
+        "placeholder": "Ej: 4/3",
+        "answer": "4/3",
+        "alternatives": [
+          "4/3",
+          "1.3333"
+        ],
+        "hints": [
+          "Calcula las pendientes tangentes $m_1$ y $m_2$ de cada parábola en $x = 1$.",
+          "Obtienes $m_1 = 2(1) = 2$ y $m_2 = -2(1) = -2$.",
+          "Aplica la fórmula del ángulo agudo entre rectas tangentes: $\\tan(\\theta) = \\left|\\dfrac{m_1 - m_2}{1 + m_1 m_2}\\right|$."
+        ],
+        "hintsByMethod": {
+          "angulo-entre-curvas-ortogonales": [
+            "Deriva ambas curvas en $x = 1$: $m_1 = 2x|_{x=1} = 2$ y $m_2 = -2x|_{x=1} = -2$.",
+            "Comprueba que $1 + m_1 m_2 = 1 + (2)(-2) = -3 \\neq 0$ (no son ortogonales).",
+            "Evalúa $\\tan(\\theta) = \\left|\\dfrac{2 - (-2)}{1 + (2)(-2)}\\right| = \\left|\\dfrac{4}{-3}\\right| = \\dfrac{4}{3}$."
+          ],
+          "tangente-conicas-desdoblamiento": [
+            "Halla las rectas tangentes en $(1, 1)$: para $y = x^2$ es $y = 2x - 1$ ($m_1 = 2$) y para $y = 2 - x^2$ es $y = -2x + 3$ ($m_2 = -2$).",
+            "El ángulo agudo entre las curvas es el ángulo agudo entre sus rectas tangentes.",
+            "Calcula $\\left|\\frac{2 - (-2)}{1 + 2(-2)}\\right| = \\frac{4}{3}$."
+          ]
+        },
+        "solutionSteps": [
+          "Verificamos que $(1, 1)$ pertenece a ambas curvas: $1^2 = 1$ y $2 - 1^2 = 1$.",
+          "Calculamos las pendientes de las rectas tangentes en $x = 1$: $m_1 = \\left.\\frac{d}{dx}(x^2)\\right|_{x=1} = 2$ y $m_2 = \\left.\\frac{d}{dx}(2 - x^2)\\right|_{x=1} = -2$.",
+          "Aplicamos la fórmula para el ángulo agudo $\\theta$ ($\\because 1 + m_1 m_2 = -3 \\neq 0$): $\\tan(\\theta) = \\left|\\dfrac{m_1 - m_2}{1 + m_1 m_2}\\right| = \\left|\\dfrac{2 - (-2)}{1 + (2)(-2)}\\right| = \\left|\\dfrac{4}{-3}\\right| = \\dfrac{4}{3}$. $\\therefore \\tan(\\theta) = \\dfrac{4}{3}$. $\\blacksquare$"
+        ],
+        "whyCorrect": "Las pendientes en $(1, 1)$ son $m_1 = 2$ y $m_2 = -2$, por lo que $\\tan(\\theta) = \\left|\\frac{2 - (-2)}{1 - 4}\\right| = \\frac{4}{3}$.",
+        "reviewTip": "No olvides el valor absoluto en $\\tan(\\theta) = \\left|\\frac{m_1 - m_2}{1 + m_1 m_2}\\right|$ cuando se pide el ángulo agudo entre dos curvas."
+      },
+      {
+        "id": "der-6-ex10",
+        "level": "avanzado",
+        "style": "directo",
+        "methodId": "evoluta-centro-curvatura",
+        "statement": "Para la parábola $y = \\dfrac{x^2}{2}$, calcula la coordenada $y_c$ del **centro de curvatura** correspondiente al punto $P\\!\\left(1, \\dfrac{1}{2}\\right)$.",
+        "placeholder": "Ej: 5/2",
+        "answer": "5/2",
+        "alternatives": [
+          "5/2",
+          "2.5"
+        ],
+        "hints": [
+          "Calcula la primera y segunda derivada de $y = \\frac{x^2}{2}$ y evalúalas en $x = 1$.",
+          "Recuerda la fórmula de la ordenada del centro de curvatura (evoluta): $y_c = y + \\dfrac{1 + (y')^2}{y''}$ (válida cuando $y'' \\neq 0$).",
+          "Sustituye $y = \\frac{1}{2}$, $y' = 1$ y $y'' = 1$ para calcular $y_c$."
+        ],
+        "hintsByMethod": {
+          "evoluta-centro-curvatura": [
+            "Evalúa en $x = 1$: $y(1) = \\frac{1}{2}$, $y'(1) = 1$ y $y''(1) = 1 \\neq 0$.",
+            "Aplica la fórmula del centro de curvatura: $y_c = y + \\dfrac{1 + (y')^2}{y''}$.",
+            "Calcula $y_c = \\frac{1}{2} + \\frac{1 + 1^2}{1} = \\frac{1}{2} + 2 = \\frac{5}{2}$."
+          ],
+          "curvatura-radio-osculador": [
+            "Calcula el radio de curvatura $R = \\frac{(1 + (y')^2)^{3/2}}{|y''|} = (2)^{3/2} = 2\\sqrt{2}$.",
+            "El vector normal unitario hacia la concavidad en $(1, 1/2)$ es $\\mathbf{N} = \\frac{1}{\\sqrt{2}}\\langle -1, 1 \\rangle$.",
+            "Desplázate $R\\mathbf{N}$ desde $P$: $y_c = \\frac{1}{2} + (2\\sqrt{2})\\left(\\frac{1}{\\sqrt{2}}\\right) = \\frac{5}{2}$."
+          ]
+        },
+        "solutionSteps": [
+          "Derivamos $y = \\frac{x^2}{2}$ dos veces: $y' = x$ y $y'' = 1$. En $x = 1$ tenemos $y(1) = \\frac{1}{2}$, $y'(1) = 1$ y $y''(1) = 1 \\neq 0$.",
+          "Aplicamos la fórmula de la ordenada del centro de curvatura de una curva cartesiana $y = f(x)$: $y_c = y + \\dfrac{1 + (y')^2}{y''}$.",
+          "Sustituimos los valores en $x = 1$: $y_c = \\dfrac{1}{2} + \\dfrac{1 + 1^2}{1} = \\dfrac{1}{2} + 2 = \\dfrac{5}{2}$. $\\therefore y_c = \\dfrac{5}{2}$. $\\blacksquare$"
+        ],
+        "whyCorrect": "En $(1, \\frac{1}{2})$ se tiene $y' = 1$ y $y'' = 1$, por lo que $y_c = \\frac{1}{2} + \\frac{1 + 1^2}{1} = \\frac{5}{2}$.",
+        "reviewTip": "El centro de curvatura $(x_c, y_c)$ es el centro de la circunferencia osculadora: $(x_c, y_c) = \\left(x - \\frac{y'(1+(y')^2)}{y''},\\; y + \\frac{1+(y')^2}{y''}\\right)$."
       }
     ],
     "quiz": [
