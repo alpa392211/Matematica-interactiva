@@ -5897,8 +5897,9 @@ html[data-theme="dark"] .wt-next-btn {
    ========================================================================== */
 .sidebar-footer-btn-row {
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
+  grid-template-columns: 1fr;
   gap: 0.45rem;
+  width: 100%;
 }
 
 .sidebar-legal-btn {

@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.7.1';
+  const APP_VERSION = '2.8.0';
   const APP_RELEASE_DATE = '2026-12-04';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.8.0',
+      date: '2026-12-04',
+      items: [
+        'Sonido específico para cada tipo de control: deslizables, interruptores (encender/apagar), teclas matemáticas, navegación, tema, cerrar y botones principales',
+        'El botón de Ajustes en el menú lateral ahora tiene el mismo tamaño exacto que el de donación (Ko-fi)',
+        'Al bajar por la página y abrir el menú lateral, la barra superior tipo pastilla ya no desaparece de golpe',
+        'Deslizables y selectores emiten un tic táctil delicado y orgánico al moverse',
+        'Interruptores con tono ascendente al activar y descendente suave al desactivar',
+        'Teclas de calculadora y teclado matemático con pulsación suave y distinta al resto',
+        'Todos los sonidos siguen siendo 100% locales y se pueden silenciar desde Ajustes'
+      ]
+    },
     {
       version: '2.7.1',
       date: '2026-12-04',

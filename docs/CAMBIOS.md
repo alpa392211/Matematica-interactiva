@@ -755,3 +755,8 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 - Fix desborde de `.exercise-style-pills` (`∑ Puramente matemáticos` / `🌍 Aplicados`) en pantallas de 360 px.
 - Fix página 1 en blanco al imprimir el Compendio General de Fórmulas (`.fs-general-toc { break-inside: auto }` en `css/print.css`).
 - Ocultados `.floating-mobile-menu-btn` y `.floating-mobile-calc-btn` en móvil al quedar la barra superior tipo pastilla en `position: sticky`.
+
+## v2.8.0 — Sonidos específicos por control, botón Ajustes y barra fija al abrir menú
+- `js/engine/sounds.js`: 15 sonidos orgánicos diferenciados (`toggleOn`, `toggleOff`, `slide`, `nav`, `primary`, `close`, `key`, `select`, `expand`, `theme`, `confirm`, `correct`, `incorrect`, `achievement`, `light`) con clasificación automática delegada por tipo de control.
+- `.sidebar-footer-btn-row` a `1fr` y `.sidebar-settings-btn` con el mismo ancho/alto exacto que `.kofi-support-btn` (`268 × 44 px`).
+- `body.has-open-overlay .top-header` fijada en la parte superior en móvil para evitar que la pastilla desaparezca al abrir el menú lateral estando scrolleado.

@@ -379,6 +379,15 @@
     gap: 0.42rem;
     z-index: 80;
   }
+  body.has-open-overlay .top-header {
+    position: fixed;
+    top: calc(0.5rem + env(safe-area-inset-top, 0px));
+    left: 0.65rem;
+    right: 0.65rem;
+    width: auto;
+    max-width: none;
+    margin: 0;
+  }
   .top-header::before,
   .top-header::after {
     display: none;
