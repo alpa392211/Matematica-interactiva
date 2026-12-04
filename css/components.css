@@ -925,7 +925,7 @@ html[data-theme="dark"] .dash-prepmat-star-badge {
   max-width: 100%;
 }
 
-.subject-header-title-wrap > div {
+.subject-header-title-wrap > div:not(.subject-header-symbol) {
   min-width: 0;
   flex: 1 1 0;
 }

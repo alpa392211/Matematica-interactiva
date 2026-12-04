@@ -737,3 +737,6 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 ## v2.5.0 — Sonidos y diseño responsivo
 - `js/engine/sounds.js` (Web Audio, sin archivos): clic/acierto/error/logro; preferencia opcional `soundEnabled`; interruptor en Ajustes.
 - Logo/marca y rejillas responsivas en `css/responsive.css`.
+
+## v2.6.0 — Revisión móvil
+- Auditoría Playwright 360/414 px: 0 desbordes; fix `.subject-header-title-wrap > div:not(.subject-header-symbol)` (ícono estirado).

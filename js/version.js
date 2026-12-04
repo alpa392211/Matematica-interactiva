@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.5.0';
+  const APP_VERSION = '2.6.0';
   const APP_RELEASE_DATE = '2026-12-04';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.6.0',
+      date: '2026-12-04',
+      items: [
+        'Corregido el ícono de los encabezados (Práctica Diaria, Hojas, Legal) que se estiraba en celular',
+        'El texto del encabezado ahora aprovecha todo el ancho disponible',
+        'Revisión en pantallas de 360 y 414 px sin desbordes horizontales',
+        'Ajustes, Práctica Diaria, Hojas y Legal verificados en móvil',
+        'Sin errores de consola en la revisión',
+        'Íconos de encabezado con tamaño fijo y centrado',
+        'Mejor lectura del título y descripción en móvil'
+      ]
+    },
     {
       version: '2.5.0',
       date: '2026-12-04',
