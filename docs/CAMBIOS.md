@@ -728,3 +728,8 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
   - Integrado `ns.MathInput.createMathFieldController` y `ns.MathInput.renderVisualKeyboard` (teclado matemático/numérico de 6 categorías) + nuevo diseño de tarjetas de respuesta/retroalimentación con comparación en KaTeX y pasos numerados.
   - Nueva suite de pruebas `tests/print-and-daily-practice.test.js` + verificación PDF real con Playwright (1 hoja = 1 página PDF).
 - **Archivos**: `css/print.css`, `css/components.css`, `css/responsive.css`, `js/engine/worksheet-engine.js`, `js/engine/gamification.js`, `js/tools/printable-worksheets.js`, `js/tools/daily-practice.js`, `js/app.js`, `js/views/dashboard.js`, `tests/print-and-daily-practice.test.js`, `js/version.js`, `js/precache-manifest.js`, `docs/CAMBIOS.md`.
+
+## v2.4.0 — Móvil, Práctica Diaria y Legal en Ajustes
+- Legal movido a Ajustes (sin botón en barra lateral).
+- Práctica Diaria: opciones avanzadas plegables, CTA de ancho completo.
+- Guardas anti-desborde en `css/responsive.css`.

@@ -7044,3 +7044,8 @@ button,
 
 
 
+
+/* v2.4 — Práctica diaria: opciones avanzadas plegables */
+.dp-advanced { margin: 14px 0; border: 1px solid var(--glass-border, rgba(128,128,128,.25)); border-radius: 16px; padding: 4px 14px 12px; }
+.dp-advanced > summary { cursor: pointer; font-weight: 700; padding: 10px 0; list-style-position: inside; min-height: 44px; display: flex; align-items: center; }
+.dp-start-btn { width: 100%; min-height: 52px; font-size: 1.05rem; }

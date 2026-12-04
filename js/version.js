@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.3.0';
+  const APP_VERSION = '2.4.0';
   const APP_RELEASE_DATE = '2026-12-04';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.4.0',
+      date: '2026-12-04',
+      items: [
+        'Aviso legal y privacidad ahora vive dentro de Ajustes (se quitó el botón Legal de la barra lateral)',
+        'Modo Práctica Diaria más claro: dificultad, estilo, vidas y duración ahora están en un panel plegable de opciones avanzadas',
+        'Botón Comenzar práctica de ancho completo y más fácil de tocar',
+        'Correcciones de desbordes de texto y botones en pantallas de celular',
+        'Botones y filas de controles se acomodan en varias líneas en móvil',
+        'Tablas y fórmulas largas ahora se desplazan dentro de su caja sin romper la página',
+        'Acceso a Legal y privacidad más claro desde Ajustes'
+      ]
+    },
     {
       version: '2.3.0',
       date: '2026-12-04',

@@ -225,7 +225,7 @@ window.MatInteractiva = window.MatInteractiva || {};
             }).join('')}
           </div>
 
-          <h2>2. Modalidad, materia y tema específico</h2>
+          <h2>2. ¿Cómo quieres practicar?</h2>
           <div class="dp-mode-grid" role="group" aria-label="Modalidad de práctica diaria">
             <button type="button" class="dp-mode-card ${dpState.mode === 'mixto' ? 'active' : ''}" data-dp-mode="mixto">
               <span class="dp-mode-icon">⚡</span>
@@ -270,9 +270,11 @@ window.MatInteractiva = window.MatInteractiva || {};
             </div>
           ` : ''}
 
+          <details class="dp-advanced" id="dp-advanced" ${dpState.advOpen ? 'open' : ''}>
+            <summary>⚙️ Opciones avanzadas: dificultad, estilo, vidas y duración</summary>
           <div class="dp-options-row">
             <div class="ws-control-group">
-              <span class="ws-control-label">3. Nivel de dificultad</span>
+              <span class="ws-control-label">Nivel de dificultad</span>
               <div class="ws-density-pills" role="group" aria-label="Nivel de dificultad">
                 <button type="button" class="ws-pill-btn ${dpState.difficulty === 'todas' ? 'active' : ''}" data-dp-diff="todas">Todas</button>
                 <button type="button" class="ws-pill-btn ${dpState.difficulty === 'basico' ? 'active' : ''}" data-dp-diff="basico">🌱 Básico</button>
@@ -283,7 +285,7 @@ window.MatInteractiva = window.MatInteractiva || {};
             </div>
 
             <div class="ws-control-group">
-              <span class="ws-control-label">4. Estilo de ejercicio</span>
+              <span class="ws-control-label">Estilo de ejercicio</span>
               <div class="ws-density-pills" role="group" aria-label="Estilo de ejercicio">
                 <button type="button" class="ws-pill-btn ${dpState.styleFilter === 'todos' ? 'active' : ''}" data-dp-style="todos">Todos</button>
                 <button type="button" class="ws-pill-btn ${dpState.styleFilter === 'directo' ? 'active' : ''}" data-dp-style="directo">∑ Directo</button>
@@ -294,7 +296,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
           <div class="dp-options-row">
             <div class="ws-control-group">
-              <span class="ws-control-label">5. Presión y bonificación</span>
+              <span class="ws-control-label">Vidas y bonificación</span>
               <div class="ws-density-pills" role="group" aria-label="Modo de vidas">
                 <button type="button" class="ws-pill-btn ${dpState.heartMode ? 'active' : ''}" data-dp-hearts="true">
                   ❤️ Modo Reto (5 vidas · Bono ×1.25 XP)
@@ -306,7 +308,7 @@ window.MatInteractiva = window.MatInteractiva || {};
             </div>
 
             <div class="ws-control-group">
-              <span class="ws-control-label">6. Duración de la ronda</span>
+              <span class="ws-control-label">Duración de la ronda</span>
               <div class="ws-density-pills" role="group" aria-label="Cantidad de reactivos">
                 <button type="button" class="ws-pill-btn ${dpState.sessionLength === 5 ? 'active' : ''}" data-dp-len="5">5 reactivos</button>
                 <button type="button" class="ws-pill-btn ${dpState.sessionLength === 8 ? 'active' : ''}" data-dp-len="8">8 reactivos</button>
@@ -314,6 +316,8 @@ window.MatInteractiva = window.MatInteractiva || {};
               </div>
             </div>
           </div>
+
+          </details>
 
           <div class="dp-start-row">
             <button type="button" class="btn btn-primary dp-start-btn" id="btn-dp-start">
@@ -646,6 +650,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
     });
 
+    container.querySelector('#dp-advanced')?.addEventListener('toggle', (e) => { dpState.advOpen = e.currentTarget.open; });
     container.querySelector('#btn-dp-start')?.addEventListener('click', () => {
       haptic('confirm');
       startSession(container);

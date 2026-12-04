@@ -1178,11 +1178,6 @@ window.MatInteractiva = window.MatInteractiva || {};
       guardNavigation({ view: 'tool', toolId: 'legal' }, () => openTool('legal'), ev.currentTarget);
     });
 
-    document.getElementById('btn-open-legal-sidebar')?.addEventListener('click', (ev) => {
-      haptic('confirm');
-      closeMobileSidebar();
-      guardNavigation({ view: 'tool', toolId: 'legal' }, () => openTool('legal'), ev.currentTarget);
-    });
 
     document.getElementById('btn-toggle-morning-notif')?.addEventListener('click', async () => {
       haptic('light');

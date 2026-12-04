@@ -1549,3 +1549,15 @@
     height: clamp(270px, 48dvh, 460px);
   }
 }
+
+/* v2.4 — guardas anti-desborde móvil */
+@media (max-width: 767px) {
+  html, body { overflow-x: hidden; }
+  main, .view-container, .card, .glass-card { min-width: 0; max-width: 100%; }
+  h1, h2, h3, h4, p, li, label, button, .btn { overflow-wrap: anywhere; }
+  button, .btn { max-width: 100%; white-space: normal; }
+  .hero-actions, .topic-actions-row, .fs-header-print-actions, .dp-pills, .settings-control-row { flex-wrap: wrap; gap: 8px; }
+  .katex-display, table, pre { max-width: 100%; overflow-x: auto; }
+  .settings-control-row { flex-direction: column; align-items: stretch; }
+  .dp-lobby button, .dp-start-btn { width: 100%; }
+}
