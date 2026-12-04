@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.7.0';
+  const APP_VERSION = '2.7.1';
   const APP_RELEASE_DATE = '2026-12-04';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.7.1',
+      date: '2026-12-04',
+      items: [
+        'Corregidos los botones estirados de nivel (Todos, Básico, Intermedio, Avanzado) en la práctica por tema',
+        'Corregido el desborde de los botones de tipo de ejercicio (Puramente matemáticos / Aplicados) en celular',
+        'Corregida la página 1 en blanco al imprimir el Compendio General de Fórmulas (el índice ahora inicia en la página 1)',
+        'Botón Imprimir 30 ejercicios a lápiz ahora se acomoda a ancho completo sin deformar los filtros',
+        'Ocultados los botones flotantes duplicados en móvil para que no tapen las pestañas al bajar',
+        'Barra superior tipo pastilla siempre visible y con botones cómodos de 44 px',
+        'Todos los filtros y botones de práctica verificados sin desborde en pantallas de 360 px'
+      ]
+    },
     {
       version: '2.7.0',
       date: '2026-12-04',

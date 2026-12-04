@@ -809,14 +809,14 @@
     color: #1E293B !important;
   }
 
-  /* Índice General en papel */
+  /* Índice General en papel: permitir fluir desde la página 1 sin dejar portada en blanco */
   .fs-general-toc {
     background: #FFFFFF !important;
     border: 1pt solid #94A3B8 !important;
     padding: 0.35cm !important;
     margin-bottom: 0.45cm !important;
-    break-inside: avoid;
-    page-break-inside: avoid;
+    break-inside: auto;
+    page-break-inside: auto;
   }
 
   .fs-toc-grid {
@@ -827,6 +827,8 @@
   .fs-toc-module-card {
     border: 0.5pt solid #CBD5E1 !important;
     padding: 0.2cm !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   /* Encabezados de módulo y subsección: evitar quedar huérfanos al final de página */

@@ -473,11 +473,10 @@
     display: none;
   }
 
-  /* Botones flotantes al hacer scroll: ubicados en la parte superior */
+  /* La barra superior tipo pastilla ya es sticky: ocultar botones flotantes duplicados para no tapar pestañas */
   .floating-mobile-menu-btn,
   .floating-mobile-calc-btn {
-    top: calc(0.75rem + env(safe-area-inset-top, 0px));
-    bottom: auto;
+    display: none !important;
   }
 
   /* Evitar duplicar el aviso de gestos encima del plano en todo el rango móvil (< 768px) */
@@ -904,27 +903,64 @@
     gap: 0.75rem;
     padding: 0.9rem 1rem;
     margin-bottom: 1rem;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
   }
   .difficulty-subtitle {
     font-size: 0.84rem;
     line-height: 1.45;
   }
+  .exercise-filters-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
   .difficulty-pills {
     display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    gap: 0.4rem;
+    flex-wrap: wrap;
+    align-items: center;
+    overflow-x: visible;
+    gap: 0.45rem;
+    width: 100%;
+    min-width: 0;
     max-width: 100%;
     padding-bottom: 0.1rem;
   }
-  .difficulty-pills::-webkit-scrollbar {
-    display: none;
-  }
   .difficulty-pills .diff-pill {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    height: auto;
+    align-self: center;
     white-space: nowrap;
+  }
+  .difficulty-pills .btn,
+  #btn-topic-print-worksheet {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: center;
+    white-space: normal;
+  }
+  .exercise-style-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .exercise-style-label {
+    flex: 1 1 100%;
+    margin-bottom: 0.1rem;
+  }
+  .exercise-style-pills .diff-pill {
+    flex: 0 1 auto;
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
   }
 
   /* Barra rápida de símbolos: 1 fila horizontal limpia + botón del teclado siempre visible */

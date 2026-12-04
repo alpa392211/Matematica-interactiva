@@ -749,4 +749,9 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 - `.top-header` en móvil y escritorio más grande y con diseño flotante tipo pastilla (`44px` en botones móviles).
 - `js/engine/sounds.js` reescrito con síntesis cálida (filtros paso-bajos, armónicos, transitorio táctil suave y variación orgánica).
 - Práctica Diaria: corregido el desborde de `.math-quick-keypad-wrap` (`#btn-dp-toggle-vkb`), añadido `#btn-dp-reopen-vkb` al ocultar el teclado y reapertura al tocar el campo.
-- Corregido el recorte de texto en `.map-filter-blocks .diff-pill` y guardas `min-width: 0; max-width: 100
+- Corregido el recorte de texto en `.map-filter-blocks .diff-pill` y guardas `min-width: 0; max-width: 100%` en tarjetas y botones.
+## v2.7.1 — Correcciones de referencias en celular e impresión
+- Fix botones estirados en `.difficulty-pills` (`.btn` / `#btn-topic-print-worksheet` ahora en fila propia a ancho completo, píldoras con `height: auto; flex-wrap: wrap`).
+- Fix desborde de `.exercise-style-pills` (`∑ Puramente matemáticos` / `🌍 Aplicados`) en pantallas de 360 px.
+- Fix página 1 en blanco al imprimir el Compendio General de Fórmulas (`.fs-general-toc { break-inside: auto }` en `css/print.css`).
+- Ocultados `.floating-mobile-menu-btn` y `.floating-mobile-calc-btn` en móvil al quedar la barra superior tipo pastilla en `position: sticky`.
