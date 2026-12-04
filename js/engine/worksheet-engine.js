@@ -5334,8 +5334,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       pageH: 279.4,
       marginMm: 10,
       usableW: 190,
-      usableH: 255,
-      usableHWithHeader: 230
+      usableH: 248,
+      usableHWithHeader: 222
     },
     a4: {
       id: 'a4',
@@ -5346,8 +5346,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       pageH: 297,
       marginMm: 10,
       usableW: 190,
-      usableH: 270,
-      usableHWithHeader: 245
+      usableH: 266,
+      usableHWithHeader: 240
     },
     oficio: {
       id: 'oficio',
@@ -5358,8 +5358,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       pageH: 355.6,
       marginMm: 10,
       usableW: 190,
-      usableH: 330,
-      usableHWithHeader: 305
+      usableH: 324,
+      usableHWithHeader: 298
     }
   };
 

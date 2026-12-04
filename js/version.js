@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.2.0';
-  const APP_RELEASE_DATE = '2026-12-03';
+  const APP_VERSION = '2.3.0';
+  const APP_RELEASE_DATE = '2026-12-04';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.3.0',
+      date: '2026-12-04',
+      items: [
+        'Impresión exacta en 1 hoja tamaño Carta: corregido el desbordamiento y las páginas casi en blanco al imprimir hojas de procedimiento paso a paso, hojas milimétricas (con o sin encabezado) y ejercicios a lápiz; las hojas múltiples solo se generan cuando seleccionas varias copias o más ejercicios.',
+        'Cabecera adaptable de Cuaderno y Hojas Imprimibles: el título y la descripción ahora se ajustan limpiamente dentro de la tarjeta en celular, tableta y escritorio sin salirse del recuadro.',
+        'Renombrado oficial a Modo Práctica Diaria: eliminadas todas las menciones a marcas registradas de terceros en la interfaz.',
+        'Selectores completos en Modo Práctica Diaria: ahora puedes filtrar por cualquiera de las 13 materias (Aritmética, Álgebra, Cálculo, Probabilidad…), por cualquiera de los 54 temas específicos (incluyendo Factorización, Racionalización, Ecuaciones y Fracciones) y elegir dificultad (Básico, Intermedio, Avanzado o Progresivo) y estilo (Directo o Aplicado).',
+        'Atajos rápidos de 1 clic en Modo Práctica Diaria con contador en vivo de reactivos disponibles para cada filtro.',
+        'Teclado Matemático y Numérico de 6 categorías integrado en Modo Práctica Diaria (el mismo campo visual MathLive y barra rápida que en los ejercicios por tema).',
+        'Diseño renovado de respuestas y retroalimentación en Modo Práctica Diaria: comparación lado a lado en notación KaTeX entre tu respuesta y la esperada, desglose visual de XP y resolución formal numerada paso a paso.'
+      ]
+    },
     {
       version: '2.2.0',
       date: '2026-12-03',

@@ -124,9 +124,9 @@ test('Paginación exacta: ejercicios soportan 1/2/4/6/8 por hoja y solucionario 
 test('Hojas milimétricas vectoriales SVG generan los 5 formatos en Carta, A4 y Oficio, tanto en hoja completa como en área específica', () => {
   const { engine } = loadWorksheetEnv();
   const expectedDims = {
-    letter: { withHeader: ['190mm', '230mm'], noHeader: ['190mm', '255mm'] },
-    a4: { withHeader: ['190mm', '245mm'], noHeader: ['190mm', '270mm'] },
-    oficio: { withHeader: ['190mm', '305mm'], noHeader: ['190mm', '330mm'] }
+    letter: { withHeader: ['190mm', '222mm'], noHeader: ['190mm', '248mm'] },
+    a4: { withHeader: ['190mm', '240mm'], noHeader: ['190mm', '266mm'] },
+    oficio: { withHeader: ['190mm', '298mm'], noHeader: ['190mm', '324mm'] }
   };
 
   for (const [sizeId, dims] of Object.entries(expectedDims)) {

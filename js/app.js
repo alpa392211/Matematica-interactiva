@@ -2275,7 +2275,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     updateHeaderStats();
 
     const toolNames = {
-      'practica-diaria': 'Práctica Diaria Rápida (Modo Duolingo)',
+      'practica-diaria': 'Modo Práctica Diaria',
       prepmat: 'PrepMat · Exámenes',
       cuaderno: 'Cuaderno Imprimible (Ejercicios a Lápiz · Solucionario · Milimétricas · Procedimiento)',
       formularios: 'Formularios Matemáticos de Estudio e Impresión',

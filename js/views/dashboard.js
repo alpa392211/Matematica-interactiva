@@ -320,7 +320,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           <h1 class="hero-title">Bienvenido a ${getAppName()}</h1>
           <p class="hero-description">
             Estudia desde Expresiones Formales y Aritmética hasta Cálculo eligiendo tu método (${totalMethodsCount} formas de resolver),
-            con práctica diaria tipo Duolingo, motor simbólico, graficador, PrepMat, formularios y cuadernos imprimibles.
+            con modo de práctica diaria, motor simbólico, graficador, PrepMat, formularios y cuadernos imprimibles.
           </p>
           <div class="hero-actions">
             <div class="hero-primary-row">
@@ -371,7 +371,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         </div>
       </section>
 
-      <!-- Centro de Progreso Diario tipo Duolingo (Meta Diaria + Nivel + Misiones + Actividad 7 días) -->
+      <!-- Centro de Progreso Diario (Meta Diaria + Nivel + Misiones + Actividad 7 días) -->
       <section class="content-card duo-dashboard-hub" aria-label="Progreso diario y misiones matemáticas">
         <div class="duo-hub-grid">
           <div class="duo-hub-col">
@@ -518,7 +518,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         <div class="section-header idx-section-header-flex">
           <div>
             <h2 class="section-title">🗺️ Índice Completo de Materias y Temas (${curriculum.length} Materias · ${stats.totalTopics} Temas)</h2>
-            <p class="section-subtitle">Conserva el índice clásico o cambia de perspectiva: Por Niveles, Catálogo Rápido o Camino tipo Duolingo.</p>
+            <p class="section-subtitle">Conserva el índice clásico o cambia de perspectiva: Por Niveles, Catálogo Rápido o Camino de Práctica.</p>
           </div>
           <div class="idx-perspective-switch" role="group" aria-label="Cambiar perspectiva del índice">
             <button type="button" class="idx-view-btn ${appState.dashboardIndexMode === 'classic' ? 'active' : ''}" data-index-mode="classic" aria-pressed="${appState.dashboardIndexMode === 'classic'}">

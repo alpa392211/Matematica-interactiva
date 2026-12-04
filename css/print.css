@@ -2157,12 +2157,12 @@
   .ws-paper-sheet {
     width: 100% !important;
     max-width: 100% !important;
+    box-sizing: border-box !important;
     border: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
     padding: 0 !important;
     margin: 0 !important;
-    min-height: 24.4cm !important;
     display: flex !important;
     flex-direction: column !important;
     break-after: page;
@@ -2171,56 +2171,105 @@
     print-color-adjust: exact !important;
   }
 
-  .ws-paper-sheet.ws-size-a4 {
-    min-height: 26.4cm !important;
+  /* Altura exacta imprimible (1 hoja sin desbordar ni generar hoja en blanco) */
+  .ws-paper-exercises,
+  .ws-milli-page,
+  .ws-proc-page {
+    height: 255mm !important;
+    max-height: 255mm !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
   }
 
-  .ws-paper-sheet.ws-size-oficio {
-    min-height: 32.2cm !important;
+  .ws-paper-exercises.ws-size-a4,
+  .ws-milli-page.ws-size-a4,
+  .ws-proc-page.ws-size-a4 {
+    height: 273mm !important;
+    max-height: 273mm !important;
+  }
+
+  .ws-paper-exercises.ws-size-oficio,
+  .ws-milli-page.ws-size-oficio,
+  .ws-proc-page.ws-size-oficio {
+    height: 331mm !important;
+    max-height: 331mm !important;
+  }
+
+  /* El solucionario fluye libremente para no recortar procedimientos largos */
+  .ws-paper-solutions {
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
   }
 
   .ws-paper-sheet:last-child {
-    break-after: auto;
-    page-break-after: auto;
+    break-after: auto !important;
+    page-break-after: auto !important;
   }
 
-  /* Altura exacta por densidad en hoja */
+  .ws-sheet-header {
+    flex-shrink: 0 !important;
+    margin-bottom: 0.22cm !important;
+    padding-bottom: 0.16cm !important;
+  }
+
+  .ws-sheet-footer {
+    flex-shrink: 0 !important;
+    margin-top: 0.18cm !important;
+    padding-top: 0.12cm !important;
+  }
+
+  .ws-notation-strip,
+  .ws-proc-notation-strip {
+    flex-shrink: 0 !important;
+    margin-bottom: 0.18cm !important;
+    padding: 0.14cm 0.25cm !important;
+    font-size: 7.5pt !important;
+  }
+
+  /* Distribución exacta por densidad dentro de 1 sola hoja */
   .ws-exercises-grid {
-    flex: 1 !important;
-    gap: 0.3cm !important;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    gap: 0.24cm !important;
+  }
+
+  .ws-exercise-box {
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+    padding: 0.22cm 0.28cm !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
   }
 
   .ws-grid-1 {
     grid-template-columns: 1fr !important;
-    grid-template-rows: 1fr !important;
+    grid-template-rows: minmax(0, 1fr) !important;
   }
-  .ws-grid-1 .ws-exercise-box { min-height: 20.5cm !important; }
 
   .ws-grid-2 {
     grid-template-columns: 1fr !important;
-    grid-template-rows: repeat(2, 1fr) !important;
+    grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
   }
-  .ws-grid-2 .ws-exercise-box { min-height: 10.1cm !important; }
 
   .ws-grid-4 {
-    grid-template-columns: repeat(2, 1fr) !important;
-    grid-template-rows: repeat(2, 1fr) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
   }
-  .ws-grid-4 .ws-exercise-box { min-height: 10.1cm !important; }
 
   .ws-grid-6 {
-    grid-template-columns: repeat(2, 1fr) !important;
-    grid-template-rows: repeat(3, 1fr) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
   }
-  .ws-grid-6 .ws-exercise-box { min-height: 6.6cm !important; }
 
   .ws-grid-8 {
-    grid-template-columns: repeat(2, 1fr) !important;
-    grid-template-rows: repeat(4, 1fr) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(4, minmax(0, 1fr)) !important;
   }
-  .ws-grid-8 .ws-exercise-box { min-height: 4.85cm !important; }
 
-  .ws-grid-8 .ws-ex-statement { font-size: 8.3pt !important; }
+  .ws-grid-8 .ws-ex-statement { font-size: 8.2pt !important; }
 
   .ws-workarea-grid,
   .ws-workarea-grid-plane,
@@ -2253,29 +2302,147 @@
     padding: 0.12cm 0.2cm !important;
   }
 
-  /* Hojas milimétricas exactas en mm: centradas y respetando width/height intrínseco en mm de Carta, A4 u Oficio */
+  /* Hojas milimétricas exactas en mm: centradas y ajustadas a 1 sola hoja */
   .ws-milli-svg-wrap {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
     width: 100% !important;
+    max-height: 100% !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     margin: 0 auto !important;
+    overflow: hidden !important;
   }
 
   .ws-milli-svg {
     max-width: 100% !important;
     max-height: 100% !important;
+    width: auto !important;
+    height: auto !important;
     margin: 0 auto !important;
     display: block !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
-  /* Hoja de Procedimiento en impresión */
+  /* Hoja de Procedimiento en impresión: 100 % contenida en 1 hoja Carta sin saltos en blanco */
+  .ws-proc-blocks-stack {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    gap: 0.22cm !important;
+  }
+
   .ws-proc-block {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
     border: 0.9pt solid #475569 !important;
-    padding: 0.28cm 0.35cm !important;
-    gap: 0.18cm !important;
+    padding: 0.22cm 0.3cm !important;
+    gap: 0.14cm !important;
+  }
+
+  .ws-proc-block.is-compact {
+    padding: 0.16cm 0.24cm !important;
+    gap: 0.1cm !important;
+  }
+
+  .ws-proc-problem-bar {
+    padding-bottom: 0.1cm !important;
+    gap: 0.35cm !important;
+  }
+
+  .ws-proc-section {
+    gap: 0.08cm !important;
+  }
+
+  .ws-proc-sec-label {
+    font-size: 6.8pt !important;
+  }
+
+  .ws-proc-enunciado-box {
+    min-height: 0.95cm !important;
+  }
+
+  .ws-proc-block.is-compact .ws-proc-enunciado-box {
+    min-height: 0.62cm !important;
+  }
+
+  .ws-proc-two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.22cm !important;
+  }
+
+  .ws-proc-small-box {
+    min-height: 1.05cm !important;
+  }
+
+  .ws-proc-block.is-compact .ws-proc-small-box {
+    min-height: 0.68cm !important;
+  }
+
+  .ws-proc-steps-wrap,
+  .ws-proc-steps-list {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+  }
+
+  .ws-proc-steps-head {
+    flex-shrink: 0 !important;
+    padding: 0.1cm 0.22cm !important;
+    font-size: 7pt !important;
+  }
+
+  .ws-proc-step-row {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+  }
+
+  .ws-proc-block.is-compact .ws-proc-step-row {
+    min-height: 0 !important;
+  }
+
+  .ws-proc-step-num {
+    font-size: 7pt !important;
+    padding: 0.08cm !important;
+  }
+
+  .ws-proc-bottom-grid {
+    flex-shrink: 0 !important;
+    gap: 0.22cm !important;
+  }
+
+  .ws-proc-bottom-grid.has-sketch {
+    grid-template-columns: 2.5cm minmax(0, 1fr) !important;
+  }
+
+  .ws-proc-sketch-box {
+    width: 2.35cm !important;
+    height: 2.35cm !important;
+  }
+
+  .ws-proc-block.is-compact .ws-proc-bottom-grid.has-sketch {
+    grid-template-columns: 1.85cm minmax(0, 1fr) !important;
+  }
+
+  .ws-proc-block.is-compact .ws-proc-sketch-box {
+    width: 1.75cm !important;
+    height: 1.75cm !important;
+  }
+
+  .ws-proc-verify-box {
+    min-height: 0.85cm !important;
+  }
+
+  .ws-proc-block.is-compact .ws-proc-verify-box {
+    min-height: 0.55cm !important;
+  }
+
+  .ws-proc-final-box {
+    padding: 0.14cm 0.25cm !important;
+    font-size: 7.8pt !important;
   }
 
   .ws-proc-steps-head,

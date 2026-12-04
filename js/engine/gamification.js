@@ -339,19 +339,23 @@ window.MatInteractiva = window.MatInteractiva || {};
   /**
    * Construye la cola inteligente de ejercicios para la Práctica Diaria Rápida.
    */
-  function buildDailyPracticeQueue(curriculum, progressState, options = {}) {
+  function collectMatchingPracticeItems(curriculum, options = {}) {
     const list = Array.isArray(curriculum) ? curriculum : [];
-    const st = progressState || {};
-    const mode = options.mode || 'mixto'; // 'mixto' | 'errores' | 'materia'
     const subjectId = options.subjectId || 'todos';
-    const count = Math.max(3, Math.min(10, Number(options.count) || 6));
+    const topicId = options.topicId || 'todos';
+    const difficulty = options.difficulty || 'todas'; // 'todas' | 'progresivo' | 'basico' | 'intermedio' | 'avanzado'
+    const styleFilter = options.styleFilter || 'todos'; // 'todos' | 'directo' | 'aplicado'
 
-    const allItems = [];
+    const items = [];
     for (const subj of list) {
-      if (mode === 'materia' && subjectId !== 'todos' && subj.id !== subjectId) continue;
+      if (subjectId !== 'todos' && subj.id !== subjectId) continue;
       for (const topic of (subj.topics || [])) {
+        if (topicId !== 'todos' && topic.id !== topicId) continue;
         for (const ex of (topic.exercises || [])) {
-          allItems.push({
+          if (difficulty !== 'todas' && difficulty !== 'progresivo' && ex.level !== difficulty) continue;
+          const exStyle = ex.style === 'directo' ? 'directo' : 'aplicado';
+          if (styleFilter !== 'todos' && exStyle !== styleFilter) continue;
+          items.push({
             subjectId: subj.id,
             subjectName: subj.name,
             subjectSymbol: subj.symbol,
@@ -362,6 +366,38 @@ window.MatInteractiva = window.MatInteractiva || {};
         }
       }
     }
+    return items;
+  }
+
+  function countMatchingPracticeExercises(curriculum, options = {}) {
+    return collectMatchingPracticeItems(curriculum, options).length;
+  }
+
+  function buildDailyPracticeQueue(curriculum, progressState, options = {}) {
+    const list = Array.isArray(curriculum) ? curriculum : [];
+    const st = progressState || {};
+    const mode = options.mode || 'mixto'; // 'mixto' | 'errores' | 'materia'
+    const subjectId = options.subjectId || 'todos';
+    const topicId = options.topicId || 'todos';
+    const difficulty = options.difficulty || 'todas';
+    const styleFilter = options.styleFilter || 'todos';
+    const count = Math.max(3, Math.min(12, Number(options.count) || 6));
+
+    let allItems = collectMatchingPracticeItems(list, {
+      subjectId: mode === 'errores' ? 'todos' : subjectId,
+      topicId: mode === 'errores' ? 'todos' : topicId,
+      difficulty,
+      styleFilter
+    });
+
+    if (!allItems.length && (difficulty !== 'todas' || styleFilter !== 'todos')) {
+      allItems = collectMatchingPracticeItems(list, {
+        subjectId: mode === 'errores' ? 'todos' : subjectId,
+        topicId: mode === 'errores' ? 'todos' : topicId,
+        difficulty: 'todas',
+        styleFilter: 'todos'
+      });
+    }
 
     const mistakeIds = new Set(Array.isArray(st.mistakeQueue) ? st.mistakeQueue : []);
     const solvedMap = st.solvedExercises || {};
@@ -370,6 +406,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (mode === 'errores') {
       const mistakes = allItems.filter((item) => mistakeIds.has(item.exercise.id));
       candidates = mistakes.length ? mistakes : allItems.filter((item) => !solvedMap[item.exercise.id]);
+      if (!candidates.length) candidates = allItems;
     }
 
     // Priorizar: errores previos -> no resueltos directos -> no resueltos aplicados -> repaso de resueltos
@@ -380,19 +417,18 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (item.exercise.style === 'directo') priority += 18;
       if (item.exercise.level === 'basico') priority += 10;
       else if (item.exercise.level === 'intermedio') priority += 6;
-      // Dispersión pseudo-aleatoria estable por sesión
       const jitter = ((idx * 2654435761 + Date.now()) >>> 0) % 25;
       return { item, score: priority + jitter };
     });
 
     scored.sort((a, b) => b.score - a.score);
 
-    // Diversificar por tema para que la sesión sea amena
     const picked = [];
     const usedTopics = new Set();
+    const shouldDiversify = topicId === 'todos' && scored.length > count * 2;
     for (const entry of scored) {
       if (picked.length >= count) break;
-      if (mode !== 'materia' && usedTopics.has(entry.item.topicId) && scored.length > count * 2) continue;
+      if (shouldDiversify && usedTopics.has(entry.item.topicId)) continue;
       picked.push(entry.item);
       usedTopics.add(entry.item.topicId);
     }
@@ -406,6 +442,12 @@ window.MatInteractiva = window.MatInteractiva || {};
         }
       }
     }
+
+    if (difficulty === 'progresivo') {
+      const order = { basico: 0, intermedio: 1, avanzado: 2 };
+      picked.sort((a, b) => (order[a.exercise.level] ?? 1) - (order[b.exercise.level] ?? 1));
+    }
+
     return picked;
   }
 
@@ -423,6 +465,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     getDailyMissions,
     evaluateUnlockedBadges,
     getTopicMastery,
+    countMatchingPracticeExercises,
     buildDailyPracticeQueue
   };
 })(window.MatInteractiva);

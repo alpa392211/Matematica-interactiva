@@ -592,10 +592,10 @@ window.MatInteractiva = window.MatInteractiva || {};
             <div class="subject-header-title-wrap">
               <div class="subject-header-symbol" style="background: linear-gradient(135deg, #0369A1, #1D4ED8);">🖨️</div>
               <div>
-                <h1 class="subject-header-title">Cuaderno Imprimible (A Lápiz · Solucionario · Milimétricas · Procedimiento)</h1>
+                <h1 class="subject-header-title">Cuaderno y Hojas Imprimibles</h1>
                 <p class="subject-header-desc">
-                  Imprime por separado tus <strong>ejercicios a lápiz</strong> (directos o aplicados), el <strong>solucionario completo paso a paso</strong>,
-                  <strong>hojas milimétricas exactas</strong> (Carta, A4 u Oficio · hoja completa o área específica) y <strong>hojas de procedimiento ordenado</strong>.
+                  Imprime en <strong>hoja tamaño Carta</strong> (o elige A4 / Oficio aparte): <strong>ejercicios a lápiz</strong> (directos o aplicados), <strong>solucionario paso a paso</strong>,
+                  <strong>hojas milimétricas exactas</strong> y <strong>hojas de procedimiento ordenado</strong>.
                 </p>
               </div>
             </div>

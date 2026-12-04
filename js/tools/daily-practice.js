@@ -1,9 +1,10 @@
 /* ==========================================================================
-   MATETIC - Herramienta: Práctica Diaria Rápida (Dinámica tipo Duolingo)
+   MATETIC - Herramienta: Modo Práctica Diaria
    Archivo: js/tools/daily-practice.js
-   Sesiones breves (5–8 reactivos) con barra de progreso superior, combos,
-   vidas opcionales (Modo Reto 5 corazones vs Modo Libre ∞), repaso inteligente
-   de errores y pantalla de celebración con desglose avanzado de XP.
+   Sesiones enfocadas (5–10 reactivos) con selección de dificultad, materia,
+   tema específico (Aritmética, Álgebra, Factorización, Racionalización, etc.),
+   teclado matemático visual de 6 categorías (MathInput), barra de progreso,
+   combos multiplicadores de XP, vidas opcionales y repaso de errores.
    ========================================================================== */
 
 window.MatInteractiva = window.MatInteractiva || {};
@@ -11,12 +12,52 @@ window.MatInteractiva = window.MatInteractiva || {};
 (function (ns) {
   'use strict';
 
+  const QUICK_TOPIC_PRESETS = [
+    { id: 'mixto', label: '🎲 Todo Mixto', mode: 'mixto', subjectId: 'todos', topicId: 'todos' },
+    { id: 'aritmetica', label: '🔢 Aritmética', mode: 'materia', subjectId: 'aritmetica', topicId: 'todos' },
+    { id: 'algebra', label: '✖️ Álgebra', mode: 'materia', subjectId: 'algebra', topicId: 'todos' },
+    { id: 'alg-1', label: '🧩 Factorización', mode: 'materia', subjectId: 'algebra', topicId: 'alg-1' },
+    { id: 'alg-2', label: '√ Racionalización', mode: 'materia', subjectId: 'algebra', topicId: 'alg-2' },
+    { id: 'alg-3', label: '⚖️ Ecuaciones', mode: 'materia', subjectId: 'algebra', topicId: 'alg-3' },
+    { id: 'arit-2', label: '½ Fracciones', mode: 'materia', subjectId: 'aritmetica', topicId: 'arit-2' },
+    { id: 'limites', label: '→ Límites', mode: 'materia', subjectId: 'limites', topicId: 'todos' },
+    { id: 'derivadas', label: 'd/dx Derivadas', mode: 'materia', subjectId: 'derivadas', topicId: 'todos' },
+    { id: 'integrales', label: '∫ Integrales', mode: 'materia', subjectId: 'integrales', topicId: 'todos' },
+    { id: 'probabilidad', label: '📊 Probabilidad', mode: 'materia', subjectId: 'probabilidad', topicId: 'todos' }
+  ];
+
+  const QUICK_SYMBOLS = [
+    { label: 'a/b', val: '()/()', latexTemplate: '\\frac{#?}{#?}', cursorOffset: 1, title: 'Fracción (numerador)/(denominador)' },
+    { label: '√x', val: 'sqrt()', latexTemplate: '\\sqrt{#?}', cursorOffset: 5, title: 'Raíz cuadrada' },
+    { label: 'ⁿ√x', val: 'raiz(3, )', latexTemplate: '\\sqrt[#?]{#?}', cursorOffset: 8, title: 'Raíz n-ésima' },
+    { label: 'x²', val: '^2', latexTemplate: '{#?}^{2}', cursorOffset: 2, title: 'Al cuadrado' },
+    { label: 'x³', val: '^3', latexTemplate: '{#?}^{3}', cursorOffset: 2, title: 'Al cubo' },
+    { label: 'xⁿ', val: '^()', latexTemplate: '{#?}^{#?}', cursorOffset: 2, title: 'Exponente' },
+    { label: '( )', val: '()', latexTemplate: '\\left(#?\\right)', cursorOffset: 1, title: 'Paréntesis' },
+    { label: 'x', val: 'x', latexTemplate: 'x', cursorOffset: 1, title: 'Variable x' },
+    { label: 'y', val: 'y', latexTemplate: 'y', cursorOffset: 1, title: 'Variable y' },
+    { label: 'eˣ', val: 'e^()', latexTemplate: 'e^{#?}', cursorOffset: 3, title: 'Exponencial' },
+    { label: 'ln', val: 'ln()', latexTemplate: '\\ln\\left(#?\\right)', cursorOffset: 3, title: 'Logaritmo natural' },
+    { label: 'sen', val: 'sin()', latexTemplate: '\\sin\\left(#?\\right)', cursorOffset: 4, title: 'Seno' },
+    { label: 'cos', val: 'cos()', latexTemplate: '\\cos\\left(#?\\right)', cursorOffset: 4, title: 'Coseno' },
+    { label: 'π', val: 'pi', latexTemplate: '\\pi', cursorOffset: 2, title: 'Pi' },
+    { label: '∞', val: 'inf', latexTemplate: '\\infty', cursorOffset: 3, title: 'Infinito' },
+    { label: '+', val: ' + ', latexTemplate: '+', cursorOffset: 3, title: 'Suma' },
+    { label: '−', val: ' - ', latexTemplate: '-', cursorOffset: 3, title: 'Resta' },
+    { label: '·', val: '*', latexTemplate: '\\cdot', cursorOffset: 1, title: 'Multiplicación' }
+  ];
+
   const dpState = {
     phase: 'lobby',        // 'lobby' | 'playing' | 'summary'
     mode: 'mixto',         // 'mixto' | 'errores' | 'materia'
     subjectId: 'todos',
-    heartMode: true,       // true = Modo Reto (5 corazones + bono x1.25), false = Modo Libre
-    sessionLength: 5,      // 5 | 8
+    topicId: 'todos',
+    difficulty: 'todas',   // 'todas' | 'basico' | 'intermedio' | 'avanzado' | 'progresivo'
+    styleFilter: 'todos',  // 'todos' | 'directo' | 'aplicado'
+    heartMode: true,       // true = Modo Reto (5 vidas + bono ×1.25), false = Modo Libre
+    sessionLength: 5,      // 5 | 8 | 10
+    showKeyboard: true,    // Teclado matemático/numérico visible por defecto
+    showCorrectSteps: false,
     queue: [],
     currentIndex: 0,
     hearts: 5,
@@ -25,16 +66,26 @@ window.MatInteractiva = window.MatInteractiva || {};
     sessionBestCombo: 0,
     correctCount: 0,
     totalXpEarned: 0,
-    lastFeedback: null,    // { isCorrect, message, xpBreakdown, solutionSteps, answer }
+    lastSubmittedRaw: '',
+    lastFeedback: null,    // { isCorrect, message, xpEarned, xpBreakdown, solutionSteps, answer, submitted }
     answeredCurrent: false,
     newlyUnlockedBadges: []
   };
+
+  let activeMathController = null;
 
   function rich(text) {
     if (ns.MathRenderer && typeof ns.MathRenderer.formatRichText === 'function') {
       return ns.MathRenderer.formatRichText(String(text || ''));
     }
     return String(text || '');
+  }
+
+  function renderMathExpr(expr) {
+    if (ns.MathRenderer && typeof ns.MathRenderer.renderUserExpression === 'function') {
+      return ns.MathRenderer.renderUserExpression(String(expr || ''));
+    }
+    return escapeHtml(expr);
   }
 
   function escapeHtml(str) {
@@ -51,9 +102,28 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
   }
 
+  function getDifficultyLabel(lvl) {
+    if (lvl === 'basico') return '🌱 Básico';
+    if (lvl === 'intermedio') return '⚡ Intermedio';
+    if (lvl === 'avanzado') return '🔥 Avanzado';
+    if (lvl === 'progresivo') return '📈 Progresivo';
+    return 'Todas las dificultades';
+  }
+
+  function getTopicsForSelectedSubject(curriculum) {
+    if (dpState.subjectId !== 'todos') {
+      const subj = curriculum.find((s) => s.id === dpState.subjectId);
+      return subj ? [{ subject: subj, topics: subj.topics || [] }] : [];
+    }
+    return curriculum.map((subj) => ({ subject: subj, topics: subj.topics || [] }));
+  }
+
   function startSession(container, opts = {}) {
     if (opts.mode) dpState.mode = opts.mode;
     if (opts.subjectId) dpState.subjectId = opts.subjectId;
+    if (opts.topicId) dpState.topicId = opts.topicId;
+    if (opts.difficulty) dpState.difficulty = opts.difficulty;
+    if (opts.styleFilter) dpState.styleFilter = opts.styleFilter;
     if (typeof opts.heartMode === 'boolean') dpState.heartMode = opts.heartMode;
 
     const curriculum = Array.isArray(ns.Curriculum) ? ns.Curriculum : [];
@@ -62,6 +132,9 @@ window.MatInteractiva = window.MatInteractiva || {};
       ? ns.Gamification.buildDailyPracticeQueue(curriculum, st, {
           mode: dpState.mode,
           subjectId: dpState.subjectId,
+          topicId: dpState.topicId,
+          difficulty: dpState.difficulty,
+          styleFilter: dpState.styleFilter,
           count: dpState.sessionLength
         })
       : [];
@@ -73,8 +146,10 @@ window.MatInteractiva = window.MatInteractiva || {};
     dpState.sessionBestCombo = 0;
     dpState.correctCount = 0;
     dpState.totalXpEarned = 0;
+    dpState.lastSubmittedRaw = '';
     dpState.lastFeedback = null;
     dpState.answeredCurrent = false;
+    dpState.showCorrectSteps = false;
     dpState.newlyUnlockedBadges = [];
     dpState.phase = queue.length ? 'playing' : 'lobby';
     renderDailyPracticeView(container);
@@ -90,6 +165,16 @@ window.MatInteractiva = window.MatInteractiva || {};
     const goalPct = Math.min(100, Math.round((xpToday / goalXp) * 100));
     const levelInfo = ns.Gamification ? ns.Gamification.getLevelInfo(st.xp || 0) : { level: 1, progressPct: 0, xpToNext: 60 };
     const missions = ns.Gamification ? ns.Gamification.getDailyMissions(todayKey, st) : [];
+    const topicGroups = getTopicsForSelectedSubject(curriculum);
+
+    const matchingCount = ns.Gamification && typeof ns.Gamification.countMatchingPracticeExercises === 'function'
+      ? ns.Gamification.countMatchingPracticeExercises(curriculum, {
+          subjectId: dpState.mode === 'errores' ? 'todos' : dpState.subjectId,
+          topicId: dpState.mode === 'errores' ? 'todos' : dpState.topicId,
+          difficulty: dpState.difficulty,
+          styleFilter: dpState.styleFilter
+        })
+      : 0;
 
     return `
       <div class="dp-workspace">
@@ -98,10 +183,9 @@ window.MatInteractiva = window.MatInteractiva || {};
             <div class="subject-header-title-wrap">
               <div class="subject-header-symbol" style="background: linear-gradient(135deg, #059669, #10B981);">🔥</div>
               <div>
-                <h1 class="subject-header-title">Práctica Diaria Rápida (Modo Duolingo)</h1>
+                <h1 class="subject-header-title">Modo Práctica Diaria</h1>
                 <p class="subject-header-desc">
-                  Sesiones enfocadas de 3 a 5 minutos con barra de progreso, combos multiplicadores de XP,
-                  repaso inteligente de errores y misiones diarias.
+                  Entrena con sesiones enfocadas de 3 a 5 minutos eligiendo materia, tema específico (Aritmética, Álgebra, Factorización, Racionalización, Cálculo…) y nivel de dificultad.
                 </p>
               </div>
             </div>
@@ -124,40 +208,93 @@ window.MatInteractiva = window.MatInteractiva || {};
         </section>
 
         <section class="content-card dp-config-card">
-          <h2>1. Elige tu modalidad de entrenamiento</h2>
+          <div class="dp-config-section-head">
+            <h2>1. Atajos rápidos de materia o tema</h2>
+            <span class="dp-available-pill">${matchingCount} reactivos disponibles</span>
+          </div>
+          <div class="dp-quick-presets" role="group" aria-label="Atajos rápidos de tema">
+            ${QUICK_TOPIC_PRESETS.map((p) => {
+              const isActive =
+                (p.id === 'mixto' && dpState.mode === 'mixto' && dpState.subjectId === 'todos' && dpState.topicId === 'todos') ||
+                (p.id !== 'mixto' && dpState.mode !== 'errores' && dpState.subjectId === p.subjectId && dpState.topicId === p.topicId);
+              return `
+                <button type="button" class="dp-preset-chip ${isActive ? 'active' : ''}" data-dp-preset="${p.id}">
+                  ${p.label}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <h2>2. Modalidad, materia y tema específico</h2>
           <div class="dp-mode-grid" role="group" aria-label="Modalidad de práctica diaria">
             <button type="button" class="dp-mode-card ${dpState.mode === 'mixto' ? 'active' : ''}" data-dp-mode="mixto">
               <span class="dp-mode-icon">⚡</span>
               <strong>Reto Diario Mixto</strong>
               <span>Mezcla inteligente de temas directos y aplicados adaptados a tu avance.</span>
             </button>
+            <button type="button" class="dp-mode-card ${dpState.mode === 'materia' ? 'active' : ''}" data-dp-mode="materia">
+              <span class="dp-mode-icon">🎯</span>
+              <strong>Por Materia o Tema</strong>
+              <span>Elige cualquiera de las ${curriculum.length} materias o un tema puntual (ej. Factorización).</span>
+            </button>
             <button type="button" class="dp-mode-card ${dpState.mode === 'errores' ? 'active' : ''}" data-dp-mode="errores">
               <span class="dp-mode-icon">🧠</span>
               <strong>Repaso de Errores (${mistakesCount})</strong>
               <span>Refuerza los ejercicios donde fallaste previamente (repetición espaciada).</span>
             </button>
-            <button type="button" class="dp-mode-card ${dpState.mode === 'materia' ? 'active' : ''}" data-dp-mode="materia">
-              <span class="dp-mode-icon">📚</span>
-              <strong>Entrenamiento por Materia</strong>
-              <span>Enfoca tu ronda rápida en una sola de las ${curriculum.length} materias.</span>
-            </button>
           </div>
 
-          ${dpState.mode === 'materia' ? `
-            <div class="dp-subject-picker">
-              <label class="ws-control-label" for="dp-subject-select">Materia a entrenar:</label>
-              <select id="dp-subject-select" class="ws-input-control">
-                <option value="todos" ${dpState.subjectId === 'todos' ? 'selected' : ''}>Todas las materias</option>
-                ${curriculum.map((s) => `
-                  <option value="${s.id}" ${dpState.subjectId === s.id ? 'selected' : ''}>${escapeHtml(s.symbol)} ${escapeHtml(s.name)}</option>
-                `).join('')}
-              </select>
+          ${dpState.mode !== 'errores' ? `
+            <div class="dp-filter-grid">
+              <div class="ws-control-group">
+                <label class="ws-control-label" for="dp-subject-select">Materia (${curriculum.length} disponibles)</label>
+                <select id="dp-subject-select" class="ws-input-control">
+                  <option value="todos" ${dpState.subjectId === 'todos' ? 'selected' : ''}>Todas las materias (mixto)</option>
+                  ${curriculum.map((s) => `
+                    <option value="${s.id}" ${dpState.subjectId === s.id ? 'selected' : ''}>${escapeHtml(s.symbol)} ${escapeHtml(s.name)}</option>
+                  `).join('')}
+                </select>
+              </div>
+
+              <div class="ws-control-group">
+                <label class="ws-control-label" for="dp-topic-select">Tema específico</label>
+                <select id="dp-topic-select" class="ws-input-control">
+                  <option value="todos" ${dpState.topicId === 'todos' ? 'selected' : ''}>Todos los temas de la materia</option>
+                  ${topicGroups.map((g) => (
+                    dpState.subjectId === 'todos'
+                      ? `<optgroup label="${escapeHtml(g.subject.name)}">${g.topics.map((t) => `<option value="${t.id}" ${dpState.topicId === t.id ? 'selected' : ''}>${escapeHtml(t.title)}</option>`).join('')}</optgroup>`
+                      : g.topics.map((t) => `<option value="${t.id}" ${dpState.topicId === t.id ? 'selected' : ''}>${escapeHtml(t.title)}</option>`).join('')
+                  )).join('')}
+                </select>
+              </div>
             </div>
           ` : ''}
 
           <div class="dp-options-row">
             <div class="ws-control-group">
-              <span class="ws-control-label">2. Presión y bonificación</span>
+              <span class="ws-control-label">3. Nivel de dificultad</span>
+              <div class="ws-density-pills" role="group" aria-label="Nivel de dificultad">
+                <button type="button" class="ws-pill-btn ${dpState.difficulty === 'todas' ? 'active' : ''}" data-dp-diff="todas">Todas</button>
+                <button type="button" class="ws-pill-btn ${dpState.difficulty === 'basico' ? 'active' : ''}" data-dp-diff="basico">🌱 Básico</button>
+                <button type="button" class="ws-pill-btn ${dpState.difficulty === 'intermedio' ? 'active' : ''}" data-dp-diff="intermedio">⚡ Intermedio</button>
+                <button type="button" class="ws-pill-btn ${dpState.difficulty === 'avanzado' ? 'active' : ''}" data-dp-diff="avanzado">🔥 Avanzado</button>
+                <button type="button" class="ws-pill-btn ${dpState.difficulty === 'progresivo' ? 'active' : ''}" data-dp-diff="progresivo">📈 Progresivo</button>
+              </div>
+            </div>
+
+            <div class="ws-control-group">
+              <span class="ws-control-label">4. Estilo de ejercicio</span>
+              <div class="ws-density-pills" role="group" aria-label="Estilo de ejercicio">
+                <button type="button" class="ws-pill-btn ${dpState.styleFilter === 'todos' ? 'active' : ''}" data-dp-style="todos">Todos</button>
+                <button type="button" class="ws-pill-btn ${dpState.styleFilter === 'directo' ? 'active' : ''}" data-dp-style="directo">∑ Directo</button>
+                <button type="button" class="ws-pill-btn ${dpState.styleFilter === 'aplicado' ? 'active' : ''}" data-dp-style="aplicado">🌍 Aplicado</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="dp-options-row">
+            <div class="ws-control-group">
+              <span class="ws-control-label">5. Presión y bonificación</span>
               <div class="ws-density-pills" role="group" aria-label="Modo de vidas">
                 <button type="button" class="ws-pill-btn ${dpState.heartMode ? 'active' : ''}" data-dp-hearts="true">
                   ❤️ Modo Reto (5 vidas · Bono ×1.25 XP)
@@ -169,17 +306,18 @@ window.MatInteractiva = window.MatInteractiva || {};
             </div>
 
             <div class="ws-control-group">
-              <span class="ws-control-label">3. Duración de la ronda</span>
+              <span class="ws-control-label">6. Duración de la ronda</span>
               <div class="ws-density-pills" role="group" aria-label="Cantidad de reactivos">
-                <button type="button" class="ws-pill-btn ${dpState.sessionLength === 5 ? 'active' : ''}" data-dp-len="5">5 reactivos (~3 min)</button>
-                <button type="button" class="ws-pill-btn ${dpState.sessionLength === 8 ? 'active' : ''}" data-dp-len="8">8 reactivos (~5 min)</button>
+                <button type="button" class="ws-pill-btn ${dpState.sessionLength === 5 ? 'active' : ''}" data-dp-len="5">5 reactivos</button>
+                <button type="button" class="ws-pill-btn ${dpState.sessionLength === 8 ? 'active' : ''}" data-dp-len="8">8 reactivos</button>
+                <button type="button" class="ws-pill-btn ${dpState.sessionLength === 10 ? 'active' : ''}" data-dp-len="10">10 reactivos</button>
               </div>
             </div>
           </div>
 
           <div class="dp-start-row">
             <button type="button" class="btn btn-primary dp-start-btn" id="btn-dp-start">
-              🚀 Comenzar Sesión Ahora →
+              🚀 Comenzar Práctica Diaria →
             </button>
           </div>
         </section>
@@ -205,6 +343,64 @@ window.MatInteractiva = window.MatInteractiva || {};
     `;
   }
 
+  function renderFeedbackHtml() {
+    const fb = dpState.lastFeedback;
+    if (!fb) return '';
+    const steps = Array.isArray(fb.solutionSteps) ? fb.solutionSteps : [];
+    const showSteps = !fb.isCorrect || dpState.showCorrectSteps;
+
+    return `
+      <div class="dp-feedback-card ${fb.isCorrect ? 'is-correct' : 'is-incorrect'}" role="status" aria-live="polite">
+        <div class="dp-feedback-head">
+          <div class="dp-feedback-icon">${fb.isCorrect ? '✓' : '✕'}</div>
+          <div class="dp-feedback-head-text">
+            <strong>${fb.isCorrect ? '¡Excelente! Respuesta correcta' : 'Casi — revisa el procedimiento'}</strong>
+            <div class="dp-feedback-msg">${rich(fb.message)}</div>
+          </div>
+          ${fb.isCorrect && fb.xpEarned ? `
+            <div class="dp-xp-pill">
+              <span class="dp-xp-pill-val">+${fb.xpEarned} XP</span>
+              ${fb.xpBreakdown ? `<span class="dp-xp-pill-sub">${escapeHtml(fb.xpBreakdown)}</span>` : ''}
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="dp-answer-compare">
+          <div class="dp-answer-box is-student">
+            <span class="dp-answer-box-label">Tu respuesta</span>
+            <div class="dp-answer-box-math">${renderMathExpr(fb.submitted || dpState.lastSubmittedRaw)}</div>
+          </div>
+          <div class="dp-answer-box is-expected">
+            <span class="dp-answer-box-label">∴ Respuesta esperada</span>
+            <div class="dp-answer-box-math">${renderMathExpr(fb.answer)}</div>
+          </div>
+        </div>
+
+        ${fb.isCorrect && steps.length ? `
+          <div class="dp-feedback-steps-toggle-row">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-dp-toggle-steps">
+              ${dpState.showCorrectSteps ? '▴ Ocultar procedimiento paso a paso' : '📖 Ver procedimiento formal paso a paso'}
+            </button>
+          </div>
+        ` : ''}
+
+        ${showSteps && steps.length ? `
+          <div class="dp-solution-card">
+            <div class="dp-solution-card-title">📐 Resolución formal paso a paso</div>
+            <div class="dp-solution-steps-list">
+              ${steps.map((step, idx) => `
+                <div class="dp-solution-step-item">
+                  <span class="dp-solution-step-num">${idx + 1}</span>
+                  <div class="dp-solution-step-body">${rich(step)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
   function renderPlayingHtml() {
     const item = dpState.queue[dpState.currentIndex];
     if (!item) return renderSummaryHtml();
@@ -213,22 +409,12 @@ window.MatInteractiva = window.MatInteractiva || {};
     const progressPct = Math.round(((dpState.currentIndex + (dpState.answeredCurrent ? 1 : 0)) / total) * 100);
     const mult = ns.Gamification ? ns.Gamification.getComboMultiplier(dpState.sessionCombo) : 1;
 
-    const quickKeys = [
-      { label: 'a/b', val: '()/()' },
-      { label: '√', val: 'sqrt()' },
-      { label: 'x²', val: '^2' },
-      { label: 'x³', val: '^3' },
-      { label: 'x', val: 'x' },
-      { label: 'π', val: 'pi' },
-      { label: 'eˣ', val: 'exp()' },
-      { label: 'ln', val: 'ln()' },
-      { label: '−', val: '-' },
-      { label: '+', val: '+' }
-    ];
-
     const heartsStr = dpState.heartMode
       ? Array.from({ length: dpState.maxHearts }, (_, i) => (i < dpState.hearts ? '❤️' : '🤍')).join('')
       : '∞ Modo Libre';
+
+    const canAdvance = dpState.currentIndex + 1 < total && (!dpState.heartMode || dpState.hearts > 0);
+    const showVkb = dpState.showKeyboard && !dpState.answeredCurrent;
 
     return `
       <div class="dp-session-shell">
@@ -248,60 +434,56 @@ window.MatInteractiva = window.MatInteractiva || {};
 
         <article class="content-card dp-question-card">
           <div class="dp-question-meta">
-            <span class="badge-level ${ex.level}">${escapeHtml(ex.level)}</span>
+            <span class="badge-level ${ex.level}">${escapeHtml(getDifficultyLabel(ex.level))}</span>
             <span class="badge-level ${ex.style === 'directo' ? 'directo' : 'aplicado'}">${ex.style === 'directo' ? '∑ Directo' : '🌍 Aplicado'}</span>
             <span class="dp-topic-pill">${escapeHtml(item.subjectSymbol)} ${escapeHtml(item.subjectName)} · ${escapeHtml(item.topicTitle)}</span>
           </div>
 
           <div class="dp-question-statement">${rich(ex.statement)}</div>
 
-          <div class="dp-quick-keys" aria-label="Atajos matemáticos rápidos">
-            ${quickKeys.map((k) => `
-              <button type="button" class="keypad-chip" data-dp-key="${escapeHtml(k.val)}" ${dpState.answeredCurrent ? 'disabled' : ''}>${k.label}</button>
-            `).join('')}
-          </div>
-
-          <div class="dp-input-row">
-            <input
-              type="text"
-              id="dp-answer-input"
-              class="ws-input-control dp-answer-input"
-              placeholder="${escapeHtml(ex.placeholder || 'Escribe tu respuesta matemática...')}"
-              autocomplete="off"
-              spellcheck="false"
-              ${dpState.answeredCurrent ? 'disabled' : ''} />
-            ${!dpState.answeredCurrent ? `
-              <button type="button" class="btn btn-primary" id="btn-dp-check">✓ Comprobar</button>
-            ` : `
-              <button type="button" class="btn btn-primary" id="btn-dp-next">
-                ${dpState.currentIndex + 1 < total && (!dpState.heartMode || dpState.hearts > 0) ? 'Siguiente →' : 'Ver Resumen 🏆'}
-              </button>
-            `}
-          </div>
-
-          <div class="dp-live-preview">
-            <span class="preview-label">Vista previa:</span>
-            <span id="dp-preview-math" class="preview-math"><span class="preview-empty-hint">Escribe tu respuesta para ver la notación matemática...</span></span>
-          </div>
-
-          ${dpState.lastFeedback ? `
-            <div class="feedback-banner ${dpState.lastFeedback.isCorrect ? 'success' : 'error'} dp-feedback-box">
-              <div class="feedback-stack">
-                <strong>${dpState.lastFeedback.isCorrect ? '🎉 ¡Correcto!' : '💡 Revisa este paso'}</strong>
-                <div>${rich(dpState.lastFeedback.message)}</div>
-                ${dpState.lastFeedback.xpBreakdown ? `<div class="dp-xp-breakdown">✨ +${dpState.lastFeedback.xpEarned} XP · ${escapeHtml(dpState.lastFeedback.xpBreakdown)}</div>` : ''}
-                ${!dpState.lastFeedback.isCorrect ? `
-                  <div class="dp-solution-reveal">
-                    <strong>Resolución formal:</strong>
-                    <ol>
-                      ${(dpState.lastFeedback.solutionSteps || []).map((s) => `<li>${rich(s)}</li>`).join('')}
-                    </ol>
-                    <div><strong>∴ Respuesta esperada:</strong> ${ns.MathRenderer ? ns.MathRenderer.renderUserExpression(dpState.lastFeedback.answer) : escapeHtml(dpState.lastFeedback.answer)}</div>
-                  </div>
-                ` : ''}
+          ${!dpState.answeredCurrent ? `
+            <div class="math-quick-keypad-wrap">
+              <div class="math-quick-keypad" aria-label="Atajos matemáticos rápidos">
+                ${QUICK_SYMBOLS.map((sym, sIdx) => `
+                  <button type="button" class="keypad-chip" data-dp-sym-idx="${sIdx}" title="${escapeHtml(sym.title)}">${sym.label}</button>
+                `).join('')}
               </div>
+              <button
+                type="button"
+                class="btn btn-outline btn-sm exercise-vkb-toggle-btn ${showVkb ? 'active' : ''}"
+                id="btn-dp-toggle-vkb"
+                aria-expanded="${showVkb ? 'true' : 'false'}"
+                title="Mostrar u ocultar el Teclado Matemático y Numérico de 6 categorías">
+                ⌨️ ${showVkb ? 'Ocultar Teclado' : 'Teclado Matemático / Numérico'}
+              </button>
             </div>
-          ` : ''}
+
+            <div class="dp-answer-input-area">
+              <div
+                id="dp-mf-mount"
+                class="exercise-math-field-mount dp-mf-mount"
+                data-initial-val="${escapeHtml(dpState.lastSubmittedRaw)}"
+                data-placeholder="${escapeHtml(ex.placeholder || 'Escribe tu respuesta matemática...')}">
+              </div>
+              <button type="button" class="btn btn-primary dp-check-btn" id="btn-dp-check">✓ Comprobar Respuesta</button>
+            </div>
+
+            <div id="dp-vkb-mount" class="exercise-vkb-drawer ${showVkb ? 'is-open' : 'is-collapsed'}"></div>
+
+            <div class="dp-live-preview">
+              <span class="preview-label">Tu respuesta interpretada:</span>
+              <span id="dp-preview-math" class="preview-math">
+                ${dpState.lastSubmittedRaw ? renderMathExpr(dpState.lastSubmittedRaw) : '<span class="preview-empty-hint">Usa el teclado o escribe arriba para ver la notación matemática...</span>'}
+              </span>
+            </div>
+          ` : `
+            ${renderFeedbackHtml()}
+            <div class="dp-next-action-row">
+              <button type="button" class="btn btn-primary dp-next-btn" id="btn-dp-next">
+                ${canAdvance ? 'Siguiente ejercicio →' : 'Ver Resumen de Sesión 🏆'}
+              </button>
+            </div>
+          `}
         </article>
       </div>
     `;
@@ -362,9 +544,13 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   function renderDailyPracticeView(container, preset = null) {
     if (!container) return;
+    activeMathController = null;
+
     if (preset && typeof preset === 'object') {
       if (preset.mode) dpState.mode = preset.mode;
       if (preset.subjectId) dpState.subjectId = preset.subjectId;
+      if (preset.topicId) dpState.topicId = preset.topicId;
+      if (preset.difficulty) dpState.difficulty = preset.difficulty;
       if (preset.autoStart) {
         startSession(container, preset);
         return;
@@ -384,16 +570,64 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function bindLobbyEvents(container) {
+    container.querySelectorAll('[data-dp-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        const id = btn.getAttribute('data-dp-preset');
+        const p = QUICK_TOPIC_PRESETS.find((x) => x.id === id);
+        if (!p) return;
+        dpState.mode = p.mode;
+        dpState.subjectId = p.subjectId;
+        dpState.topicId = p.topicId;
+        renderDailyPracticeView(container);
+      });
+    });
+
     container.querySelectorAll('[data-dp-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         haptic('light');
         dpState.mode = btn.getAttribute('data-dp-mode') || 'mixto';
+        if (dpState.mode === 'mixto') {
+          dpState.subjectId = 'todos';
+          dpState.topicId = 'todos';
+        }
         renderDailyPracticeView(container);
       });
     });
 
     container.querySelector('#dp-subject-select')?.addEventListener('change', (ev) => {
       dpState.subjectId = ev.target.value;
+      dpState.topicId = 'todos';
+      if (dpState.subjectId !== 'todos') dpState.mode = 'materia';
+      renderDailyPracticeView(container);
+    });
+
+    container.querySelector('#dp-topic-select')?.addEventListener('change', (ev) => {
+      const nextTopicId = ev.target.value;
+      dpState.topicId = nextTopicId;
+      if (nextTopicId !== 'todos') {
+        dpState.mode = 'materia';
+        const curriculum = Array.isArray(ns.Curriculum) ? ns.Curriculum : [];
+        const owner = curriculum.find((s) => (s.topics || []).some((t) => t.id === nextTopicId));
+        if (owner) dpState.subjectId = owner.id;
+      }
+      renderDailyPracticeView(container);
+    });
+
+    container.querySelectorAll('[data-dp-diff]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        dpState.difficulty = btn.getAttribute('data-dp-diff') || 'todas';
+        renderDailyPracticeView(container);
+      });
+    });
+
+    container.querySelectorAll('[data-dp-style]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        dpState.styleFilter = btn.getAttribute('data-dp-style') || 'todos';
+        renderDailyPracticeView(container);
+      });
     });
 
     container.querySelectorAll('[data-dp-hearts]').forEach((btn) => {
@@ -418,49 +652,124 @@ window.MatInteractiva = window.MatInteractiva || {};
     });
   }
 
+  function getCurrentStudentAnswer(container) {
+    if (activeMathController && typeof activeMathController.getCasValue === 'function') {
+      return String(activeMathController.getCasValue() || '').trim();
+    }
+    const fallback = container.querySelector('#dp-answer-input');
+    return fallback ? String(fallback.value || '').trim() : '';
+  }
+
   function bindPlayingEvents(container) {
-    const inp = container.querySelector('#dp-answer-input');
+    const mountEl = container.querySelector('#dp-mf-mount');
     const prevEl = container.querySelector('#dp-preview-math');
-    if (inp && !dpState.answeredCurrent) {
-      inp.focus();
-      inp.addEventListener('input', () => {
-        if (!prevEl || !ns.MathRenderer) return;
-        const v = inp.value.trim();
-        prevEl.innerHTML = v
-          ? ns.MathRenderer.renderUserExpression(v)
-          : '<span class="preview-empty-hint">Escribe tu respuesta para ver la notación matemática...</span>';
-      });
-      inp.addEventListener('keydown', (ev) => {
-        if (ev.key === 'Enter') {
-          ev.preventDefault();
-          container.querySelector('#btn-dp-check')?.click();
+    const vkbDrawer = container.querySelector('#dp-vkb-mount');
+
+    if (mountEl && !dpState.answeredCurrent) {
+      if (ns.MathInput && typeof ns.MathInput.createMathFieldController === 'function') {
+        const ctrl = ns.MathInput.createMathFieldController(mountEl, {
+          id: 'dp-mf-field',
+          fallbackInputId: 'dp-answer-input',
+          initialCasValue: dpState.lastSubmittedRaw || '',
+          placeholder: mountEl.getAttribute('data-placeholder') || 'Escribe tu respuesta matemática...',
+          compact: true,
+          hideNativeToggle: true,
+          disableNativeKeyboard: true,
+          ariaLabel: 'Respuesta matemática de Práctica Diaria',
+          onSubmit: () => container.querySelector('#btn-dp-check')?.click(),
+          onChange: (casVal) => {
+            if (!prevEl) return;
+            const trimmed = String(casVal || '').trim();
+            prevEl.innerHTML = trimmed
+              ? renderMathExpr(trimmed)
+              : '<span class="preview-empty-hint">Usa el teclado o escribe arriba para ver la notación matemática...</span>';
+          }
+        });
+        activeMathController = ctrl;
+        mountEl._mathController = ctrl;
+
+        if (vkbDrawer && typeof ns.MathInput.renderVisualKeyboard === 'function') {
+          ns.MathInput.renderVisualKeyboard(vkbDrawer, () => ctrl, {
+            collapsible: true,
+            initialCategory: 'basicas',
+            title: '⌨️ Teclado Matemático y Numérico (6 Categorías)',
+            onClose: () => {
+              dpState.showKeyboard = false;
+              vkbDrawer.classList.remove('is-open');
+              vkbDrawer.classList.add('is-collapsed');
+              const toggleBtn = container.querySelector('#btn-dp-toggle-vkb');
+              if (toggleBtn) {
+                toggleBtn.classList.remove('active');
+                toggleBtn.setAttribute('aria-expanded', 'false');
+                toggleBtn.innerHTML = '⌨️ Teclado Matemático / Numérico';
+              }
+            }
+          });
         }
-      });
+        try { ctrl.focus(); } catch (_) {}
+      } else {
+        mountEl.innerHTML = `<input type="text" id="dp-answer-input" class="ws-input-control dp-answer-input" placeholder="${escapeHtml(mountEl.getAttribute('data-placeholder') || 'Escribe tu respuesta...')}" autocomplete="off" spellcheck="false" />`;
+        const inp = mountEl.querySelector('#dp-answer-input');
+        inp?.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            container.querySelector('#btn-dp-check')?.click();
+          }
+        });
+        inp?.focus();
+      }
     }
 
-    container.querySelectorAll('[data-dp-key]').forEach((btn) => {
+    container.querySelector('#btn-dp-toggle-vkb')?.addEventListener('mousedown', (ev) => ev.preventDefault());
+    container.querySelector('#btn-dp-toggle-vkb')?.addEventListener('click', (ev) => {
+      if (!vkbDrawer) return;
+      dpState.showKeyboard = !dpState.showKeyboard;
+      vkbDrawer.classList.toggle('is-open', dpState.showKeyboard);
+      vkbDrawer.classList.toggle('is-collapsed', !dpState.showKeyboard);
+      const btn = ev.currentTarget;
+      btn.classList.toggle('active', dpState.showKeyboard);
+      btn.setAttribute('aria-expanded', dpState.showKeyboard ? 'true' : 'false');
+      btn.innerHTML = `⌨️ ${dpState.showKeyboard ? 'Ocultar Teclado' : 'Teclado Matemático / Numérico'}`;
+      if (dpState.showKeyboard && activeMathController) {
+        try { activeMathController.focus(); } catch (_) {}
+      }
+    });
+
+    container.querySelectorAll('[data-dp-sym-idx]').forEach((btn) => {
+      btn.addEventListener('mousedown', (ev) => ev.preventDefault());
       btn.addEventListener('click', () => {
-        if (!inp || inp.disabled) return;
-        const snippet = btn.getAttribute('data-dp-key') || '';
-        const start = inp.selectionStart ?? inp.value.length;
-        const end = inp.selectionEnd ?? inp.value.length;
-        inp.value = inp.value.slice(0, start) + snippet + inp.value.slice(end);
-        const nextPos = snippet.endsWith('()') ? start + snippet.length - 1 : start + snippet.length;
-        inp.focus();
-        try { inp.setSelectionRange(nextPos, nextPos); } catch (_) {}
-        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        const sIdx = Number(btn.getAttribute('data-dp-sym-idx'));
+        const sym = QUICK_SYMBOLS[sIdx];
+        if (!sym) return;
+        if (activeMathController && typeof activeMathController.insertTemplate === 'function') {
+          activeMathController.insertTemplate({
+            latexTemplate: sym.latexTemplate,
+            fallbackSnippet: sym.val,
+            cursorOffset: sym.cursorOffset
+          });
+          return;
+        }
+        const inp = container.querySelector('#dp-answer-input');
+        if (inp) {
+          inp.value += sym.val;
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+          inp.focus();
+        }
       });
     });
 
     container.querySelector('#btn-dp-check')?.addEventListener('click', () => {
       const item = dpState.queue[dpState.currentIndex];
-      if (!item || !inp) return;
-      const val = inp.value.trim();
+      if (!item) return;
+      const val = getCurrentStudentAnswer(container);
       if (!val) return;
       const ex = item.exercise;
       const check = ns.MathParser.checkStudentAnswer(val, ex.answer, ex.alternatives, ex);
 
+      dpState.lastSubmittedRaw = val;
       dpState.answeredCurrent = true;
+      dpState.showCorrectSteps = false;
+
       if (check.isCorrect) {
         dpState.sessionCombo += 1;
         dpState.sessionBestCombo = Math.max(dpState.sessionBestCombo, dpState.sessionCombo);
@@ -486,7 +795,10 @@ window.MatInteractiva = window.MatInteractiva || {};
           isCorrect: true,
           message: check.message || 'Respuesta equivalente verificada.',
           xpEarned: award.xpEarned || 0,
-          xpBreakdown: award.breakdownText || ''
+          xpBreakdown: award.breakdownText || '',
+          solutionSteps: ex.solutionSteps || [],
+          answer: ex.answer,
+          submitted: val
         };
       } else {
         dpState.sessionCombo = 0;
@@ -499,11 +811,18 @@ window.MatInteractiva = window.MatInteractiva || {};
           isCorrect: false,
           message: check.message || 'No coincide con el resultado exacto. Revisa el procedimiento formal.',
           solutionSteps: ex.solutionSteps || [],
-          answer: ex.answer
+          answer: ex.answer,
+          submitted: val
         };
       }
 
       if (typeof ns.refreshGlobalHeaderStats === 'function') ns.refreshGlobalHeaderStats();
+      renderDailyPracticeView(container);
+    });
+
+    container.querySelector('#btn-dp-toggle-steps')?.addEventListener('click', () => {
+      haptic('light');
+      dpState.showCorrectSteps = !dpState.showCorrectSteps;
       renderDailyPracticeView(container);
     });
 
@@ -530,7 +849,9 @@ window.MatInteractiva = window.MatInteractiva || {};
       } else {
         dpState.currentIndex += 1;
         dpState.answeredCurrent = false;
+        dpState.lastSubmittedRaw = '';
         dpState.lastFeedback = null;
+        dpState.showCorrectSteps = false;
       }
       renderDailyPracticeView(container);
     });
@@ -555,6 +876,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   ns.DailyPracticeTool = {
     state: dpState,
+    QUICK_TOPIC_PRESETS,
     renderDailyPracticeView,
     startSession
   };

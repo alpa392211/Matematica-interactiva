@@ -802,6 +802,27 @@
     font-size: 0.84rem;
     line-height: 1.45;
   }
+  .subject-header-title-wrap {
+    gap: 0.7rem;
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .subject-header-symbol {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    font-size: 1.2rem;
+    border-radius: 12px;
+  }
+  .subject-header-title {
+    font-size: 1.12rem;
+    line-height: 1.26;
+    overflow-wrap: anywhere;
+  }
+  .subject-header-desc {
+    font-size: 0.83rem;
+    line-height: 1.45;
+  }
   .main-content h2,
   .main-content h3 {
     font-size: 1.06rem;
