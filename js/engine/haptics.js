@@ -15,6 +15,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   const DEFAULT_PREFS = {
     hapticsEnabled: true,
+    soundEnabled: true,
     ambientBgEnabled: true,
     showThemeButton: true,
     lastSeenVersion: '',
@@ -98,6 +99,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
     return {
       hapticsEnabled: raw.hapticsEnabled !== false,
+      soundEnabled: raw.soundEnabled !== false,
       ambientBgEnabled: raw.ambientBgEnabled !== false,
       showThemeButton: raw.showThemeButton !== false,
       lastSeenVersion: typeof raw.lastSeenVersion === 'string' ? raw.lastSeenVersion.trim() : '',
@@ -156,6 +158,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const current = loadPreferences();
     if (
       key === 'hapticsEnabled' ||
+      key === 'soundEnabled' ||
       key === 'ambientBgEnabled' ||
       key === 'showThemeButton' ||
       key === 'graphGestureHintSeen' ||
@@ -287,6 +290,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   let lastTriggeredAt = 0;
 
   function trigger(patternName) {
+    if (ns.Sounds && typeof ns.Sounds.play === 'function') ns.Sounds.play(patternName);
     if (!canVibrate()) return false;
     if (
       typeof navigator !== 'undefined' &&

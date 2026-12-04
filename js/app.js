@@ -1009,6 +1009,22 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (next) haptic('confirm');
     });
 
+    const btnSound = document.getElementById('btn-toggle-sound');
+    if (btnSound && ns.Preferences) {
+      const syncSound = () => {
+        const on = ns.Preferences.getPreferences().soundEnabled !== false;
+        btnSound.classList.toggle('is-on', on);
+        btnSound.setAttribute('aria-checked', String(on));
+      };
+      syncSound();
+      btnSound.addEventListener('click', () => {
+        const next = ns.Preferences.getPreferences().soundEnabled === false;
+        ns.Preferences.setPreference('soundEnabled', next);
+        syncSound();
+        if (next && ns.Sounds) ns.Sounds.play('confirm');
+      });
+    }
+
     const btnAmbient = document.getElementById('btn-toggle-ambient');
     btnAmbient?.addEventListener('click', () => {
       if (!ns.Preferences) return;

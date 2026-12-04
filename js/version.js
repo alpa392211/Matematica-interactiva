@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.4.0';
+  const APP_VERSION = '2.5.0';
   const APP_RELEASE_DATE = '2026-12-04';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.5.0',
+      date: '2026-12-04',
+      items: [
+        'Nuevos sonidos: clic suave al tocar opciones y botones en exámenes y práctica',
+        'Sonido agradable al acertar y sonido grave al fallar una respuesta',
+        'Fanfarria breve al completar un examen con buen resultado',
+        'Nuevo interruptor Sonidos en Ajustes para activarlos o silenciarlos',
+        'Logo y nombre de la barra lateral mejor acomodados, sin cortarse',
+        'Rejillas de tarjetas más fluidas y adaptables a cualquier ancho de pantalla',
+        'Botones más fáciles de tocar y tarjetas con mejor espaciado en celular'
+      ]
+    },
     {
       version: '2.4.0',
       date: '2026-12-04',

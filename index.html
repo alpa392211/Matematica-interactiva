@@ -195,6 +195,16 @@
 
             <div class="settings-control-row">
               <div class="settings-control-text">
+                <span class="settings-control-label">Sonidos</span>
+                <span class="settings-control-note">Clics y efectos de acierto o error en exámenes y práctica</span>
+              </div>
+              <button type="button" class="pref-switch-btn settings-switch-only is-on" id="btn-toggle-sound" role="switch" aria-checked="true" aria-label="Activar o desactivar sonidos">
+                <span class="pref-switch-pill" aria-hidden="true"><span class="pref-switch-thumb"></span></span>
+              </button>
+            </div>
+
+            <div class="settings-control-row">
+              <div class="settings-control-text">
                 <span class="settings-control-label">Fondo animado</span>
                 <span class="settings-control-note">Fórmulas matemáticas sutiles flotando en el fondo</span>
               </div>
@@ -687,6 +697,7 @@
   <!-- Motores Matemáticos y de Almacenamiento -->
   <script defer src="js/version.js"></script>
   <script defer src="js/engine/native-bridge.js"></script>
+  <script defer src="js/engine/sounds.js"></script>
   <script defer src="js/engine/haptics.js"></script>
   <script defer src="js/engine/ambient-bg.js"></script>
   <script defer src="js/engine/math-parser.js"></script>

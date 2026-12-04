@@ -26,6 +26,7 @@
       "vendor/mathlive/mathlive.min.js",
       "js/version.js",
       "js/engine/native-bridge.js",
+      "js/engine/sounds.js",
       "js/engine/haptics.js",
       "js/engine/ambient-bg.js",
       "js/engine/math-parser.js",

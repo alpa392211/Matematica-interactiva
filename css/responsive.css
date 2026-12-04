@@ -1561,3 +1561,19 @@
   .settings-control-row { flex-direction: column; align-items: stretch; }
   .dp-lobby button, .dp-start-btn { width: 100%; }
 }
+
+/* v2.5 — Marca/logos y rejillas más fluidas */
+.brand-logo { aspect-ratio: 1 / 1; line-height: 1; letter-spacing: -0.04em; }
+.brand-text { min-width: 0; }
+.brand-title, .brand-subtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-brand { min-width: 0; }
+.topic-grid, .subject-grid, .dashboard-grid, .dp-mode-grid, .dp-filter-grid, .dp-missions-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+img, svg, canvas, video { max-width: 100%; }
+@media (max-width: 480px) {
+  .brand-logo { width: 36px; height: 36px; font-size: 1.15rem; }
+  .content-card, .settings-group-card { padding-left: 14px; padding-right: 14px; }
+  .btn { min-height: 44px; }
+  .dp-mode-grid, .dp-filter-grid { grid-template-columns: 1fr; }
+}

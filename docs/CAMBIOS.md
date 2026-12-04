@@ -733,3 +733,7 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 - Legal movido a Ajustes (sin botón en barra lateral).
 - Práctica Diaria: opciones avanzadas plegables, CTA de ancho completo.
 - Guardas anti-desborde en `css/responsive.css`.
+
+## v2.5.0 — Sonidos y diseño responsivo
+- `js/engine/sounds.js` (Web Audio, sin archivos): clic/acierto/error/logro; preferencia opcional `soundEnabled`; interruptor en Ajustes.
+- Logo/marca y rejillas responsivas en `css/responsive.css`.
