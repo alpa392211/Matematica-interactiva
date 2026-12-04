@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.6.0';
+  const APP_VERSION = '2.6.1';
   const APP_RELEASE_DATE = '2026-12-04';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.6.1',
+      date: '2026-12-04',
+      items: [
+        'Corregido el deslizamiento (scroll) en pantallas táctiles y celulares',
+        'Aviso de actualización más sencillo y fácil de leer para cualquier usuario',
+        'El aviso muestra las mejoras principales de un vistazo y deja el resto en un menú desplegable',
+        'Deslizamiento táctil más fluido también dentro de ventanas como Ajustes y Novedades',
+        'Botón principal del aviso de actualización más grande y fácil de tocar',
+        'Textos del aviso de novedades en lenguaje más claro y directo',
+        'Sin bloqueo de desplazamiento horizontal que interfiera con el scroll vertical'
+      ]
+    },
     {
       version: '2.6.0',
       date: '2026-12-04',

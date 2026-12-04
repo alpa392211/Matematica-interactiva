@@ -1555,44 +1555,47 @@ window.MatInteractiva = window.MatInteractiva || {};
   function renderWhatsNewNotesHtml(notes, isManual, isFirstInstall) {
     const v = ns.Version || {};
     const appName = v.APP_NAME || 'MateTic';
-    const appTagline = v.APP_TAGLINE || 'Matemáticas Interactivas';
     const introText = isManual
-      ? `Historial organizado de mejoras y lanzamientos en ${appName} (${appTagline}).`
+      ? `Esto es lo más reciente en ${appName}:`
       : isFirstInstall
-        ? `Te damos la bienvenida a ${appName} (${appTagline}). Explora las novedades clave de esta versión:`
-        : `Tu aplicación se actualizó correctamente. Estas son las mejoras organizadas de ${appName}:`;
+        ? `¡Bienvenido a ${appName}! Esto es lo más reciente:`
+        : `Ya tienes lo nuevo de ${appName}. En resumen:`;
+
+    const renderItem = (item, itemIdx) => {
+      const parsed = classifyWhatsNewItem(item);
+      const text = String(item || '').trim();
+      return `
+        <li class="whats-new-item-card" data-item-index="${itemIdx}">
+          <span class="whats-new-item-icon" aria-hidden="true">${parsed.icon}</span>
+          <span class="whats-new-item-text">${escapeSimpleHtml(text)}</span>
+        </li>
+      `;
+    };
 
     return `
       <p class="whats-new-intro">${introText}</p>
       <div class="whats-new-release-list">
         ${notes.map((entry, idx) => {
           const items = Array.isArray(entry.items) ? entry.items : [];
+          const primaryItems = items.slice(0, 4);
+          const extraItems = items.slice(4);
           return `
             <article class="whats-new-release-card ${idx === 0 ? 'is-current' : ''}">
               <div class="whats-new-release-head">
-                <div class="whats-new-head-left">
-                  <span class="whats-new-ver-badge">v${entry.version}</span>
-                  ${idx === 0 ? '<span class="whats-new-latest-pill">Última versión</span>' : ''}
-                </div>
-                <div class="whats-new-head-right">
-                  <span class="whats-new-count-badge">${items.length} cambios</span>
-                  <span class="whats-new-date">${entry.date || ''}</span>
-                </div>
+                <span class="whats-new-ver-badge">Versión ${entry.version}</span>
+                ${entry.date ? `<span class="whats-new-date">${entry.date}</span>` : ''}
               </div>
               <ul class="whats-new-items whats-new-items-grid">
-                ${items.map((item, itemIdx) => {
-                  const parsed = classifyWhatsNewItem(item);
-                  return `
-                    <li class="whats-new-item-card" data-item-index="${itemIdx}">
-                      <span class="whats-new-item-icon" aria-hidden="true">${parsed.icon}</span>
-                      <div class="whats-new-item-content">
-                        <strong class="whats-new-item-title">${escapeSimpleHtml(parsed.title)}</strong>
-                        <span class="whats-new-item-desc">${escapeSimpleHtml(parsed.desc)}</span>
-                      </div>
-                    </li>
-                  `;
-                }).join('')}
+                ${primaryItems.map((item, itemIdx) => renderItem(item, itemIdx)).join('')}
               </ul>
+              ${extraItems.length ? `
+                <details class="whats-new-more-details">
+                  <summary>Ver ${extraItems.length} mejoras más</summary>
+                  <ul class="whats-new-items whats-new-items-grid whats-new-items-more">
+                    ${extraItems.map((item, itemIdx) => renderItem(item, itemIdx + 4)).join('')}
+                  </ul>
+                </details>
+              ` : ''}
             </article>
           `;
         }).join('')}
@@ -1618,7 +1621,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (titleEl) {
       titleEl.textContent = manual
         ? `✨ Novedades de ${appName}`
-        : `🎉 Novedades de ${appName} v${currentVer}`;
+        : `✨ ¡${appName} se actualizó!`;
     }
 
     bodyEl.innerHTML = renderWhatsNewNotesHtml(notesToShow, manual, isFirstInstall);

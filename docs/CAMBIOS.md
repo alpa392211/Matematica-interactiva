@@ -740,3 +740,7 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 
 ## v2.6.0 — Revisión móvil
 - Auditoría Playwright 360/414 px: 0 desbordes; fix `.subject-header-title-wrap > div:not(.subject-header-symbol)` (ícono estirado).
+
+## v2.6.1 — Scroll táctil y aviso de actualización sencillo
+- Fix scroll táctil: eliminado `html, body { overflow-x: hidden; }` en `css/responsive.css` (restaurado `overflow-x: clip` + `body { overflow-y: visible }`) y retirado `touch-action: none` de los contenedores de modales en `css/layout.css`.
+- Aviso de actualización (`#whats-new-modal`) simplificado: título y textos amigables, 4 puntos principales visibles + `<details>` plegable para el resto, botón principal de ancho completo.

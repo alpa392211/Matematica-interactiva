@@ -887,12 +887,15 @@ body.has-welcome-tour {
   touch-action: none !important;
 }
 
-.sidebar-overlay.active,
+.sidebar-overlay.active {
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
 .sheet-modal-backdrop.open,
 .quick-modal-backdrop.open,
 .calc-fn-mobile-sheet-backdrop {
-  overscroll-behavior: none;
-  touch-action: none;
+  overscroll-behavior: contain;
 }
 
 .sheet-modal-body,

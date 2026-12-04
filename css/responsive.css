@@ -1552,7 +1552,8 @@
 
 /* v2.4 — guardas anti-desborde móvil */
 @media (max-width: 767px) {
-  html, body { overflow-x: hidden; }
+  html, body { overflow-x: clip; }
+  body { overflow-y: visible; }
   main, .view-container, .card, .glass-card { min-width: 0; max-width: 100%; }
   h1, h2, h3, h4, p, li, label, button, .btn { overflow-wrap: anywhere; }
   button, .btn { max-width: 100%; white-space: normal; }
