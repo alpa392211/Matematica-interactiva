@@ -744,3 +744,9 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 ## v2.6.1 — Scroll táctil y aviso de actualización sencillo
 - Fix scroll táctil: eliminado `html, body { overflow-x: hidden; }` en `css/responsive.css` (restaurado `overflow-x: clip` + `body { overflow-y: visible }`) y retirado `touch-action: none` de los contenedores de modales en `css/layout.css`.
 - Aviso de actualización (`#whats-new-modal`) simplificado: título y textos amigables, 4 puntos principales visibles + `<details>` plegable para el resto, botón principal de ancho completo.
+
+## v2.7.0 — Barra superior tipo pastilla, sonidos orgánicos y teclado recuperable
+- `.top-header` en móvil y escritorio más grande y con diseño flotante tipo pastilla (`44px` en botones móviles).
+- `js/engine/sounds.js` reescrito con síntesis cálida (filtros paso-bajos, armónicos, transitorio táctil suave y variación orgánica).
+- Práctica Diaria: corregido el desborde de `.math-quick-keypad-wrap` (`#btn-dp-toggle-vkb`), añadido `#btn-dp-reopen-vkb` al ocultar el teclado y reapertura al tocar el campo.
+- Corregido el recorte de texto en `.map-filter-blocks .diff-pill` y guardas `min-width: 0; max-width: 100

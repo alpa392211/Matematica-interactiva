@@ -560,9 +560,9 @@ html[data-theme="dark"] .nav-item-prepmat.active .nav-badge-prepmat {
 }
 
 .top-header {
-  min-height: 52px;
-  margin: calc(0.6rem + env(safe-area-inset-top, 0px)) 1.5rem 0;
-  padding: 0.34rem 1rem;
+  min-height: 58px;
+  margin: calc(0.65rem + env(safe-area-inset-top, 0px)) 1.5rem 0;
+  padding: 0.44rem 1.15rem;
   border-radius: var(--radius-full);
   background: var(--lg-header-scrim), var(--lg-header-bg);
   -webkit-backdrop-filter: blur(var(--lg-blur-nav)) saturate(var(--lg-sat-nav));

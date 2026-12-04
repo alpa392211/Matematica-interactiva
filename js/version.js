@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.6.1';
+  const APP_VERSION = '2.7.0';
   const APP_RELEASE_DATE = '2026-12-04';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.7.0',
+      date: '2026-12-04',
+      items: [
+        'Barra superior más grande en forma de pastilla flotante con botones más cómodos de tocar',
+        'Sonidos mucho más cálidos y naturales (estilo madera/campana, sin tono robótico) al hacer clic, acertar o fallar',
+        'En Práctica Diaria ahora puedes volver a sacar el teclado matemático fácilmente tras ocultarlo',
+        'Corregidos los desbordes de botones en pantallas pequeñas (Práctica Diaria y filtros de bloques)',
+        'Al tocar el campo de respuesta también vuelve a abrirse el teclado matemático si estaba oculto',
+        'Botones de menú, tema y calculadora en la barra superior ahora tienen tamaño cómodo de 44 px',
+        'Motor de sonido 100% local sin archivos externos, controlable desde Ajustes'
+      ]
+    },
     {
       version: '2.6.1',
       date: '2026-12-04',

@@ -473,6 +473,14 @@ window.MatInteractiva = window.MatInteractiva || {};
             </div>
 
             <div id="dp-vkb-mount" class="exercise-vkb-drawer ${showVkb ? 'is-open' : 'is-collapsed'}"></div>
+            <button
+              type="button"
+              id="btn-dp-reopen-vkb"
+              class="btn btn-outline dp-reopen-vkb-btn"
+              ${showVkb ? 'hidden' : ''}
+              title="Volver a mostrar el teclado matemático y numérico">
+              ⌨️ Mostrar teclado matemático
+            </button>
 
             <div class="dp-live-preview">
               <span class="preview-label">Tu respuesta interpretada:</span>
@@ -693,24 +701,41 @@ window.MatInteractiva = window.MatInteractiva || {};
         activeMathController = ctrl;
         mountEl._mathController = ctrl;
 
+        const setVkbOpen = (open) => {
+          if (!vkbDrawer) return;
+          dpState.showKeyboard = Boolean(open);
+          vkbDrawer.classList.toggle('is-open', dpState.showKeyboard);
+          vkbDrawer.classList.toggle('is-collapsed', !dpState.showKeyboard);
+          const toggleBtn = container.querySelector('#btn-dp-toggle-vkb');
+          if (toggleBtn) {
+            toggleBtn.classList.toggle('active', dpState.showKeyboard);
+            toggleBtn.setAttribute('aria-expanded', dpState.showKeyboard ? 'true' : 'false');
+            toggleBtn.innerHTML = `⌨️ ${dpState.showKeyboard ? 'Ocultar Teclado' : 'Mostrar Teclado Matemático'}`;
+          }
+          const reopenBtn = container.querySelector('#btn-dp-reopen-vkb');
+          if (reopenBtn) {
+            reopenBtn.hidden = dpState.showKeyboard;
+          }
+          if (dpState.showKeyboard && activeMathController) {
+            try { activeMathController.focus(); } catch (_) {}
+          }
+        };
+
         if (vkbDrawer && typeof ns.MathInput.renderVisualKeyboard === 'function') {
           ns.MathInput.renderVisualKeyboard(vkbDrawer, () => ctrl, {
             collapsible: true,
             initialCategory: 'basicas',
             title: '⌨️ Teclado Matemático y Numérico (6 Categorías)',
             onClose: () => {
-              dpState.showKeyboard = false;
-              vkbDrawer.classList.remove('is-open');
-              vkbDrawer.classList.add('is-collapsed');
-              const toggleBtn = container.querySelector('#btn-dp-toggle-vkb');
-              if (toggleBtn) {
-                toggleBtn.classList.remove('active');
-                toggleBtn.setAttribute('aria-expanded', 'false');
-                toggleBtn.innerHTML = '⌨️ Teclado Matemático / Numérico';
-              }
+              haptic('light');
+              setVkbOpen(false);
             }
           });
         }
+        mountEl.addEventListener('pointerdown', () => {
+          if (!dpState.showKeyboard) setVkbOpen(true);
+        });
+        container._dpSetVkbOpen = setVkbOpen;
         try { ctrl.focus(); } catch (_) {}
       } else {
         mountEl.innerHTML = `<input type="text" id="dp-answer-input" class="ws-input-control dp-answer-input" placeholder="${escapeHtml(mountEl.getAttribute('data-placeholder') || 'Escribe tu respuesta...')}" autocomplete="off" spellcheck="false" />`;
@@ -726,17 +751,17 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
 
     container.querySelector('#btn-dp-toggle-vkb')?.addEventListener('mousedown', (ev) => ev.preventDefault());
-    container.querySelector('#btn-dp-toggle-vkb')?.addEventListener('click', (ev) => {
-      if (!vkbDrawer) return;
-      dpState.showKeyboard = !dpState.showKeyboard;
-      vkbDrawer.classList.toggle('is-open', dpState.showKeyboard);
-      vkbDrawer.classList.toggle('is-collapsed', !dpState.showKeyboard);
-      const btn = ev.currentTarget;
-      btn.classList.toggle('active', dpState.showKeyboard);
-      btn.setAttribute('aria-expanded', dpState.showKeyboard ? 'true' : 'false');
-      btn.innerHTML = `⌨️ ${dpState.showKeyboard ? 'Ocultar Teclado' : 'Teclado Matemático / Numérico'}`;
-      if (dpState.showKeyboard && activeMathController) {
-        try { activeMathController.focus(); } catch (_) {}
+    container.querySelector('#btn-dp-toggle-vkb')?.addEventListener('click', () => {
+      haptic('light');
+      if (typeof container._dpSetVkbOpen === 'function') {
+        container._dpSetVkbOpen(!dpState.showKeyboard);
+      }
+    });
+    container.querySelector('#btn-dp-reopen-vkb')?.addEventListener('mousedown', (ev) => ev.preventDefault());
+    container.querySelector('#btn-dp-reopen-vkb')?.addEventListener('click', () => {
+      haptic('confirm');
+      if (typeof container._dpSetVkbOpen === 'function') {
+        container._dpSetVkbOpen(true);
       }
     });
 
