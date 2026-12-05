@@ -100,6 +100,17 @@
             <span>Ajustes</span>
           </button>
         </div>
+
+        <button
+          type="button"
+          class="sidebar-report-btn"
+          id="btn-open-report"
+          aria-haspopup="dialog"
+          aria-controls="report-problem-modal"
+          title="Reportar un error o enviar una sugerencia">
+          <span aria-hidden="true">🐞</span>
+          <span>Reportar un problema</span>
+        </button>
       </div>
     </aside>
 
@@ -469,6 +480,65 @@
     </div>
   </div>
 
+  <!-- Modal: Reportar un problema -->
+  <div class="quick-modal-backdrop sheet-modal-backdrop report-modal-backdrop no-print" id="report-problem-modal" role="dialog" aria-modal="true" aria-labelledby="report-modal-title" hidden>
+    <div class="quick-modal-window sheet-modal-window report-modal-window">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="quick-modal-header sheet-modal-header">
+        <strong class="quick-modal-title" id="report-modal-title">🐞 Reportar un problema</strong>
+        <button type="button" class="btn btn-glass btn-sm sheet-close-btn" id="btn-close-report" aria-label="Cerrar reporte">✕ Cerrar</button>
+      </div>
+      <form class="quick-modal-body sheet-modal-body report-modal-form" id="report-problem-form" novalidate>
+        <p class="report-modal-intro">
+          ¿Encontraste un fallo, un error matemático o tienes una sugerencia? Cuéntanoslo aquí.
+        </p>
+
+        <div class="report-field">
+          <label for="report-category" class="report-label">Categoría</label>
+          <select id="report-category" name="categoria" class="report-select" required>
+            <option value="Error">Error en la aplicación</option>
+            <option value="Contenido matemático incorrecto">Contenido matemático incorrecto</option>
+            <option value="Sugerencia">Sugerencia</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+
+        <div class="report-field">
+          <div class="report-label-row">
+            <label for="report-message" class="report-label">Descripción</label>
+            <span class="report-char-counter" id="report-char-counter">0 / 2000</span>
+          </div>
+          <textarea
+            id="report-message"
+            name="mensaje"
+            class="report-textarea"
+            rows="5"
+            minlength="10"
+            maxlength="2000"
+            placeholder="Describe qué estabas haciendo y qué ocurrió (mínimo 10 caracteres)..."
+            required></textarea>
+        </div>
+
+        <!-- Campo trampa antispam (invisible para usuarios) -->
+        <div class="report-hp-field" aria-hidden="true">
+          <label for="report-website">Sitio web</label>
+          <input type="text" id="report-website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <p class="report-privacy-note">
+          Se adjuntan automáticamente datos técnicos básicos (versión de la app, vista actual, tamaño de pantalla y navegador). No se envían datos personales ni tu progreso de estudio.
+        </p>
+
+        <p class="report-feedback" id="report-feedback" role="status" aria-live="polite" hidden></p>
+
+        <div class="report-actions">
+          <button type="button" class="btn btn-outline" id="btn-cancel-report">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-report">Enviar reporte</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Ventana Promocional: Calculadora con Álgebra Computacional (NUMERUS CAS) -->
   <div class="quick-modal-backdrop sheet-modal-backdrop numerus-cas-backdrop no-print" id="numerus-cas-modal" role="dialog" aria-modal="true" aria-labelledby="numerus-cas-title" hidden>
     <div class="quick-modal-window sheet-modal-window numerus-cas-window">
@@ -783,6 +853,7 @@
   <script defer src="js/tools/daily-practice.js"></script>
   <script defer src="js/tools/prepmat.js"></script>
   <script defer src="js/tools/welcome-tour.js"></script>
+  <script defer src="js/tools/report-problem.js"></script>
 
   <!-- Vistas Modulares y Componentes de Estudio -->
   <script defer src="js/views/components.js"></script>

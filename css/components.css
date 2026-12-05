@@ -7049,3 +7049,167 @@ button,
 .dp-advanced { margin: 14px 0; border: 1px solid var(--glass-border, rgba(128,128,128,.25)); border-radius: 16px; padding: 4px 14px 12px; }
 .dp-advanced > summary { cursor: pointer; font-weight: 700; padding: 10px 0; list-style-position: inside; min-height: 44px; display: flex; align-items: center; }
 .dp-start-btn { width: 100%; min-height: 52px; font-size: 1.05rem; }
+
+/* ==========================================================================
+   Reportar un problema (botón discreto en sidebar + modal)
+   ========================================================================== */
+.sidebar-report-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted, #64748b);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  touch-action: manipulation;
+}
+
+.sidebar-report-btn:hover,
+.sidebar-report-btn:focus-visible {
+  background: rgba(100, 116, 139, 0.12);
+  border-color: var(--border-color, rgba(100, 116, 139, 0.25));
+  color: var(--text-main, #0f172a);
+}
+
+[data-theme="dark"] .sidebar-report-btn {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .sidebar-report-btn:hover,
+[data-theme="dark"] .sidebar-report-btn:focus-visible {
+  background: rgba(148, 163, 184, 0.14);
+  color: #f8fafc;
+}
+
+.report-modal-window {
+  max-width: 520px;
+}
+
+.report-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.report-modal-intro {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-muted, #475569);
+  line-height: 1.45;
+}
+
+.report-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.report-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.report-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-main, #0f172a);
+}
+
+.report-char-counter {
+  font-size: 0.78rem;
+  color: var(--text-muted, #64748b);
+  font-variant-numeric: tabular-nums;
+}
+
+.report-select,
+.report-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 12px;
+  border: 1px solid var(--border-color, rgba(100, 116, 139, 0.35));
+  background: var(--bg-surface, #ffffff);
+  color: var(--text-main, #0f172a);
+  font-family: inherit;
+  font-size: 0.95rem;
+  padding: 0.65rem 0.8rem;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.report-textarea {
+  resize: vertical;
+  min-height: 112px;
+  line-height: 1.45;
+}
+
+.report-select:focus,
+.report-textarea:focus {
+  outline: none;
+  border-color: var(--primary, #2563eb);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+
+.report-hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.report-privacy-note {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-muted, #64748b);
+}
+
+.report-feedback {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.report-feedback.is-success {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.32);
+}
+
+.report-feedback.is-error {
+  background: rgba(239, 68, 68, 0.12);
+  color: #b91c1c;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+[data-theme="dark"] .report-feedback.is-success {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .report-feedback.is-error {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+}
+
+.report-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.2rem;
+}
+

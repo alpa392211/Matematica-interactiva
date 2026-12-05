@@ -108,6 +108,7 @@
       "js/tools/daily-practice.js",
       "js/tools/prepmat.js",
       "js/tools/welcome-tour.js",
+      "js/tools/report-problem.js",
       "js/views/components.js",
       "js/views/dashboard.js",
       "js/views/legal.js",

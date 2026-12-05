@@ -833,9 +833,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (ns.PrepMatTool && ns.PrepMatTool.Storage && typeof ns.PrepMatTool.Storage.resetData === 'function') {
       ns.PrepMatTool.Storage.resetData();
     }
-    try {
-      window.localStorage.removeItem('mat_interactiva_editor_guide_seen_v1');
-    } catch (_) {}
+    try { window.localStorage.removeItem('mat_interactiva_editor_guide_seen_v1'); } catch (_) {}
+    ns.ReportProblem?.clearAllReportStorage?.();
     if (ns.Preferences && typeof ns.Preferences.resetPreferences === 'function') {
       ns.Preferences.resetPreferences({ includeUpdateNotice: true });
     }
@@ -1749,6 +1748,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     applySavedTheme();
     syncPreferenceSwitches();
     bindSettingsEvents();
+    ns.ReportProblem?.initUI?.({ openDialog: openAccessibleDialog, closeDialog: closeAccessibleDialog, closeSidebar: closeMobileSidebar, haptic, getCurrentView: () => (appState && appState.currentView) || '' });
     bindGlobalButtonPhysicsAndScrollGuard();
     initPwaSupport();
     if (ns.AmbientBackground && typeof ns.AmbientBackground.init === 'function') {

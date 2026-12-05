@@ -760,3 +760,10 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 - `js/engine/sounds.js`: 15 sonidos orgánicos diferenciados (`toggleOn`, `toggleOff`, `slide`, `nav`, `primary`, `close`, `key`, `select`, `expand`, `theme`, `confirm`, `correct`, `incorrect`, `achievement`, `light`) con clasificación automática delegada por tipo de control.
 - `.sidebar-footer-btn-row` a `1fr` y `.sidebar-settings-btn` con el mismo ancho/alto exacto que `.kofi-support-btn` (`268 × 44 px`).
 - `body.has-open-overlay .top-header` fijada en la parte superior en móvil para evitar que la pastilla desaparezca al abrir el menú lateral estando scrolleado.
+
+## v2.9.0 — Botón discreto «Reportar un problema» en el menú lateral
+- Nuevo botón compacto `🐞 Reportar un problema` (`#btn-open-report`) en el pie del menú lateral, debajo de Ajustes, sin alterar el tamaño de Ko-fi ni Ajustes.
+- Modal `#report-problem-modal` con categorías (`Error`, `Contenido matemático incorrecto`, `Sugerencia`, `Otro`), contador de caracteres (10–2000), honeypot antispam, cooldown de 60 s y envío voluntario mediante Google Apps Script sin exponer el correo del creador en la app.
+- Soporte sin conexión en `js/tools/report-problem.js`: guarda reportes pendientes en `localStorage` (`matetic_reportes_pendientes_v1`) y los reenvía automáticamente al reconectar (`online`).
+- Actualizada la sección 6 de `js/views/legal.js` y añadida la excepción explícita del endpoint `/exec` en `tests/no-external-requests.test.js`, junto con pruebas unitarias en `tests/report-problem.test.js` y actualización del manifiesto de precaché (`js/precache-manifest.js`).
+

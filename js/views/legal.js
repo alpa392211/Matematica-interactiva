@@ -114,9 +114,11 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           <article class="content-card legal-card">
             <h2>6. Enlaces Externos y Apoyo Voluntario</h2>
             <p class="theory-paragraph">
-              ${appName} no integra recursos de terceros en tiempo de ejecución. El único enlace externo disponible de forma opcional
-              corresponde a la página de apoyo voluntario al creador en Ko-fi. El acceso a dicho sitio externo es completamente opcional
-              y se rige por los términos de servicio y política de privacidad propios de esa plataforma.
+              ${appName} no integra recursos de terceros en tiempo de ejecución ni rastreadores. Los únicos accesos externos
+              disponibles de forma estrictamente voluntaria son la página de apoyo al creador en Ko-fi (al pulsar el botón)
+              y el formulario <strong>Reportar un problema</strong> en el menú lateral. Al enviar un reporte se remiten únicamente
+              la categoría, tu mensaje y datos técnicos básicos (versión de la app, vista actual, tamaño de pantalla y navegador),
+              sin datos personales ni progreso de estudio.
             </p>
             <p class="theory-paragraph legal-meta-footnote">
               Responsable del proyecto educativo: <strong>${studioName}</strong> · Aplicación: <strong>${appName} ${versionLabel}</strong>.

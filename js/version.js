@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.8.0';
-  const APP_RELEASE_DATE = '2026-12-04';
+  const APP_VERSION = '2.9.0';
+  const APP_RELEASE_DATE = '2026-12-05';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.9.0',
+      date: '2026-12-05',
+      items: [
+        'Nuevo botón discreto «Reportar un problema» en el pie del menú lateral, justo debajo de Ajustes',
+        'El tamaño de los botones de Ko-fi y Ajustes en el menú lateral se mantiene intacto',
+        'Formulario rápido con 4 categorías: Error en la aplicación, Contenido matemático incorrecto, Sugerencia y Otro',
+        'Contador de caracteres en vivo y protección antispam sin necesidad de dejar ningún dato de contacto',
+        'Soporte sin conexión: si escribes un reporte sin internet, se guarda en tu dispositivo y se reenvía automáticamente al reconectar',
+        'Privacidad transparente: solo se adjuntan versión de la app, vista actual, tamaño de pantalla y navegador, sin datos personales ni progreso',
+        'Sección de Aviso Legal y Privacidad actualizada con el detalle del envío voluntario de reportes'
+      ]
+    },
     {
       version: '2.8.0',
       date: '2026-12-04',
