@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.10.0';
+  const APP_VERSION = '2.11.0';
   const APP_RELEASE_DATE = '2026-12-05';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.11.0',
+      date: '2026-12-05',
+      items: [
+        'Corregido el sonido doble al pulsar botones en el recorrido guiado y al abrir/cerrar ventanas',
+        'El recorrido guiado ahora tiene sonidos propios y limpios para avanzar y retroceder, sin superponerse al toque final',
+        'Cada botón del menú lateral ahora suena distinto: engranaje preciso en Ajustes, radar suave en Reportar un problema y destello brillante en Ko-fi',
+        'La barra superior estrena sonidos propios: soplo de panel al abrir el menú, pitido retro suave en Calculadora rápida y dos pasos suaves en Volver',
+        'Nuevos timbres únicos para pestañas (chasquido de papel), impresión (obturador suave), acciones de borrado (tono grave) y botones secundarios',
+        'En Ajustes, elegir tipografía suena como máquina de escribir y elegir fondo ambiental suena como un acorde etéreo suave',
+        'Todos los 29 sonidos siguen siendo 100 % locales sin archivos de audio externos y se pueden silenciar desde Ajustes'
+      ]
+    },
     {
       version: '2.10.0',
       date: '2026-12-05',

@@ -772,4 +772,9 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 - Preferencia opcional `muteUpdateNotices` (por defecto `false`) en `js/engine/haptics.js` (`matematica_interactiva_preferencias_v1`), conectada al botón `#btn-toggle-mute-whats-new` en el modal de novedades y al interruptor `#btn-toggle-update-notices` en Ajustes.
 - Aviso de actualización (`#whats-new-modal`) rediseñado con encabezado `.whats-new-hero`, tarjetas con acentos de color dinámicos (`data-accent="0..5"`) e iconos variados por categoría y rotación en `classifyWhatsNewItem`.
 
+## v2.11.0 — Corrección de sonido doble en el recorrido guiado y 29 sonidos diferenciados
+- Corregido el doble disparo de audio en el recorrido guiado y modales: `confirm` ya no está en `PRIORITY_SOUNDS` y tanto `light` como `confirm` se suprimen durante 120 ms tras un sonido de UI reciente en `js/engine/sounds.js`; el botón final del recorrido guiado evita superponerse con `achievement`.
+- Catálogo ampliado de 15 a 29 sonidos locales diferenciados en Web Audio API (`menu`, `settings`, `report`, `kofi`, `calcOpen`, `tab`, `back`, `tourNext`, `tourPrev`, `print`, `danger`, `font`, `bgPreset`, `secondary` y los previos), con pruebas unitarias en `tests/haptics-and-prefs.test.js`.
+
+
 

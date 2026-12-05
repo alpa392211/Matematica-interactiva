@@ -1,9 +1,10 @@
 /* ==========================================================================
    MATETIC - Motor de Sonidos Orgánicos por Tipo de Control (Web Audio API)
    Archivo: js/engine/sounds.js
-   100% local sin archivos externos. Asigna un sonido distinto y cálido a cada
-   tipo de control (deslizables, interruptores, teclas, navegación, botones
-   principales, cerrar, pestañas, tema, aciertos, errores y logros).
+   100% local sin archivos externos. Asigna un sonido propio y distinguible a
+   cada familia de controles (menú, ajustes, reportar, Ko-fi, calculadora,
+   pestañas, recorrido guiado, imprimir, tipografía, fondos, teclas, tema,
+   interruptores, deslizables, aciertos, errores y logros) evitando ecos dobles.
    ========================================================================== */
 window.MatInteractiva = window.MatInteractiva || {};
 
@@ -18,7 +19,8 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   const SOUNDS = {
     light: 'tactile-pop',
-    select: 'soft-pluck',
+    secondary: 'low-pluck',
+    select: 'crystal-pluck',
     confirm: 'marimba-tap',
     correct: 'warm-chime',
     incorrect: 'muted-wood',
@@ -26,7 +28,20 @@ window.MatInteractiva = window.MatInteractiva || {};
     toggleOn: 'switch-up',
     toggleOff: 'switch-down',
     slide: 'slider-tick',
-    nav: 'glass-nav',
+    nav: 'wood-marimba',
+    menu: 'panel-whoosh',
+    settings: 'gear-click',
+    report: 'radar-drop',
+    kofi: 'gift-sparkle',
+    calcOpen: 'retro-beep',
+    tab: 'paper-snap',
+    back: 'step-back',
+    tourNext: 'compass-step',
+    tourPrev: 'compass-back',
+    print: 'shutter-click',
+    danger: 'low-warn',
+    font: 'typewriter-key',
+    bgPreset: 'ambient-chord',
     primary: 'primary-pulse',
     close: 'soft-dismiss',
     key: 'keypad-tap',
@@ -34,7 +49,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     theme: 'celestial-bell'
   };
 
-  const PRIORITY_SOUNDS = new Set(['correct', 'incorrect', 'achievement', 'confirm']);
+  // Solo los sonidos pedagógicos deben sonar sobre un clic reciente; confirm/light nunca duplican un clic de UI
+  const PRIORITY_SOUNDS = new Set(['correct', 'incorrect', 'achievement']);
 
   function isEnabled() {
     try {
@@ -59,7 +75,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   function getNoiseBuffer(ac) {
     if (noiseBuf && noiseBuf.sampleRate === ac.sampleRate) return noiseBuf;
-    const len = Math.floor(ac.sampleRate * 0.04);
+    const len = Math.floor(ac.sampleRate * 0.045);
     const buf = ac.createBuffer(1, len, ac.sampleRate);
     const data = buf.getChannelData(0);
     for (let i = 0; i < len; i++) {
@@ -97,7 +113,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     osc.type = type;
     osc.frequency.setValueAtTime(freq, t0);
     if (endFreq && endFreq !== freq) {
-      osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + Math.min(dur * 0.8, 0.06));
+      osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + Math.min(dur * 0.8, 0.07));
     }
     osc.connect(filter);
 
@@ -119,7 +135,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     osc.stop(t0 + dur + 0.03);
   }
 
-  function playSoftClickBurst(ac, { start = 0, centerFreq = 2100, vol = 0.03, dur = 0.012 } = {}) {
+  function playSoftClickBurst(ac, { start = 0, centerFreq = 2100, vol = 0.03, dur = 0.012, q = 1.6 } = {}) {
     const t0 = ac.currentTime + start;
     const src = ac.createBufferSource();
     src.buffer = getNoiseBuffer(ac);
@@ -127,7 +143,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const bp = ac.createBiquadFilter();
     bp.type = 'bandpass';
     bp.frequency.setValueAtTime(centerFreq, t0);
-    bp.Q.value = 1.6;
+    bp.Q.value = q;
 
     const gain = ac.createGain();
     gain.gain.setValueAtTime(vol, t0);
@@ -140,11 +156,12 @@ window.MatInteractiva = window.MatInteractiva || {};
     src.stop(t0 + dur + 0.01);
   }
 
-  function play(kind) {
+  function play(kind, nowOverride) {
     if (!SOUNDS[kind] || !isEnabled()) return false;
-    const now = Date.now();
-    // Evitar doble sonido cuando el listener global ya tocó un sonido específico y luego haptic('light') dispara
-    if (kind === 'light' && now - lastUiSoundAt < 75) return false;
+    const now = typeof nowOverride === 'number' ? nowOverride : Date.now();
+
+    // Evitar sonido doble cuando el listener global ya tocó un sonido específico y luego haptic('light'|'confirm') dispara
+    if ((kind === 'light' || kind === 'confirm') && now - lastUiSoundAt < 120) return false;
     if (kind === 'slide' && now - lastSlideAt < 55) return false;
 
     if (kind === 'slide') {
@@ -162,58 +179,141 @@ window.MatInteractiva = window.MatInteractiva || {};
 
       switch (kind) {
         case 'light':
-          playWarmNote(ac, { freq: 520 * jitter, endFreq: 210 * jitter, dur: 0.042, vol: 0.06, cutoff: 1900, attack: 0.003 });
-          playSoftClickBurst(ac, { centerFreq: 2200 * jitter, vol: 0.025, dur: 0.011 });
+          // Pop táctil muy breve
+          playWarmNote(ac, { freq: 500 * jitter, endFreq: 210 * jitter, dur: 0.04, vol: 0.058, cutoff: 1800, attack: 0.003 });
+          playSoftClickBurst(ac, { centerFreq: 2100 * jitter, vol: 0.022, dur: 0.01 });
+          break;
+
+        case 'secondary':
+          // Botones secundarios (outline/glass): pizzicato grave de cuerda
+          playWarmNote(ac, { freq: 330 * jitter, endFreq: 295 * jitter, dur: 0.08, type: 'triangle', vol: 0.068, cutoff: 1450, attack: 0.004 });
           break;
 
         case 'toggleOn':
           // Interruptor activado: clic ascendente nítido
-          playWarmNote(ac, { freq: 390, endFreq: 660, dur: 0.075, vol: 0.08, cutoff: 2600, harmonic: 0.2, attack: 0.004 });
-          playSoftClickBurst(ac, { centerFreq: 2800, vol: 0.026, dur: 0.01 });
+          playWarmNote(ac, { freq: 390, endFreq: 680, dur: 0.075, vol: 0.08, cutoff: 2600, harmonic: 0.2, attack: 0.004 });
+          playSoftClickBurst(ac, { centerFreq: 2900, vol: 0.026, dur: 0.01 });
           break;
 
         case 'toggleOff':
           // Interruptor desactivado: clic descendente suave
-          playWarmNote(ac, { freq: 540, endFreq: 300, dur: 0.075, vol: 0.07, cutoff: 1800, attack: 0.004 });
-          playSoftClickBurst(ac, { centerFreq: 1600, vol: 0.02, dur: 0.01 });
+          playWarmNote(ac, { freq: 540, endFreq: 290, dur: 0.075, vol: 0.07, cutoff: 1750, attack: 0.004 });
+          playSoftClickBurst(ac, { centerFreq: 1550, vol: 0.02, dur: 0.01 });
           break;
 
         case 'slide':
           // Deslizable (slider/range): tic delicado tipo rueda de precisión
-          playWarmNote(ac, { freq: 760 * jitter, endFreq: 480 * jitter, dur: 0.028, vol: 0.045, cutoff: 2400, attack: 0.002 });
-          playSoftClickBurst(ac, { centerFreq: 3100 * jitter, vol: 0.02, dur: 0.008 });
+          playWarmNote(ac, { freq: 780 * jitter, endFreq: 490 * jitter, dur: 0.026, vol: 0.044, cutoff: 2400, attack: 0.002 });
+          playSoftClickBurst(ac, { centerFreq: 3200 * jitter, vol: 0.018, dur: 0.008 });
           break;
 
         case 'nav':
-          // Navegación / menú / pestañas: toque cristalino de madera
-          playWarmNote(ac, { freq: 440 * jitter, dur: 0.085, vol: 0.07, cutoff: 2300, harmonic: 0.22, harmonicRatio: 2, attack: 0.005 });
+          // Materias del menú lateral: marimba cálida hueca
+          playWarmNote(ac, { freq: 415 * jitter, dur: 0.095, vol: 0.072, cutoff: 2100, harmonic: 0.24, harmonicRatio: 2, attack: 0.005 });
+          break;
+
+        case 'menu':
+          // Botón hamburguesa (abrir menú lateral): soplo de aire + nota suave ascendente
+          playSoftClickBurst(ac, { centerFreq: 1100, vol: 0.032, dur: 0.035, q: 0.9 });
+          playWarmNote(ac, { freq: 310, endFreq: 465, start: 0.01, dur: 0.09, vol: 0.065, cutoff: 1900, attack: 0.008 });
+          break;
+
+        case 'settings':
+          // Botón Ajustes: doble tic mecánico de engranaje preciso
+          playSoftClickBurst(ac, { start: 0, centerFreq: 3400, vol: 0.03, dur: 0.009, q: 2.2 });
+          playWarmNote(ac, { freq: 620, start: 0, dur: 0.032, type: 'triangle', vol: 0.052, cutoff: 2500, attack: 0.002 });
+          playSoftClickBurst(ac, { start: 0.038, centerFreq: 2600, vol: 0.026, dur: 0.01, q: 2.0 });
+          playWarmNote(ac, { freq: 520, start: 0.038, dur: 0.045, type: 'triangle', vol: 0.058, cutoff: 2200, attack: 0.002 });
+          break;
+
+        case 'report':
+          // Botón Reportar un problema: gota/pulso de radar amigable
+          playWarmNote(ac, { freq: 540, endFreq: 760, dur: 0.095, vol: 0.07, cutoff: 2800, harmonic: 0.16, harmonicRatio: 1.5, attack: 0.006 });
+          break;
+
+        case 'kofi':
+          // Botón Ko-fi: destello brillante tipo moneda/regalo
+          playWarmNote(ac, { freq: 987.77, start: 0, dur: 0.11, vol: 0.068, cutoff: 4200, harmonic: 0.25, attack: 0.004 });
+          playWarmNote(ac, { freq: 1318.5, start: 0.055, dur: 0.19, vol: 0.062, cutoff: 4600, harmonic: 0.2, attack: 0.005 });
+          break;
+
+        case 'calcOpen':
+          // Botón Calculadora rápida: pitido electrónico retro-suave
+          playWarmNote(ac, { freq: 880, start: 0, dur: 0.048, type: 'square', vol: 0.032, cutoff: 1650, attack: 0.002 });
+          playWarmNote(ac, { freq: 1174.66, start: 0.042, dur: 0.065, type: 'square', vol: 0.028, cutoff: 1850, attack: 0.002 });
+          break;
+
+        case 'tab':
+          // Pestañas (Teoría / Práctica / Quiz / Teclado): chasquido limpio de carpeta
+          playSoftClickBurst(ac, { centerFreq: 3600 * jitter, vol: 0.028, dur: 0.012, q: 1.3 });
+          playWarmNote(ac, { freq: 720 * jitter, endFreq: 560 * jitter, dur: 0.048, vol: 0.055, cutoff: 2600, attack: 0.002 });
+          break;
+
+        case 'back':
+          // Botón Volver: dos pasos descendentes cortos
+          playWarmNote(ac, { freq: 493.88, start: 0, dur: 0.06, vol: 0.062, cutoff: 2000, attack: 0.004 });
+          playWarmNote(ac, { freq: 369.99, start: 0.04, dur: 0.085, vol: 0.058, cutoff: 1700, attack: 0.004 });
+          break;
+
+        case 'tourNext':
+          // Recorrido guiado (Siguiente): nota nítida de brújula hacia adelante (única, sin eco)
+          playWarmNote(ac, { freq: 587.33, endFreq: 698.46, dur: 0.1, vol: 0.075, cutoff: 3000, harmonic: 0.2, attack: 0.005 });
+          break;
+
+        case 'tourPrev':
+          // Recorrido guiado (Anterior): paso suave hacia atrás
+          playWarmNote(ac, { freq: 493.88, endFreq: 392.0, dur: 0.09, vol: 0.065, cutoff: 2100, attack: 0.005 });
+          break;
+
+        case 'print':
+          // Botones de impresión / cuaderno: doble clic tipo obturador suave
+          playSoftClickBurst(ac, { start: 0, centerFreq: 2400, vol: 0.032, dur: 0.014, q: 1.1 });
+          playSoftClickBurst(ac, { start: 0.055, centerFreq: 1700, vol: 0.028, dur: 0.018, q: 1.0 });
+          playWarmNote(ac, { freq: 440, start: 0.05, dur: 0.06, type: 'triangle', vol: 0.048, cutoff: 1600, attack: 0.003 });
+          break;
+
+        case 'danger':
+          // Acciones destructivas (Borrar todo): tono grave de precaución
+          playWarmNote(ac, { freq: 246.94, endFreq: 196.0, dur: 0.14, type: 'triangle', vol: 0.082, cutoff: 900, attack: 0.006 });
+          break;
+
+        case 'font':
+          // Selector de tipografía: tecla seca de máquina de escribir
+          playSoftClickBurst(ac, { centerFreq: 4200 * jitter, vol: 0.036, dur: 0.008, q: 2.0 });
+          playWarmNote(ac, { freq: 920 * jitter, endFreq: 420 * jitter, dur: 0.028, type: 'triangle', vol: 0.046, cutoff: 2900, attack: 0.0015 });
+          break;
+
+        case 'bgPreset':
+          // Selector de fondo ambiental: acorde etéreo suave
+          playWarmNote(ac, { freq: 392.0, start: 0, dur: 0.22, vol: 0.055, cutoff: 2200, attack: 0.018 });
+          playWarmNote(ac, { freq: 587.33, start: 0.025, dur: 0.24, vol: 0.048, cutoff: 2600, attack: 0.022 });
           break;
 
         case 'primary':
           // Botón principal: pulso cálido de quinta musical
-          playWarmNote(ac, { freq: 440, dur: 0.11, vol: 0.085, cutoff: 2700, harmonic: 0.2, attack: 0.005 });
-          playWarmNote(ac, { freq: 659.25, start: 0.032, dur: 0.13, vol: 0.08, cutoff: 2900, harmonic: 0.16, attack: 0.005 });
+          playWarmNote(ac, { freq: 440, dur: 0.11, vol: 0.082, cutoff: 2700, harmonic: 0.2, attack: 0.005 });
+          playWarmNote(ac, { freq: 659.25, start: 0.032, dur: 0.13, vol: 0.076, cutoff: 2900, harmonic: 0.16, attack: 0.005 });
           break;
 
         case 'close':
-          // Cerrar / ocultar / volver: descenso suave
-          playWarmNote(ac, { freq: 460, endFreq: 245, dur: 0.075, vol: 0.065, cutoff: 1700, attack: 0.004 });
+          // Cerrar / ocultar / cancelar: descenso grave de madera apagada
+          playWarmNote(ac, { freq: 420, endFreq: 215, dur: 0.08, type: 'triangle', vol: 0.064, cutoff: 1400, attack: 0.004 });
           break;
 
         case 'key':
-          // Tecla matemática o calculadora: pulsación mecánica suave
-          playWarmNote(ac, { freq: 650 * jitter, endFreq: 310 * jitter, dur: 0.036, vol: 0.055, cutoff: 2300, attack: 0.002 });
-          playSoftClickBurst(ac, { centerFreq: 2700 * jitter, vol: 0.03, dur: 0.009 });
+          // Tecla matemática o calculadora: pulsación mecánica corta
+          playWarmNote(ac, { freq: 650 * jitter, endFreq: 310 * jitter, dur: 0.035, vol: 0.054, cutoff: 2300, attack: 0.002 });
+          playSoftClickBurst(ac, { centerFreq: 2750 * jitter, vol: 0.028, dur: 0.009 });
           break;
 
         case 'select':
-          // Píldoras, chips y opciones: pizzicato cálido
-          playWarmNote(ac, { freq: 587.33 * jitter, dur: 0.075, vol: 0.072, cutoff: 2500, harmonic: 0.22, attack: 0.004 });
+          // Píldoras, chips y opciones de examen: pizzicato cristalino agudo
+          playWarmNote(ac, { freq: 659.25 * jitter, dur: 0.075, vol: 0.068, cutoff: 2800, harmonic: 0.24, harmonicRatio: 2, attack: 0.004 });
           break;
 
         case 'expand':
           // Desplegable / acordeón / select: apertura suave ascendente
-          playWarmNote(ac, { freq: 392, endFreq: 523.25, dur: 0.085, vol: 0.068, cutoff: 2400, harmonic: 0.15, attack: 0.005 });
+          playWarmNote(ac, { freq: 370, endFreq: 523.25, dur: 0.09, vol: 0.066, cutoff: 2300, harmonic: 0.15, attack: 0.006 });
           break;
 
         case 'theme':
@@ -223,8 +323,8 @@ window.MatInteractiva = window.MatInteractiva || {};
           break;
 
         case 'confirm':
-          playWarmNote(ac, { freq: 523.25, dur: 0.095, vol: 0.08, cutoff: 2400, harmonic: 0.22, attack: 0.005 });
-          playWarmNote(ac, { freq: 659.25, start: 0.045, dur: 0.12, vol: 0.075, cutoff: 2600, harmonic: 0.18, attack: 0.005 });
+          playWarmNote(ac, { freq: 523.25, dur: 0.095, vol: 0.078, cutoff: 2400, harmonic: 0.22, attack: 0.005 });
+          playWarmNote(ac, { freq: 659.25, start: 0.045, dur: 0.12, vol: 0.072, cutoff: 2600, harmonic: 0.18, attack: 0.005 });
           break;
 
         case 'correct':
@@ -259,7 +359,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   /**
-   * Clasifica el elemento interactivo tocado para asignarle su sonido específico.
+   * Clasifica el elemento interactivo tocado para asignarle un sonido propio y distinguible.
    */
   function classifyControl(el) {
     if (!el || typeof el.matches !== 'function') return null;
@@ -267,7 +367,6 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     // Interruptor / switch
     if (el.getAttribute('role') === 'switch' || el.classList.contains('pref-switch-btn')) {
-      // Captura antes del toggle: el estado actual se invertirá
       const currentlyOn = el.getAttribute('aria-checked') === 'true' || el.classList.contains('is-on');
       return currentlyOn ? 'toggleOff' : 'toggleOn';
     }
@@ -277,21 +376,63 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (el.tagName === 'INPUT' && el.type === 'range') {
       return 'slide';
     }
-    // Botón de tema
+
+    // Recorrido guiado (paso adelante / atrás; evita doble sonido)
+    if (el.classList.contains('wt-next-btn')) {
+      const txt = (el.textContent || '').trim();
+      // En el paso final welcome-tour dispara 'achievement', evitar superponer otro sonido
+      if (/finalizar|empezar|terminar|¡listo/i.test(txt)) return null;
+      return 'tourNext';
+    }
+    if (el.classList.contains('wt-prev-btn')) {
+      return 'tourPrev';
+    }
+
+    // Botones específicos del menú lateral y barra superior
     if (el.id === 'btn-theme-toggle' || el.hasAttribute('data-theme-choice')) {
       return 'theme';
     }
-    // Cerrar / ocultar / volver
+    if (el.classList.contains('kofi-support-btn') || el.id === 'btn-kofi-support' || el.id === 'btn-numerus-kofi') {
+      return 'kofi';
+    }
+    if (el.classList.contains('sidebar-settings-btn') || el.id === 'btn-open-settings') {
+      return 'settings';
+    }
+    if (el.classList.contains('sidebar-report-btn') || el.id === 'btn-open-report') {
+      return 'report';
+    }
+    if (el.classList.contains('quick-tool-btn') || el.id === 'btn-open-quick-calc' || el.id === 'btn-floating-open-quick-calc') {
+      return 'calcOpen';
+    }
+    if (el.classList.contains('mobile-menu-btn') || el.id === 'btn-open-sidebar' || el.id === 'btn-floating-open-sidebar') {
+      return 'menu';
+    }
+    if (el.classList.contains('header-back-btn') || el.id === 'btn-header-back') {
+      return 'back';
+    }
+
+    // Acciones destructivas
+    if (el.classList.contains('btn-danger') || el.classList.contains('btn-danger-outline') || el.id === 'btn-wipe-all-data') {
+      return 'danger';
+    }
+
+    // Imprimir / cuadernos / PDF
+    if (/print|imprim/i.test(el.id || '') || /imprimir|pdf/i.test((el.textContent || '').trim())) {
+      return 'print';
+    }
+
+    // Cerrar / ocultar / cancelar
     if (
       el.hasAttribute('data-mvk-hide') ||
       el.classList.contains('sheet-close-btn') ||
       el.classList.contains('mvk-close-btn') ||
-      el.classList.contains('header-back-btn') ||
-      /close|cancel|exit|ocultar/i.test(el.id || '') ||
-      /^(✕|×|cerrar|ocultar|cancelar|salir|volver)/i.test((el.textContent || '').trim())
+      el.classList.contains('sidebar-close-btn') ||
+      /close|cancel|exit|ocultar|skip/i.test(el.id || '') ||
+      /^(✕|×|cerrar|ocultar|cancelar|salir|omitir)/i.test((el.textContent || '').trim())
     ) {
       return 'close';
     }
+
     // Teclas de teclado matemático / calculadora
     if (
       el.classList.contains('mvk-key-btn') ||
@@ -302,27 +443,43 @@ window.MatInteractiva = window.MatInteractiva || {};
     ) {
       return 'key';
     }
+
+    // Selectores de tipografía y fondos en Ajustes
+    if (el.hasAttribute('data-font-choice')) {
+      return 'font';
+    }
+    if (el.hasAttribute('data-bg-light-choice') || el.hasAttribute('data-bg-dark-choice')) {
+      return 'bgPreset';
+    }
+
     // Desplegables / acordeones
     if (el.tagName === 'SUMMARY' || el.tagName === 'SELECT') {
       return 'expand';
     }
-    // Navegación / menú / pestañas
+
+    // Pestañas
     if (
-      el.classList.contains('mobile-menu-btn') ||
-      el.classList.contains('nav-item') ||
       el.classList.contains('topic-tab-btn') ||
+      el.classList.contains('learning-tab-btn') ||
       el.classList.contains('mvk-tab-btn') ||
-      el.classList.contains('sidebar-settings-btn') ||
-      el.classList.contains('quick-tool-btn') ||
+      el.classList.contains('prepmat-mode-tab') ||
+      el.classList.contains('calc-fn-tab') ||
       el.getAttribute('role') === 'tab'
     ) {
+      return 'tab';
+    }
+
+    // Materias del menú lateral
+    if (el.classList.contains('nav-item')) {
       return 'nav';
     }
+
     // Acciones primarias
-    if (el.classList.contains('btn-primary') || el.classList.contains('kofi-support-btn')) {
+    if (el.classList.contains('btn-primary')) {
       return 'primary';
     }
-    // Píldoras, chips, opciones de examen y tarjetas de selección
+
+    // Píldoras, chips y opciones de examen
     if (
       el.classList.contains('diff-pill') ||
       el.classList.contains('ws-pill-btn') ||
@@ -330,13 +487,17 @@ window.MatInteractiva = window.MatInteractiva || {};
       el.classList.contains('dp-mode-card') ||
       el.classList.contains('quiz-option') ||
       el.classList.contains('method-chip') ||
-      el.hasAttribute('data-quiz-q') ||
-      el.hasAttribute('data-bg-light-choice') ||
-      el.hasAttribute('data-bg-dark-choice') ||
-      el.hasAttribute('data-font-choice')
+      el.classList.contains('prepmat-option-btn') ||
+      el.hasAttribute('data-quiz-q')
     ) {
       return 'select';
     }
+
+    // Botones secundarios (outline / glass)
+    if (el.classList.contains('btn-outline') || el.classList.contains('btn-glass')) {
+      return 'secondary';
+    }
+
     return 'light';
   }
 
@@ -349,7 +510,6 @@ window.MatInteractiva = window.MatInteractiva || {};
         ? ev.target.closest('button, summary, a.btn, a.kofi-support-btn, [role="switch"], [role="tab"], input[type="checkbox"]')
         : null;
       if (!target) return;
-      // Si el usuario está activando/desactivando el propio interruptor de sonidos, dejar que app.js suene solo al activar
       if (target.id === 'btn-toggle-sound') return;
       const kind = classifyControl(target);
       if (kind) play(kind);

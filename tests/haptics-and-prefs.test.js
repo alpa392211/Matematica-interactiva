@@ -274,3 +274,75 @@ test('Datos, salida de app, códigos de desarrollador (06092109 / 23410908) y aj
   assert.match(componentsCss, /\.whats-new-modal-window\s*\{[^}]*overflow-x:\s*hidden/);
   assert.match(componentsCss, /\.whats-new-items-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
 });
+
+test('Sounds: evita doble sonido tras clic (recorrido guiado) y asigna sonidos distintos por tipo de control', () => {
+  const soundsCode = fs.readFileSync(path.join(__dirname, '..', 'js', 'engine', 'sounds.js'), 'utf8');
+  let startedOscs = 0;
+  class FakeAudioContext {
+    constructor() { this.state = 'running'; this.currentTime = 0; this.sampleRate = 44100; this.destination = {}; }
+    resume() {}
+    createBuffer(ch, len) { return { sampleRate: 44100, getChannelData: () => new Float32Array(len) }; }
+    createBufferSource() { return { buffer: null, connect() {}, start() {}, stop() {} }; }
+    createBiquadFilter() { return { type: '', frequency: { setValueAtTime() {} }, Q: { value: 0 }, connect() {} }; }
+    createGain() { return { gain: { setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} }; }
+    createOscillator() {
+      return {
+        type: '',
+        frequency: { setValueAtTime() {}, exponentialRampToValueAtTime() {} },
+        connect() {},
+        start() { startedOscs += 1; },
+        stop() {}
+      };
+    }
+  }
+  const sandbox = { console, Math, Date, Float32Array, window: null };
+  sandbox.window = sandbox;
+  sandbox.window.AudioContext = FakeAudioContext;
+  vm.runInNewContext(soundsCode, sandbox);
+  const Sounds = sandbox.window.MatInteractiva.Sounds;
+
+  // Antiduplicado: después de tourNext, confirm y light en <120ms no deben volver a sonar
+  assert.equal(Sounds.play('tourNext', 1000), true);
+  const afterFirst = startedOscs;
+  assert.equal(Sounds.play('confirm', 1010), false);
+  assert.equal(Sounds.play('light', 1020), false);
+  assert.equal(startedOscs, afterFirst, 'confirm/light no deben sonar doble tras un clic de UI');
+
+  // Tras >120ms sí vuelve a sonar
+  assert.equal(Sounds.play('confirm', 1200), true);
+
+  // Clasificación con sonidos distintos para botones semejantes
+  const mkEl = ({ id = '', cls = [], attrs = {}, tag = 'BUTTON', text = '' } = {}) => ({
+    id,
+    tagName: tag,
+    textContent: text,
+    disabled: false,
+    matches: () => true,
+    classList: { contains: (c) => cls.includes(c) },
+    getAttribute: (a) => (a in attrs ? attrs[a] : null),
+    hasAttribute: (a) => a in attrs
+  });
+
+  const classified = [
+    Sounds.classifyControl(mkEl({ id: 'btn-open-settings', cls: ['sidebar-settings-btn'] })),
+    Sounds.classifyControl(mkEl({ id: 'btn-open-report', cls: ['sidebar-report-btn'] })),
+    Sounds.classifyControl(mkEl({ id: 'btn-kofi-support', cls: ['kofi-support-btn'] })),
+    Sounds.classifyControl(mkEl({ id: 'btn-open-sidebar', cls: ['mobile-menu-btn'] })),
+    Sounds.classifyControl(mkEl({ id: 'btn-open-quick-calc', cls: ['quick-tool-btn'] })),
+    Sounds.classifyControl(mkEl({ id: 'btn-header-back', cls: ['header-back-btn'] })),
+    Sounds.classifyControl(mkEl({ id: 'btn-theme-toggle' })),
+    Sounds.classifyControl(mkEl({ cls: ['wt-next-btn'], text: 'Siguiente →' })),
+    Sounds.classifyControl(mkEl({ cls: ['wt-prev-btn'], text: '← Anterior' })),
+    Sounds.classifyControl(mkEl({ cls: ['topic-tab-btn'] })),
+    Sounds.classifyControl(mkEl({ cls: ['nav-item'] })),
+    Sounds.classifyControl(mkEl({ cls: ['btn-danger-outline'] })),
+    Sounds.classifyControl(mkEl({ id: 'btn-topic-print-worksheet', text: 'Imprimir' })),
+    Sounds.classifyControl(mkEl({ attrs: { 'data-font-choice': 'academica' } })),
+    Sounds.classifyControl(mkEl({ attrs: { 'data-bg-light-choice': 'aurora' } }))
+  ];
+
+  assert.equal(new Set(classified).size, classified.length, 'Cada familia de botón debe tener un sonido propio distinto');
+  // Botón final del recorrido guiado no debe superponerse con achievement
+  assert.equal(Sounds.classifyControl(mkEl({ cls: ['wt-next-btn'], text: '¡Empezar a estudiar!' })), null);
+});
+
