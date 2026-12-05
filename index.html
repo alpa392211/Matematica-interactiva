@@ -365,6 +365,22 @@
               <button type="button" class="btn btn-outline btn-sm" id="btn-open-whats-new">✨ Novedades de esta versión</button>
             </div>
 
+            <div class="settings-control-row">
+              <div class="settings-control-text">
+                <span class="settings-control-label">Avisos de actualización</span>
+                <span class="settings-control-note">Mostrar novedades automáticamente al estrenar versión</span>
+              </div>
+              <button
+                type="button"
+                class="pref-switch-btn settings-switch-only is-on"
+                id="btn-toggle-update-notices"
+                role="switch"
+                aria-checked="true"
+                aria-label="Activar o desactivar avisos automáticos de actualización">
+                <span class="pref-switch-track" aria-hidden="true"><span class="pref-switch-thumb"></span></span>
+              </button>
+            </div>
+
             <div class="settings-control-row settings-wrappable-row">
               <div class="settings-control-text">
                 <span class="settings-control-label">Recorrido de bienvenida</span>
@@ -476,6 +492,7 @@
       </div>
       <div class="whats-new-footer">
         <button type="button" class="btn btn-primary whats-new-ack-btn" id="btn-ack-whats-new">¡Listo, continuar!</button>
+        <button type="button" class="btn btn-outline btn-sm whats-new-mute-btn" id="btn-toggle-mute-whats-new">🔕 No volver a mostrar avisos</button>
       </div>
     </div>
   </div>

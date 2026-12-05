@@ -284,6 +284,11 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (headerThemeBtn) {
       headerThemeBtn.classList.toggle('is-hidden-by-pref', prefs.showThemeButton === false);
     }
+    const noticesOn = !prefs.muteUpdateNotices;
+    const btnUpd = document.getElementById('btn-toggle-update-notices');
+    if (btnUpd) { btnUpd.setAttribute('aria-checked', noticesOn ? 'true' : 'false'); btnUpd.classList.toggle('is-on', noticesOn); }
+    const btnMuteWn = document.getElementById('btn-toggle-mute-whats-new');
+    if (btnMuteWn) btnMuteWn.textContent = noticesOn ? '🔕 No volver a mostrar avisos' : '🔔 Volver a activar avisos de actualización';
 
     const btnMorning = document.getElementById('btn-toggle-morning-notif');
     const timeMorning = document.getElementById('settings-morning-time');
@@ -579,6 +584,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       '.quick-tool-btn',
       '.theme-toggle-btn',
       '.sidebar-settings-btn',
+      '.sidebar-report-btn',
       '.kofi-support-btn',
       '.prepmat-option-btn',
       '.prepmat-card-btn',
@@ -1241,6 +1247,21 @@ window.MatInteractiva = window.MatInteractiva || {};
     };
     document.getElementById('btn-close-whats-new')?.addEventListener('click', closeWhatsNew);
     document.getElementById('btn-ack-whats-new')?.addEventListener('click', closeWhatsNew);
+    document.getElementById('btn-toggle-mute-whats-new')?.addEventListener('click', () => {
+      if (!ns.Preferences) return;
+      const muted = !ns.Preferences.getPreferences().muteUpdateNotices;
+      ns.Preferences.setPreference('muteUpdateNotices', muted);
+      syncPreferenceSwitches();
+      if (muted) closeWhatsNew();
+      else haptic('confirm');
+    });
+    document.getElementById('btn-toggle-update-notices')?.addEventListener('click', () => {
+      if (!ns.Preferences) return;
+      const muted = !ns.Preferences.getPreferences().muteUpdateNotices;
+      ns.Preferences.setPreference('muteUpdateNotices', muted);
+      syncPreferenceSwitches();
+      haptic('light');
+    });
     whatsNewModal?.addEventListener('click', (ev) => {
       if (ev.target === whatsNewModal) closeWhatsNew();
     });
@@ -1511,60 +1532,44 @@ window.MatInteractiva = window.MatInteractiva || {};
       .replace(/>/g, '&gt;');
   }
 
-  function classifyWhatsNewItem(itemText) {
+  function classifyWhatsNewItem(itemText, itemIdx = 0) {
     const raw = String(itemText || '').trim();
-    let icon = '✨';
-    let defaultTitle = 'Mejora de la plataforma';
-
-    if (/resoluci[oó]n guiada|tutor|difuminado|paso a paso/i.test(raw)) {
-      icon = '🧭';
-      defaultTitle = 'Resolución Guiada y Tutor Progresivo';
-    } else if (/liquid glass|cristal l[ií]quido|transiciones|animaci[oó]n|dise[nñ]o|interlineado|espacio|tema/i.test(raw)) {
-      icon = '💎';
-      defaultTitle = 'Diseño y Animaciones Liquid Glass';
-    } else if (/sin conexi[oó]n|offline|pwa|instalable|katex|mathlive/i.test(raw)) {
-      icon = '📴';
-      defaultTitle = 'Modo Offline y Motor Matemático Local';
-    } else if (/ajustes|preferencias|vibraci[oó]n|h[aá]ptic/i.test(raw)) {
-      icon = '⚙️';
-      defaultTitle = 'Panel de Ajustes y Preferencias';
-    } else if (/calculadora|grados|tokens|cat[aá]logo/i.test(raw)) {
-      icon = '🧮';
-      defaultTitle = 'Calculadora Científica';
-    } else if (/gr[aá]fica|gestos|pantalla completa|precisi[oó]n|huecos/i.test(raw)) {
-      icon = '📈';
-      defaultTitle = 'Gráficas Interactivas y Precisión';
-    } else if (/teorema|demostraci[oó]n|c[aá]lculo|curr[ií]culo|ejemplos|m[oó]dulos|índice|mapa/i.test(raw)) {
-      icon = '📐';
-      defaultTitle = 'Contenido Académico y Rigor';
-    }
-
-    const colonIdx = raw.indexOf(':');
-    if (colonIdx > 3 && colonIdx < 48) {
-      return {
-        icon,
-        title: raw.slice(0, colonIdx).trim(),
-        desc: raw.slice(colonIdx + 1).trim()
-      };
-    }
-
-    return { icon, title: defaultTitle, desc: raw };
+    const rules = [
+      [/reportar|reporte|error|fallo|bug/i, '🐞'],
+      [/silenciar|bloquear|no volver|aviso|anuncio/i, '🔕'],
+      [/sonido|audio|timbre|tic|tono/i, '🔊'],
+      [/privacidad|legal|seguridad|antispam/i, '🛡️'],
+      [/sin conexi[oó]n|offline|pwa|instalable|katex|mathlive/i, '📡'],
+      [/dise[nñ]o|bot[oó]n|men[uú]|visual|animaci[oó]n|liquid glass|tema|estil/i, '🎨'],
+      [/resoluci[oó]n guiada|tutor|paso a paso/i, '🧭'],
+      [/ajustes|preferencias|vibraci[oó]n|h[aá]ptic/i, '⚙️'],
+      [/calculadora|grados|tokens|cat[aá]logo/i, '🧮'],
+      [/gr[aá]fica|gestos|pantalla completa|precisi[oó]n/i, '📈'],
+      [/teorema|c[aá]lculo|curr[ií]culo|ejemplos|m[oó]dulos|f[oó]rmula/i, '📐']
+    ];
+    const fallbacks = ['🚀', '⚡', '🌟', '🎯', '💡', '🧩', '🎉'];
+    const match = rules.find(([re]) => re.test(raw));
+    const icon = match ? match[1] : fallbacks[itemIdx % fallbacks.length];
+    return { icon };
   }
 
   function renderWhatsNewNotesHtml(notes, isManual, isFirstInstall) {
     const v = ns.Version || {};
     const appName = v.APP_NAME || 'MateTic';
+    const currentVer = (notes[0] && notes[0].version) || v.APP_VERSION || '';
+    const heroIcon = isFirstInstall ? '🎉' : (isManual ? '🚀' : '✨');
+    const heroKicker = isFirstInstall ? 'Bienvenida' : (isManual ? `Versión ${currentVer}` : `Nueva versión ${currentVer}`);
     const introText = isManual
-      ? `Esto es lo más reciente en ${appName}:`
+      ? `Estas son las mejoras más recientes de ${appName}:`
       : isFirstInstall
-        ? `¡Bienvenido a ${appName}! Esto es lo más reciente:`
-        : `Ya tienes lo nuevo de ${appName}. En resumen:`;
+        ? `¡Bienvenido a ${appName}! Explora lo más reciente:`
+        : `¡Estrenas actualización en ${appName}! Mira lo nuevo:`;
 
     const renderItem = (item, itemIdx) => {
-      const parsed = classifyWhatsNewItem(item);
+      const parsed = classifyWhatsNewItem(item, itemIdx);
       const text = String(item || '').trim();
       return `
-        <li class="whats-new-item-card" data-item-index="${itemIdx}">
+        <li class="whats-new-item-card" data-item-index="${itemIdx}" data-accent="${itemIdx % 6}">
           <span class="whats-new-item-icon" aria-hidden="true">${parsed.icon}</span>
           <span class="whats-new-item-text">${escapeSimpleHtml(text)}</span>
         </li>
@@ -1572,7 +1577,13 @@ window.MatInteractiva = window.MatInteractiva || {};
     };
 
     return `
-      <p class="whats-new-intro">${introText}</p>
+      <div class="whats-new-hero">
+        <span class="whats-new-hero-badge" aria-hidden="true">${heroIcon}</span>
+        <div class="whats-new-hero-copy">
+          <span class="whats-new-hero-kicker">${escapeSimpleHtml(heroKicker)}</span>
+          <p class="whats-new-intro">${introText}</p>
+        </div>
+      </div>
       <div class="whats-new-release-list">
         ${notes.map((entry, idx) => {
           const items = Array.isArray(entry.items) ? entry.items : [];
@@ -1618,15 +1629,12 @@ window.MatInteractiva = window.MatInteractiva || {};
       : (allNotes.length ? [allNotes[0]] : (notesOverride ? notesOverride.slice(0, 1) : []));
 
     if (titleEl) {
-      titleEl.textContent = manual
-        ? `✨ Novedades de ${appName}`
-        : `✨ ¡${appName} se actualizó!`;
+      titleEl.textContent = manual ? `🚀 Novedades de ${appName}` : `🎉 ¡${appName} se actualizó!`;
     }
 
     bodyEl.innerHTML = renderWhatsNewNotesHtml(notesToShow, manual, isFirstInstall);
-    if (bodyEl && typeof bodyEl.scrollTo === 'function') {
-      bodyEl.scrollTop = 0;
-    }
+    syncPreferenceSwitches();
+    if (bodyEl && typeof bodyEl.scrollTo === 'function') bodyEl.scrollTop = 0;
 
     haptic('confirm');
     openAccessibleDialog(whatsNewModal, {
@@ -1636,11 +1644,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         whatsNewShownThisSession = true;
         pendingAutoWhatsNew = false;
         if (currentVer && ns.Preferences && typeof ns.Preferences.setPreference === 'function') {
-          try {
-            ns.Preferences.setPreference('lastSeenVersion', currentVer);
-          } catch (_) {
-            // Ya quedó marcada la bandera de sesión para evitar bucle si falla localStorage
-          }
+          try { ns.Preferences.setPreference('lastSeenVersion', currentVer); } catch (_) {}
         }
       }
     });
@@ -1651,7 +1655,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (!v || typeof v.resolveUpdateNoticeState !== 'function') return false;
     const prefs = (ns.Preferences && typeof ns.Preferences.getPreferences === 'function')
       ? ns.Preferences.getPreferences()
-      : { lastSeenVersion: '' };
+      : { lastSeenVersion: '', muteUpdateNotices: false };
+    if (prefs.muteUpdateNotices) return false;
 
     const notice = v.resolveUpdateNoticeState({
       currentVersion: v.APP_VERSION,

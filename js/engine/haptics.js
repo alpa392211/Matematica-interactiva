@@ -31,7 +31,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     morningNotifTime: '08:00',
     morningNotifStyle: 'mixto',
     morningNotifLastDate: '',
-    favoriteFormulas: []
+    favoriteFormulas: [],
+    muteUpdateNotices: false
   };
 
   const VALID_LIGHT_BGS = new Set(['cristal', 'esmeralda', 'aurora']);
@@ -114,7 +115,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       morningNotifTime: normalizeMorningTime(raw.morningNotifTime),
       morningNotifStyle: VALID_NOTIF_STYLES.has(raw.morningNotifStyle) ? raw.morningNotifStyle : 'mixto',
       morningNotifLastDate: typeof raw.morningNotifLastDate === 'string' ? raw.morningNotifLastDate.trim() : '',
-      favoriteFormulas: normalizeStringArray(raw.favoriteFormulas)
+      favoriteFormulas: normalizeStringArray(raw.favoriteFormulas),
+      muteUpdateNotices: Boolean(raw.muteUpdateNotices)
     };
   }
 

@@ -767,3 +767,9 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 - Soporte sin conexión en `js/tools/report-problem.js`: guarda reportes pendientes en `localStorage` (`matetic_reportes_pendientes_v1`) y los reenvía automáticamente al reconectar (`online`).
 - Actualizada la sección 6 de `js/views/legal.js` y añadida la excepción explícita del endpoint `/exec` en `tests/no-external-requests.test.js`, junto con pruebas unitarias en `tests/report-problem.test.js` y actualización del manifiesto de precaché (`js/precache-manifest.js`).
 
+## v2.10.0 — Estilo unificado del botón de reporte y aviso de actualización renovado con silenciado
+- `.sidebar-report-btn` adopta el mismo diseño de pastilla (`min-height: 44px`, `border-radius: var(--radius-full)`, borde, fondo y física táctil) que `.sidebar-settings-btn` y `.kofi-support-btn`.
+- Preferencia opcional `muteUpdateNotices` (por defecto `false`) en `js/engine/haptics.js` (`matematica_interactiva_preferencias_v1`), conectada al botón `#btn-toggle-mute-whats-new` en el modal de novedades y al interruptor `#btn-toggle-update-notices` en Ajustes.
+- Aviso de actualización (`#whats-new-modal`) rediseñado con encabezado `.whats-new-hero`, tarjetas con acentos de color dinámicos (`data-accent="0..5"`) e iconos variados por categoría y rotación en `classifyWhatsNewItem`.
+
+

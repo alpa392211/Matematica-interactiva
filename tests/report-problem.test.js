@@ -147,4 +147,11 @@ test('ReportProblem: UI en index.html/app.js y ausencia de correo personal en ar
     assert.doesNotMatch(content, /@gmail\.com/i, 'No debe exponerse ningún correo personal en el código servido');
     assert.doesNotMatch(content, /mailto:/i, 'No debe usarse mailto: en el formulario de reporte');
   }
+
+  // Controles de silenciado y diseño renovado del aviso de actualización
+  assert.match(html, /id="btn-toggle-mute-whats-new"/);
+  assert.match(html, /id="btn-toggle-update-notices"/);
+  assert.match(appJs, /muteUpdateNotices/);
+  assert.match(css, /\.whats-new-hero/);
+  assert.match(css, /\.whats-new-mute-btn/);
 });

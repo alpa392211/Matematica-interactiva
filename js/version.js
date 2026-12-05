@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.9.0';
+  const APP_VERSION = '2.10.0';
   const APP_RELEASE_DATE = '2026-12-05';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.10.0',
+      date: '2026-12-05',
+      items: [
+        'El botón «Reportar un problema» del menú lateral ahora tiene el mismo diseño de pastilla, altura y animaciones que Ko-fi y Ajustes',
+        'Nuevo botón «No volver a mostrar avisos» en la ventana de novedades para silenciar los anuncios automáticos de actualización cuando quieras',
+        'Nuevo interruptor «Avisos de actualización» en Ajustes para volver a activar o desactivar los anuncios en cualquier momento',
+        'Diseño renovado de la ventana de actualización con encabezado degradado, insignia de versión y tarjetas con acentos de color dinámicos',
+        'Iconos variados y dinámicos según el tipo de mejora en lugar de repetir siempre el mismo emoji',
+        'Si silencias los avisos automáticos, siempre puedes consultar las novedades manualmente desde Ajustes → Novedades de esta versión',
+        'Preferencia guardada de forma 100 % local en tu dispositivo sin afectar tu progreso ni tu tema'
+      ]
+    },
     {
       version: '2.9.0',
       date: '2026-12-05',
