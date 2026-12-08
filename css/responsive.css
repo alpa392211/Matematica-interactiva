@@ -1601,7 +1601,7 @@
 @media (max-width: 767px) {
   html, body { overflow-x: clip; }
   body { overflow-y: visible; }
-  main, .view-container, .card, .glass-card, .content-card, .dp-workspace, .dp-question-card { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  main, .view-container, .card, .glass-card, .content-card, .dp-workspace, .dp-question-card, .ws-workspace, .ws-paper-sheet, .fs-printable-sheet, .ws-controls-grid, .ws-nb-identity-grid, .ws-notebook-header, .ws-page-size-select, .fs-page-size-select { min-width: 0; max-width: 100%; box-sizing: border-box; }
   h1, h2, h3, h4, p, li, label, button, .btn { overflow-wrap: anywhere; }
   button, .btn { max-width: 100%; white-space: normal; box-sizing: border-box; }
   .math-quick-keypad-wrap, .math-quick-keypad { min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box; }

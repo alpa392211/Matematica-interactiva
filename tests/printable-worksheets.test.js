@@ -325,3 +325,115 @@ test('v2.0.0: Centrado geométrico exacto (0.00 mm de error) en hojas milimétri
   }
 });
 
+test('Hojas para Imprimir: tipos (raya, cuadro chico y grande), diseños, colores, fuentes y SVG exacto en Carta, A4 y Oficio', () => {
+  const { engine } = loadWorksheetEnv();
+  assert.ok(Array.isArray(engine.NOTEBOOK_TYPES));
+  assert.deepEqual(Array.from(engine.NOTEBOOK_TYPES, (t) => t.id), ['raya', 'cuadro-chico', 'cuadro-grande']);
+  assert.ok(Array.isArray(engine.NOTEBOOK_DESIGNS) && engine.NOTEBOOK_DESIGNS.length >= 5);
+  assert.ok(engine.NOTEBOOK_COLORS && Object.keys(engine.NOTEBOOK_COLORS).length >= 6);
+  assert.ok(engine.NOTEBOOK_FONTS && Object.keys(engine.NOTEBOOK_FONTS).length >= 5);
+
+  const expectedDims = {
+    letter: { withHeader: ['190mm', '234mm'], noHeader: ['190mm', '250mm'] },
+    a4: { withHeader: ['190mm', '252mm'], noHeader: ['190mm', '268mm'] },
+    oficio: { withHeader: ['190mm', '310mm'], noHeader: ['190mm', '326mm'] }
+  };
+
+  for (const [sizeId, dims] of Object.entries(expectedDims)) {
+    for (const t of engine.NOTEBOOK_TYPES) {
+      for (const d of engine.NOTEBOOK_DESIGNS) {
+        const svgHdr = engine.buildNotebookSheetSvg({
+          type: t.id,
+          design: d.id,
+          color: 'azul',
+          pageSize: sizeId,
+          hasHeader: true,
+          font: 'cursiva'
+        });
+        assert.match(svgHdr, new RegExp(`^<svg\\b[^>]*width="${dims.withHeader[0]}"[^>]*height="${dims.withHeader[1]}"`), `${t.id}/${d.id}/${sizeId} con encabezado`);
+        assert.match(svgHdr, new RegExp(`data-page-size="${sizeId}"`));
+        assert.match(svgHdr, new RegExp(`data-notebook-type="${t.id}"`));
+        assert.match(svgHdr, new RegExp(`data-notebook-design="${d.id}"`));
+        assert.match(svgHdr, /<\/svg>$/);
+        assert.doesNotMatch(svgHdr, /NaN|undefined/);
+
+        const svgNoHdr = engine.buildNotebookSheetSvg({
+          type: t.id,
+          design: d.id,
+          color: 'rosa',
+          pageSize: sizeId,
+          hasHeader: false
+        });
+        assert.match(svgNoHdr, new RegExp(`width="${dims.noHeader[0]}"[^>]*height="${dims.noHeader[1]}"`), `${t.id}/${d.id}/${sizeId} sin encabezado`);
+      }
+    }
+  }
+
+  for (const colorKey of Object.keys(engine.NOTEBOOK_COLORS)) {
+    const svgColor = engine.buildNotebookSheetSvg({ type: 'cuadro-chico', design: 'margen', color: colorKey, pageSize: 'letter' });
+    assert.match(svgColor, new RegExp(`data-notebook-color="${colorKey}"`));
+    assert.doesNotMatch(svgColor, /NaN|undefined/);
+  }
+});
+
+test('buildNotebookSheetsHtml solo muestra Nombre y Fecha con fuente personalizable, escapado seguro y copias exactas', () => {
+  const { engine } = loadWorksheetEnv();
+  const html = engine.buildNotebookSheetsHtml({
+    type: 'cuadro-grande',
+    design: 'cornell',
+    color: 'lila',
+    font: 'manuscrita',
+    pageSize: 'oficio',
+    showHeader: true,
+    studentName: 'Sofía <script>alert(1)</script> Pérez',
+    sheetDate: '07/12/2026',
+    copies: 3
+  });
+
+  assert.equal((html.match(/data-ws-notebook-page="/g) || []).length, 3);
+  assert.match(html, /ws-size-oficio/);
+  assert.match(html, /ws-nb-font-manuscrita/);
+  assert.match(html, /--nb-font:/);
+  assert.match(html, /Nombre:/);
+  assert.match(html, /Fecha:/);
+  assert.doesNotMatch(html, /Grupo:|Calif\.:/);
+  assert.doesNotMatch(html, /<script>/);
+  assert.match(html, /Sofía &lt;script&gt;alert\(1\)&lt;\/script&gt; Pérez/);
+  assert.match(html, /07\/12\/2026/);
+
+  const noHdrHtml = engine.buildNotebookSheetsHtml({
+    type: 'raya',
+    design: 'clasico',
+    color: 'verde',
+    pageSize: 'a4',
+    showHeader: false,
+    copies: 2
+  });
+  assert.equal((noHdrHtml.match(/ws-notebook-header/g) || []).length, 0);
+  assert.equal((noHdrHtml.match(/data-ws-notebook-page="/g) || []).length, 2);
+});
+
+test('Menú desplegable de tamaño de hoja e integración de pestaña Hojas para Imprimir en UI, Dashboard y CSS', () => {
+  const wsCode = fs.readFileSync(path.join(ROOT_DIR, 'js/tools/printable-worksheets.js'), 'utf8');
+  const fsCode = fs.readFileSync(path.join(ROOT_DIR, 'js/tools/formula-sheets.js'), 'utf8');
+  const dashCode = fs.readFileSync(path.join(ROOT_DIR, 'js/views/dashboard.js'), 'utf8');
+  const printCss = fs.readFileSync(path.join(ROOT_DIR, 'css/print.css'), 'utf8');
+
+  // Selector desplegable <select> en lugar de botones de píldora
+  assert.match(wsCode, /<select[^>]*id="ws-page-size-select"/);
+  assert.doesNotMatch(wsCode, /renderPageSizePillsHtml/);
+  assert.match(fsCode, /<select[^>]*id="fs-page-size-select"/);
+  assert.doesNotMatch(fsCode, /class="fs-page-size-btn/);
+
+  // Integración de la pestaña Hojas para Imprimir
+  assert.match(wsCode, /data-ws-tab="hojas"/);
+  assert.match(wsCode, /id="ws-nb-design"/);
+  assert.match(wsCode, /id="ws-nb-font"/);
+  assert.match(wsCode, /id="ws-nb-name"/);
+  assert.match(wsCode, /id="ws-nb-date"/);
+  assert.match(dashCode, /data-dash-tool-tab="hojas"/);
+  assert.match(printCss, /\.ws-notebook-page/);
+  assert.match(printCss, /\.ws-notebook-page\.ws-size-a4/);
+  assert.match(printCss, /\.ws-notebook-page\.ws-size-oficio/);
+  assert.match(printCss, /\.ws-notebook-svg/);
+});

@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.11.0';
-  const APP_RELEASE_DATE = '2026-12-05';
+  const APP_VERSION = '2.12.0';
+  const APP_RELEASE_DATE = '2026-12-08';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.12.0',
+      date: '2026-12-08',
+      items: [
+        'Nuevo apartado «Hojas para Imprimir» con hojas con raya (8 mm), cuadriculado pequeño (5 mm) y cuadriculado grande (7 mm)',
+        '5 diseños imprimibles (Clásico limpio, Escolar con margen, Punteado suave, Apuntes Cornell y Marco editorial doble) en 7 colores de líneas y diseño',
+        'Encabezado limpio solo con Nombre y Fecha, con campos opcionales para escribir tu nombre y fecha o dejar líneas en blanco para llenar a mano',
+        'Selector de 6 tipos de letra locales para el texto de Nombre y Fecha (Moderna, Clásica Serif, Elegante Cursiva, Manuscrita, Técnica y Escolar Redondeada)',
+        'Selector de tamaño de hoja (Carta, A4 y Oficio) simplificado a un menú desplegable compacto tanto en Cuaderno Imprimible como en Formularios Matemáticos',
+        'Impresión vectorial adaptada con precisión a Carta, A4 y Oficio en todas las hojas (ejercicios, solucionario, milimétricas, procedimiento, hojas de libreta y formularios) sin páginas en blanco ni recortes',
+        'Diseño responsivo verificado en escritorio, tablet y celular (desde 360 px) con modo Ahorro de Tinta B/N compatible con las nuevas hojas'
+      ]
+    },
     {
       version: '2.11.0',
       date: '2026-12-05',

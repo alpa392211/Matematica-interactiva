@@ -612,6 +612,14 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
               <div class="concept-box-body">Plantilla estructurada y ordenada para desarrollar cualquier ejercicio: datos, fórmulas, pasos numerados, justificación y verificación.</div>
               <span class="dash-tool-cta">Abrir plantilla ›</span>
             </div>
+            <div class="concept-box dash-tool-box" data-dash-tool="cuaderno" data-dash-tool-tab="hojas">
+              <div class="dash-tool-head">
+                <span class="dash-tool-icon" aria-hidden="true">🗒️</span>
+                <div class="concept-box-title">Hojas para Imprimir (Raya / Cuadrícula)</div>
+              </div>
+              <div class="concept-box-body">Hojas listas para imprimir con raya, cuadro pequeño o cuadro grande en varios diseños y colores, con tu nombre, fecha y tipo de letra.</div>
+              <span class="dash-tool-cta">Personalizar hojas ›</span>
+            </div>
             <div class="concept-box dash-tool-box" data-dash-tool="formularios">
               <div class="dash-tool-head">
                 <span class="dash-tool-icon" aria-hidden="true">📄</span>

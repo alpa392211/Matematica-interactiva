@@ -2527,13 +2527,17 @@ window.MatInteractiva = window.MatInteractiva || {};
   function syncFormulaPageSizeStyle(sizeId) {
     if (typeof document === 'undefined' || !document.head) return;
     const spec = getFormulaPageSizeSpec(sizeId);
-    let styleEl = document.getElementById('fs-dynamic-page-size');
+    const oldFsStyle = document.getElementById('fs-dynamic-page-size');
+    if (oldFsStyle && oldFsStyle.parentNode) {
+      oldFsStyle.parentNode.removeChild(oldFsStyle);
+    }
+    let styleEl = document.getElementById('ws-dynamic-page-size');
     if (!styleEl) {
       styleEl = document.createElement('style');
-      styleEl.id = 'fs-dynamic-page-size';
-      document.head.appendChild(styleEl);
+      styleEl.id = 'ws-dynamic-page-size';
     }
-    styleEl.textContent = `@media print { @page { size: ${spec.cssPageSize}; margin: 1cm; } }`;
+    styleEl.textContent = `@page { size: ${spec.cssPageSize}; margin: 1cm; }`;
+    document.head.appendChild(styleEl);
   }
 
   function ensureEnhancedUxStyles() {
@@ -2559,8 +2563,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         align-items: center;
         gap: 0.4rem;
       }
-      .fs-filter-pill,
-      .fs-page-size-btn {
+      .fs-filter-pill {
         font-family: var(--font-sans);
         font-size: 0.78rem;
         font-weight: 700;
@@ -2572,14 +2575,12 @@ window.MatInteractiva = window.MatInteractiva || {};
         cursor: pointer;
         transition: all var(--transition-fast, 0.15s ease);
       }
-      .fs-filter-pill:hover,
-      .fs-page-size-btn:hover {
+      .fs-filter-pill:hover {
         border-color: var(--primary-400, #60A5FA);
         color: var(--primary-700, #1D4ED8);
         background: var(--primary-50, #EFF6FF);
       }
-      .fs-filter-pill.active,
-      .fs-page-size-btn.active {
+      .fs-filter-pill.active {
         background: var(--primary-600, #2563EB);
         border-color: var(--primary-600, #2563EB);
         color: #FFFFFF;
@@ -2589,6 +2590,34 @@ window.MatInteractiva = window.MatInteractiva || {};
         font-weight: 700;
         color: var(--text-muted);
         margin-right: 0.15rem;
+      }
+      .fs-page-size-select {
+        font-family: var(--font-sans);
+        font-size: 0.8rem;
+        font-weight: 700;
+        min-height: 36px;
+        padding: 0.34rem 0.75rem;
+        border-radius: var(--radius-md, 10px);
+        border: 1.5px solid var(--border-medium);
+        background: var(--bg-surface-solid);
+        color: var(--text-main);
+        cursor: pointer;
+        transition: border-color var(--transition-fast, 0.15s ease), box-shadow var(--transition-fast, 0.15s ease);
+      }
+      .fs-page-size-select:focus-visible {
+        outline: none;
+        border-color: var(--border-focus, #4f46e5);
+        box-shadow: var(--focus-ring, 0 0 0 3px rgba(99, 102, 241, 0.24));
+      }
+      @media (max-width: 640px) {
+        .fs-page-size-group {
+          width: 100%;
+        }
+        .fs-page-size-select {
+          min-height: 44px;
+          flex: 1 1 190px;
+          max-width: 100%;
+        }
       }
       .fs-flashcard-toggle.active {
         background: #7C3AED;
@@ -3102,29 +3131,17 @@ window.MatInteractiva = window.MatInteractiva || {};
               ${sheetState.flashcardMode ? '🧠 Repaso activo (Mostrar todas)' : '🧠 Modo Repaso / Flashcards'}
             </button>
 
-            <div class="fs-page-size-group" role="group" aria-label="Tamaño de papel para impresión">
-              <span class="fs-page-size-label">📄 Papel:</span>
-              <button
-                type="button"
-                class="fs-page-size-btn ${sheetState.pageSize === 'letter' ? 'active' : ''}"
-                data-fs-page-size="letter"
-                aria-pressed="${sheetState.pageSize === 'letter' ? 'true' : 'false'}">
-                Carta
-              </button>
-              <button
-                type="button"
-                class="fs-page-size-btn ${sheetState.pageSize === 'a4' ? 'active' : ''}"
-                data-fs-page-size="a4"
-                aria-pressed="${sheetState.pageSize === 'a4' ? 'true' : 'false'}">
-                A4
-              </button>
-              <button
-                type="button"
-                class="fs-page-size-btn ${sheetState.pageSize === 'oficio' ? 'active' : ''}"
-                data-fs-page-size="oficio"
-                aria-pressed="${sheetState.pageSize === 'oficio' ? 'true' : 'false'}">
-                Oficio
-              </button>
+            <div class="fs-page-size-group">
+              <label class="fs-page-size-label" for="fs-page-size-select">📄 Hoja:</label>
+              <select
+                id="fs-page-size-select"
+                class="fs-page-size-select"
+                data-fs-page-size="select"
+                aria-label="Tamaño de papel para impresión">
+                <option value="letter" ${sheetState.pageSize === 'letter' ? 'selected' : ''}>Carta · 215.9 × 279.4 mm</option>
+                <option value="a4" ${sheetState.pageSize === 'a4' ? 'selected' : ''}>A4 · 210 × 297 mm</option>
+                <option value="oficio" ${sheetState.pageSize === 'oficio' ? 'selected' : ''}>Oficio · 215.9 × 355.6 mm</option>
+              </select>
             </div>
           </div>
         </div>
@@ -3348,25 +3365,18 @@ window.MatInteractiva = window.MatInteractiva || {};
       refreshDocumentMount(container);
     });
 
-    // Selector de tamaño de papel (Carta, A4, Oficio)
-    container.querySelectorAll('[data-fs-page-size]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const sizeId = btn.getAttribute('data-fs-page-size');
-        if (!LOCAL_PAGE_SIZES[sizeId]) return;
-        sheetState.pageSize = sizeId;
-        syncFormulaPageSizeStyle(sizeId);
-        container.querySelectorAll('[data-fs-page-size]').forEach(sizeBtn => {
-          const isAct = sizeBtn.getAttribute('data-fs-page-size') === sizeId;
-          sizeBtn.classList.toggle('active', isAct);
-          sizeBtn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
-        });
-        const printBtn = container.querySelector('#btn-fs-print-main');
-        if (printBtn) {
-          const spec = getFormulaPageSizeSpec(sizeId);
-          printBtn.setAttribute('title', `Imprimir o guardar como PDF en tamaño ${spec.shortLabel}`);
-        }
-        refreshDocumentMount(container);
-      });
+    // Selector desplegable de tamaño de papel (Carta, A4, Oficio)
+    container.querySelector('#fs-page-size-select')?.addEventListener('change', (ev) => {
+      const sizeId = ev.target.value;
+      if (!LOCAL_PAGE_SIZES[sizeId]) return;
+      sheetState.pageSize = sizeId;
+      syncFormulaPageSizeStyle(sizeId);
+      const printBtn = container.querySelector('#btn-fs-print-main');
+      if (printBtn) {
+        const spec = getFormulaPageSizeSpec(sizeId);
+        printBtn.setAttribute('title', `Imprimir o guardar como PDF en tamaño ${spec.shortLabel}`);
+      }
+      refreshDocumentMount(container);
     });
 
     // Selección de uno de los 13 módulos

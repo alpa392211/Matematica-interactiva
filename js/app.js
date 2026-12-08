@@ -2296,7 +2296,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const toolNames = {
       'practica-diaria': 'Modo Práctica Diaria',
       prepmat: 'PrepMat · Exámenes',
-      cuaderno: 'Cuaderno Imprimible (Ejercicios a Lápiz · Solucionario · Milimétricas · Procedimiento)',
+      cuaderno: 'Cuaderno Imprimible (Ejercicios · Solucionario · Milimétricas · Procedimiento · Hojas para Imprimir)',
       formularios: 'Formularios Matemáticos de Estudio e Impresión',
       graficador: 'Graficador Interactivo de Funciones',
       calculadora: 'Calculadora Científica',

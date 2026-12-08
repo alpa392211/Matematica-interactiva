@@ -776,5 +776,13 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 - Corregido el doble disparo de audio en el recorrido guiado y modales: `confirm` ya no está en `PRIORITY_SOUNDS` y tanto `light` como `confirm` se suprimen durante 120 ms tras un sonido de UI reciente en `js/engine/sounds.js`; el botón final del recorrido guiado evita superponerse con `achievement`.
 - Catálogo ampliado de 15 a 29 sonidos locales diferenciados en Web Audio API (`menu`, `settings`, `report`, `kofi`, `calcOpen`, `tab`, `back`, `tourNext`, `tourPrev`, `print`, `danger`, `font`, `bgPreset`, `secondary` y los previos), con pruebas unitarias en `tests/haptics-and-prefs.test.js`.
 
-
-
+## v2.12.0 — Hojas para Imprimir, selector desplegable de tamaño de hoja y adaptación exacta a impresión
+- **Nuevo apartado «Hojas para Imprimir» (`js/engine/worksheet-engine.js`, `js/tools/printable-worksheets.js`, `js/views/dashboard.js`, `js/app.js`)**:
+  - Agregada la 5.ª pestaña `data-ws-tab="hojas"` en Cuaderno Imprimible y tarjeta de acceso directo en el panel principal (`data-dash-tool-tab="hojas"`), sin alterar el resto de la aplicación ni el menú lateral.
+  - Generación 100 % vectorial SVG en milímetros exactos (`WorksheetEngine.buildNotebookSheetSvg` y `buildNotebookSheetsHtml`) para **Con raya (8 mm)**, **Cuadriculado pequeño (5 × 5 mm)** y **Cuadriculado grande (7 × 7 mm)**.
+  - **5 diseños combinables** (`clasico`, `margen`, `punteado`, `cornell`, `marco-doble`), **7 colores de líneas y acentos** (`azul`, `gris`, `verde`, `rosa`, `lila`, `turquesa`, `terracota`), **6 tipos de letra locales** (`moderna`, `clasica`, `cursiva`, `manuscrita`, `tecnica`, `escolar`) sin peticiones externas, y encabezado limpio exclusivamente con **Nombre** y **Fecha** (opcionales para rellenar o dejar línea en blanco), además de copias (1, 2, 4, 6) y compatibilidad con Ahorro de Tinta B/N.
+- **Menú desplegable de tamaño de hoja (`js/tools/printable-worksheets.js`, `js/tools/formula-sheets.js`)**:
+  - Reemplazados los 3 botones sueltos de Carta, A4 y Oficio por un menú desplegable compacto (`#ws-page-size-select` en las 5 pestañas de Cuaderno Imprimible y `#fs-page-size-select` en Formularios Matemáticos), unificando la regla `@page` dinámica en `#ws-dynamic-page-size`.
+- **Adaptación de impresión y diseño responsivo (`css/print.css`, `css/responsive.css`, `tests/printable-worksheets.test.js`)**:
+  - Alineado `@page` base a `margin: 1cm`, desactivadas animaciones y `transform` de contenedores en `@media print`, añadidas alturas exactas para `.ws-notebook-page` en Carta/A4/Oficio, ajustada la escala de `.katex-display` en `.ws-grid-6`/`.ws-grid-8` y `overflow: visible` en `.ws-step-math`, y adaptada `.ws-tabs-bar` a 5 pestañas sin desbordes de `360 px` a `1440 px`.
+  - Ampliadas las pruebas unitarias en `tests/printable-worksheets.test.js` y verificada la salida real PDF en Google Chrome (Carta `612×792 pt`, A4 `595×842 pt`, Oficio `612×1008 pt`) en todas las modalidades.

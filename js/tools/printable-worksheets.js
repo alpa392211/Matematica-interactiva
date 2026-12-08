@@ -1,7 +1,7 @@
 /* ==========================================================================
-   MATETIC - Herramienta: Cuaderno Imprimible (A Lápiz + Solucionario + Milimétricas + Procedimiento)
+   MATETIC - Herramienta: Cuaderno Imprimible (A Lápiz + Solucionario + Milimétricas + Procedimiento + Hojas)
    Archivo: js/tools/printable-worksheets.js
-   Impresión estrictamente por separado en 4 secciones independientes:
+   Impresión estrictamente por separado en 5 secciones independientes:
      1) Hojas de Ejercicios para resolver a lápiz (selector manual de 30 ejercicios,
         filtro directos/aplicados, densidad configurable: 1, 2, 4, 6 u 8 por hoja).
      2) Solucionario Paso a Paso completo sin saltarse nada (máximo 1 o 2 por hoja).
@@ -9,6 +9,8 @@
         margen o Área específica configurable · 5 plantillas técnicas).
      4) Hoja de Procedimiento estructurada y ordenada para desarrollar paso a paso
         cualquier ejercicio o problema.
+     5) Hojas para Imprimir (Con raya, cuadriculado pequeño y cuadriculado grande en
+        múltiples diseños y colores, con Nombre, Fecha y tipo de letra personalizable).
    ========================================================================== */
 
 window.MatInteractiva = window.MatInteractiva || {};
@@ -17,7 +19,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   'use strict';
 
   const wsState = {
-    activeTab: 'ejercicios', // 'ejercicios' | 'solucionario' | 'milimetrica' | 'procedimiento'
+    activeTab: 'ejercicios', // 'ejercicios' | 'solucionario' | 'milimetrica' | 'procedimiento' | 'hojas'
     subjectId: 'geometria-analitica',
     topicId: 'todos',
     difficulty: 'progresiva',
@@ -54,6 +56,15 @@ window.MatInteractiva = window.MatInteractiva || {};
     procShowCheck: true,
     procCopies: 1,
     procTitle: '',
+    // Pestaña 5: Hojas para imprimir (raya / cuadro chico / cuadro grande)
+    nbType: 'raya',          // 'raya' | 'cuadro-chico' | 'cuadro-grande'
+    nbDesign: 'margen',      // 'clasico' | 'margen' | 'punteado' | 'cornell' | 'marco-doble'
+    nbColor: 'azul',         // 'azul' | 'gris' | 'verde' | 'rosa' | 'lila' | 'turquesa' | 'terracota'
+    nbFont: 'moderna',       // 'moderna' | 'clasica' | 'cursiva' | 'manuscrita' | 'tecnica' | 'escolar'
+    nbName: '',
+    nbDate: '',
+    nbShowHeader: true,
+    nbCopies: 1,
     // Impresión ahorro de tinta / alto contraste B&N
     inkSaver: false
   };
@@ -119,13 +130,19 @@ window.MatInteractiva = window.MatInteractiva || {};
   function syncDynamicPageSizeStyle(sizeId) {
     if (typeof document === 'undefined' || !ns.WorksheetEngine) return;
     const spec = ns.WorksheetEngine.getPageSizeSpec(sizeId);
+    const oldFsStyle = document.getElementById('fs-dynamic-page-size');
+    if (oldFsStyle && oldFsStyle.parentNode) {
+      oldFsStyle.parentNode.removeChild(oldFsStyle);
+    }
     let styleEl = document.getElementById('ws-dynamic-page-size');
     if (!styleEl) {
       styleEl = document.createElement('style');
       styleEl.id = 'ws-dynamic-page-size';
+    }
+    styleEl.textContent = `@page { size: ${spec.cssPageSize}; margin: 1cm; }`;
+    if (document.head) {
       document.head.appendChild(styleEl);
     }
-    styleEl.textContent = `@media print { @page { size: ${spec.cssPageSize}; margin: 1cm; } }`;
   }
 
   function ensurePool(selectCount = 12) {
@@ -198,16 +215,16 @@ window.MatInteractiva = window.MatInteractiva || {};
     `;
   }
 
-  function renderPageSizePillsHtml(attrName) {
+  function renderPageSizeSelectHtml() {
     const engine = ns.WorksheetEngine;
     return `
-      <div class="ws-density-pills" role="group" aria-label="Tamaño de página para impresión">
+      <select id="ws-page-size-select" class="ws-input-control ws-page-size-select" data-ws-page-size="select" aria-label="Tamaño de hoja para imprimir">
         ${Object.values(engine.PAGE_SIZES).map((sz) => `
-          <button type="button" class="ws-pill-btn ${wsState.pageSize === sz.id ? 'active' : ''}" ${attrName}="${sz.id}" title="${escapeHtml(sz.dimsLabel)}">
-            ${escapeHtml(sz.label)}
-          </button>
+          <option value="${sz.id}" ${wsState.pageSize === sz.id ? 'selected' : ''}>
+            ${escapeHtml(sz.label.split(' ')[0])} · ${escapeHtml(sz.dimsLabel)}
+          </option>
         `).join('')}
-      </div>
+      </select>
     `;
   }
 
@@ -467,6 +484,24 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   /* ------------------------------------------------------------------------
+     Renderizado Pestaña 5: Hojas para Imprimir (Raya / Cuadro chico / grande)
+     ------------------------------------------------------------------------ */
+  function renderNotebookPreviewHtml() {
+    const engine = ns.WorksheetEngine;
+    return engine.buildNotebookSheetsHtml({
+      type: wsState.nbType,
+      design: wsState.nbDesign,
+      color: wsState.nbColor,
+      font: wsState.nbFont,
+      pageSize: wsState.pageSize,
+      showHeader: wsState.nbShowHeader,
+      studentName: wsState.nbName,
+      sheetDate: wsState.nbDate,
+      copies: wsState.nbCopies
+    });
+  }
+
+  /* ------------------------------------------------------------------------
      Selector Manual de los 30 Ejercicios
      ------------------------------------------------------------------------ */
   function renderManualSelectorHtml() {
@@ -552,6 +587,9 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (wsState.activeTab === 'milimetrica') {
       return `🖨️ Imprimir Milimétricas (${wsState.milliCopies} ${wsState.milliCopies === 1 ? 'hoja' : 'hojas'} · ${sizeLabel})`;
     }
+    if (wsState.activeTab === 'hojas') {
+      return `🖨️ Imprimir Hojas (${wsState.nbCopies} ${wsState.nbCopies === 1 ? 'hoja' : 'hojas'} · ${sizeLabel})`;
+    }
     return `🖨️ Imprimir Hoja de Procedimiento (${wsState.procCopies} ${wsState.procCopies === 1 ? 'hoja' : 'hojas'} · ${sizeLabel})`;
   }
 
@@ -562,7 +600,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (!container || !ns.WorksheetEngine) return;
 
     if (preset && typeof preset === 'object') {
-      if (preset.tab && ['ejercicios', 'solucionario', 'milimetrica', 'procedimiento'].includes(preset.tab)) {
+      if (preset.tab && ['ejercicios', 'solucionario', 'milimetrica', 'procedimiento', 'hojas'].includes(preset.tab)) {
         wsState.activeTab = preset.tab;
       }
       if (preset.subjectId) {
@@ -583,6 +621,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     const topicsForSubj = getAvailableTopicsForSubject(wsState.subjectId);
     const sizeSpec = engine.getPageSizeSpec(wsState.pageSize);
     const maxCustomH = wsState.milliHeader ? Math.floor(sizeSpec.usableHWithHeader / 10) : Math.floor(sizeSpec.usableH / 10);
+    const nbTypeObj = engine.NOTEBOOK_TYPES.find((t) => t.id === wsState.nbType) || engine.NOTEBOOK_TYPES[0];
+    const nbColorObj = engine.NOTEBOOK_COLORS[wsState.nbColor] || engine.NOTEBOOK_COLORS.azul;
 
     container.innerHTML = `
       <div class="ws-workspace ${wsState.inkSaver ? 'ws-ink-saver' : ''}" data-ws-active-tab="${wsState.activeTab}">
@@ -594,8 +634,8 @@ window.MatInteractiva = window.MatInteractiva || {};
               <div>
                 <h1 class="subject-header-title">Cuaderno y Hojas Imprimibles</h1>
                 <p class="subject-header-desc">
-                  Imprime en <strong>hoja tamaño Carta</strong> (o elige A4 / Oficio aparte): <strong>ejercicios a lápiz</strong> (directos o aplicados), <strong>solucionario paso a paso</strong>,
-                  <strong>hojas milimétricas exactas</strong> y <strong>hojas de procedimiento ordenado</strong>.
+                  Prepara e imprime con ajuste automático al tamaño de hoja que elijas en el menú desplegable: <strong>ejercicios a lápiz</strong>,
+                  <strong>solucionario paso a paso</strong>, <strong>hojas milimétricas exactas</strong>, <strong>hojas de procedimiento</strong> y <strong>hojas de raya o cuadrícula</strong>.
                 </p>
               </div>
             </div>
@@ -610,7 +650,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           </div>
         </section>
 
-        <!-- Pestañas de Impresión Separada (4 módulos) -->
+        <!-- Pestañas de Impresión Separada (5 módulos) -->
         <div class="ws-tabs-bar no-print" role="tablist" aria-label="Secciones de impresión separada">
           <button type="button" role="tab" aria-selected="${wsState.activeTab === 'ejercicios'}" class="ws-tab-btn ${wsState.activeTab === 'ejercicios' ? 'active' : ''}" data-ws-tab="ejercicios">
             <span class="ws-tab-title">📝 1. Ejercicios a Lápiz</span>
@@ -627,6 +667,10 @@ window.MatInteractiva = window.MatInteractiva || {};
           <button type="button" role="tab" aria-selected="${wsState.activeTab === 'procedimiento'}" class="ws-tab-btn ${wsState.activeTab === 'procedimiento' ? 'active' : ''}" data-ws-tab="procedimiento">
             <span class="ws-tab-title">📋 4. Hoja de Procedimiento</span>
             <span class="ws-tab-sub">Plantilla paso a paso · ${wsState.procPerPage}/hoja</span>
+          </button>
+          <button type="button" role="tab" aria-selected="${wsState.activeTab === 'hojas'}" class="ws-tab-btn ${wsState.activeTab === 'hojas' ? 'active' : ''}" data-ws-tab="hojas">
+            <span class="ws-tab-title">🗒️ 5. Hojas para Imprimir</span>
+            <span class="ws-tab-sub">${escapeHtml(nbTypeObj.shortLabel)} · ${escapeHtml(nbColorObj.label.split(' ')[0])}</span>
           </button>
         </div>
 
@@ -685,8 +729,8 @@ window.MatInteractiva = window.MatInteractiva || {};
 
             <div class="ws-controls-row-secondary">
               <div class="ws-control-group">
-                <span class="ws-control-label">Tamaño de hoja para imprimir</span>
-                ${renderPageSizePillsHtml('data-ws-page-size')}
+                <label class="ws-control-label" for="ws-page-size-select">Tamaño de hoja para imprimir</label>
+                ${renderPageSizeSelectHtml()}
               </div>
 
               ${wsState.activeTab === 'ejercicios' ? `
@@ -761,8 +805,8 @@ window.MatInteractiva = window.MatInteractiva || {};
               </div>
 
               <div class="ws-control-group">
-                <span class="ws-control-label">Tamaño de página (${escapeHtml(sizeSpec.dimsLabel)})</span>
-                ${renderPageSizePillsHtml('data-ws-page-size')}
+                <label class="ws-control-label" for="ws-page-size-select">Tamaño de hoja (${escapeHtml(sizeSpec.dimsLabel)})</label>
+                ${renderPageSizeSelectHtml()}
               </div>
 
               <div class="ws-control-group">
@@ -838,11 +882,11 @@ window.MatInteractiva = window.MatInteractiva || {};
                 </label>
               </div>
             </div>
-          ` : `
+          ` : wsState.activeTab === 'procedimiento' ? `
             <div class="ws-controls-grid">
               <div class="ws-control-group">
-                <span class="ws-control-label">Tamaño de página (${escapeHtml(sizeSpec.dimsLabel)})</span>
-                ${renderPageSizePillsHtml('data-ws-page-size')}
+                <label class="ws-control-label" for="ws-page-size-select">Tamaño de hoja (${escapeHtml(sizeSpec.dimsLabel)})</label>
+                ${renderPageSizeSelectHtml()}
               </div>
 
               <div class="ws-control-group">
@@ -915,6 +959,98 @@ window.MatInteractiva = window.MatInteractiva || {};
                 </label>
               </div>
             </div>
+          ` : `
+            <div class="ws-controls-grid ws-nb-top-grid">
+              <div class="ws-control-group">
+                <span class="ws-control-label">Tipo de hoja</span>
+                <div class="ws-density-pills" role="group" aria-label="Tipo de rayado o cuadrícula">
+                  ${engine.NOTEBOOK_TYPES.map((t) => `
+                    <button type="button" class="ws-pill-btn ${wsState.nbType === t.id ? 'active' : ''}" data-ws-nb-type="${t.id}" title="${escapeHtml(t.desc)}">
+                      ${escapeHtml(t.shortLabel)}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="ws-control-group">
+                <label class="ws-control-label" for="ws-nb-design">Diseño de la hoja</label>
+                <select id="ws-nb-design" class="ws-input-control">
+                  ${engine.NOTEBOOK_DESIGNS.map((d) => `
+                    <option value="${d.id}" ${wsState.nbDesign === d.id ? 'selected' : ''}>${escapeHtml(d.label)}</option>
+                  `).join('')}
+                </select>
+              </div>
+
+              <div class="ws-control-group">
+                <label class="ws-control-label" for="ws-page-size-select">Tamaño de hoja (${escapeHtml(sizeSpec.dimsLabel)})</label>
+                ${renderPageSizeSelectHtml()}
+              </div>
+
+              <div class="ws-control-group">
+                <label class="ws-control-label" for="ws-nb-font">Tipo de letra (Nombre y Fecha)</label>
+                <select id="ws-nb-font" class="ws-input-control">
+                  ${Object.values(engine.NOTEBOOK_FONTS).map((f) => `
+                    <option value="${f.id}" ${wsState.nbFont === f.id ? 'selected' : ''}>${escapeHtml(f.label)}</option>
+                  `).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="ws-controls-grid ws-nb-identity-grid">
+              <div class="ws-control-group">
+                <label class="ws-control-label" for="ws-nb-name">Nombre (opcional)</label>
+                <input
+                  type="text"
+                  id="ws-nb-name"
+                  class="ws-input-control"
+                  maxlength="80"
+                  value="${escapeHtml(wsState.nbName)}"
+                  placeholder="Tu nombre completo o deja vacío para escribir a mano" />
+              </div>
+
+              <div class="ws-control-group">
+                <label class="ws-control-label" for="ws-nb-date">Fecha (opcional)</label>
+                <input
+                  type="text"
+                  id="ws-nb-date"
+                  class="ws-input-control"
+                  maxlength="40"
+                  value="${escapeHtml(wsState.nbDate)}"
+                  placeholder="Ej. 07/12/2026 o deja vacío para línea en blanco" />
+              </div>
+            </div>
+
+            <div class="ws-controls-row-secondary">
+              <div class="ws-control-group">
+                <span class="ws-control-label">Color de líneas y diseño</span>
+                <div class="ws-density-pills ws-color-pills" role="group" aria-label="Color de la hoja para imprimir">
+                  ${Object.values(engine.NOTEBOOK_COLORS).map((c) => `
+                    <button type="button" class="ws-pill-btn ${wsState.nbColor === c.id ? 'active' : ''}" data-ws-nb-color="${c.id}">
+                      <span class="ws-color-dot" style="background:${c.border};"></span>
+                      ${escapeHtml(c.label.split(' ')[0])}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="ws-control-group">
+                <span class="ws-control-label">Cantidad de hojas</span>
+                <div class="ws-density-pills" role="group" aria-label="Cantidad de hojas para imprimir">
+                  ${[1, 2, 4, 6].map((n) => `
+                    <button type="button" class="ws-pill-btn ${wsState.nbCopies === n ? 'active' : ''}" data-ws-nb-copies="${n}">
+                      ${n} ${n === 1 ? 'hoja' : 'hojas'}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="ws-control-actions-right">
+                <label class="ws-checkbox-inline">
+                  <input type="checkbox" id="ws-nb-show-header" ${wsState.nbShowHeader ? 'checked' : ''} />
+                  <span>Mostrar Nombre y Fecha</span>
+                </label>
+              </div>
+            </div>
           `}
         </section>
 
@@ -929,7 +1065,9 @@ window.MatInteractiva = window.MatInteractiva || {};
               ? renderSolutionsPreviewHtml()
               : wsState.activeTab === 'milimetrica'
                 ? renderMillimeterPreviewHtml()
-                : renderProcedurePreviewHtml()}
+                : wsState.activeTab === 'hojas'
+                  ? renderNotebookPreviewHtml()
+                  : renderProcedurePreviewHtml()}
         </div>
       </div>
     `;
@@ -946,6 +1084,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       mount.innerHTML = renderSolutionsPreviewHtml();
     } else if (wsState.activeTab === 'milimetrica') {
       mount.innerHTML = renderMillimeterPreviewHtml();
+    } else if (wsState.activeTab === 'hojas') {
+      mount.innerHTML = renderNotebookPreviewHtml();
     } else {
       mount.innerHTML = renderProcedurePreviewHtml();
     }
@@ -996,12 +1136,10 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
     });
 
-    container.querySelectorAll('[data-ws-page-size]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        wsState.pageSize = btn.getAttribute('data-ws-page-size') || 'letter';
-        syncDynamicPageSizeStyle(wsState.pageSize);
-        renderPrintableWorksheetsView(container);
-      });
+    container.querySelector('#ws-page-size-select')?.addEventListener('change', (ev) => {
+      wsState.pageSize = ev.target.value || 'letter';
+      syncDynamicPageSizeStyle(wsState.pageSize);
+      renderPrintableWorksheetsView(container);
     });
 
     container.querySelector('#ws-subject-select')?.addEventListener('change', (ev) => {
@@ -1231,6 +1369,53 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     container.querySelector('#ws-proc-check')?.addEventListener('change', (ev) => {
       wsState.procShowCheck = Boolean(ev.target.checked);
+      refreshMountOnly(container);
+    });
+
+    // Controles de Hojas para Imprimir (Pestaña 5)
+    container.querySelectorAll('[data-ws-nb-type]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        wsState.nbType = btn.getAttribute('data-ws-nb-type') || 'raya';
+        renderPrintableWorksheetsView(container);
+      });
+    });
+
+    container.querySelector('#ws-nb-design')?.addEventListener('change', (ev) => {
+      wsState.nbDesign = ev.target.value || 'margen';
+      renderPrintableWorksheetsView(container);
+    });
+
+    container.querySelector('#ws-nb-font')?.addEventListener('change', (ev) => {
+      wsState.nbFont = ev.target.value || 'moderna';
+      renderPrintableWorksheetsView(container);
+    });
+
+    container.querySelector('#ws-nb-name')?.addEventListener('input', (ev) => {
+      wsState.nbName = ev.target.value;
+      refreshMountOnly(container);
+    });
+
+    container.querySelector('#ws-nb-date')?.addEventListener('input', (ev) => {
+      wsState.nbDate = ev.target.value;
+      refreshMountOnly(container);
+    });
+
+    container.querySelectorAll('[data-ws-nb-color]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        wsState.nbColor = btn.getAttribute('data-ws-nb-color') || 'azul';
+        renderPrintableWorksheetsView(container);
+      });
+    });
+
+    container.querySelectorAll('[data-ws-nb-copies]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        wsState.nbCopies = Number(btn.getAttribute('data-ws-nb-copies')) || 1;
+        renderPrintableWorksheetsView(container);
+      });
+    });
+
+    container.querySelector('#ws-nb-show-header')?.addEventListener('change', (ev) => {
+      wsState.nbShowHeader = Boolean(ev.target.checked);
       refreshMountOnly(container);
     });
 

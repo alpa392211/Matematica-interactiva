@@ -5839,6 +5839,379 @@ window.MatInteractiva = window.MatInteractiva || {};
     return pages.join('');
   }
 
+  /* ------------------------------------------------------------------------
+     7. Hojas para Imprimir (Con raya / Cuadro pequeño / Cuadro grande)
+     ------------------------------------------------------------------------ */
+  function escapeHtmlSafe(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  const NOTEBOOK_TYPES = [
+    {
+      id: 'raya',
+      label: 'Con raya (8 mm)',
+      shortLabel: 'Con raya',
+      stepMm: 8,
+      desc: 'Renglones horizontales espaciados a 8 mm para escritura cómoda y ordenada.'
+    },
+    {
+      id: 'cuadro-chico',
+      label: 'Cuadriculado pequeño (5 mm)',
+      shortLabel: 'Cuadro pequeño',
+      stepMm: 5,
+      desc: 'Cuadrícula fina de 5 × 5 mm ideal para matemáticas, gráficas y álgebra.'
+    },
+    {
+      id: 'cuadro-grande',
+      label: 'Cuadriculado grande (7 mm)',
+      shortLabel: 'Cuadro grande',
+      stepMm: 7,
+      desc: 'Cuadrícula amplia de 7 × 7 mm para trazos claros y escritura espaciada.'
+    }
+  ];
+
+  const NOTEBOOK_DESIGNS = [
+    {
+      id: 'clasico',
+      label: 'Clásico limpio',
+      desc: 'Líneas continuas uniformes con borde perimetral limpio.'
+    },
+    {
+      id: 'margen',
+      label: 'Escolar con margen',
+      desc: 'Incluye doble línea vertical de margen izquierdo en color de acento.'
+    },
+    {
+      id: 'punteado',
+      label: 'Punteado suave',
+      desc: 'Trazo punteado ligero (en raya añade guía central sutil para caligrafía).'
+    },
+    {
+      id: 'cornell',
+      label: 'Apuntes Cornell',
+      desc: 'Divide la hoja en columna de ideas clave, área de apuntes y resumen inferior.'
+    },
+    {
+      id: 'marco-doble',
+      label: 'Marco editorial doble',
+      desc: 'Doble marco perimetral con esquinas decorativas limpias.'
+    }
+  ];
+
+  const NOTEBOOK_COLORS = {
+    azul: {
+      id: 'azul',
+      label: 'Azul Cuaderno',
+      line: '#93c5fd',
+      lineSoft: '#bfdbfe',
+      margin: '#ef4444',
+      border: '#2563eb',
+      accent: '#1d4ed8',
+      headerBg: '#eff6ff',
+      text: '#1e3a8a'
+    },
+    gris: {
+      id: 'gris',
+      label: 'Gris Grafito',
+      line: '#cbd5e1',
+      lineSoft: '#e2e8f0',
+      margin: '#475569',
+      border: '#475569',
+      accent: '#1e293b',
+      headerBg: '#f8fafc',
+      text: '#0f172a'
+    },
+    verde: {
+      id: 'verde',
+      label: 'Verde Menta',
+      line: '#86efac',
+      lineSoft: '#bbf7d0',
+      margin: '#15803d',
+      border: '#16a34a',
+      accent: '#15803d',
+      headerBg: '#f0fdf4',
+      text: '#14532d'
+    },
+    rosa: {
+      id: 'rosa',
+      label: 'Rosa Pastel',
+      line: '#f9a8d4',
+      lineSoft: '#fbcfe8',
+      margin: '#db2777',
+      border: '#db2777',
+      accent: '#be185d',
+      headerBg: '#fdf2f8',
+      text: '#831843'
+    },
+    lila: {
+      id: 'lila',
+      label: 'Lila Lavanda',
+      line: '#c4b5fd',
+      lineSoft: '#ddd6fe',
+      margin: '#7c3aed',
+      border: '#7c3aed',
+      accent: '#6d28d9',
+      headerBg: '#f5f3ff',
+      text: '#4c1d95'
+    },
+    turquesa: {
+      id: 'turquesa',
+      label: 'Turquesa Aqua',
+      line: '#67e8f9',
+      lineSoft: '#a5f3fc',
+      margin: '#0e7490',
+      border: '#0891b2',
+      accent: '#0e7490',
+      headerBg: '#ecfeff',
+      text: '#164e63'
+    },
+    terracota: {
+      id: 'terracota',
+      label: 'Ámbar Cálido',
+      line: '#fcd34d',
+      lineSoft: '#fde68a',
+      margin: '#c2410c',
+      border: '#d97706',
+      accent: '#b45309',
+      headerBg: '#fffbeb',
+      text: '#78350f'
+    }
+  };
+
+  const NOTEBOOK_FONTS = {
+    moderna: {
+      id: 'moderna',
+      label: 'Moderna (Sans limpia)',
+      cssFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Liberation Sans', sans-serif",
+      cssStyle: 'normal',
+      cssWeight: '600',
+      cssTracking: '0em'
+    },
+    clasica: {
+      id: 'clasica',
+      label: 'Clásica (Serif editorial)',
+      cssFamily: "Georgia, 'Palatino Linotype', 'Book Antiqua', 'Liberation Serif', 'DejaVu Serif', serif",
+      cssStyle: 'normal',
+      cssWeight: '600',
+      cssTracking: '0.01em'
+    },
+    cursiva: {
+      id: 'cursiva',
+      label: 'Elegante Cursiva',
+      cssFamily: "'Palatino Linotype', 'Book Antiqua', Georgia, 'FreeSerif', 'DejaVu Serif', serif",
+      cssStyle: 'italic',
+      cssWeight: '600',
+      cssTracking: '0.015em'
+    },
+    manuscrita: {
+      id: 'manuscrita',
+      label: 'Manuscrita (Caligráfica)',
+      cssFamily: "'Segoe Script', 'Bradley Hand', 'Chalkboard SE', 'Comic Sans MS', 'Loma', cursive, sans-serif",
+      cssStyle: 'italic',
+      cssWeight: '500',
+      cssTracking: '0.02em'
+    },
+    tecnica: {
+      id: 'tecnica',
+      label: 'Técnica (Máquina)',
+      cssFamily: "'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace",
+      cssStyle: 'normal',
+      cssWeight: '600',
+      cssTracking: '-0.01em'
+    },
+    escolar: {
+      id: 'escolar',
+      label: 'Escolar (Redondeada)',
+      cssFamily: "ui-rounded, 'SF Pro Rounded', Verdana, 'Trebuchet MS', 'Loma', 'DejaVu Sans', sans-serif",
+      cssStyle: 'normal',
+      cssWeight: '700',
+      cssTracking: '0.025em'
+    }
+  };
+
+  function getNotebookDimensions(sizeId, hasHeader) {
+    const spec = getPageSizeSpec(sizeId);
+    if (spec.id === 'a4') {
+      return { W: 190, H: hasHeader ? 252 : 268 };
+    }
+    if (spec.id === 'oficio') {
+      return { W: 190, H: hasHeader ? 310 : 326 };
+    }
+    return { W: 190, H: hasHeader ? 234 : 250 };
+  }
+
+  function buildNotebookSheetSvg(options = {}) {
+    const typeObj = NOTEBOOK_TYPES.find((t) => t.id === options.type) || NOTEBOOK_TYPES[0];
+    const type = typeObj.id;
+    const designObj = NOTEBOOK_DESIGNS.find((d) => d.id === options.design) || NOTEBOOK_DESIGNS[1];
+    const design = designObj.id;
+    const colorKey = NOTEBOOK_COLORS[options.color] ? options.color : 'azul';
+    const pal = NOTEBOOK_COLORS[colorKey];
+    const fontKey = NOTEBOOK_FONTS[options.font] ? options.font : 'moderna';
+    const fontObj = NOTEBOOK_FONTS[fontKey];
+    const sizeSpec = getPageSizeSpec(options.pageSize || 'letter');
+    const hasHeader = options.hasHeader !== false;
+
+    const { W, H } = getNotebookDimensions(sizeSpec.id, hasHeader);
+    const step = typeObj.stepMm;
+    const isMarco = design === 'marco-doble';
+    const isPunteado = design === 'punteado';
+    const padX = isMarco ? 4.5 : 1;
+    const padY = isMarco ? 4.5 : 1;
+    const availW = W - 2 * padX;
+    const availH = H - 2 * padY;
+
+    let gx = padX;
+    let gw = availW;
+    let gy = padY;
+    let gh = Math.floor(availH / step) * step;
+
+    if (type !== 'raya') {
+      const cols = Math.floor(availW / step);
+      gw = cols * step;
+      gx = Number(((W - gw) / 2).toFixed(2));
+    }
+    gy = Number(((H - gh) / 2).toFixed(2));
+
+    const elements = [];
+
+    // Fondo blanco base y marco exterior
+    if (isMarco) {
+      elements.push(`<rect x="0.6" y="0.6" width="${W - 1.2}" height="${H - 1.2}" rx="3" fill="#ffffff" stroke="${pal.accent}" stroke-width="0.55" />`);
+      elements.push(`<rect x="3.1" y="3.1" width="${W - 6.2}" height="${H - 6.2}" rx="1.6" fill="#ffffff" stroke="${pal.border}" stroke-width="0.25" />`);
+      // Acentos discretos en las 4 esquinas
+      const cLen = 4.2;
+      const cx0 = 1.6;
+      const cy0 = 1.6;
+      const cx1 = W - 1.6;
+      const cy1 = H - 1.6;
+      elements.push(`<path d="M ${cx0} ${cy0 + cLen} L ${cx0} ${cy0} L ${cx0 + cLen} ${cy0}" fill="none" stroke="${pal.accent}" stroke-width="0.48" />`);
+      elements.push(`<path d="M ${cx1 - cLen} ${cy0} L ${cx1} ${cy0} L ${cx1} ${cy0 + cLen}" fill="none" stroke="${pal.accent}" stroke-width="0.48" />`);
+      elements.push(`<path d="M ${cx0} ${cy1 - cLen} L ${cx0} ${cy1} L ${cx0 + cLen} ${cy1}" fill="none" stroke="${pal.accent}" stroke-width="0.48" />`);
+      elements.push(`<path d="M ${cx1 - cLen} ${cy1} L ${cx1} ${cy1} L ${cx1} ${cy1 - cLen}" fill="none" stroke="${pal.accent}" stroke-width="0.48" />`);
+    } else {
+      elements.push(`<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" rx="0.8" fill="#ffffff" stroke="${pal.border}" stroke-width="0.42" />`);
+    }
+
+    // Rayado o cuadrícula vectorial exacta
+    const lineDash = isPunteado
+      ? (type === 'raya' ? ' stroke-dasharray="1.1 1.1"' : ' stroke-dasharray="0.8 1.0"')
+      : '';
+    const lineWidth = type === 'raya' ? '0.26' : '0.22';
+    const xStart = isMarco && type === 'raya' ? 3.5 : gx;
+    const xEnd = isMarco && type === 'raya' ? (W - 3.5) : (gx + gw);
+
+    const rowsCount = Math.round(gh / step);
+    for (let r = 1; r < rowsCount; r++) {
+      const y = Number((gy + r * step).toFixed(2));
+      elements.push(`<line x1="${xStart}" y1="${y}" x2="${xEnd}" y2="${y}" stroke="${pal.line}" stroke-width="${lineWidth}"${lineDash} />`);
+    }
+
+    if (type === 'raya' && isPunteado) {
+      for (let r = 1; r <= rowsCount; r++) {
+        const yMid = Number((gy + r * step - step / 2).toFixed(2));
+        elements.push(`<line x1="${xStart}" y1="${yMid}" x2="${xEnd}" y2="${yMid}" stroke="${pal.lineSoft}" stroke-width="0.16" stroke-dasharray="0.5 1.7" />`);
+      }
+    }
+
+    if (type !== 'raya') {
+      const colsCount = Math.round(gw / step);
+      for (let c = 1; c < colsCount; c++) {
+        const x = Number((gx + c * step).toFixed(2));
+        elements.push(`<line x1="${x}" y1="${gy}" x2="${x}" y2="${gy + gh}" stroke="${pal.line}" stroke-width="${lineWidth}"${lineDash} />`);
+      }
+    }
+
+    // Decoraciones estructurales por diseño
+    if (design === 'margen') {
+      const marginOffset = type === 'raya' ? 24 : (step === 5 ? 25 : 28);
+      const marginX = Number((gx + marginOffset).toFixed(2));
+      elements.push(`<line x1="${marginX}" y1="${gy}" x2="${marginX}" y2="${gy + gh}" stroke="${pal.margin}" stroke-width="0.48" />`);
+      elements.push(`<line x1="${(marginX + 1.1).toFixed(2)}" y1="${gy}" x2="${(marginX + 1.1).toFixed(2)}" y2="${gy + gh}" stroke="${pal.margin}" stroke-width="0.2" />`);
+    } else if (design === 'cornell') {
+      const cueOffset = step === 7 ? 49 : 50;
+      const cueX = Number((gx + cueOffset).toFixed(2));
+      const sumOffset = type === 'raya' ? 32 : 35;
+      const sumY = Number((gy + gh - sumOffset).toFixed(2));
+      const labelStyle = `font-family="${escapeHtmlSafe(fontObj.cssFamily)}" font-style="${fontObj.cssStyle}" font-weight="700" font-size="2.7" fill="${pal.text}"`;
+      elements.push(`<line x1="${cueX}" y1="${gy}" x2="${cueX}" y2="${sumY}" stroke="${pal.accent}" stroke-width="0.55" />`);
+      elements.push(`<line x1="${gx}" y1="${sumY}" x2="${gx + gw}" y2="${sumY}" stroke="${pal.accent}" stroke-width="0.55" />`);
+      elements.push(`<rect x="${gx + 1.4}" y="${gy + 1.2}" width="21" height="4.2" rx="1" fill="${pal.headerBg}" />`);
+      elements.push(`<rect x="${cueX + 1.4}" y="${gy + 1.2}" width="15" height="4.2" rx="1" fill="${pal.headerBg}" />`);
+      elements.push(`<rect x="${gx + 1.4}" y="${sumY + 1.2}" width="18" height="4.2" rx="1" fill="${pal.headerBg}" />`);
+      elements.push(`<text x="${gx + 2.8}" y="${gy + 4.2}" ${labelStyle}>Ideas clave</text>`);
+      elements.push(`<text x="${cueX + 2.8}" y="${gy + 4.2}" ${labelStyle}>Notas</text>`);
+      elements.push(`<text x="${gx + 2.8}" y="${sumY + 4.2}" ${labelStyle}>Resumen</text>`);
+    }
+
+    if (isMarco && type !== 'raya') {
+      elements.push(`<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="none" stroke="${pal.border}" stroke-width="0.32" />`);
+    }
+
+    return `<svg class="ws-notebook-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm" data-page-size="${sizeSpec.id}" data-notebook-type="${type}" data-notebook-design="${design}" data-notebook-color="${colorKey}" role="img" aria-label="Hoja para imprimir ${escapeHtmlSafe(typeObj.label)} ${escapeHtmlSafe(designObj.label)} ${escapeHtmlSafe(sizeSpec.label)}">${elements.join('')}</svg>`;
+  }
+
+  function buildNotebookSheetsHtml(options = {}) {
+    const typeObj = NOTEBOOK_TYPES.find((t) => t.id === options.type) || NOTEBOOK_TYPES[0];
+    const designObj = NOTEBOOK_DESIGNS.find((d) => d.id === options.design) || NOTEBOOK_DESIGNS[1];
+    const colorKey = NOTEBOOK_COLORS[options.color] ? options.color : 'azul';
+    const pal = NOTEBOOK_COLORS[colorKey];
+    const fontKey = NOTEBOOK_FONTS[options.font] ? options.font : 'moderna';
+    const fontObj = NOTEBOOK_FONTS[fontKey];
+    const sizeSpec = getPageSizeSpec(options.pageSize || 'letter');
+    const showHeader = options.showHeader !== false;
+    const copies = Math.max(1, Math.min(8, Number(options.copies) || 1));
+    const studentName = String(options.studentName || '').trim();
+    const sheetDate = String(options.sheetDate || '').trim();
+
+    const svgMarkup = buildNotebookSheetSvg({
+      type: typeObj.id,
+      design: designObj.id,
+      color: colorKey,
+      pageSize: sizeSpec.id,
+      hasHeader: showHeader,
+      font: fontKey
+    });
+
+    const inlineVars = [
+      `--nb-accent:${pal.accent}`,
+      `--nb-border:${pal.border}`,
+      `--nb-header-bg:${pal.headerBg}`,
+      `--nb-text:${pal.text}`,
+      `--nb-font:${fontObj.cssFamily}`,
+      `--nb-font-style:${fontObj.cssStyle}`,
+      `--nb-font-weight:${fontObj.cssWeight}`,
+      `--nb-font-tracking:${fontObj.cssTracking}`
+    ].join(';');
+
+    const pages = [];
+    for (let p = 1; p <= copies; p++) {
+      pages.push(`
+        <section class="ws-paper-sheet ws-notebook-page ws-size-${sizeSpec.id} ws-nb-design-${designObj.id} ws-nb-color-${colorKey}" data-ws-notebook-page="${p}" data-page-size="${sizeSpec.id}" style="${inlineVars}">
+          ${showHeader ? `
+            <header class="ws-notebook-header ws-nb-font-${fontObj.id}">
+              <div class="ws-nb-field ws-nb-field-name">
+                <span class="ws-nb-label">Nombre:</span>
+                <span class="ws-nb-line">${studentName ? `<span class="ws-nb-value">${escapeHtmlSafe(studentName)}</span>` : '<span class="ws-nb-blank"></span>'}</span>
+              </div>
+              <div class="ws-nb-field ws-nb-field-date">
+                <span class="ws-nb-label">Fecha:</span>
+                <span class="ws-nb-line">${sheetDate ? `<span class="ws-nb-value">${escapeHtmlSafe(sheetDate)}</span>` : '<span class="ws-nb-blank"></span>'}</span>
+              </div>
+            </header>
+          ` : ''}
+          <div class="ws-notebook-svg-wrap">${svgMarkup}</div>
+        </section>
+      `);
+    }
+    return pages.join('');
+  }
+
   ns.WorksheetEngine = {
     TEMPLATES,
     SUBJECT_LABELS,
@@ -5849,6 +6222,10 @@ window.MatInteractiva = window.MatInteractiva || {};
     MILLIMETER_THEMES,
     MILLIMETER_TYPES,
     MILLIMETER_REGIONS,
+    NOTEBOOK_TYPES,
+    NOTEBOOK_DESIGNS,
+    NOTEBOOK_COLORS,
+    NOTEBOOK_FONTS,
     createRng,
     getPageSizeSpec,
     inferTemplateStyle,
@@ -5859,6 +6236,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     paginateSolutions,
     buildMillimeterSheetSvg,
     buildMiniPlaneSvg,
-    buildProcedureSheetsHtml
+    buildProcedureSheetsHtml,
+    buildNotebookSheetSvg,
+    buildNotebookSheetsHtml
   };
 })(window.MatInteractiva);
