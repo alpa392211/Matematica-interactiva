@@ -5395,6 +5395,13 @@ window.MatInteractiva = window.MatInteractiva || {};
       mm5: '#94a3b8',
       mm10: '#475569',
       axis: '#0f172a'
+    },
+    negro: {
+      label: 'Negro Clásico',
+      mm1: '#d4d4d8',
+      mm5: '#71717a',
+      mm10: '#18181b',
+      axis: '#000000'
     }
   };
 
@@ -5926,6 +5933,17 @@ window.MatInteractiva = window.MatInteractiva || {};
       headerBg: '#f8fafc',
       text: '#0f172a'
     },
+    negro: {
+      id: 'negro',
+      label: 'Negro Clásico',
+      line: '#262626',
+      lineSoft: '#737373',
+      margin: '#000000',
+      border: '#000000',
+      accent: '#000000',
+      headerBg: '#f8fafc',
+      text: '#000000'
+    },
     verde: {
       id: 'verde',
       label: 'Verde Menta',
@@ -6037,12 +6055,12 @@ window.MatInteractiva = window.MatInteractiva || {};
   function getNotebookDimensions(sizeId, hasHeader) {
     const spec = getPageSizeSpec(sizeId);
     if (spec.id === 'a4') {
-      return { W: 190, H: hasHeader ? 252 : 268 };
+      return { W: 201, H: hasHeader ? 278 : 288 };
     }
     if (spec.id === 'oficio') {
-      return { W: 190, H: hasHeader ? 310 : 326 };
+      return { W: 207, H: hasHeader ? 336 : 346 };
     }
-    return { W: 190, H: hasHeader ? 234 : 250 };
+    return { W: 207, H: hasHeader ? 260 : 270 };
   }
 
   function buildNotebookSheetSvg(options = {}) {
@@ -6061,69 +6079,58 @@ window.MatInteractiva = window.MatInteractiva || {};
     const step = typeObj.stepMm;
     const isMarco = design === 'marco-doble';
     const isPunteado = design === 'punteado';
-    const padX = isMarco ? 4.5 : 1;
-    const padY = isMarco ? 4.5 : 1;
-    const availW = W - 2 * padX;
-    const availH = H - 2 * padY;
-
-    let gx = padX;
-    let gw = availW;
-    let gy = padY;
-    let gh = Math.floor(availH / step) * step;
-
-    if (type !== 'raya') {
-      const cols = Math.floor(availW / step);
-      gw = cols * step;
-      gx = Number(((W - gw) / 2).toFixed(2));
-    }
-    gy = Number(((H - gh) / 2).toFixed(2));
+    const padX = isMarco ? 2.6 : 0.4;
+    const padY = isMarco ? 2.6 : 0.4;
+    const gx = Number(padX.toFixed(2));
+    const gy = Number(padY.toFixed(2));
+    const gw = Number((W - 2 * padX).toFixed(2));
+    const gh = Number((H - 2 * padY).toFixed(2));
 
     const elements = [];
 
-    // Fondo blanco base y marco exterior
+    // Fondo blanco base y marco exterior a cobertura completa
     if (isMarco) {
-      elements.push(`<rect x="0.6" y="0.6" width="${W - 1.2}" height="${H - 1.2}" rx="3" fill="#ffffff" stroke="${pal.accent}" stroke-width="0.55" />`);
-      elements.push(`<rect x="3.1" y="3.1" width="${W - 6.2}" height="${H - 6.2}" rx="1.6" fill="#ffffff" stroke="${pal.border}" stroke-width="0.25" />`);
+      elements.push(`<rect x="0.4" y="0.4" width="${(W - 0.8).toFixed(2)}" height="${(H - 0.8).toFixed(2)}" rx="2.4" fill="#ffffff" stroke="${pal.accent}" stroke-width="0.52" />`);
+      elements.push(`<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" rx="1.2" fill="#ffffff" stroke="${pal.border}" stroke-width="0.25" />`);
       // Acentos discretos en las 4 esquinas
-      const cLen = 4.2;
-      const cx0 = 1.6;
-      const cy0 = 1.6;
-      const cx1 = W - 1.6;
-      const cy1 = H - 1.6;
-      elements.push(`<path d="M ${cx0} ${cy0 + cLen} L ${cx0} ${cy0} L ${cx0 + cLen} ${cy0}" fill="none" stroke="${pal.accent}" stroke-width="0.48" />`);
-      elements.push(`<path d="M ${cx1 - cLen} ${cy0} L ${cx1} ${cy0} L ${cx1} ${cy0 + cLen}" fill="none" stroke="${pal.accent}" stroke-width="0.48" />`);
-      elements.push(`<path d="M ${cx0} ${cy1 - cLen} L ${cx0} ${cy1} L ${cx0 + cLen} ${cy1}" fill="none" stroke="${pal.accent}" stroke-width="0.48" />`);
-      elements.push(`<path d="M ${cx1 - cLen} ${cy1} L ${cx1} ${cy1} L ${cx1} ${cy1 - cLen}" fill="none" stroke="${pal.accent}" stroke-width="0.48" />`);
+      const cLen = 3.6;
+      const cx0 = 1.3;
+      const cy0 = 1.3;
+      const cx1 = W - 1.3;
+      const cy1 = H - 1.3;
+      elements.push(`<path d="M ${cx0} ${cy0 + cLen} L ${cx0} ${cy0} L ${cx0 + cLen} ${cy0}" fill="none" stroke="${pal.accent}" stroke-width="0.44" />`);
+      elements.push(`<path d="M ${cx1 - cLen} ${cy0} L ${cx1} ${cy0} L ${cx1} ${cy0 + cLen}" fill="none" stroke="${pal.accent}" stroke-width="0.44" />`);
+      elements.push(`<path d="M ${cx0} ${cy1 - cLen} L ${cx0} ${cy1} L ${cx0 + cLen} ${cy1}" fill="none" stroke="${pal.accent}" stroke-width="0.44" />`);
+      elements.push(`<path d="M ${cx1 - cLen} ${cy1} L ${cx1} ${cy1} L ${cx1} ${cy1 - cLen}" fill="none" stroke="${pal.accent}" stroke-width="0.44" />`);
     } else {
-      elements.push(`<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" rx="0.8" fill="#ffffff" stroke="${pal.border}" stroke-width="0.42" />`);
+      elements.push(`<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" rx="0.6" fill="#ffffff" stroke="${pal.border}" stroke-width="0.38" />`);
     }
 
-    // Rayado o cuadrícula vectorial exacta
+    // Rayado o cuadrícula vectorial exacta de borde a borde
     const lineDash = isPunteado
       ? (type === 'raya' ? ' stroke-dasharray="1.1 1.1"' : ' stroke-dasharray="0.8 1.0"')
       : '';
     const lineWidth = type === 'raya' ? '0.26' : '0.22';
-    const xStart = isMarco && type === 'raya' ? 3.5 : gx;
-    const xEnd = isMarco && type === 'raya' ? (W - 3.5) : (gx + gw);
+    const xStart = gx;
+    const xEnd = Number((gx + gw).toFixed(2));
+    const yEnd = Number((gy + gh).toFixed(2));
 
-    const rowsCount = Math.round(gh / step);
-    for (let r = 1; r < rowsCount; r++) {
-      const y = Number((gy + r * step).toFixed(2));
-      elements.push(`<line x1="${xStart}" y1="${y}" x2="${xEnd}" y2="${y}" stroke="${pal.line}" stroke-width="${lineWidth}"${lineDash} />`);
+    for (let y = gy + step; y < yEnd - 0.5; y += step) {
+      const yStr = y.toFixed(2);
+      elements.push(`<line x1="${xStart}" y1="${yStr}" x2="${xEnd}" y2="${yStr}" stroke="${pal.line}" stroke-width="${lineWidth}"${lineDash} />`);
     }
 
     if (type === 'raya' && isPunteado) {
-      for (let r = 1; r <= rowsCount; r++) {
-        const yMid = Number((gy + r * step - step / 2).toFixed(2));
-        elements.push(`<line x1="${xStart}" y1="${yMid}" x2="${xEnd}" y2="${yMid}" stroke="${pal.lineSoft}" stroke-width="0.16" stroke-dasharray="0.5 1.7" />`);
+      for (let yMid = gy + step / 2; yMid < yEnd - 0.5; yMid += step) {
+        const ymStr = yMid.toFixed(2);
+        elements.push(`<line x1="${xStart}" y1="${ymStr}" x2="${xEnd}" y2="${ymStr}" stroke="${pal.lineSoft}" stroke-width="0.16" stroke-dasharray="0.5 1.7" />`);
       }
     }
 
     if (type !== 'raya') {
-      const colsCount = Math.round(gw / step);
-      for (let c = 1; c < colsCount; c++) {
-        const x = Number((gx + c * step).toFixed(2));
-        elements.push(`<line x1="${x}" y1="${gy}" x2="${x}" y2="${gy + gh}" stroke="${pal.line}" stroke-width="${lineWidth}"${lineDash} />`);
+      for (let x = gx + step; x < xEnd - 0.5; x += step) {
+        const xStr = x.toFixed(2);
+        elements.push(`<line x1="${xStr}" y1="${gy}" x2="${xStr}" y2="${yEnd}" stroke="${pal.line}" stroke-width="${lineWidth}"${lineDash} />`);
       }
     }
 
@@ -6131,16 +6138,16 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (design === 'margen') {
       const marginOffset = type === 'raya' ? 24 : (step === 5 ? 25 : 28);
       const marginX = Number((gx + marginOffset).toFixed(2));
-      elements.push(`<line x1="${marginX}" y1="${gy}" x2="${marginX}" y2="${gy + gh}" stroke="${pal.margin}" stroke-width="0.48" />`);
-      elements.push(`<line x1="${(marginX + 1.1).toFixed(2)}" y1="${gy}" x2="${(marginX + 1.1).toFixed(2)}" y2="${gy + gh}" stroke="${pal.margin}" stroke-width="0.2" />`);
+      elements.push(`<line x1="${marginX}" y1="${gy}" x2="${marginX}" y2="${yEnd}" stroke="${pal.margin}" stroke-width="0.48" />`);
+      elements.push(`<line x1="${(marginX + 1.1).toFixed(2)}" y1="${gy}" x2="${(marginX + 1.1).toFixed(2)}" y2="${yEnd}" stroke="${pal.margin}" stroke-width="0.2" />`);
     } else if (design === 'cornell') {
       const cueOffset = step === 7 ? 49 : 50;
       const cueX = Number((gx + cueOffset).toFixed(2));
       const sumOffset = type === 'raya' ? 32 : 35;
-      const sumY = Number((gy + gh - sumOffset).toFixed(2));
+      const sumY = Number((yEnd - sumOffset).toFixed(2));
       const labelStyle = `font-family="${escapeHtmlSafe(fontObj.cssFamily)}" font-style="${fontObj.cssStyle}" font-weight="700" font-size="2.7" fill="${pal.text}"`;
       elements.push(`<line x1="${cueX}" y1="${gy}" x2="${cueX}" y2="${sumY}" stroke="${pal.accent}" stroke-width="0.55" />`);
-      elements.push(`<line x1="${gx}" y1="${sumY}" x2="${gx + gw}" y2="${sumY}" stroke="${pal.accent}" stroke-width="0.55" />`);
+      elements.push(`<line x1="${gx}" y1="${sumY}" x2="${xEnd}" y2="${sumY}" stroke="${pal.accent}" stroke-width="0.55" />`);
       elements.push(`<rect x="${gx + 1.4}" y="${gy + 1.2}" width="21" height="4.2" rx="1" fill="${pal.headerBg}" />`);
       elements.push(`<rect x="${cueX + 1.4}" y="${gy + 1.2}" width="15" height="4.2" rx="1" fill="${pal.headerBg}" />`);
       elements.push(`<rect x="${gx + 1.4}" y="${sumY + 1.2}" width="18" height="4.2" rx="1" fill="${pal.headerBg}" />`);
@@ -6149,11 +6156,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       elements.push(`<text x="${gx + 2.8}" y="${sumY + 4.2}" ${labelStyle}>Resumen</text>`);
     }
 
-    if (isMarco && type !== 'raya') {
-      elements.push(`<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="none" stroke="${pal.border}" stroke-width="0.32" />`);
-    }
-
-    return `<svg class="ws-notebook-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm" data-page-size="${sizeSpec.id}" data-notebook-type="${type}" data-notebook-design="${design}" data-notebook-color="${colorKey}" role="img" aria-label="Hoja para imprimir ${escapeHtmlSafe(typeObj.label)} ${escapeHtmlSafe(designObj.label)} ${escapeHtmlSafe(sizeSpec.label)}">${elements.join('')}</svg>`;
+    return `<svg class="ws-notebook-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm" preserveAspectRatio="xMidYMid meet" data-page-size="${sizeSpec.id}" data-notebook-type="${type}" data-notebook-design="${design}" data-notebook-color="${colorKey}" role="img" aria-label="Hoja para imprimir ${escapeHtmlSafe(typeObj.label)} ${escapeHtmlSafe(designObj.label)} ${escapeHtmlSafe(sizeSpec.label)}">${elements.join('')}</svg>`;
   }
 
   function buildNotebookSheetsHtml(options = {}) {

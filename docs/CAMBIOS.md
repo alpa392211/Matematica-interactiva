@@ -786,3 +786,12 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 - **Adaptación de impresión y diseño responsivo (`css/print.css`, `css/responsive.css`, `tests/printable-worksheets.test.js`)**:
   - Alineado `@page` base a `margin: 1cm`, desactivadas animaciones y `transform` de contenedores en `@media print`, añadidas alturas exactas para `.ws-notebook-page` en Carta/A4/Oficio, ajustada la escala de `.katex-display` en `.ws-grid-6`/`.ws-grid-8` y `overflow: visible` en `.ws-step-math`, y adaptada `.ws-tabs-bar` a 5 pestañas sin desbordes de `360 px` a `1440 px`.
   - Ampliadas las pruebas unitarias en `tests/printable-worksheets.test.js` y verificada la salida real PDF en Google Chrome (Carta `612×792 pt`, A4 `595×842 pt`, Oficio `612×1008 pt`) en todas las modalidades.
+
+## v2.12.1 — Cobertura total de impresión sin márgenes grandes, encabezado compacto y color Negro
+- **Cobertura completa de hoja en impresión (`js/engine/worksheet-engine.js`, `js/tools/printable-worksheets.js`, `css/print.css`)**:
+  - Reducido el margen `@page` a `4mm` para Hojas para Imprimir (`activeTab === 'hojas'`) y ampliadas las dimensiones SVG a toda el área imprimible (`207×260/270 mm` Carta, `201×278/288 mm` A4 y `207×336/346 mm` Oficio), con rayado y cuadrícula de borde a borde (`width: 100%; height: 100%` y `preserveAspectRatio="xMidYMid meet"`).
+  - Alturas de `.ws-notebook-page` ajustadas en `@media print` a `270mm` (Carta), `288mm` (A4) y `346mm` (Oficio).
+- **Encabezado Nombre y Fecha más compacto (`css/print.css`)**:
+  - Reducidos padding, borde y tipografía de `.ws-notebook-header`, `.ws-nb-label` (`8.5pt`) y `.ws-nb-value` (`9pt`) tanto en pantalla como al imprimir.
+- **Nuevo color Negro Clásico (`js/engine/worksheet-engine.js`, `tests/printable-worksheets.test.js`)**:
+  - Añadido el tema `negro` en `NOTEBOOK_COLORS` y `MILLIMETER_THEMES`, con pruebas unitarias actualizadas y verificación PDF en Carta, A4 y Oficio.

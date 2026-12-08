@@ -330,13 +330,15 @@ test('Hojas para Imprimir: tipos (raya, cuadro chico y grande), diseños, colore
   assert.ok(Array.isArray(engine.NOTEBOOK_TYPES));
   assert.deepEqual(Array.from(engine.NOTEBOOK_TYPES, (t) => t.id), ['raya', 'cuadro-chico', 'cuadro-grande']);
   assert.ok(Array.isArray(engine.NOTEBOOK_DESIGNS) && engine.NOTEBOOK_DESIGNS.length >= 5);
-  assert.ok(engine.NOTEBOOK_COLORS && Object.keys(engine.NOTEBOOK_COLORS).length >= 6);
+  assert.ok(engine.NOTEBOOK_COLORS && Object.keys(engine.NOTEBOOK_COLORS).length >= 8);
+  assert.ok(engine.NOTEBOOK_COLORS.negro, 'NOTEBOOK_COLORS debe incluir el color negro');
+  assert.ok(engine.MILLIMETER_THEMES.negro, 'MILLIMETER_THEMES debe incluir el color negro');
   assert.ok(engine.NOTEBOOK_FONTS && Object.keys(engine.NOTEBOOK_FONTS).length >= 5);
 
   const expectedDims = {
-    letter: { withHeader: ['190mm', '234mm'], noHeader: ['190mm', '250mm'] },
-    a4: { withHeader: ['190mm', '252mm'], noHeader: ['190mm', '268mm'] },
-    oficio: { withHeader: ['190mm', '310mm'], noHeader: ['190mm', '326mm'] }
+    letter: { withHeader: ['207mm', '260mm'], noHeader: ['207mm', '270mm'] },
+    a4: { withHeader: ['201mm', '278mm'], noHeader: ['201mm', '288mm'] },
+    oficio: { withHeader: ['207mm', '336mm'], noHeader: ['207mm', '346mm'] }
   };
 
   for (const [sizeId, dims] of Object.entries(expectedDims)) {

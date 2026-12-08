@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.12.0';
+  const APP_VERSION = '2.12.1';
   const APP_RELEASE_DATE = '2026-12-08';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.12.1',
+      date: '2026-12-08',
+      items: [
+        'Cobertura completa en la impresión de Hojas para Imprimir: margen mínimo de 4 mm para eliminar el marco blanco excesivo en Carta, A4 y Oficio',
+        'Cuadrícula y rayado vectorial extendidos de borde a borde dentro de toda el área útil de la hoja seleccionada',
+        'Encabezado de Nombre y Fecha más pequeño, discreto y proporcional tanto en pantalla como al imprimir',
+        'Nuevo color Negro Clásico añadido a la paleta de Hojas para Imprimir y Hojas Milimétricas',
+        'Ajuste automático de altura y ancho imprimible al alternar entre tamaño Carta (207×260/270 mm), A4 (201×278/288 mm) y Oficio (207×336/346 mm)',
+        'Proporciones vectoriales conservadas sin deformación ni páginas en blanco adicionales al imprimir una o varias copias',
+        'Verificación actualizada en escritorio, tablet, móvil y PDFs reales en los tres tamaños de hoja'
+      ]
+    },
     {
       version: '2.12.0',
       date: '2026-12-08',
