@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.12.1';
+  const APP_VERSION = '2.12.2';
   const APP_RELEASE_DATE = '2026-12-08';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.12.2',
+      date: '2026-12-08',
+      items: [
+        'Nuevo diseño «Sin marco (solo líneas)» en Hojas para Imprimir para obtener puras líneas o cuadrícula de borde a borde sin recuadro exterior',
+        'Cobertura al ras de la hoja en Carta, A4 y Oficio con margen mínimo de 3.5 mm y altura adaptable automática (99.5vh) al papel físico seleccionado en la impresora',
+        'Corrección del espacio blanco sobrante en la vista preliminar de impresión en Android cuando el sistema cambia entre Carta y A4',
+        'SVG vectorial ajustado para llenar el 100 % del área imprimible sin recortes ni páginas en blanco al imprimir una o varias copias',
+        'Encabezado compacto de Nombre y Fecha alineado con el ancho completo de las líneas',
+        'Compatible con los 3 tipos de hoja (con raya, cuadro pequeño y cuadro grande) y los 8 colores incluyendo Negro Clásico',
+        'Pruebas unitarias y verificación PDF en Carta, A4 y Oficio actualizadas'
+      ]
+    },
     {
       version: '2.12.1',
       date: '2026-12-08',

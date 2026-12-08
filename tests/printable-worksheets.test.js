@@ -329,16 +329,17 @@ test('Hojas para Imprimir: tipos (raya, cuadro chico y grande), diseños, colore
   const { engine } = loadWorksheetEnv();
   assert.ok(Array.isArray(engine.NOTEBOOK_TYPES));
   assert.deepEqual(Array.from(engine.NOTEBOOK_TYPES, (t) => t.id), ['raya', 'cuadro-chico', 'cuadro-grande']);
-  assert.ok(Array.isArray(engine.NOTEBOOK_DESIGNS) && engine.NOTEBOOK_DESIGNS.length >= 5);
+  assert.ok(Array.isArray(engine.NOTEBOOK_DESIGNS) && engine.NOTEBOOK_DESIGNS.length >= 6);
+  assert.ok(engine.NOTEBOOK_DESIGNS.some((d) => d.id === 'sin-marco'), 'NOTEBOOK_DESIGNS debe incluir sin-marco');
   assert.ok(engine.NOTEBOOK_COLORS && Object.keys(engine.NOTEBOOK_COLORS).length >= 8);
   assert.ok(engine.NOTEBOOK_COLORS.negro, 'NOTEBOOK_COLORS debe incluir el color negro');
   assert.ok(engine.MILLIMETER_THEMES.negro, 'MILLIMETER_THEMES debe incluir el color negro');
   assert.ok(engine.NOTEBOOK_FONTS && Object.keys(engine.NOTEBOOK_FONTS).length >= 5);
 
   const expectedDims = {
-    letter: { withHeader: ['207mm', '260mm'], noHeader: ['207mm', '270mm'] },
-    a4: { withHeader: ['201mm', '278mm'], noHeader: ['201mm', '288mm'] },
-    oficio: { withHeader: ['207mm', '336mm'], noHeader: ['207mm', '346mm'] }
+    letter: { withHeader: ['209mm', '263mm'], noHeader: ['209mm', '272mm'] },
+    a4: { withHeader: ['203mm', '281mm'], noHeader: ['203mm', '290mm'] },
+    oficio: { withHeader: ['209mm', '339mm'], noHeader: ['209mm', '348mm'] }
   };
 
   for (const [sizeId, dims] of Object.entries(expectedDims)) {
@@ -358,6 +359,9 @@ test('Hojas para Imprimir: tipos (raya, cuadro chico y grande), diseños, colore
         assert.match(svgHdr, new RegExp(`data-notebook-design="${d.id}"`));
         assert.match(svgHdr, /<\/svg>$/);
         assert.doesNotMatch(svgHdr, /NaN|undefined/);
+        if (d.id === 'sin-marco') {
+          assert.doesNotMatch(svgHdr, /<rect[^>]*stroke=/, `sin-marco no debe dibujar recuadro con borde (${t.id}/${sizeId})`);
+        }
 
         const svgNoHdr = engine.buildNotebookSheetSvg({
           type: t.id,

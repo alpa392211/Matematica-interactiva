@@ -2367,23 +2367,23 @@
     max-height: 331mm !important;
   }
 
-  /* Hojas para Imprimir: cobertura total de la hoja física con margen mínimo de 4 mm */
+  /* Hojas para Imprimir: cobertura total al ras de la hoja física (Carta, A4 u Oficio) con margen mínimo de 3.5 mm */
   .ws-notebook-page {
-    height: 270mm !important;
-    max-height: 270mm !important;
+    height: 99.5vh !important;
+    max-height: 99.5vh !important;
     min-height: 0 !important;
     overflow: hidden !important;
-    gap: 1.8mm !important;
+    gap: 1.5mm !important;
   }
 
   .ws-notebook-page.ws-size-a4 {
-    height: 288mm !important;
-    max-height: 288mm !important;
+    height: 99.5vh !important;
+    max-height: 99.5vh !important;
   }
 
   .ws-notebook-page.ws-size-oficio {
-    height: 346mm !important;
-    max-height: 346mm !important;
+    height: 99.5vh !important;
+    max-height: 99.5vh !important;
   }
 
   /* El solucionario fluye libremente para no recortar procedimientos largos */

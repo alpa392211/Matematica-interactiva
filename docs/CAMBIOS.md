@@ -795,3 +795,10 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
   - Reducidos padding, borde y tipografía de `.ws-notebook-header`, `.ws-nb-label` (`8.5pt`) y `.ws-nb-value` (`9pt`) tanto en pantalla como al imprimir.
 - **Nuevo color Negro Clásico (`js/engine/worksheet-engine.js`, `tests/printable-worksheets.test.js`)**:
   - Añadido el tema `negro` en `NOTEBOOK_COLORS` y `MILLIMETER_THEMES`, con pruebas unitarias actualizadas y verificación PDF en Carta, A4 y Oficio.
+
+## v2.12.2 — Diseño «Sin marco (solo líneas)» y ajuste adaptable al ras de la hoja (3.5 mm)
+- **Nuevo diseño `sin-marco` (`js/engine/worksheet-engine.js`)**:
+  - Agregada la opción **Sin marco (solo líneas)** en `NOTEBOOK_DESIGNS` para imprimir puras líneas o cuadrícula de borde a borde sin recuadro perimetral.
+- **Ajuste automático al papel físico (`css/print.css`, `js/tools/printable-worksheets.js`, `js/engine/worksheet-engine.js`)**:
+  - Margen `@page` reducido a `3.5mm` para Hojas para Imprimir, dimensiones SVG ampliadas a `209×263/272 mm` (Carta), `203×281/290 mm` (A4) y `209×339/348 mm` (Oficio) con `preserveAspectRatio="none"` y altura adaptable `99.5vh` en `@media print` para eliminar espacios blancos sobrantes incluso cuando el diálogo de impresión de Android alterna entre Carta y A4.
+  - Pruebas actualizadas en `tests/printable-worksheets.test.js` y verificados 19 PDFs reales (incluyendo alternancia Carta/A4).
