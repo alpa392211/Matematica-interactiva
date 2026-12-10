@@ -481,23 +481,23 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                 </div>
               `).join('')}
             </div>
-
-            <details class="duo-badges-details">
-              <summary>🏅 Vitrina de Logros e Insignias (${unlockedBadgesCount} de ${badgesList.length} desbloqueados)</summary>
-              <div class="duo-badges-grid">
-                ${badgesList.map((b) => `
-                  <div class="duo-badge-card ${b.unlocked ? 'is-unlocked' : 'is-locked'}" title="${b.desc}">
-                    <span class="duo-badge-icon">${b.icon}</span>
-                    <div>
-                      <strong>${b.title}</strong>
-                      <small>${b.desc}</small>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            </details>
           </div>
         </div>
+
+        <details class="duo-badges-details">
+          <summary>🏅 Vitrina de Logros e Insignias (${unlockedBadgesCount} de ${badgesList.length} desbloqueados)</summary>
+          <div class="duo-badges-grid">
+            ${badgesList.map((b) => `
+              <div class="duo-badge-card ${b.unlocked ? 'is-unlocked' : 'is-locked'}" title="${b.desc}">
+                <span class="duo-badge-icon">${b.icon}</span>
+                <div>
+                  <strong>${b.title}</strong>
+                  <small>${b.desc}</small>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </details>
       </section>
 
       <!-- Progreso Global y Acceso Directo a Práctica -->
@@ -894,14 +894,6 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           const sId = btn.getAttribute('data-jump-subject');
           const tId = btn.getAttribute('data-jump-topic') || null;
           openSubject(sId, tId, 'teoria');
-        });
-      });
-      mapGrid.querySelectorAll('[data-map-print-subj]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          haptic('light');
-          const sId = btn.getAttribute('data-map-print-subj');
-          const tId = btn.getAttribute('data-map-print-topic') || 'todos';
-          openTool('cuaderno', { subjectId: sId, topicId: tId, tab: 'ejercicios' });
         });
       });
       mapGrid.querySelectorAll('details.module-map-card > summary').forEach((sum) => {

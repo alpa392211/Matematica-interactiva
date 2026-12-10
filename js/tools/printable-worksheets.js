@@ -606,7 +606,10 @@ window.MatInteractiva = window.MatInteractiva || {};
       }
       if (preset.subjectId) {
         wsState.subjectId = preset.subjectId;
-        wsState.topicId = preset.topicId || 'todos';
+        const availableTopics = getAvailableTopicsForSubject(wsState.subjectId);
+        wsState.topicId = (preset.topicId && availableTopics.some((t) => t.id === preset.topicId))
+          ? preset.topicId
+          : 'todos';
         ensurePool(12);
       }
     }
@@ -1118,11 +1121,36 @@ window.MatInteractiva = window.MatInteractiva || {};
     });
   }
 
+  function showWorksheetPrintNotice(container, message) {
+    let notice = container.querySelector('#ws-print-status-notice');
+    if (!notice) {
+      notice = document.createElement('p');
+      notice.id = 'ws-print-status-notice';
+      notice.className = 'no-print';
+      notice.setAttribute('role', 'status');
+      notice.setAttribute('aria-live', 'polite');
+      notice.style.cssText = 'margin:0.65rem 0 0;padding:0.55rem 0.85rem;border-radius:10px;border:1px solid var(--warning-500, #f59e0b);background:var(--warning-50, rgba(245,158,11,0.12));color:var(--text-main, inherit);font-size:0.84rem;';
+      const headerCard = container.querySelector('.subject-header-card');
+      if (headerCard) headerCard.appendChild(notice);
+      else container.prepend(notice);
+    }
+    notice.textContent = message;
+  }
+
   function bindWorksheetEvents(container) {
-    container.querySelector('#btn-ws-print-active')?.addEventListener('click', () => {
+    container.querySelector('#btn-ws-print-active')?.addEventListener('click', async () => {
       syncDynamicPageSizeStyle(wsState.pageSize);
-      if (ns.Native && typeof ns.Native.print === 'function') ns.Native.print({ title: 'MateTic · Hoja imprimible' });
-      else window.print();
+      if (ns.Native && typeof ns.Native.print === 'function') {
+        const res = await ns.Native.print({ title: 'MateTic · Hoja imprimible' });
+        if (res === 'unsupported') {
+          showWorksheetPrintNotice(
+            container,
+            'ℹ️ La impresión directa no está disponible dentro de esta vista empaquetada. Ábrela en el navegador del dispositivo para imprimir o guardar como PDF.'
+          );
+        }
+      } else {
+        window.print();
+      }
     });
 
     container.querySelector('#btn-ws-toggle-ink-saver')?.addEventListener('click', () => {

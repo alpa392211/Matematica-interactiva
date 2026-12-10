@@ -362,6 +362,9 @@ window.MatInteractiva = window.MatInteractiva || {};
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  let lastFloatingMenuVisible = null;
+  let floatingMenuRafPending = false;
+
   function syncFloatingMenuButton() {
     if (typeof document === 'undefined' || typeof window === 'undefined') return;
     const menuBtn = document.getElementById('btn-floating-open-sidebar');
@@ -403,12 +406,21 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
 
     const shouldShow = isMobile && !hasOverlay && scrolledPastHeader;
+    if (shouldShow === lastFloatingMenuVisible) return;
+    lastFloatingMenuVisible = shouldShow;
     [menuBtn, calcBtn].forEach((el) => {
       if (!el) return;
       el.classList.toggle('is-visible', shouldShow);
       el.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
       el.tabIndex = shouldShow ? 0 : -1;
     });
+  }
+
+  function scheduleSyncFloatingMenuButton() {
+    if (floatingMenuRafPending) return;
+    if (typeof requestAnimationFrame !== 'function') { syncFloatingMenuButton(); return; }
+    floatingMenuRafPending = true;
+    requestAnimationFrame(() => { floatingMenuRafPending = false; syncFloatingMenuButton(); });
   }
 
   function getFocusableInside(container) {
@@ -419,6 +431,30 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   let lockedScrollY = 0;
+  let overlayTouchGuardActive = false;
+
+  function handleOverlayTouchMove(ev) {
+    if (!document.documentElement.classList.contains('has-open-overlay')) return;
+    if (document.body.classList.contains('has-expanded-graph')) {
+      const insideExpandedGraph = ev.target && typeof ev.target.closest === 'function'
+        ? ev.target.closest('.is-graph-expanded') : null;
+      if (!insideExpandedGraph) ev.preventDefault();
+      return;
+    }
+    const target = ev.target;
+    if (!target || typeof target.closest !== 'function') { ev.preventDefault(); return; }
+    const insideScrollable = target.closest(
+      '.sheet-modal-body, .quick-modal-body, .sidebar-scroll, .calc-fn-sheet, .tv-lightbox-stage, .study-plan-window, .matetic-ia-window, math-field'
+    );
+    if (!insideScrollable) ev.preventDefault();
+  }
+
+  function setOverlayTouchGuard(active) {
+    if (typeof document === 'undefined' || active === overlayTouchGuardActive) return;
+    overlayTouchGuardActive = active;
+    if (active) document.addEventListener('touchmove', handleOverlayTouchMove, { passive: false });
+    else document.removeEventListener('touchmove', handleOverlayTouchMove, { passive: false });
+  }
 
   function syncModalScrollLock() {
     if (typeof document === 'undefined') return;
@@ -438,12 +474,10 @@ window.MatInteractiva = window.MatInteractiva || {};
         htmlEl.classList.remove('has-open-overlay');
         document.body.classList.remove('has-open-overlay');
         htmlEl.style.removeProperty('--scroll-lock-top');
-        if (prevScrollBehavior) {
-          htmlEl.style.scrollBehavior = prevScrollBehavior;
-        } else {
-          htmlEl.style.removeProperty('scroll-behavior');
-        }
+        if (prevScrollBehavior) htmlEl.style.scrollBehavior = prevScrollBehavior;
+        else htmlEl.style.removeProperty('scroll-behavior');
       }
+      setOverlayTouchGuard(false);
       syncFloatingMenuButton();
       return;
     }
@@ -453,6 +487,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       document.documentElement.style.setProperty('--scroll-lock-top', `-${lockedScrollY}px`);
       document.documentElement.classList.add('has-open-overlay');
       document.body.classList.add('has-open-overlay');
+      setOverlayTouchGuard(true);
     } else if (!hasOverlay && wasLocked) {
       const htmlEl = document.documentElement;
       const prevScrollBehavior = htmlEl.style.scrollBehavior;
@@ -460,14 +495,12 @@ window.MatInteractiva = window.MatInteractiva || {};
       htmlEl.classList.remove('has-open-overlay');
       document.body.classList.remove('has-open-overlay');
       htmlEl.style.removeProperty('--scroll-lock-top');
-      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
-        window.scrollTo(0, lockedScrollY);
-      }
-      if (prevScrollBehavior) {
-        htmlEl.style.scrollBehavior = prevScrollBehavior;
-      } else {
-        htmlEl.style.removeProperty('scroll-behavior');
-      }
+      setOverlayTouchGuard(false);
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, lockedScrollY);
+      if (prevScrollBehavior) htmlEl.style.scrollBehavior = prevScrollBehavior;
+      else htmlEl.style.removeProperty('scroll-behavior');
+    } else {
+      setOverlayTouchGuard(hasOverlay);
     }
     syncFloatingMenuButton();
   }
@@ -571,107 +604,50 @@ window.MatInteractiva = window.MatInteractiva || {};
     overlayListenersBound = true;
 
     const BTN_SELECTOR = [
-      'button',
-      '[role="button"]',
-      '[role="tab"]',
-      '[role="switch"]',
-      'summary',
-      '.btn',
-      '.nav-item',
-      '.topic-selector-btn',
-      '.learning-tab-btn',
-      '.diff-pill',
-      '.lesson-toc-btn',
-      '.calc-key',
-      '.calc-fn-tab',
-      '.calc-fn-chip',
-      '.quick-tool-btn',
-      '.theme-toggle-btn',
-      '.sidebar-settings-btn',
-      '.sidebar-report-btn',
-      '.kofi-support-btn',
-      '.prepmat-option-btn',
-      '.prepmat-card-btn',
-      '.prepmat-mode-tab',
-      '.settings-bg-swatch-btn',
-      '.numerus-module-btn',
-      '.mvk-tab-btn',
-      '.mvk-key-btn',
-      '.mvk-close-btn',
-      '.keypad-chip',
-      '.solver-op-btn',
-      '.solver-example-chip',
-      '.editor-mode-btn',
-      '.editor-chip',
-      '.symbol-insert-btn',
-      '.map-topic-name',
-      '.map-topic-link-btn',
-      '.route-step-btn',
-      '.fs-nav-btn',
-      '.graph-gesture-dismiss',
-      '.hscroll-arrow'
+      'button, [role="button"], [role="tab"], [role="switch"], summary, .btn, .nav-item, .topic-selector-btn, .learning-tab-btn, .diff-pill, .lesson-toc-btn',
+      '.calc-key, .calc-fn-tab, .calc-fn-chip, .quick-tool-btn, .theme-toggle-btn, .sidebar-settings-btn, .sidebar-report-btn, .kofi-support-btn',
+      '.prepmat-option-btn, .prepmat-card-btn, .prepmat-mode-tab, .settings-bg-swatch-btn, .numerus-module-btn, .mvk-tab-btn, .mvk-key-btn, .mvk-close-btn',
+      '.keypad-chip, .solver-op-btn, .solver-example-chip, .editor-mode-btn, .editor-chip, .symbol-insert-btn, .map-topic-name, .map-topic-link-btn, .route-step-btn, .fs-nav-btn, .graph-gesture-dismiss, .hscroll-arrow'
     ].join(', ');
 
-    const triggerSpringRebound = (el) => {
-      if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
-      if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        return;
+    let prefersReducedMotion = false;
+    try {
+      const rmQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+      if (rmQuery) {
+        prefersReducedMotion = Boolean(rmQuery.matches);
+        if (typeof rmQuery.addEventListener === 'function') {
+          rmQuery.addEventListener('change', (e) => { prefersReducedMotion = Boolean(e.matches); });
+        }
       }
-      el.classList.remove('is-spring-pressed');
-      void el.offsetWidth;
+    } catch (_) {}
+
+    const triggerSpringRebound = (el) => {
+      if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true' || prefersReducedMotion) return;
+      if (el.tagName === 'MATH-FIELD' || (typeof el.closest === 'function' && el.closest('math-field'))) return;
+      if (el.classList.contains('is-spring-pressed')) {
+        el.classList.remove('is-spring-pressed');
+        void el.offsetWidth;
+      }
       el.classList.add('is-spring-pressed');
       if (el._springTimer) clearTimeout(el._springTimer);
-      el._springTimer = setTimeout(() => {
-        el.classList.remove('is-spring-pressed');
-      }, 410);
+      el._springTimer = setTimeout(() => { el.classList.remove('is-spring-pressed'); }, 410);
     };
 
     document.addEventListener('pointerdown', (ev) => {
-      const btn = ev.target && typeof ev.target.closest === 'function'
-        ? ev.target.closest(BTN_SELECTOR)
-        : null;
+      const target = ev.target;
+      if (!target || target.tagName === 'MATH-FIELD' || (typeof target.closest === 'function' && target.closest('math-field'))) return;
+      const btn = typeof target.closest === 'function' ? target.closest(BTN_SELECTOR) : null;
       if (btn) triggerSpringRebound(btn);
     }, { passive: true });
 
     document.addEventListener('click', (ev) => {
-      const btn = ev.target && typeof ev.target.closest === 'function'
-        ? ev.target.closest(BTN_SELECTOR)
-        : null;
+      const btn = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest(BTN_SELECTOR) : null;
       if (!btn || btn.disabled || btn.getAttribute('aria-disabled') === 'true') return;
-      // Cubre activaciones por teclado (Enter / Espacio) o pruebas programáticas
-      if (ev.detail === 0) {
-        triggerSpringRebound(btn);
-      }
-      // Garantiza respuesta háptica uniforme en todo botón/control interactivo sin duplicar
+      if (ev.detail === 0) triggerSpringRebound(btn);
       if (!ns.Haptics || typeof ns.Haptics.wasRecentlyTriggered !== 'function' || !ns.Haptics.wasRecentlyTriggered(110)) {
         haptic('light');
       }
     });
-
-    // Impide que deslizar sobre el fondo oscuro o cabeceras fijas haga scroll en la vista de abajo
-    document.addEventListener('touchmove', (ev) => {
-      if (!document.documentElement.classList.contains('has-open-overlay')) return;
-      if (document.body.classList.contains('has-expanded-graph')) {
-        const insideExpandedGraph = ev.target && typeof ev.target.closest === 'function'
-          ? ev.target.closest('.is-graph-expanded')
-          : null;
-        if (!insideExpandedGraph) {
-          ev.preventDefault();
-        }
-        return;
-      }
-      const target = ev.target;
-      if (!target || typeof target.closest !== 'function') {
-        ev.preventDefault();
-        return;
-      }
-      const insideScrollable = target.closest(
-        '.sheet-modal-body, .quick-modal-body, .sidebar-scroll, .calc-fn-sheet, .tv-lightbox-stage, .study-plan-window, .matetic-ia-window, math-field'
-      );
-      if (!insideScrollable) {
-        ev.preventDefault();
-      }
-    }, { passive: false });
   }
 
   function openAccessibleDialog(modalEl, options = {}) {
@@ -2060,8 +2036,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       closeMobileSidebar();
       guardNavigation({ view: 'dashboard' }, () => navigateToDashboard(), ev.currentTarget);
     });
-    window.addEventListener('scroll', syncFloatingMenuButton, { passive: true });
-    document.querySelector('.main-content')?.addEventListener('scroll', syncFloatingMenuButton, { passive: true });
+    window.addEventListener('scroll', scheduleSyncFloatingMenuButton, { passive: true });
+    document.querySelector('.main-content')?.addEventListener('scroll', scheduleSyncFloatingMenuButton, { passive: true });
     const MOBILE_ONLY_DETAILS_SEL = '.topic-actions-collapsible, .lesson-toc-details, .grapher-mobile-details, .fs-subject-details';
     document.addEventListener('click', (ev) => {
       if (window.innerWidth < 768) return;
@@ -2087,7 +2063,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           el.open = true;
         });
       }
-      syncFloatingMenuButton();
+      scheduleSyncFloatingMenuButton();
       enhanceHorizontalScrollStrips(document);
     });
     syncFloatingMenuButton();
@@ -2338,7 +2314,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     } else if (toolId === 'calculadora') {
       ns.CalculatorTool.renderCalculatorView(main);
     } else if (toolId === 'editor') {
-      ns.ExpressionEditorTool.renderExpressionEditorView(main);
+      ns.ExpressionEditorTool.renderExpressionEditorView(main, presetExpr);
     } else if (toolId === 'solucionador') {
       ns.GuidedSolverTool.renderGuidedSolverView(main, presetExpr);
     }

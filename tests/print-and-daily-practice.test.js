@@ -114,3 +114,31 @@ test('Práctica Diaria incluye tarjetas clicables, opciones avanzadas con chevro
   assert.match(dash, /openAppConfirmDialog/);
 });
 
+test('Regresión de botones: #btn-topic-print-worksheet destructura guardNavigation y openTool, Editor recibe presetExpr y Formularios tiene respaldo de portapapeles', () => {
+  const tp = read('js/views/topic-practice.js');
+  const exTabMatch = tp.match(/function renderExercisesTab[\s\S]*?const\s*\{([\s\S]*?)\}\s*=\s*ctx\s*;/);
+  assert.ok(exTabMatch, 'renderExercisesTab debe destructurar ctx');
+  assert.match(exTabMatch[1], /\bguardNavigation\b/, 'renderExercisesTab debe destructurar guardNavigation para #btn-topic-print-worksheet');
+  assert.match(exTabMatch[1], /\bopenTool\b/, 'renderExercisesTab debe destructurar openTool para #btn-topic-print-worksheet');
+  assert.match(tp, /#btn-topic-print-worksheet/);
+
+  const appJs = read('js/app.js');
+  assert.match(appJs, /renderExpressionEditorView\(main,\s*presetExpr\)/, 'app.js debe reenviar presetExpr al Editor de Expresiones');
+
+  const ed = read('js/tools/expression-editor.js');
+  assert.match(ed, /function renderExpressionEditorView\(container,\s*presetExpr\s*=\s*null\)/, 'renderExpressionEditorView debe aceptar presetExpr');
+
+  const fsTool = read('js/tools/formula-sheets.js');
+  assert.match(fsTool, /execCommand\('copy'\)/, 'formula-sheets.js debe conservar respaldo execCommand si writeText rechaza');
+  assert.match(fsTool, /res === 'unsupported'/, 'formula-sheets.js debe informar cuando la impresión nativa no está disponible');
+
+  const wsTool = read('js/tools/printable-worksheets.js');
+  assert.match(wsTool, /getAvailableTopicsForSubject\(wsState\.subjectId\)/, 'printable-worksheets.js debe normalizar preset.topicId contra temas válidos');
+  assert.match(wsTool, /res === 'unsupported'/, 'printable-worksheets.js debe informar cuando la impresión nativa no está disponible');
+
+  const mi = read('js/engine/math-input.js');
+  assert.match(mi, /bindMathFieldMenuSingleTap/, 'math-input.js debe corregir el toque único sobre [part="menu-toggle"]');
+  assert.match(mi, /subtree:\s*false/, 'math-input.js debe observar document.body sin subtree: true para evitar tormentas de mutaciones');
+});
+
+

@@ -841,6 +841,35 @@ window.MatInteractiva = window.MatInteractiva || {};
       } catch (_) {}
     }
 
+    const attachScopedKeyboardObserver = (kbEl) => {
+      if (!kbEl || kbEl.__matKbdObserved || typeof MutationObserver !== 'function') return;
+      kbEl.__matKbdObserved = true;
+      let kbScheduled = false;
+      const kbObs = new MutationObserver(() => {
+        if (kbScheduled) return;
+        kbScheduled = true;
+        const run = () => {
+          kbScheduled = false;
+          if (!document.body || !document.body.contains(kbEl)) {
+            kbObs.disconnect();
+            kbEl.__matKbdObserved = false;
+            return;
+          }
+          ensureVirtualKeyboardCloseButton(kbEl);
+        };
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+        else setTimeout(run, 0);
+      });
+      kbObs.observe(kbEl, { childList: true, subtree: true });
+    };
+
+    const syncAllKeyboards = () => {
+      syncNow();
+      if (typeof document.querySelectorAll === 'function') {
+        document.querySelectorAll('.ML__keyboard').forEach(attachScopedKeyboardObserver);
+      }
+    };
+
     if (!keyboardDomObserver && typeof MutationObserver === 'function' && document.body) {
       let scheduled = false;
       keyboardDomObserver = new MutationObserver((mutations) => {
@@ -852,10 +881,10 @@ window.MatInteractiva = window.MatInteractiva || {};
               if (
                 cls.includes('ML__keyboard') ||
                 cls.includes('MLK__toolbar') ||
-                cls.includes('MLK__plate') ||
-                (typeof node.querySelector === 'function' && node.querySelector('.ML__keyboard, .MLK__toolbar'))
+                cls.includes('MLK__plate')
               ) {
                 relevant = true;
+                if (cls.includes('ML__keyboard')) attachScopedKeyboardObserver(node);
                 break;
               }
             }
@@ -866,7 +895,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           scheduled = true;
           const run = () => {
             scheduled = false;
-            syncNow();
+            syncAllKeyboards();
           };
           if (typeof requestAnimationFrame === 'function') {
             requestAnimationFrame(run);
@@ -875,10 +904,10 @@ window.MatInteractiva = window.MatInteractiva || {};
           }
         }
       });
-      keyboardDomObserver.observe(document.body, { childList: true, subtree: true });
+      keyboardDomObserver.observe(document.body, { childList: true, subtree: false });
     }
 
-    syncNow();
+    syncAllKeyboards();
   }
 
   function configureMathLiveGlobals() {
@@ -939,6 +968,53 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   /**
+   * Corrige el toque único sobre `[part="menu-toggle"]` (☰) en pantallas táctiles:
+   * MathLive abre su Scrim en `pointerdown` y el `click` sintetizado 6 ms tras `touchend`
+   * caía sobre el Scrim cerrando el menú al instante (obligando a pulsación larga).
+   */
+  function bindMathFieldMenuSingleTap(mf) {
+    if (!mf) return;
+    const attach = () => {
+      const sr = mf.shadowRoot;
+      if (!sr || sr.__matMenuTapFixed) return;
+      sr.__matMenuTapFixed = true;
+
+      sr.addEventListener('pointerdown', (ev) => {
+        const target = ev.target;
+        if (!target || typeof target.closest !== 'function') return;
+        const hitToggle = target.closest('[part="menu-toggle"]');
+        if (!hitToggle) return;
+        if (target.closest('.ui-menu-container, [role="presentation"]')) return;
+        if (ev.pointerType && ev.pointerType !== 'mouse') {
+          ev.stopImmediatePropagation();
+          ev.stopPropagation();
+        }
+      }, true);
+
+      sr.addEventListener('click', (ev) => {
+        const target = ev.target;
+        if (!target || typeof target.closest !== 'function') return;
+        const hitToggle = target.closest('[part="menu-toggle"]');
+        if (!hitToggle) return;
+        if (target.closest('.ui-menu-container, [role="presentation"]')) return;
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        ev.stopPropagation();
+        const rect = hitToggle.getBoundingClientRect();
+        if (typeof mf.showMenu === 'function') {
+          mf.showMenu({ location: { x: rect.left, y: rect.bottom } });
+        }
+      }, true);
+    };
+
+    if (mf.shadowRoot) {
+      attach();
+    } else if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(attach);
+    }
+  }
+
+  /**
    * Configura las opciones e `inlineShortcuts` de un elemento `<math-field>`
    * para permitir escritura híbrida natural en español e inglés.
    */
@@ -958,6 +1034,28 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (isTouchPrimaryDevice()) {
         mf.setAttribute('inputmode', 'none');
       }
+
+      // Menú contextual ligero y en español (elimina los 30 ítems pesados/ComputeEngine que causaban lag al abrir ☰)
+      mf.menuItems = [
+        { label: 'Cortar', id: 'cut', onMenuSelect: () => mf.executeCommand?.('cutToClipboard') },
+        { label: 'Copiar', id: 'copy', onMenuSelect: () => mf.executeCommand?.('copyToClipboard') },
+        { label: 'Pegar', id: 'paste', onMenuSelect: () => mf.executeCommand?.('pasteFromClipboard') },
+        { type: 'divider' },
+        { label: 'Seleccionar todo', id: 'select-all', onMenuSelect: () => mf.executeCommand?.('selectAll') },
+        {
+          label: 'Limpiar',
+          id: 'clear',
+          onMenuSelect: () => {
+            try {
+              if (typeof mf.setValue === 'function') mf.setValue('');
+              else mf.value = '';
+              mf.dispatchEvent(new Event('input', { bubbles: true }));
+            } catch (_) {}
+          }
+        }
+      ];
+
+      bindMathFieldMenuSingleTap(mf);
 
       const baseShortcuts = mf.inlineShortcuts || {};
       mf.inlineShortcuts = Object.assign({}, baseShortcuts, {

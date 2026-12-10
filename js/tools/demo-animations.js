@@ -561,7 +561,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   function drawModelFrame(canvas, model) {
     if (!canvas || !model) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
     const dpr = Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 2);
@@ -828,10 +828,23 @@ window.MatInteractiva = window.MatInteractiva || {};
      ------------------------------------------------------------------------ */
   const mountedInstances = new Set();
 
+  let cachedReducedMotion = null;
+  let reducedMotionBound = false;
+
   function prefersReducedMotion() {
+    if (reducedMotionBound && cachedReducedMotion !== null) return cachedReducedMotion;
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
     try {
-      return Boolean(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const matches = Boolean(mq.matches);
+      if (!reducedMotionBound && typeof mq.addEventListener === 'function') {
+        cachedReducedMotion = matches;
+        reducedMotionBound = true;
+        mq.addEventListener('change', (ev) => {
+          cachedReducedMotion = Boolean(ev.matches);
+        });
+      }
+      return matches;
     } catch (_) {
       return false;
     }
@@ -928,6 +941,9 @@ window.MatInteractiva = window.MatInteractiva || {};
       lastFrameTs: 0,
       holdRemainingMs: 0,
       lastTableSig: '',
+      lastPct: -1,
+      lastSubtitle: '',
+      readoutNodes: [],
       redraw() {
         syncSize();
         paint();
@@ -960,17 +976,46 @@ window.MatInteractiva = window.MatInteractiva || {};
       drawModelFrame(canvas, model);
 
       const pct = Math.round(inst.progress * 100);
-      if (progressFill) progressFill.style.width = `${pct}%`;
-      if (progressTrack) progressTrack.setAttribute('aria-valuenow', String(pct));
-      if (subtitleEl) subtitleEl.textContent = model.subtitle;
+      if (pct !== inst.lastPct) {
+        inst.lastPct = pct;
+        if (progressFill) progressFill.style.width = `${pct}%`;
+        if (progressTrack) progressTrack.setAttribute('aria-valuenow', String(pct));
+      }
+      if (subtitleEl && model.subtitle !== inst.lastSubtitle) {
+        inst.lastSubtitle = model.subtitle;
+        subtitleEl.textContent = model.subtitle;
+      }
 
       if (readoutsEl) {
-        readoutsEl.innerHTML = model.readoutItems.map(item => `
-          <div class="demo-readout-pill">
-            <span class="demo-readout-label">${escapeHtml(item.label)}</span>
-            <strong class="demo-readout-val">${escapeHtml(item.value)}</strong>
-          </div>
-        `).join('');
+        const items = model.readoutItems;
+        if (inst.readoutNodes.length !== items.length) {
+          readoutsEl.innerHTML = items.map(item => `
+            <div class="demo-readout-pill">
+              <span class="demo-readout-label">${escapeHtml(item.label)}</span>
+              <strong class="demo-readout-val">${escapeHtml(item.value)}</strong>
+            </div>
+          `).join('');
+          const pills = readoutsEl.querySelectorAll('.demo-readout-pill');
+          inst.readoutNodes = items.map((item, idx) => ({
+            labelEl: pills[idx]?.querySelector('.demo-readout-label') || null,
+            valEl: pills[idx]?.querySelector('.demo-readout-val') || null,
+            label: item.label,
+            value: item.value
+          }));
+        } else {
+          for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+            const node = inst.readoutNodes[i];
+            if (node.labelEl && item.label !== node.label) {
+              node.label = item.label;
+              node.labelEl.textContent = item.label;
+            }
+            if (node.valEl && item.value !== node.value) {
+              node.value = item.value;
+              node.valEl.textContent = item.value;
+            }
+          }
+        }
       }
 
       if (tableWrap) {
@@ -1014,11 +1059,14 @@ window.MatInteractiva = window.MatInteractiva || {};
       const dtMs = Math.min(80, Math.max(0, ts - inst.lastFrameTs));
       inst.lastFrameTs = ts;
 
+      let needsPaint = true;
       if (inst.holdRemainingMs > 0) {
         inst.holdRemainingMs -= dtMs;
         if (inst.holdRemainingMs <= 0) {
           inst.holdRemainingMs = 0;
           inst.progress = 0;
+        } else {
+          needsPaint = false;
         }
       } else {
         inst.progress += dtMs / meta.cycleDurationMs;
@@ -1028,7 +1076,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         }
       }
 
-      paint();
+      if (needsPaint) paint();
       inst.rafId = requestAnimationFrame(tick);
     }
 

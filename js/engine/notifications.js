@@ -697,16 +697,16 @@ window.MatInteractiva = window.MatInteractiva || {};
               <path d="M30.2 8.8L31 11L33.2 11.8L31 12.6L30.2 14.8L29.4 12.6L27.2 11.8L29.4 11L30.2 8.8Z" fill="#e0f2fe" />
             </svg>
           </div>
-          <span class="matetic-ia-badge">✨ ARTIFICIAL INTELLIGENCE · PRÓXIMAMENTE</span>
+          <span class="matetic-ia-badge">✨ INTELIGENCIA ARTIFICIAL LOCAL · PRÓXIMAMENTE</span>
         </div>
-        <h2 class="matetic-ia-title" id="matetic-ia-modal-title">MateTic AI · Tu Tutor Inteligente</h2>
-        <p class="matetic-ia-lead">Estamos desarrollando <strong>MateTic AI</strong>, una <strong>Artificial Intelligence</strong> educativa diseñada para el estudio completo de las 13 materias y 54 temas de la aplicación.</p>
+        <h2 class="matetic-ia-title" id="matetic-ia-modal-title">MateTic AI · Tu Tutor Inteligente Local</h2>
+        <p class="matetic-ia-lead">Estamos desarrollando <strong>MateTic AI</strong>, una <strong>Inteligencia Artificial</strong> educativa que se instalará y ejecutará <strong>100 % de manera local en tu propio dispositivo</strong>, sin depender de conexión a internet, para acompañarte en las 13 materias y 54 temas.</p>
         <ul class="matetic-ia-features">
-          <li class="matetic-ia-feature-item">🧠 Explicaciones claras y adaptadas a tu ritmo en las 13 materias y 54 temas.</li>
-          <li class="matetic-ia-feature-item">📝 Resolución guiada paso a paso para despejar dudas mientras practicas.</li>
+          <li class="matetic-ia-feature-item">📱 Ejecución 100 % local y privada en tu dispositivo: funciona sin internet y tus datos nunca salen de tu equipo.</li>
+          <li class="matetic-ia-feature-item">🧠 Explicaciones claras y resolución guiada paso a paso adaptadas a tu ritmo en las 13 materias y 54 temas.</li>
           <li class="matetic-ia-feature-item">🎯 Refuerzo personalizado según tus errores frecuentes y tu plan de estudio.</li>
         </ul>
-        <div class="matetic-ia-incentive">Sostener una Artificial Intelligence gratuita y sin anuncios para estudiantes requiere servidores y desarrollo continuo. Tu apoyo voluntario en Ko-fi impulsa directamente a <strong>MateTic AI</strong> para convertirla en una realidad accesible para todos.</div>
+        <div class="matetic-ia-incentive">Diseñar, entrenar y optimizar una Inteligencia Artificial gratuita, ligera y sin anuncios que corra de forma local en teléfonos y computadoras requiere mucho trabajo de ingeniería y desarrollo continuo. Tu apoyo voluntario en Ko-fi financia directamente a <strong>MateTic AI</strong> para llevarla a todos los estudiantes.</div>
         <div class="matetic-ia-actions">
           <a id="btn-matetic-ia-donate" class="kofi-support-btn matetic-ia-donate-btn" target="_blank" rel="noopener noreferrer">☕ Impulsar MateTic AI en Ko-fi</a>
           <button type="button" id="btn-matetic-ia-close" class="btn btn-outline matetic-ia-close-btn">Cerrar</button>

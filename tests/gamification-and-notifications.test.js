@@ -394,7 +394,7 @@ test('Gamification: bloqueo semanal de 7 días en la meta diaria (getDailyGoalLo
   assert.equal(forced.currentGoal, 150);
 });
 
-test('MateticIaPromo: botón #btn-sidebar-matetic-ia en #app-sidebar con MateTic AI (Artificial Intelligence), SVG estrella, footer compacto y modal dinámico sin URLs fijas', () => {
+test('MateticIaPromo: botón #btn-sidebar-matetic-ia en #app-sidebar con MateTic AI (Inteligencia Artificial local), SVG estrella, footer compacto y modal dinámico sin URLs fijas', () => {
   const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
   const sidebarMatch = html.match(/<aside[^>]*id="app-sidebar"[\s\S]*?<\/aside>/);
   assert.ok(sidebarMatch, 'index.html debe contener #app-sidebar');
@@ -405,7 +405,8 @@ test('MateticIaPromo: botón #btn-sidebar-matetic-ia en #app-sidebar con MateTic
   assert.match(sidebarHtml, /<svg[^>]*class="[^"]*matetic-ai-star-svg[^"]*"/, 'El botón lateral debe incluir el SVG inline .matetic-ai-star-svg');
   assert.match(sidebarHtml, /MateTic AI/, 'El botón lateral debe mostrar la marca MateTic AI');
   assert.doesNotMatch(sidebarHtml, /MateTic IA/, 'El botón lateral no debe usar la marca antigua MateTic IA');
-  assert.match(sidebarHtml, /Artificial Intelligence/, 'El botón lateral debe incluir Artificial Intelligence');
+  assert.match(sidebarHtml, /Inteligencia Artificial/i, 'El botón lateral debe incluir Inteligencia Artificial en español');
+  assert.match(sidebarHtml, /local/i, 'El botón lateral debe indicar ejecución local');
   assert.match(sidebarHtml, /Próximamente/, 'El botón lateral debe mostrar la insignia Próximamente');
   assert.match(sidebarHtml, /class="sidebar-footer-compact-row"/, 'El footer lateral debe usar .sidebar-footer-compact-row');
   assert.match(sidebarHtml, /id="btn-open-settings"/, 'El footer compacto debe conservar #btn-open-settings');
@@ -554,7 +555,9 @@ test('MateticIaPromo: botón #btn-sidebar-matetic-ia en #app-sidebar con MateTic
   assert.equal(modal.getAttribute('aria-modal'), 'true');
   assert.match(modal.innerHTML, /MateTic AI/);
   assert.doesNotMatch(modal.innerHTML, /MateTic IA/);
-  assert.match(modal.innerHTML, /ARTIFICIAL INTELLIGENCE/i);
+  assert.match(modal.innerHTML, /Inteligencia Artificial/i);
+  assert.match(modal.innerHTML, /local/i);
+  assert.doesNotMatch(modal.innerHTML, /servidores|cloud|nube/i, 'El modal de MateTic AI no debe mencionar servidores ni nube');
   assert.match(modal.innerHTML, /matetic-ia-hero-logo/);
   assert.match(modal.innerHTML, /<svg[^>]*class="[^"]*matetic-ai-star-svg[^"]*"/);
   assert.match(modal.innerHTML, /Impulsar MateTic AI en Ko-fi/);

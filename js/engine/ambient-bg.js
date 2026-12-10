@@ -23,6 +23,9 @@ window.MatInteractiva = window.MatInteractiva || {};
     { scale: 1.0,  fontPx: 19, speedMin: 13, speedMax: 20, alphaMin: 0.075, alphaMax: 0.11 },
     { scale: 1.18, fontPx: 25, speedMin: 18, speedMax: 27, alphaMin: 0.09, alphaMax: 0.132 }
   ];
+  const LAYER_FONTS = DEPTH_LAYERS.map(
+    (layer) => `600 ${layer.fontPx}px "Segoe UI", system-ui, -apple-system, sans-serif`
+  );
 
   const MOBILE_MAX = 14;
   const DESKTOP_MAX = 28;
@@ -61,7 +64,13 @@ window.MatInteractiva = window.MatInteractiva || {};
     return LIGHT_PALETTES[p] || LIGHT_PALETTES.cristal;
   }
 
+  let cachedReducedMotion = null;
+  let reducedMotionListenerBound = false;
+
   function prefersReducedMotion() {
+    if (reducedMotionListenerBound && cachedReducedMotion !== null) {
+      return cachedReducedMotion;
+    }
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
       return false;
     }
@@ -103,13 +112,15 @@ window.MatInteractiva = window.MatInteractiva || {};
       const pulsePhase = rand() * Math.PI * 2;
       const pulseSpeed = 0.6 + rand() * 0.8;
 
+      const x = rand() * safeW;
       particles.push({
         text: SYMBOLS[i % SYMBOLS.length],
         layerIdx,
         colorIdx: i % 3,
         fontPx: layer.fontPx,
         alpha,
-        x: rand() * safeW,
+        x,
+        renderX: x,
         y: rand() * safeH,
         speedY,
         driftAmp,
@@ -121,6 +132,8 @@ window.MatInteractiva = window.MatInteractiva || {};
         pulseSpeed
       });
     }
+    // Agrupar por plano de profundidad para minimizar cambios de ctx.font (3 en vez de 28 por cuadro)
+    particles.sort((a, b) => a.layerIdx - b.layerIdx);
     return particles;
   }
 
@@ -174,44 +187,50 @@ window.MatInteractiva = window.MatInteractiva || {};
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
+    // Actualizar posición renderizada en sitio (cero asignaciones por cuadro)
+    const count = particles.length;
+    for (let i = 0; i < count; i++) {
+      const p = particles[i];
+      p.renderX = p.x + Math.sin(p.phase) * p.driftAmp;
+    }
+
     // Conexiones sutiles tipo constelación entre nodos cercanos del mismo plano
-    const coords = particles.map((p) => ({
-      x: p.x + Math.sin(p.phase) * p.driftAmp,
-      y: p.y,
-      p
-    }));
     const maxDistSq = 155 * 155;
     ctx.lineWidth = 0.9;
-    for (let i = 0; i < coords.length; i++) {
-      const a = coords[i];
-      for (let j = i + 1; j < coords.length; j++) {
-        const b = coords[j];
-        if (a.p.layerIdx !== b.p.layerIdx) continue;
-        const dx = a.x - b.x;
+    for (let i = 0; i < count; i++) {
+      const a = particles[i];
+      for (let j = i + 1; j < count; j++) {
+        const b = particles[j];
+        if (a.layerIdx !== b.layerIdx) break;
+        const dx = a.renderX - b.renderX;
         const dy = a.y - b.y;
         const d2 = dx * dx + dy * dy;
         if (d2 < maxDistSq) {
           const factor = 1 - Math.sqrt(d2) / 155;
-          ctx.strokeStyle = palette[a.p.colorIdx % palette.length];
+          ctx.strokeStyle = palette[a.colorIdx % palette.length];
           ctx.globalAlpha = 0.042 * factor;
           ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
+          ctx.moveTo(a.renderX, a.y);
+          ctx.lineTo(b.renderX, b.y);
           ctx.stroke();
         }
       }
     }
 
-    for (const c of coords) {
-      const p = c.p;
+    let lastLayerIdx = -1;
+    for (let i = 0; i < count; i++) {
+      const p = particles[i];
       const pulse = 1 + Math.sin(p.pulsePhase || 0) * 0.08;
+      if (p.layerIdx !== lastLayerIdx) {
+        ctx.font = LAYER_FONTS[p.layerIdx] || `600 ${p.fontPx}px "Segoe UI", system-ui, -apple-system, sans-serif`;
+        lastLayerIdx = p.layerIdx;
+      }
       ctx.save();
-      ctx.translate(c.x, c.y);
+      ctx.translate(p.renderX, p.y);
       ctx.rotate(p.rotation);
       ctx.scale(pulse, pulse);
       ctx.globalAlpha = p.alpha;
       ctx.fillStyle = palette[p.colorIdx % palette.length];
-      ctx.font = `600 ${p.fontPx}px "Segoe UI", system-ui, -apple-system, sans-serif`;
       ctx.fillText(p.text, 0, 0);
       ctx.restore();
     }
@@ -225,8 +244,12 @@ window.MatInteractiva = window.MatInteractiva || {};
     viewportH = Math.max(400, window.innerHeight || 800);
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
-    canvas.width = Math.round(viewportW * dpr);
-    canvas.height = Math.round(viewportH * dpr);
+    const nextW = Math.round(viewportW * dpr);
+    const nextH = Math.round(viewportH * dpr);
+    if (canvas.width !== nextW || canvas.height !== nextH) {
+      canvas.width = nextW;
+      canvas.height = nextH;
+    }
     ctx = canvas.getContext('2d');
     if (ctx) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -307,6 +330,20 @@ window.MatInteractiva = window.MatInteractiva || {};
     canvas = document.getElementById('ambient-math-canvas');
     if (!canvas) return;
 
+    if (typeof window.matchMedia === 'function') {
+      try {
+        const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (typeof reducedQuery.addEventListener === 'function') {
+          cachedReducedMotion = Boolean(reducedQuery.matches);
+          reducedMotionListenerBound = true;
+          reducedQuery.addEventListener('change', (ev) => {
+            cachedReducedMotion = Boolean(ev.matches);
+            syncLoopState();
+          });
+        }
+      } catch (_) {}
+    }
+
     const prefs = (ns.Preferences && typeof ns.Preferences.getPreferences === 'function')
       ? ns.Preferences.getPreferences()
       : { ambientBgEnabled: true };
@@ -326,14 +363,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       resizeTimer = setTimeout(() => {
         resizeCanvas(false);
       }, 150);
-    });
-
-    if (typeof window.matchMedia === 'function') {
-      const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-      if (typeof reducedQuery.addEventListener === 'function') {
-        reducedQuery.addEventListener('change', syncLoopState);
-      }
-    }
+    }, { passive: true });
   }
 
   ns.AmbientBackground = {

@@ -654,8 +654,19 @@ window.MatInteractiva = window.MatInteractiva || {};
   /**
    * Renderiza la vista principal del Editor de Expresiones Matemáticas (Fase 1).
    */
-  function renderExpressionEditorView(container) {
+  function renderExpressionEditorView(container, presetExpr = null) {
     if (!container) return;
+
+    if (typeof presetExpr === 'string' && presetExpr.trim()) {
+      const rawPreset = presetExpr.trim();
+      const converted = (ns.MathInput && typeof ns.MathInput.latexToCasString === 'function' && rawPreset.includes('\\'))
+        ? ns.MathInput.latexToCasString(rawPreset)
+        : rawPreset;
+      if (converted) {
+        editorState.currentExpression = converted;
+        editorState.activeExampleIdx = -1;
+      }
+    }
 
     const previewData = ns.MathRenderer.renderEditorPreview(editorState.currentExpression, true);
 

@@ -3281,16 +3281,32 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (copyBtn) {
         const rawLatex = decodeURIComponent(copyBtn.getAttribute('data-fs-copy-latex') || '');
         try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(rawLatex);
-          } else {
+          let copied = false;
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            try {
+              await navigator.clipboard.writeText(rawLatex);
+              copied = true;
+            } catch (_) {
+              copied = false;
+            }
+          }
+          if (!copied) {
             const tempInput = document.createElement('textarea');
             tempInput.value = rawLatex;
+            tempInput.setAttribute('readonly', '');
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            tempInput.style.left = '-9999px';
             document.body.appendChild(tempInput);
             tempInput.select();
-            document.execCommand('copy');
+            try {
+              copied = Boolean(document.execCommand('copy'));
+            } catch (_) {
+              copied = false;
+            }
             document.body.removeChild(tempInput);
           }
+          if (!copied) throw new Error('No se pudo copiar al portapapeles');
           const prevText = copyBtn.textContent;
           copyBtn.textContent = '✓ ¡Copiado!';
           copyBtn.style.borderColor = 'var(--success-600, #16a34a)';
@@ -3317,12 +3333,37 @@ window.MatInteractiva = window.MatInteractiva || {};
     });
   }
 
+  function showFormulaPrintNotice(container, message) {
+    let notice = container.querySelector('#fs-print-status-notice');
+    if (!notice) {
+      notice = document.createElement('p');
+      notice.id = 'fs-print-status-notice';
+      notice.className = 'no-print';
+      notice.setAttribute('role', 'status');
+      notice.setAttribute('aria-live', 'polite');
+      notice.style.cssText = 'margin:0.65rem 0 0;padding:0.55rem 0.85rem;border-radius:10px;border:1px solid var(--warning-500, #f59e0b);background:var(--warning-50, rgba(245,158,11,0.12));color:var(--text-main, inherit);font-size:0.84rem;';
+      const headerCard = container.querySelector('.subject-header-card');
+      if (headerCard) headerCard.appendChild(notice);
+      else container.prepend(notice);
+    }
+    notice.textContent = message;
+  }
+
   function bindFormulaSheetsEvents(container) {
     // Botón principal de Impresión / Guardar como PDF
-    container.querySelector('#btn-fs-print-main')?.addEventListener('click', () => {
+    container.querySelector('#btn-fs-print-main')?.addEventListener('click', async () => {
       syncFormulaPageSizeStyle(sheetState.pageSize);
-      if (ns.Native && typeof ns.Native.print === 'function') ns.Native.print({ title: 'MateTic · Formulario' });
-      else window.print();
+      if (ns.Native && typeof ns.Native.print === 'function') {
+        const res = await ns.Native.print({ title: 'MateTic · Formulario' });
+        if (res === 'unsupported') {
+          showFormulaPrintNotice(
+            container,
+            'ℹ️ La impresión directa no está disponible dentro de esta vista empaquetada. Ábrela en el navegador del dispositivo para imprimir o guardar como PDF.'
+          );
+        }
+      } else {
+        window.print();
+      }
     });
 
     // Cambio entre Modalidad A (single) y Modalidad B (all)

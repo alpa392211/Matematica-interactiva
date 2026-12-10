@@ -310,6 +310,8 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       appState,
       activeMethodId,
       haptic,
+      guardNavigation,
+      openTool,
       renderSidebar,
       updateHeaderStats,
       syncFloatingMenuButton,

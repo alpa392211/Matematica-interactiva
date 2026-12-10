@@ -294,7 +294,33 @@ window.MatInteractiva = window.MatInteractiva || {};
     return NaN;
   }
 
+  const MAX_PARSER_CACHE = 256;
+  const astCache = new Map();
+  const discontinuityCache = new Map();
+
+  function parserCacheGet(cache, key) {
+    if (!cache.has(key)) return undefined;
+    const val = cache.get(key);
+    cache.delete(key);
+    cache.set(key, val);
+    return val;
+  }
+
+  function parserCacheSet(cache, key, val) {
+    if (cache.has(key)) cache.delete(key);
+    else if (cache.size >= MAX_PARSER_CACHE) {
+      const oldest = cache.keys().next().value;
+      if (oldest !== undefined) cache.delete(oldest);
+    }
+    cache.set(key, val);
+    return val;
+  }
+
   function parseToAST(expr) {
+    const cacheKey = String(expr ?? '');
+    const cached = parserCacheGet(astCache, cacheKey);
+    if (cached !== undefined) return cached;
+
     const tokens = tokenize(expr);
     let pos = 0;
 
@@ -411,7 +437,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (pos < tokens.length) {
       throw new Error('Símbolo inesperado cerca de: ' + tokens[pos].value);
     }
-    return ast;
+    return parserCacheSet(astCache, cacheKey, ast);
   }
 
   function evalAST(node, vars = {}, angleMode = 'RAD') {
@@ -495,8 +521,14 @@ window.MatInteractiva = window.MatInteractiva || {};
       }
     }
     const ast = parseToAST(targetExpr);
-    return function (x, extraVars = {}) {
+    const fastScope = { x: 0, c: 0 };
+    return function (x, extraVars) {
       try {
+        if (extraVars === undefined) {
+          fastScope.x = x;
+          fastScope.c = 0;
+          return evalAST(ast, fastScope, angleMode);
+        }
         return evalAST(ast, Object.assign({ x, c: 0 }, extraVars), angleMode);
       } catch (e) {
         return NaN;
@@ -615,6 +647,12 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (extracted && extracted.expr) targetExpr = extracted.expr;
     }
 
+    const discKey = `${targetExpr}|${Number(xMin).toFixed(2)}|${Number(xMax).toFixed(2)}|${angleMode}`;
+    const cachedHoles = parserCacheGet(discontinuityCache, discKey);
+    if (cachedHoles !== undefined) {
+      return cachedHoles.slice();
+    }
+
     let ast;
     try {
       ast = parseToAST(targetExpr);
@@ -623,11 +661,16 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
 
     const denNodes = collectDenominatorNodes(ast, []);
-    if (!denNodes.length) return [];
+    if (!denNodes.length) {
+      parserCacheSet(discontinuityCache, discKey, []);
+      return [];
+    }
 
+    const mainScope = { x: 0, c: 0 };
     const mainFn = (x) => {
       try {
-        return evalAST(ast, { x, c: 0 }, angleMode);
+        mainScope.x = x;
+        return evalAST(ast, mainScope, angleMode);
       } catch (_) {
         return NaN;
       }
@@ -637,10 +680,12 @@ window.MatInteractiva = window.MatInteractiva || {};
     const subDivs = 240;
     const step = (xMax - xMin) / subDivs;
 
+    const denScope = { x: 0, c: 0 };
     for (const denNode of denNodes) {
       const denFn = (x) => {
         try {
-          return evalAST(denNode, { x, c: 0 }, angleMode);
+          denScope.x = x;
+          return evalAST(denNode, denScope, angleMode);
         } catch (_) {
           return NaN;
         }
@@ -727,7 +772,9 @@ window.MatInteractiva = window.MatInteractiva || {};
       }
     }
 
-    return holes.sort((a, b) => a.x - b.x);
+    const sortedHoles = holes.sort((a, b) => a.x - b.x);
+    parserCacheSet(discontinuityCache, discKey, sortedHoles);
+    return sortedHoles.slice();
   }
 
   function formatNumber(n, decimals = 4) {

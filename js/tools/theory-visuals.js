@@ -4621,11 +4621,18 @@ window.MatInteractiva = window.MatInteractiva || {};
     return topic;
   }
 
+  const topicVisualsCache = new Map();
+
   function getTopicVisuals(topic, subj) {
     const t = normalizeTopicArg(topic);
     const factory = t.id && VISUAL_CATALOG[t.id];
     if (typeof factory === 'function') {
-      return factory(t, subj);
+      if (topicVisualsCache.has(t.id)) {
+        return topicVisualsCache.get(t.id);
+      }
+      const built = factory(t, subj);
+      topicVisualsCache.set(t.id, built);
+      return built;
     }
     return buildFallbackVisuals(t, subj);
   }

@@ -649,26 +649,26 @@ window.MatInteractiva = window.MatInteractiva || {};
         state.centerY += dy / state.scale;
         state.dragStartX = e.clientX;
         state.dragStartY = e.clientY;
-        drawGraph();
+        scheduleRedraw();
       } else {
         const pt = screenToMath(px, py, state.centerX, state.centerY, state.scale, rect.width, rect.height);
         state.hoverMathX = pt.mx;
         state.hoverMathY = pt.my;
         updateLiveBar(`Cursor en el plano: x = ${pt.mx.toFixed(2)}, y = ${pt.my.toFixed(2)}`);
-        drawGraph();
+        scheduleRedraw();
       }
     });
 
     canvas.addEventListener('mouseleave', () => {
       state.hoverMathX = null;
-      drawGraph();
+      scheduleRedraw();
     });
 
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
       const factor = e.deltaY < 0 ? 1.15 : 0.87;
       state.scale = clampScale(state.scale * factor);
-      drawGraph();
+      scheduleRedraw();
     }, { passive: false });
 
     // Gestos táctiles:
@@ -701,7 +701,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         } else {
           touchMode = 'read';
         }
-        drawGraph();
+        scheduleRedraw();
       } else if (e.touches.length === 2) {
         touchMode = 'pinch';
         lastPinchDist = pinchDistance(e.touches);
@@ -726,7 +726,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         const pt = screenToMath(t.clientX - rect.left, t.clientY - rect.top, state.centerX, state.centerY, state.scale, rect.width, rect.height);
         state.hoverMathX = pt.mx;
         state.hoverMathY = pt.my;
-        drawGraph();
+        scheduleRedraw();
       } else if (e.touches.length === 2) {
         e.preventDefault();
         const dist = pinchDistance(e.touches);
@@ -750,7 +750,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         lastPinchDist = dist;
         lastMidX = mid.x;
         lastMidY = mid.y;
-        drawGraph();
+        scheduleRedraw();
       }
     }, { passive: false });
 
@@ -763,12 +763,19 @@ window.MatInteractiva = window.MatInteractiva || {};
   let grapherMouseUpBound = false;
   let resizeFrame = null;
   const scheduleRedraw = () => {
-    if (resizeFrame) cancelAnimationFrame(resizeFrame);
-    resizeFrame = requestAnimationFrame(() => drawGraph());
+    if (typeof requestAnimationFrame !== 'function') {
+      drawGraph();
+      return;
+    }
+    if (resizeFrame !== null) return;
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = null;
+      drawGraph();
+    });
   };
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-    window.addEventListener('resize', scheduleRedraw);
-    window.addEventListener('orientationchange', scheduleRedraw);
+    window.addEventListener('resize', scheduleRedraw, { passive: true });
+    window.addEventListener('orientationchange', scheduleRedraw, { passive: true });
   }
 
   function drawGraph() {
@@ -779,13 +786,18 @@ window.MatInteractiva = window.MatInteractiva || {};
     const width = Math.max(120, rect.width || 680);
     const height = Math.max(120, rect.height || 480);
 
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
+    const targetW = Math.round(width * dpr);
+    const targetH = Math.round(height * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
 
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) return;
     const pal = getGraphThemePalette();
     ctx.save();
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     // Fondo adaptable al tema claro/oscuro con contraste AA
     ctx.fillStyle = pal.bg;
@@ -804,7 +816,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const originX = toScreenX(0);
     const originY = toScreenY(0);
 
-    // Cuadrícula secundaria y principal
+    // Cuadrícula secundaria y principal (agrupada en un solo draw call de GPU)
     ctx.lineWidth = 1;
     ctx.strokeStyle = pal.grid;
     ctx.fillStyle = pal.tickText;
@@ -820,45 +832,47 @@ window.MatInteractiva = window.MatInteractiva || {};
     const axisY = Math.min(height - 10, Math.max(18, originY + 15));
 
     const firstGridX = Math.floor(xMin / gridStep) * gridStep;
+    const firstGridY = Math.floor(yMin / gridStep) * gridStep;
+
+    ctx.beginPath();
+    for (let gx = firstGridX; gx <= xMax; gx += gridStep) {
+      const sx = toScreenX(gx);
+      ctx.moveTo(sx, 0);
+      ctx.lineTo(sx, height);
+    }
+    for (let gy = firstGridY; gy <= yMax; gy += gridStep) {
+      const sy = toScreenY(gy);
+      ctx.moveTo(0, sy);
+      ctx.lineTo(width, sy);
+    }
+    ctx.stroke();
+
     let lastTickRight = -Infinity;
     ctx.textAlign = 'center';
     for (let gx = firstGridX; gx <= xMax; gx += gridStep) {
+      if (Math.abs(gx) <= 1e-6) continue;
       const sx = toScreenX(gx);
-      ctx.beginPath();
-      ctx.moveTo(sx, 0);
-      ctx.lineTo(sx, height);
-      ctx.stroke();
-
-      if (Math.abs(gx) > 1e-6) {
-        const lbl = Number(gx.toFixed(3)).toString();
-        const halfW = (typeof ctx.measureText === 'function' ? ctx.measureText(lbl).width : lbl.length * 7) / 2;
-        if (sx - halfW < 14 || sx + halfW > width - 14) continue;
-        if (Math.abs(sx - originX) < halfW + 14) continue;
-        if (sx - halfW < yColRight + 4 && sx + halfW > yColLeft - 4) continue;
-        if (sx - halfW < lastTickRight + 8) continue;
-        ctx.fillText(lbl, sx, axisY);
-        lastTickRight = sx + halfW;
-      }
+      const lbl = Number(gx.toFixed(3)).toString();
+      const halfW = (typeof ctx.measureText === 'function' ? ctx.measureText(lbl).width : lbl.length * 7) / 2;
+      if (sx - halfW < 14 || sx + halfW > width - 14) continue;
+      if (Math.abs(sx - originX) < halfW + 14) continue;
+      if (sx - halfW < yColRight + 4 && sx + halfW > yColLeft - 4) continue;
+      if (sx - halfW < lastTickRight + 8) continue;
+      ctx.fillText(lbl, sx, axisY);
+      lastTickRight = sx + halfW;
     }
 
-    const firstGridY = Math.floor(yMin / gridStep) * gridStep;
     ctx.textAlign = yLabelLeftSide ? 'right' : 'left';
     let lastTickY = Infinity;
     for (let gy = firstGridY; gy <= yMax; gy += gridStep) {
+      if (Math.abs(gy) <= 1e-6) continue;
       const sy = toScreenY(gy);
-      ctx.beginPath();
-      ctx.moveTo(0, sy);
-      ctx.lineTo(width, sy);
-      ctx.stroke();
-
-      if (Math.abs(gy) > 1e-6) {
-        const lbl = Number(gy.toFixed(3)).toString();
-        if (sy < 18 || sy > height - 12) continue;
-        if (Math.abs(sy - originY) < 16) continue;
-        if (lastTickY - sy < 18) continue;
-        ctx.fillText(lbl, axisX, sy + 4);
-        lastTickY = sy;
-      }
+      if (sy < 18 || sy > height - 12) continue;
+      if (Math.abs(sy - originY) < 16) continue;
+      if (lastTickY - sy < 18) continue;
+      const lbl = Number(gy.toFixed(3)).toString();
+      ctx.fillText(lbl, axisX, sy + 4);
+      lastTickY = sy;
     }
     ctx.textAlign = 'left';
 
@@ -873,7 +887,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     ctx.lineTo(originX, height);
     ctx.stroke();
 
-    // Compilar función principal f(x) para sombreado de integral y tangente
+    // Compilar función principal f(x) una sola vez para integral, curva y tangente
     let primaryFn = null;
     if (state.functions[0].visible && state.functions[0].expr.trim()) {
       try {
@@ -914,11 +928,13 @@ window.MatInteractiva = window.MatInteractiva || {};
       const fnObj = state.functions[idx];
       if (!fnObj.visible || !fnObj.expr.trim()) continue;
       const curveColor = themeCurveColors[idx] || fnObj.color;
-      let compiled;
-      try {
-        compiled = ns.MathParser.compileFunction(fnObj.expr, 'RAD');
-      } catch (_) {
-        continue;
+      let compiled = idx === 0 ? primaryFn : null;
+      if (!compiled) {
+        try {
+          compiled = ns.MathParser.compileFunction(fnObj.expr, 'RAD');
+        } catch (_) {
+          continue;
+        }
       }
 
       const holes = typeof ns.MathParser.findRemovableDiscontinuities === 'function'

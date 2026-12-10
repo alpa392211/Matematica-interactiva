@@ -596,6 +596,8 @@ body::before {
   inset: -4%;
   z-index: -1;
   pointer-events: none;
+  contain: strict;
+  will-change: transform, opacity;
   background-color: var(--bg-body);
   background-image:
     radial-gradient(circle at 12% 12%, var(--lg-ambient-1) 0%, transparent 48%),

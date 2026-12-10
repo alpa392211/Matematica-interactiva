@@ -1672,18 +1672,43 @@ body.has-expanded-graph .content-card {
 }
 
 /* Responsividad de Herramientas */
-@media (max-width: 980px) {
+@media (min-width: 1101px) and (max-width: 1366px) {
   .grapher-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(275px, 300px) minmax(0, 1fr);
+    gap: 1.1rem;
   }
   .calc-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(255px, 290px);
+    gap: 1.15rem;
+  }
+}
+
+@media (max-width: 1100px) {
+  .grapher-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grapher-canvas-card {
+    order: -1;
+  }
+  .calc-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1280px) {
+  .grapher-help-text {
+    display: none;
   }
 }
 
 /* --------------------------------------------------------------------------
    5. Componente <math-field> (MathLive) y Teclado Matemático Visual (6 Categorías)
    -------------------------------------------------------------------------- */
+math-field::part(menu-toggle) {
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
 .mathlive-field-wrapper {
   position: relative;
   display: flex;
@@ -3308,8 +3333,9 @@ body.has-expanded-graph .content-card {
 .dp-mode-card-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.5rem;
   width: 100%;
 }
 
@@ -3347,6 +3373,7 @@ body.has-expanded-graph .content-card {
   font-size: 0.92rem;
   font-weight: 800;
   line-height: 1.25;
+  min-width: 0;
 }
 
 .dp-mode-desc,
@@ -3443,6 +3470,15 @@ details.dp-advanced > div {
   margin-bottom: 0;
 }
 
+@media (min-width: 901px) {
+  details.dp-advanced > .dp-options-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 1.25rem;
+    align-items: start;
+  }
+}
+
 /* Sección de Logros en Práctica Diaria */
 .dp-badges-card {
   padding: 0;
@@ -3518,9 +3554,15 @@ details.dp-advanced > div {
 
 .dp-badges-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.65rem;
   padding: 0.75rem 1rem 1rem;
+}
+
+@media (max-width: 900px) and (min-width: 641px) {
+  .dp-badges-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .dp-badge-card {

@@ -695,31 +695,45 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
     });
 
+    let widgetDrawRaf = null;
+    const scheduleWidgetDraw = () => {
+      if (typeof requestAnimationFrame !== 'function') {
+        drawWidgetCanvas(root, state, widgetId);
+        return;
+      }
+      if (widgetDrawRaf !== null) return;
+      widgetDrawRaf = requestAnimationFrame(() => {
+        widgetDrawRaf = null;
+        if (!document.body.contains(root)) return;
+        drawWidgetCanvas(root, state, widgetId);
+      });
+    };
+
     const fnInpFallback = !fnController ? root.querySelector(`#${widgetId}-fn`) : null;
     fnInpFallback?.addEventListener('input', () => {
       state.fnExpr = fnInpFallback.value;
-      drawWidgetCanvas(root, state, widgetId);
+      scheduleWidgetDraw();
     });
 
     const rngX0 = root.querySelector(`#${widgetId}-rng-x0`);
     rngX0?.addEventListener('input', () => {
       state.x0 = parseFloat(rngX0.value) || 0;
       syncControlLabels(root, state, widgetId);
-      drawWidgetCanvas(root, state, widgetId);
+      scheduleWidgetDraw();
     });
 
     const rngDelta = root.querySelector(`#${widgetId}-rng-delta`);
     rngDelta?.addEventListener('input', () => {
       state.delta = parseFloat(rngDelta.value) || 0.1;
       syncControlLabels(root, state, widgetId);
-      drawWidgetCanvas(root, state, widgetId);
+      scheduleWidgetDraw();
     });
 
     const rngH = root.querySelector(`#${widgetId}-rng-h`);
     rngH?.addEventListener('input', () => {
       state.secantH = parseFloat(rngH.value) || 0;
       syncControlLabels(root, state, widgetId);
-      drawWidgetCanvas(root, state, widgetId);
+      scheduleWidgetDraw();
     });
 
     const chkDeriv = root.querySelector(`#${widgetId}-chk-deriv`);
@@ -738,21 +752,21 @@ window.MatInteractiva = window.MatInteractiva || {};
     rngA?.addEventListener('input', () => {
       state.intA = parseFloat(rngA.value) || 0;
       syncControlLabels(root, state, widgetId);
-      drawWidgetCanvas(root, state, widgetId);
+      scheduleWidgetDraw();
     });
 
     const rngB = root.querySelector(`#${widgetId}-rng-b`);
     rngB?.addEventListener('input', () => {
       state.intB = parseFloat(rngB.value) || 0;
       syncControlLabels(root, state, widgetId);
-      drawWidgetCanvas(root, state, widgetId);
+      scheduleWidgetDraw();
     });
 
     const rngN = root.querySelector(`#${widgetId}-rng-n`);
     rngN?.addEventListener('input', () => {
       state.riemannN = parseInt(rngN.value, 10) || 0;
       syncControlLabels(root, state, widgetId);
-      drawWidgetCanvas(root, state, widgetId);
+      scheduleWidgetDraw();
     });
 
     if (canvas) {
@@ -779,7 +793,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           if (rngX0) rngX0.value = state.x0;
         }
         syncControlLabels(root, state, widgetId);
-        drawWidgetCanvas(root, state, widgetId);
+        scheduleWidgetDraw();
       };
 
       canvas.addEventListener('mousedown', (e) => {
@@ -797,13 +811,13 @@ window.MatInteractiva = window.MatInteractiva || {};
         if (dragging) {
           updateFromPointer(e.clientX, e.clientY);
         } else {
-          drawWidgetCanvas(root, state, widgetId);
+          scheduleWidgetDraw();
         }
       });
       canvas.addEventListener('mouseleave', () => {
         state.pointerMathX = null;
         state.pointerMathY = null;
-        drawWidgetCanvas(root, state, widgetId);
+        scheduleWidgetDraw();
       });
 
       // Gestos táctiles:
@@ -855,7 +869,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           const m = screenToMath(lastX - rect.left, lastY - rect.top, state.centerX, state.centerY, state.scale, rect.width, rect.height);
           state.pointerMathX = m.mx;
           state.pointerMathY = m.my;
-          drawWidgetCanvas(root, state, widgetId);
+          scheduleWidgetDraw();
         } else if (e.touches.length === 2) {
           e.preventDefault();
           const dist = touchDistance(e.touches);
@@ -879,7 +893,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           lastDist = dist;
           lastMidX = mid.x;
           lastMidY = mid.y;
-          drawWidgetCanvas(root, state, widgetId);
+          scheduleWidgetDraw();
         }
       }, { passive: false });
 
@@ -895,7 +909,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           rObs.disconnect();
           return;
         }
-        drawWidgetCanvas(root, state, widgetId);
+        scheduleWidgetDraw();
       });
       rObs.observe(canvasBox);
     }
@@ -906,10 +920,10 @@ window.MatInteractiva = window.MatInteractiva || {};
         window.removeEventListener('orientationchange', onResizeOrRotate);
         return;
       }
-      drawWidgetCanvas(root, state, widgetId);
+      scheduleWidgetDraw();
     };
-    window.addEventListener('resize', onResizeOrRotate);
-    window.addEventListener('orientationchange', onResizeOrRotate);
+    window.addEventListener('resize', onResizeOrRotate, { passive: true });
+    window.addEventListener('orientationchange', onResizeOrRotate, { passive: true });
   }
 
   function syncControlLabels(root, state, widgetId) {
@@ -936,13 +950,18 @@ window.MatInteractiva = window.MatInteractiva || {};
     const height = Math.max(120, rect.height || 340);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
+    const targetW = Math.round(width * dpr);
+    const targetH = Math.round(height * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
 
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) return;
     const pal = getGraphThemePalette();
     ctx.save();
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, width, height);
@@ -975,43 +994,48 @@ window.MatInteractiva = window.MatInteractiva || {};
     const axisY = Math.min(height - 10, Math.max(18, oy + 15));
 
     const firstGx = Math.floor(xMin / gridStep) * gridStep;
+    const firstGy = Math.floor(yMin / gridStep) * gridStep;
+
+    // Cuadrícula agrupada en un único draw call de GPU
+    ctx.beginPath();
+    for (let gx = firstGx; gx <= xMax; gx += gridStep) {
+      const sx = toScreenX(gx);
+      ctx.moveTo(sx, 0);
+      ctx.lineTo(sx, height);
+    }
+    for (let gy = firstGy; gy <= yMax; gy += gridStep) {
+      const sy = toScreenY(gy);
+      ctx.moveTo(0, sy);
+      ctx.lineTo(width, sy);
+    }
+    ctx.stroke();
+
     let lastTickRight = -Infinity;
     ctx.textAlign = 'center';
     for (let gx = firstGx; gx <= xMax; gx += gridStep) {
+      if (Math.abs(gx) <= 1e-7) continue;
       const sx = toScreenX(gx);
-      ctx.beginPath();
-      ctx.moveTo(sx, 0);
-      ctx.lineTo(sx, height);
-      ctx.stroke();
-      if (Math.abs(gx) > 1e-7) {
-        const lbl = Number(gx.toFixed(3)).toString();
-        const halfW = (typeof ctx.measureText === 'function' ? ctx.measureText(lbl).width : lbl.length * 7) / 2;
-        if (sx - halfW < 14 || sx + halfW > width - 14) continue;
-        if (Math.abs(sx - ox) < halfW + 14) continue;
-        if (sx - halfW < yColRight + 4 && sx + halfW > yColLeft - 4) continue;
-        if (sx - halfW < lastTickRight + 8) continue;
-        ctx.fillText(lbl, sx, axisY);
-        lastTickRight = sx + halfW;
-      }
+      const lbl = Number(gx.toFixed(3)).toString();
+      const halfW = (typeof ctx.measureText === 'function' ? ctx.measureText(lbl).width : lbl.length * 7) / 2;
+      if (sx - halfW < 14 || sx + halfW > width - 14) continue;
+      if (Math.abs(sx - ox) < halfW + 14) continue;
+      if (sx - halfW < yColRight + 4 && sx + halfW > yColLeft - 4) continue;
+      if (sx - halfW < lastTickRight + 8) continue;
+      ctx.fillText(lbl, sx, axisY);
+      lastTickRight = sx + halfW;
     }
 
-    const firstGy = Math.floor(yMin / gridStep) * gridStep;
     ctx.textAlign = yLabelLeftSide ? 'right' : 'left';
     let lastTickY = Infinity;
     for (let gy = firstGy; gy <= yMax; gy += gridStep) {
+      if (Math.abs(gy) <= 1e-7) continue;
       const sy = toScreenY(gy);
-      ctx.beginPath();
-      ctx.moveTo(0, sy);
-      ctx.lineTo(width, sy);
-      ctx.stroke();
-      if (Math.abs(gy) > 1e-7) {
-        const lbl = Number(gy.toFixed(3)).toString();
-        if (sy < 18 || sy > height - 12) continue;
-        if (Math.abs(sy - oy) < 16) continue;
-        if (lastTickY - sy < 18) continue;
-        ctx.fillText(lbl, axisX, sy + 4);
-        lastTickY = sy;
-      }
+      if (sy < 18 || sy > height - 12) continue;
+      if (Math.abs(sy - oy) < 16) continue;
+      if (lastTickY - sy < 18) continue;
+      const lbl = Number(gy.toFixed(3)).toString();
+      ctx.fillText(lbl, axisX, sy + 4);
+      lastTickY = sy;
     }
     ctx.textAlign = 'left';
 

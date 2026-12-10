@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.17.0';
+  const APP_VERSION = '2.18.0';
   const APP_RELEASE_DATE = '2026-12-10';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.18.0',
+      date: '2026-12-10',
+      items: [
+        'Menú ☰ de los campos matemáticos corregido: ahora abre con un solo toque suave (sin mantener presionado ni trabarse), en español (Cortar, Copiar, Pegar, Seleccionar todo y Limpiar) y sin ocultar la barra superior',
+        'Botón «Imprimir 30 ejercicios a lápiz» restaurado en Práctica para las 13 materias y 54 temas, con selector de temas normalizado en el Cuaderno imprimible y aviso claro cuando la impresión nativa no está disponible',
+        'Verificación y corrección de botones en herramientas: «Copiar» con respaldo robusto y «∑ Editor» precargando la fórmula seleccionada desde Formularios, además de cierre limpio de Ajustes al reportar un problema',
+        'Rediseño de vitrina de logros en tablets en horizontal (1024px–1366px): ahora abarca todo el ancho en cuadrícula exacta de 3 columnas (33 insignias en 11 filas sin huecos ni tarjetas huérfanas)',
+        'Acomodo equilibrado para tablets grandes en horizontal en Práctica Diaria, Graficador, Calculadora, Evaluación, Cuaderno, cabecera superior y modal de Ajustes, manteniendo intacto el diseño en celular',
+        'Mensaje de MateTic AI actualizado en español: Inteligencia Artificial ejecutada 100 % de manera local en el dispositivo de cada usuario, sin depender de servidores externos',
+        'Optimizaciones internas de rendimiento GPU y CPU sin cambios visuales: desplazamiento fluido en hilo compositor GPU, canvases más eficientes, caché LRU en el motor matemático y eliminación de reflows innecesarios'
+      ]
+    },
     {
       version: '2.17.0',
       date: '2026-12-10',

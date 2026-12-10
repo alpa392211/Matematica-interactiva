@@ -356,6 +356,10 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     btnOpen?.addEventListener('click', () => {
       closeSidebar();
+      const settingsModal = document.getElementById('settings-modal');
+      if (settingsModal && !settingsModal.hidden) {
+        closeDialog(settingsModal);
+      }
       resetFeedback();
       updateCounter();
       triggerHaptic('confirm');
