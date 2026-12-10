@@ -143,6 +143,271 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     `;
   }
 
+  /* ------------------------------------------------------------------------
+     UX de Contenedores Desplegables: Auto-centrado Suave y Restauración
+     ------------------------------------------------------------------------ */
+  const MOBILE_ONLY_DETAILS_SEL = '.topic-actions-collapsible, .lesson-toc-details, .grapher-mobile-details, .fs-subject-details';
+  let collapsibleUxInitialized = false;
+
+  function prefersReducedMotion() {
+    return typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function getScrollBehavior() {
+    return prefersReducedMotion() ? 'auto' : 'smooth';
+  }
+
+  function isWelcomeTourActive() {
+    if (ns.WelcomeTour && typeof ns.WelcomeTour.isActive === 'function' && ns.WelcomeTour.isActive()) {
+      return true;
+    }
+    if (typeof document === 'undefined') return false;
+    return Boolean(
+      document.documentElement?.classList?.contains('has-welcome-tour') ||
+      document.body?.classList?.contains('has-welcome-tour')
+    );
+  }
+
+  function getHeaderOffset() {
+    if (typeof document === 'undefined') return 80;
+    const header = document.querySelector('.top-header');
+    const h = header && typeof header.getBoundingClientRect === 'function'
+      ? header.getBoundingClientRect().height
+      : 64;
+    return Math.round(h || 64) + 16;
+  }
+
+  function getModalScrollContainer(el) {
+    return el && typeof el.closest === 'function' ? el.closest('.sheet-modal-body') : null;
+  }
+
+  function getCurrentScrollY() {
+    if (typeof window === 'undefined') return 0;
+    return window.scrollY || (typeof document !== 'undefined' ? (document.documentElement?.scrollTop || 0) : 0);
+  }
+
+  function afterLayoutFrames(cb, frames = 2) {
+    if (typeof requestAnimationFrame !== 'function') {
+      if (typeof setTimeout === 'function') setTimeout(cb, 32);
+      else cb();
+      return;
+    }
+    if (frames <= 1) {
+      requestAnimationFrame(cb);
+    } else {
+      requestAnimationFrame(() => afterLayoutFrames(cb, frames - 1));
+    }
+  }
+
+  function captureScrollBeforeOpen(el) {
+    if (!el || typeof window === 'undefined') return;
+    const modalBody = getModalScrollContainer(el);
+    el._uxPrevScrollContainer = modalBody || null;
+    el._uxPrevScrollY = modalBody ? modalBody.scrollTop : getCurrentScrollY();
+  }
+
+  function centerOnOpen(el, options = {}) {
+    if (!el || typeof window === 'undefined' || typeof document === 'undefined') return;
+    if (typeof el.getBoundingClientRect !== 'function') return;
+    if (isWelcomeTourActive()) return;
+
+    const modalBody = getModalScrollContainer(el);
+    if (!modalBody && document.documentElement?.classList?.contains('has-open-overlay')) {
+      return;
+    }
+
+    const frames = typeof options.frames === 'number' ? options.frames : 2;
+    afterLayoutFrames(() => {
+      if (el.isConnected === false || isWelcomeTourActive()) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.height <= 0 && rect.width <= 0) return;
+
+      const behavior = getScrollBehavior();
+
+      if (modalBody) {
+        const cRect = modalBody.getBoundingClientRect();
+        const relTop = rect.top - cRect.top + modalBody.scrollTop;
+        const availH = modalBody.clientHeight || 400;
+        const pad = 16;
+        let targetTop;
+        if (rect.height <= availH - pad * 2) {
+          targetTop = relTop - (availH - rect.height) / 2;
+        } else {
+          targetTop = relTop - pad;
+        }
+        const maxModalScroll = Math.max(0, (modalBody.scrollHeight || 0) - availH);
+        targetTop = Math.max(0, Math.min(targetTop, maxModalScroll));
+        if (Math.abs(modalBody.scrollTop - targetTop) > 8 && typeof modalBody.scrollTo === 'function') {
+          modalBody.scrollTo({ top: Math.round(targetTop), behavior });
+        }
+        return;
+      }
+
+      const headerOffset = getHeaderOffset();
+      const vh = window.innerHeight || document.documentElement?.clientHeight || 800;
+      const curY = getCurrentScrollY();
+      const absTop = curY + rect.top;
+      const availH = vh - headerOffset - 24;
+
+      let targetY;
+      if (rect.height <= availH) {
+        const centeredY = absTop - (vh - rect.height) / 2;
+        const headerSafeMaxY = absTop - headerOffset;
+        targetY = Math.min(centeredY, headerSafeMaxY);
+      } else {
+        targetY = absTop - headerOffset;
+      }
+
+      targetY = Math.max(0, targetY);
+      if (Math.abs(curY - targetY) > 10 && typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: Math.round(targetY), behavior });
+      }
+    }, frames);
+  }
+
+  function restoreOnClose(el, options = {}) {
+    if (!el || typeof window === 'undefined' || typeof document === 'undefined') return;
+    const savedY = el._uxPrevScrollY;
+    const modalBody = el._uxPrevScrollContainer || getModalScrollContainer(el);
+    el._uxPrevScrollY = undefined;
+    el._uxPrevScrollContainer = undefined;
+
+    if (typeof savedY !== 'number' || isWelcomeTourActive()) return;
+    if (!modalBody && document.documentElement?.classList?.contains('has-open-overlay')) return;
+
+    afterLayoutFrames(() => {
+      if (el.isConnected === false || isWelcomeTourActive()) return;
+      const behavior = getScrollBehavior();
+      const anchorEl = options.anchorEl || (el.tagName === 'DETAILS' ? el.querySelector(':scope > summary') || el : el);
+
+      if (modalBody) {
+        const availH = modalBody.clientHeight || 400;
+        const maxModalScroll = Math.max(0, (modalBody.scrollHeight || 0) - availH);
+        let targetTop = Math.max(0, Math.min(savedY, maxModalScroll));
+        if (anchorEl && typeof anchorEl.getBoundingClientRect === 'function') {
+          const cRect = modalBody.getBoundingClientRect();
+          const aRect = anchorEl.getBoundingClientRect();
+          const relTop = aRect.top - cRect.top + modalBody.scrollTop;
+          const projected = relTop - targetTop;
+          if (projected < 12) targetTop = Math.max(0, relTop - 16);
+          else if (projected > availH - 64) targetTop = Math.max(0, relTop - (availH - 84));
+        }
+        if (Math.abs(modalBody.scrollTop - targetTop) > 8 && typeof modalBody.scrollTo === 'function') {
+          modalBody.scrollTo({ top: Math.round(targetTop), behavior });
+        }
+        return;
+      }
+
+      const headerOffset = getHeaderOffset();
+      const vh = window.innerHeight || document.documentElement?.clientHeight || 800;
+      const curY = getCurrentScrollY();
+      const maxDocScroll = Math.max(0, (document.documentElement?.scrollHeight || 0) - vh);
+      let targetY = Math.max(0, Math.min(savedY, maxDocScroll));
+
+      if (anchorEl && typeof anchorEl.getBoundingClientRect === 'function') {
+        const aRect = anchorEl.getBoundingClientRect();
+        const aAbsTop = curY + aRect.top;
+        const projectedTop = aAbsTop - targetY;
+        if (projectedTop < headerOffset) {
+          targetY = Math.max(0, aAbsTop - headerOffset);
+        } else if (projectedTop > vh - 80) {
+          targetY = Math.max(0, aAbsTop - (vh - 100));
+        }
+      }
+
+      if (Math.abs(curY - targetY) > 10 && typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: Math.round(targetY), behavior });
+      }
+    }, 1);
+  }
+
+  function findDrawerForVkbToggle(btn) {
+    if (!btn) return null;
+    const exId = btn.getAttribute('data-toggle-vkb');
+    if (exId && typeof document !== 'undefined') {
+      const byId = document.getElementById(`ex-vkb-mount-${exId}`);
+      if (byId) return byId;
+    }
+    const ctrlId = btn.getAttribute('aria-controls');
+    if (ctrlId && typeof document !== 'undefined') {
+      const byCtrl = document.getElementById(ctrlId);
+      if (byCtrl && byCtrl.classList?.contains('exercise-vkb-drawer')) return byCtrl;
+    }
+    const card = btn.closest?.('.exercise-card, .dp-question-card, .solver-input-card, .content-card, .lg-widget-card, .grapher-controls-card');
+    return card ? card.querySelector('.exercise-vkb-drawer') : null;
+  }
+
+  function initCollapsibleViewportUX() {
+    if (collapsibleUxInitialized || typeof document === 'undefined') return;
+    collapsibleUxInitialized = true;
+
+    const markSummaryInteraction = (ev) => {
+      if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return;
+      const target = ev.target;
+      if (!target || typeof target.closest !== 'function') return;
+
+      const summary = target.closest('details > summary');
+      if (summary && summary.parentElement && summary.parentElement.tagName === 'DETAILS') {
+        const details = summary.parentElement;
+        if (typeof window !== 'undefined' && window.innerWidth >= 768 && details.matches?.(MOBILE_ONLY_DETAILS_SEL)) {
+          return;
+        }
+        details._uxUserInteracted = true;
+        details._uxInteractedAt = Date.now();
+        if (!details.open) {
+          captureScrollBeforeOpen(details);
+        }
+        return;
+      }
+
+      const vkbBtn = target.closest('[data-toggle-vkb], .exercise-vkb-toggle-btn');
+      if (vkbBtn) {
+        const drawer = findDrawerForVkbToggle(vkbBtn);
+        if (drawer && !drawer.classList.contains('is-open')) {
+          captureScrollBeforeOpen(drawer);
+        }
+      }
+    };
+
+    document.addEventListener('pointerdown', markSummaryInteraction, true);
+    document.addEventListener('keydown', markSummaryInteraction, true);
+
+    // Captura de 'toggle' (no burbujea) para todos los <details>
+    document.addEventListener('toggle', (ev) => {
+      const el = ev.target;
+      if (!el || el.tagName !== 'DETAILS') return;
+      const isFreshUserToggle = Boolean(el._uxUserInteracted) && (Date.now() - (el._uxInteractedAt || 0) < 1800);
+      el._uxUserInteracted = false;
+      if (!isFreshUserToggle || isWelcomeTourActive()) return;
+
+      if (el.open) {
+        centerOnOpen(el, { frames: 2 });
+      } else {
+        restoreOnClose(el);
+      }
+    }, true);
+
+    // Respaldo delegado para drawers .exercise-vkb-drawer en cualquier herramienta
+    document.addEventListener('click', (ev) => {
+      const target = ev.target;
+      if (!target || typeof target.closest !== 'function') return;
+      const vkbBtn = target.closest('[data-toggle-vkb], .exercise-vkb-toggle-btn');
+      if (!vkbBtn) return;
+      const drawer = findDrawerForVkbToggle(vkbBtn);
+      if (!drawer) return;
+      afterLayoutFrames(() => {
+        if (Date.now() - (drawer._uxHandledAt || 0) < 250) return;
+        if (drawer.classList.contains('is-open')) {
+          centerOnOpen(drawer, { frames: 1 });
+        } else {
+          restoreOnClose(drawer, { anchorEl: vkbBtn });
+        }
+      }, 1);
+    }, false);
+  }
+
   function bindSimpleExplainEvents(container, hapticFn) {
     if (!container) return;
     const triggerHaptic = typeof hapticFn === 'function' ? hapticFn : () => {};
@@ -156,12 +421,20 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         const panel = panelId ? container.querySelector('#' + panelId) : btn.nextElementSibling;
         if (!panel) return;
         const willOpen = panel.hidden;
+        if (willOpen) {
+          captureScrollBeforeOpen(panel);
+        }
         panel.hidden = !willOpen;
         btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
         btn.classList.toggle('is-open', willOpen);
         const lbl = btn.querySelector('.simple-explain-label');
         if (lbl) {
           lbl.textContent = willOpen ? 'Ocultar explicación sencilla' : 'Explicar en palabras más sencillas';
+        }
+        if (willOpen) {
+          centerOnOpen(panel, { frames: 2 });
+        } else {
+          restoreOnClose(panel, { anchorEl: btn });
         }
       });
     });
@@ -234,6 +507,10 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     StepCard,
     SimpleExplainBlock,
     bindSimpleExplainEvents,
-    bindLazyAccordions
+    bindLazyAccordions,
+    captureScrollBeforeOpen,
+    centerOnOpen,
+    restoreOnClose,
+    initCollapsibleViewportUX
   };
 })(window.MatInteractiva);

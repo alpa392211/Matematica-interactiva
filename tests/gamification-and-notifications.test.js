@@ -212,3 +212,49 @@ test('MorningNotifications: >= 60 mensajes, rotación determinista por fecha, pa
   assert.equal(JSON.stringify(msgA), JSON.stringify(msgB));
   assert.doesNotMatch(M.stripLatexForSystemNotif('Calcula $\\frac{1}{2} + \\sqrt{9} \\implies 3.5$'), /\$|\\frac|\\sqrt|\\implies/);
 });
+
+test('KofiReminder: 7 mensajes únicos por día de la semana, tope 1 vez/día, desactivable y sin URLs externas en JS', () => {
+  const { ns } = loadGamificationAndNotifEnv();
+  const K = ns.KofiReminder;
+  assert.ok(K, 'Debe existir MatInteractiva.KofiReminder');
+  assert.equal(K.WEEKLY_MESSAGES.length, 7, 'Debe definir 7 mensajes (Domingo..Sábado)');
+
+  // 7 mensajes únicos del domingo (2026-12-06) al sábado (2026-12-12)
+  const titles = new Set();
+  const bodies = new Set();
+  for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
+    const d = new Date(2026, 11, 6 + dayOffset, 10, 0, 0);
+    assert.equal(d.getDay(), dayOffset);
+    const msg = K.getMessageForDate(d);
+    assert.equal(msg.dayIndex, dayOffset);
+    assert.ok(msg.title && msg.title.length > 5);
+    assert.ok(msg.body && msg.body.length > 20);
+    titles.add(msg.title);
+    bodies.add(msg.body);
+  }
+  assert.equal(titles.size, 7, 'Cada día de la semana debe tener un título distinto');
+  assert.equal(bodies.size, 7, 'Cada día de la semana debe tener un mensaje distinto');
+
+  // Habilitado por defecto y máximo una vez por día calendario
+  const day1 = new Date(2026, 11, 10, 9, 0, 0);
+  const day2 = new Date(2026, 11, 11, 9, 0, 0);
+  assert.equal(K.getSettings().enabled, true);
+  assert.equal(K.shouldShowToday(day1), true);
+
+  K.markShownToday(day1);
+  assert.equal(K.shouldShowToday(day1), false, 'No debe volver a mostrarse el mismo día calendario');
+  assert.equal(K.shouldShowToday(day2), true, 'Al día siguiente sí debe volver a mostrarse');
+
+  // Desactivar y volver a activar
+  K.setEnabled(false);
+  assert.equal(K.getSettings().enabled, false);
+  assert.equal(K.shouldShowToday(day2), false, 'Desactivado no debe mostrarse aunque cambie el día');
+  K.setEnabled(true);
+  assert.equal(K.getSettings().enabled, true);
+  assert.equal(K.shouldShowToday(day2), true);
+
+  // Verificar que notifications.js no hardcodea ninguna URL externa http(s)
+  const notifSrc = fs.readFileSync(path.join(ROOT_DIR, 'js/engine/notifications.js'), 'utf8');
+  assert.doesNotMatch(notifSrc, /https?:\/\//i, 'notifications.js debe leer el href de #btn-kofi-support sin escribir URLs externas');
+});
+

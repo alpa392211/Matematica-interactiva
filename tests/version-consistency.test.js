@@ -235,5 +235,25 @@ test('Fase 18: resolveUpdateNoticeState cubre primera instalación, misma versi�
     alreadyShownInSession: true
   });
   assert.equal(guardAfterFailure.shouldShow, false);
+
+  // 6. Silenciado por el usuario (muteUpdateNotices: true) -> no mostrar ni en actualización ni en primera instalación
+  const mutedUpgrade = winVersion.resolveUpdateNoticeState({
+    currentVersion: '2.0.0',
+    lastSeenVersion: '1.5.0',
+    releaseNotes: sampleNotes,
+    muteUpdateNotices: true
+  });
+  assert.equal(mutedUpgrade.shouldShow, false);
+  assert.equal(mutedUpgrade.reason, 'muted');
+  assert.equal(mutedUpgrade.notes.length, 0);
+
+  const mutedFirstInstall = winVersion.resolveUpdateNoticeState({
+    currentVersion: '2.0.0',
+    lastSeenVersion: '',
+    releaseNotes: sampleNotes,
+    muteUpdateNotices: true
+  });
+  assert.equal(mutedFirstInstall.shouldShow, false);
+  assert.equal(mutedFirstInstall.reason, 'muted');
 });
 

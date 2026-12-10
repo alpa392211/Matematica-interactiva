@@ -368,7 +368,7 @@
             <div class="settings-control-row">
               <div class="settings-control-text">
                 <span class="settings-control-label">Avisos de actualización</span>
-                <span class="settings-control-note">Mostrar novedades automáticamente al estrenar versión</span>
+                <span class="settings-control-note" id="settings-update-notices-note">Mostrar novedades automáticamente al estrenar versión</span>
               </div>
               <button
                 type="button"
@@ -377,7 +377,23 @@
                 role="switch"
                 aria-checked="true"
                 aria-label="Activar o desactivar avisos automáticos de actualización">
-                <span class="pref-switch-track" aria-hidden="true"><span class="pref-switch-thumb"></span></span>
+                <span class="pref-switch-pill" aria-hidden="true"><span class="pref-switch-thumb"></span></span>
+              </button>
+            </div>
+
+            <div class="settings-control-row">
+              <div class="settings-control-text">
+                <span class="settings-control-label">Recordatorio diario de apoyo (Ko-fi)</span>
+                <span class="settings-control-note" id="settings-kofi-reminder-note">Aviso breve una vez al día con enlace voluntario a Ko-fi</span>
+              </div>
+              <button
+                type="button"
+                class="pref-switch-btn settings-switch-only is-on"
+                id="btn-toggle-kofi-reminder"
+                role="switch"
+                aria-checked="true"
+                aria-label="Activar o desactivar recordatorio diario de apoyo en Ko-fi">
+                <span class="pref-switch-pill" aria-hidden="true"><span class="pref-switch-thumb"></span></span>
               </button>
             </div>
 
@@ -876,6 +892,7 @@
   <script defer src="js/views/components.js"></script>
   <script defer src="js/views/dashboard.js"></script>
   <script defer src="js/views/legal.js"></script>
+  <script defer src="js/tools/theory-visuals.js"></script>
   <script defer src="js/views/topic-theory.js"></script>
   <script defer src="js/views/topic-practice.js"></script>
   <script defer src="js/views/quiz.js"></script>

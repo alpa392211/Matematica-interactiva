@@ -287,8 +287,11 @@ window.MatInteractiva = window.MatInteractiva || {};
     const noticesOn = !prefs.muteUpdateNotices;
     const btnUpd = document.getElementById('btn-toggle-update-notices');
     if (btnUpd) { btnUpd.setAttribute('aria-checked', noticesOn ? 'true' : 'false'); btnUpd.classList.toggle('is-on', noticesOn); }
+    const updNote = document.getElementById('settings-update-notices-note');
+    if (updNote) updNote.textContent = noticesOn ? 'Activo · Mostrar novedades automáticamente al estrenar versión' : 'Silenciado · No aparecerán avisos automáticos; puedes consultarlas arriba';
     const btnMuteWn = document.getElementById('btn-toggle-mute-whats-new');
     if (btnMuteWn) btnMuteWn.textContent = noticesOn ? '🔕 No volver a mostrar avisos' : '🔔 Volver a activar avisos de actualización';
+    ns.KofiReminder?.syncSettingsUI?.();
 
     const btnMorning = document.getElementById('btn-toggle-morning-notif');
     const timeMorning = document.getElementById('settings-morning-time');
@@ -711,8 +714,9 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (entry && entry.returnFocusEl && typeof entry.returnFocusEl.focus === 'function' && document.contains(entry.returnFocusEl)) {
       entry.returnFocusEl.focus();
     }
-    if (activeDialogStack.length === 0 && pendingAutoWhatsNew && !whatsNewShownThisSession) {
-      setTimeout(() => maybeAutoShowWhatsNew(), 60);
+    if (activeDialogStack.length === 0) {
+      if (pendingAutoWhatsNew && !whatsNewShownThisSession) setTimeout(() => maybeAutoShowWhatsNew(), 60);
+      else ns.KofiReminder?.resumePendingToast?.(2500);
     }
   }
 
@@ -1241,10 +1245,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     });
 
     const whatsNewModal = document.getElementById('whats-new-modal');
-    const closeWhatsNew = () => {
-      haptic('confirm');
-      closeAccessibleDialog(whatsNewModal);
-    };
+    const closeWhatsNew = () => { haptic('confirm'); closeAccessibleDialog(whatsNewModal); };
     document.getElementById('btn-close-whats-new')?.addEventListener('click', closeWhatsNew);
     document.getElementById('btn-ack-whats-new')?.addEventListener('click', closeWhatsNew);
     document.getElementById('btn-toggle-mute-whats-new')?.addEventListener('click', () => {
@@ -1262,9 +1263,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       syncPreferenceSwitches();
       haptic('light');
     });
-    whatsNewModal?.addEventListener('click', (ev) => {
-      if (ev.target === whatsNewModal) closeWhatsNew();
-    });
+    ns.KofiReminder?.bindSettingsToggle?.({ onPrefsChanged: syncPreferenceSwitches, haptic });
+    whatsNewModal?.addEventListener('click', (ev) => { if (ev.target === whatsNewModal) closeWhatsNew(); });
 
     document.getElementById('btn-install-pwa')?.addEventListener('click', async () => {
       if (!pwaState.deferredPrompt) return;
@@ -1656,14 +1656,15 @@ window.MatInteractiva = window.MatInteractiva || {};
     const prefs = (ns.Preferences && typeof ns.Preferences.getPreferences === 'function')
       ? ns.Preferences.getPreferences()
       : { lastSeenVersion: '', muteUpdateNotices: false };
-    if (prefs.muteUpdateNotices) return false;
+    if (prefs.muteUpdateNotices) { pendingAutoWhatsNew = false; return false; }
 
     const notice = v.resolveUpdateNoticeState({
       currentVersion: v.APP_VERSION,
       lastSeenVersion: prefs.lastSeenVersion,
       releaseNotes: v.RELEASE_NOTES,
       maxNotes: 3,
-      alreadyShownInSession: whatsNewShownThisSession
+      alreadyShownInSession: whatsNewShownThisSession,
+      muteUpdateNotices: prefs.muteUpdateNotices
     });
     if (!notice.shouldShow) return false;
 
@@ -1741,9 +1742,8 @@ window.MatInteractiva = window.MatInteractiva || {};
             } catch (_) {}
           }
         }
-        if (typeof options.onComplete === 'function') {
-          options.onComplete(meta);
-        }
+        if (typeof options.onComplete === 'function') options.onComplete(meta);
+        ns.KofiReminder?.resumePendingToast?.(2500);
       }
     });
   }
@@ -1756,21 +1756,13 @@ window.MatInteractiva = window.MatInteractiva || {};
     ns.ReportProblem?.initUI?.({ openDialog: openAccessibleDialog, closeDialog: closeAccessibleDialog, closeSidebar: closeMobileSidebar, haptic, getCurrentView: () => (appState && appState.currentView) || '' });
     bindGlobalButtonPhysicsAndScrollGuard();
     initPwaSupport();
-    if (ns.AmbientBackground && typeof ns.AmbientBackground.init === 'function') {
-      ns.AmbientBackground.init();
-    }
-    ns.refreshGlobalHeaderStats = () => {
-      renderSidebar();
-      updateHeaderStats();
-    };
-    if (ns.MorningNotifications && typeof ns.MorningNotifications.initMorningScheduler === 'function') {
-      ns.MorningNotifications.initMorningScheduler(() => {
-        if (appState.currentView === 'dashboard') navigateToDashboard();
-      });
-    }
+    ns.AmbientBackground?.init?.();
+    ns.refreshGlobalHeaderStats = () => { renderSidebar(); updateHeaderStats(); };
+    if (ns.MorningNotifications?.initMorningScheduler) ns.MorningNotifications.initMorningScheduler(() => { if (appState.currentView === 'dashboard') navigateToDashboard(); });
     renderSidebar();
     updateHeaderStats();
     bindGlobalHeaderEvents();
+    ns.Views?.Components?.initCollapsibleViewportUX?.();
     navigateToDashboard();
 
     const prefs = (ns.Preferences && typeof ns.Preferences.getPreferences === 'function')
@@ -1782,6 +1774,12 @@ window.MatInteractiva = window.MatInteractiva || {};
     } else {
       maybeAutoShowWhatsNew();
     }
+    ns.KofiReminder?.scheduleToast?.({
+      delayMs: 4500,
+      canShow: () => !isWelcomeTourActive() && activeDialogStack.length === 0 && !hasActivePrepMatExam() && !hasActiveSubjectQuiz() && !document.body.classList.contains('has-expanded-graph'),
+      onPrefsChanged: syncPreferenceSwitches,
+      haptic
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -2225,7 +2223,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     appState.currentView = 'dashboard';
     renderSidebar();
     updateHeaderStats();
-    setBreadcrumb(`<span>Inicio</span> <span>›</span> <strong>Panel Principal de Aprendizaje</strong>`);
+    setBreadcrumb(`<span>Inicio</span> <span>›</span> <strong>Panel Principal</strong>`);
 
     if (ns.Views && ns.Views.Dashboard && typeof ns.Views.Dashboard.renderDashboardView === 'function') {
       ns.Views.Dashboard.renderDashboardView(getViewContext());

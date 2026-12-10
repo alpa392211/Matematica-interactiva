@@ -327,6 +327,293 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
   }
 
+  /* ==========================================================================
+     Recordatorio Diario de Apoyo Voluntario (Ko-fi) — 1 mensaje por día de la
+     semana, mostrado como máximo 1 vez por día calendario y 100 % desactivable.
+     No incluye URLs externas fijas: lee el href de #btn-kofi-support en vivo.
+     ========================================================================== */
+  const WEEKLY_KOFI_MESSAGES = [
+    {
+      dayIndex: 0,
+      dayName: 'Domingo',
+      title: '☕ Domingo de café y mates',
+      body: 'MateTic es 100 % gratis y sin anuncios. Si te ayuda en tus estudios, invítanos un café en Ko-fi.',
+      ctaLabel: '☕ Apoyar en Ko-fi'
+    },
+    {
+      dayIndex: 1,
+      dayName: 'Lunes',
+      title: '☕ Arranca la semana con MateTic',
+      body: 'Cada pequeño aporte en Ko-fi nos ayuda a crear más ejercicios, gráficas y herramientas sin conexión.',
+      ctaLabel: '☕ Apoyar en Ko-fi'
+    },
+    {
+      dayIndex: 2,
+      dayName: 'Martes',
+      title: '☕ ¿Te está sirviendo MateTic hoy?',
+      body: 'Todo el contenido es gratuito y hecho con cariño por ALPA Studio. Apoya el proyecto en Ko-fi.',
+      ctaLabel: '☕ Invitar un café'
+    },
+    {
+      dayIndex: 3,
+      dayName: 'Miércoles',
+      title: '☕ Mitad de semana sin anuncios',
+      body: 'Mantener MateTic libre de publicidad depende de la comunidad. Un café en Ko-fi hace la diferencia.',
+      ctaLabel: '☕ Apoyar en Ko-fi'
+    },
+    {
+      dayIndex: 4,
+      dayName: 'Jueves',
+      title: '☕ Impulsa nuevas herramientas',
+      body: 'Seguimos creando más temas, gráficas explicativas y NUMERUS CAS. Tu apoyo en Ko-fi lo hace posible.',
+      ctaLabel: '☕ Apoyar en Ko-fi'
+    },
+    {
+      dayIndex: 5,
+      dayName: 'Viernes',
+      title: '☕ Viernes de progreso matemático',
+      body: 'Si MateTic te ayudó esta semana, considera apoyar con un cafecito voluntario en Ko-fi.',
+      ctaLabel: '☕ Invitar un café'
+    },
+    {
+      dayIndex: 6,
+      dayName: 'Sábado',
+      title: '☕ Sábado de repaso libre',
+      body: 'MateTic funciona 100 % sin conexión y gratis para todos. Si puedes, apóyanos en Ko-fi.',
+      ctaLabel: '☕ Apoyar en Ko-fi'
+    }
+  ];
+
+  let kofiScheduleTimer = null;
+  let kofiAutoHideTimer = null;
+  let kofiToastEl = null;
+  let kofiPendingOpts = null;
+
+  function getKofiMessageForDate(dateObj = new Date()) {
+    const d = dateObj instanceof Date && !Number.isNaN(dateObj.getTime()) ? dateObj : new Date();
+    const idx = d.getDay();
+    return WEEKLY_KOFI_MESSAGES[idx] || WEEKLY_KOFI_MESSAGES[0];
+  }
+
+  function getKofiSettings() {
+    const prefs = (ns.Preferences && typeof ns.Preferences.getPreferences === 'function')
+      ? ns.Preferences.getPreferences()
+      : {};
+    return {
+      enabled: prefs.kofiReminderEnabled !== false,
+      lastDate: typeof prefs.kofiReminderLastDate === 'string' ? prefs.kofiReminderLastDate : ''
+    };
+  }
+
+  function shouldShowKofiToday(now = new Date()) {
+    const cfg = getKofiSettings();
+    if (!cfg.enabled) return false;
+    const today = getTodayKey(now);
+    return cfg.lastDate !== today;
+  }
+
+  function markKofiShownToday(dateOrKey) {
+    const key = (dateOrKey instanceof Date)
+      ? getTodayKey(dateOrKey)
+      : (typeof dateOrKey === 'string' && dateOrKey.trim() ? dateOrKey.trim() : getTodayKey());
+    if (ns.Preferences && typeof ns.Preferences.setPreference === 'function') {
+      ns.Preferences.setPreference('kofiReminderLastDate', key);
+    }
+    return key;
+  }
+
+  function setKofiEnabled(enabled) {
+    const nextVal = Boolean(enabled);
+    if (ns.Preferences && typeof ns.Preferences.setPreference === 'function') {
+      ns.Preferences.setPreference('kofiReminderEnabled', nextVal);
+    }
+    if (!nextVal) {
+      if (kofiScheduleTimer) {
+        clearTimeout(kofiScheduleTimer);
+        kofiScheduleTimer = null;
+      }
+      dismissKofiToast();
+    }
+    return nextVal;
+  }
+
+  function getKofiSupportHref() {
+    if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return '';
+    const link = document.getElementById('btn-kofi-support');
+    return (link && typeof link.getAttribute === 'function' && link.getAttribute('href')) || '';
+  }
+
+  function dismissKofiToast() {
+    if (kofiAutoHideTimer) {
+      clearTimeout(kofiAutoHideTimer);
+      kofiAutoHideTimer = null;
+    }
+    const el = kofiToastEl || (typeof document !== 'undefined' && typeof document.getElementById === 'function'
+      ? document.getElementById('kofi-daily-toast')
+      : null);
+    kofiToastEl = null;
+    if (!el) return;
+    if (el.classList && typeof el.classList.remove === 'function') el.classList.remove('is-visible');
+    const reduced = typeof window !== 'undefined' && typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || typeof setTimeout !== 'function') {
+      if (typeof el.remove === 'function') el.remove();
+    } else {
+      setTimeout(() => {
+        if (typeof el.remove === 'function') el.remove();
+      }, 260);
+    }
+  }
+
+  function showKofiToast(opts = {}) {
+    if (typeof document === 'undefined' || !document.body || typeof document.createElement !== 'function') return false;
+    const now = opts.now instanceof Date ? opts.now : new Date();
+    if (!shouldShowKofiToday(now)) return false;
+    if (typeof opts.canShow === 'function' && !opts.canShow()) {
+      kofiPendingOpts = opts;
+      return false;
+    }
+
+    const href = getKofiSupportHref();
+    if (!href) return false;
+
+    const existing = typeof document.getElementById === 'function' ? document.getElementById('kofi-daily-toast') : null;
+    if (existing && typeof existing.remove === 'function') existing.remove();
+
+    const msg = getKofiMessageForDate(now);
+    markKofiShownToday(now);
+
+    const toast = document.createElement('aside');
+    toast.id = 'kofi-daily-toast';
+    toast.className = 'kofi-daily-toast no-print';
+    toast.setAttribute('role', 'region');
+    toast.setAttribute('aria-label', 'Apoyo voluntario en Ko-fi');
+    toast.setAttribute('aria-live', 'polite');
+
+    toast.innerHTML = `
+      <div class="kofi-toast-header">
+        <strong class="kofi-toast-title">${msg.title}</strong>
+        <button type="button" class="kofi-toast-close" id="btn-kofi-toast-close" aria-label="Cerrar aviso">✕</button>
+      </div>
+      <p class="kofi-toast-body">${msg.body}</p>
+      <div class="kofi-toast-actions">
+        <a id="btn-kofi-toast-donate" class="kofi-support-btn kofi-toast-cta" target="_blank" rel="noopener noreferrer">${msg.ctaLabel}</a>
+        <button type="button" class="kofi-toast-secondary-btn" id="btn-kofi-toast-dismiss">Hoy no</button>
+        <button type="button" class="kofi-toast-mute-btn" id="btn-kofi-toast-mute">No mostrar</button>
+      </div>
+    `;
+
+    const donateLink = toast.querySelector('#btn-kofi-toast-donate');
+    if (donateLink) donateLink.setAttribute('href', href);
+
+    const triggerHaptic = (kind) => {
+      if (typeof opts.haptic === 'function') opts.haptic(kind);
+    };
+    const autoHideMs = typeof opts.autoHideMs === 'number' && opts.autoHideMs > 0 ? opts.autoHideMs : 18000;
+    const armAutoHide = () => {
+      if (kofiAutoHideTimer) clearTimeout(kofiAutoHideTimer);
+      kofiAutoHideTimer = setTimeout(() => dismissKofiToast(), autoHideMs);
+    };
+    const pauseAutoHide = () => {
+      if (kofiAutoHideTimer) {
+        clearTimeout(kofiAutoHideTimer);
+        kofiAutoHideTimer = null;
+      }
+    };
+
+    toast.addEventListener('pointerenter', pauseAutoHide);
+    toast.addEventListener('focusin', pauseAutoHide);
+    toast.addEventListener('pointerleave', armAutoHide);
+    toast.addEventListener('focusout', armAutoHide);
+
+    toast.querySelector('#btn-kofi-toast-close')?.addEventListener('click', () => {
+      triggerHaptic('light');
+      markKofiShownToday(now);
+      dismissKofiToast();
+    });
+    toast.querySelector('#btn-kofi-toast-dismiss')?.addEventListener('click', () => {
+      triggerHaptic('light');
+      markKofiShownToday(now);
+      dismissKofiToast();
+    });
+    donateLink?.addEventListener('click', () => {
+      markKofiShownToday(now);
+      dismissKofiToast();
+    });
+    toast.querySelector('#btn-kofi-toast-mute')?.addEventListener('click', () => {
+      triggerHaptic('light');
+      setKofiEnabled(false);
+      markKofiShownToday(now);
+      syncKofiSettingsUI();
+      if (typeof opts.onPrefsChanged === 'function') opts.onPrefsChanged();
+    });
+
+    document.body.appendChild(toast);
+    kofiToastEl = toast;
+
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => toast.classList.add('is-visible'));
+    } else {
+      toast.classList.add('is-visible');
+    }
+
+    armAutoHide();
+    return true;
+  }
+
+  function scheduleKofiToast(opts = {}) {
+    if (kofiScheduleTimer) {
+      clearTimeout(kofiScheduleTimer);
+      kofiScheduleTimer = null;
+    }
+    kofiPendingOpts = opts;
+    if (!shouldShowKofiToday(opts.now)) return false;
+    const delayMs = typeof opts.delayMs === 'number' && opts.delayMs >= 0 ? opts.delayMs : 4500;
+    kofiScheduleTimer = setTimeout(() => {
+      kofiScheduleTimer = null;
+      if (showKofiToast(opts)) {
+        kofiPendingOpts = null;
+      }
+    }, delayMs);
+    return true;
+  }
+
+  function resumePendingToast(delayMs = 2500) {
+    if (!kofiPendingOpts || kofiScheduleTimer || kofiToastEl) return false;
+    if (!shouldShowKofiToday()) return false;
+    return scheduleKofiToast({ ...kofiPendingOpts, delayMs });
+  }
+
+  function syncKofiSettingsUI() {
+    if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+    const cfg = getKofiSettings();
+    const btn = document.getElementById('btn-toggle-kofi-reminder');
+    if (btn) {
+      btn.setAttribute('aria-checked', cfg.enabled ? 'true' : 'false');
+      btn.classList.toggle('is-on', cfg.enabled);
+    }
+    const note = document.getElementById('settings-kofi-reminder-note');
+    if (note) {
+      note.textContent = cfg.enabled
+        ? 'Activo · Aviso breve una vez al día con enlace voluntario a Ko-fi'
+        : 'Desactivado · No se mostrará el recordatorio diario (siempre puedes apoyar desde el menú)';
+    }
+  }
+
+  function bindKofiSettingsToggle(opts = {}) {
+    if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+    const btn = document.getElementById('btn-toggle-kofi-reminder');
+    if (!btn || btn.__mtKofiToggleBound) return;
+    btn.__mtKofiToggleBound = true;
+    btn.addEventListener('click', () => {
+      const next = !getKofiSettings().enabled;
+      setKofiEnabled(next);
+      syncKofiSettingsUI();
+      if (typeof opts.onPrefsChanged === 'function') opts.onPrefsChanged();
+      if (typeof opts.haptic === 'function') opts.haptic('light');
+    });
+  }
+
   ns.MorningNotifications = {
     syncNativeDailyNotification,
     ALL_MORNING_MESSAGES,
@@ -344,5 +631,20 @@ window.MatInteractiva = window.MatInteractiva || {};
     scheduleNextMorningCheck,
     initMorningScheduler,
     stripLatexForSystemNotif
+  };
+
+  ns.KofiReminder = {
+    WEEKLY_MESSAGES: WEEKLY_KOFI_MESSAGES,
+    getMessageForDate: getKofiMessageForDate,
+    getSettings: getKofiSettings,
+    shouldShowToday: shouldShowKofiToday,
+    markShownToday: markKofiShownToday,
+    setEnabled: setKofiEnabled,
+    showToast: showKofiToast,
+    dismissToast: dismissKofiToast,
+    scheduleToast: scheduleKofiToast,
+    resumePendingToast,
+    syncSettingsUI: syncKofiSettingsUI,
+    bindSettingsToggle: bindKofiSettingsToggle
   };
 })(window.MatInteractiva);

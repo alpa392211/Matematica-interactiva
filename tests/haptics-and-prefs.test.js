@@ -346,3 +346,48 @@ test('Sounds: evita doble sonido tras clic (recorrido guiado) y asigna sonidos d
   assert.equal(Sounds.classifyControl(mkEl({ cls: ['wt-next-btn'], text: '¡Empezar a estudiar!' })), null);
 });
 
+test('Avisos de actualización (muteUpdateNotices) y recordatorio Ko-fi persisten entre recargas y tienen switches válidos', () => {
+  const first = loadHapticsEnv();
+  assert.equal(first.Preferences.getPreferences().muteUpdateNotices, false);
+  assert.equal(first.Preferences.getPreferences().kofiReminderEnabled, true);
+  assert.equal(first.Preferences.getPreferences().kofiReminderLastDate, '');
+
+  // Silenciar avisos de actualización y verificar que persiste en localStorage
+  first.Preferences.setPreference('muteUpdateNotices', true);
+  assert.equal(first.Preferences.getPreferences().muteUpdateNotices, true);
+
+  // Simular recarga completa de la app (nuevo entorno VM con mismo localStorage)
+  const reloaded = loadHapticsEnv({ storageData: { ...first.store } });
+  assert.equal(reloaded.Preferences.getPreferences().muteUpdateNotices, true, 'muteUpdateNotices debe persistir tras recargar');
+
+  // Volver a activar desde Ajustes debe funcionar y persistir
+  reloaded.Preferences.setPreference('muteUpdateNotices', false);
+  const reloadedAgain = loadHapticsEnv({ storageData: { ...reloaded.store } });
+  assert.equal(reloadedAgain.Preferences.getPreferences().muteUpdateNotices, false);
+
+  // Preferencias del recordatorio diario Ko-fi
+  reloadedAgain.Preferences.setPreference('kofiReminderEnabled', false);
+  reloadedAgain.Preferences.setPreference('kofiReminderLastDate', '2026-12-10');
+  const kofiReloaded = loadHapticsEnv({ storageData: { ...reloadedAgain.store } });
+  assert.equal(kofiReloaded.Preferences.getPreferences().kofiReminderEnabled, false);
+  assert.equal(kofiReloaded.Preferences.getPreferences().kofiReminderLastDate, '2026-12-10');
+
+  // resetPreferences restaura booleanos por defecto y conserva kofiReminderLastDate salvo wipe total
+  kofiReloaded.Preferences.setPreference('muteUpdateNotices', true);
+  const afterReset = kofiReloaded.Preferences.resetPreferences();
+  assert.equal(afterReset.muteUpdateNotices, false);
+  assert.equal(afterReset.kofiReminderEnabled, true);
+  assert.equal(afterReset.kofiReminderLastDate, '2026-12-10');
+  const afterFullReset = kofiReloaded.Preferences.resetPreferences({ includeUpdateNotice: true });
+  assert.equal(afterFullReset.kofiReminderLastDate, '');
+
+  // Verificar que los interruptores en index.html usan .pref-switch-pill (no .pref-switch-track inexistente)
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.doesNotMatch(html, /pref-switch-track/, 'No debe existir .pref-switch-track sin estilos en index.html');
+  assert.match(html, /id="btn-toggle-update-notices"[\s\S]{0,220}class="pref-switch-pill"/);
+  assert.match(html, /id="settings-update-notices-note"/);
+  assert.match(html, /id="btn-toggle-kofi-reminder"[\s\S]{0,220}class="pref-switch-pill"/);
+  assert.match(html, /id="settings-kofi-reminder-note"/);
+});
+
+

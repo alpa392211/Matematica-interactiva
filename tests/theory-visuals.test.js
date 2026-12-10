@@ -1,0 +1,163 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const ROOT_DIR = path.resolve(__dirname, '..');
+const ALLOWED_SVG_NS = 'http://www.w3.org/2000/svg';
+
+function loadTheoryVisualsEnv() {
+  const sandbox = {
+    window: { MatInteractiva: {} },
+    console,
+    Math,
+    Number,
+    Object,
+    Array,
+    String,
+    Set,
+    Map
+  };
+  sandbox.globalThis = sandbox;
+  const ctx = vm.createContext(sandbox);
+
+  const registryCode = fs.readFileSync(
+    path.join(ROOT_DIR, 'js', 'data', 'curriculum-registry.js'),
+    'utf8'
+  );
+  vm.runInContext(registryCode, ctx, { filename: 'js/data/curriculum-registry.js' });
+
+  const topicsDir = path.join(ROOT_DIR, 'js', 'data', 'topics');
+  const topicFiles = fs.readdirSync(topicsDir).filter((f) => f.endsWith('.js')).sort();
+  for (const file of topicFiles) {
+    const code = fs.readFileSync(path.join(topicsDir, file), 'utf8');
+    vm.runInContext(code, ctx, { filename: `js/data/topics/${file}` });
+  }
+
+  const visualsCode = fs.readFileSync(
+    path.join(ROOT_DIR, 'js', 'tools', 'theory-visuals.js'),
+    'utf8'
+  );
+  vm.runInContext(visualsCode, ctx, { filename: 'js/tools/theory-visuals.js' });
+
+  return ctx.window.MatInteractiva;
+}
+
+function assertValidRenderedVisualHtml(html, label) {
+  assert.equal(typeof html, 'string', `${label}: debe devolver string`);
+  assert.ok(html.length > 100, `${label}: HTML demasiado corto`);
+  assert.match(html, /<figure\b[^>]*class="[^"]*theory-visual-figure/, `${label}: falta <figure class="theory-visual-figure">`);
+  assert.match(html, /<div\b[^>]*class="theory-visual-svg-wrap"/, `${label}: falta contenedor responsive .theory-visual-svg-wrap`);
+  assert.match(html, /<svg\b[^>]*viewBox="0 0 \d+(\.\d+)? \d+(\.\d+)?"/, `${label}: falta <svg> con viewBox válido`);
+  assert.match(html, /<svg\b[^>]*role="img"/, `${label}: falta role="img" en <svg>`);
+  assert.match(html, /<svg\b[^>]*aria-label="[^"]{8,}"/, `${label}: falta aria-label descriptivo en <svg>`);
+  assert.match(html, /<figcaption\b[^>]*class="theory-visual-caption">[^<]{15,}<\/figcaption>/, `${label}: falta <figcaption> explicativo`);
+  assert.match(html, /var\(--/, `${label}: debe usar variables CSS de tema para soporte claro/oscuro`);
+
+  // Balanced <svg> tags
+  const opens = (html.match(/<svg\b/g) || []).length;
+  const closes = (html.match(/<\/svg>/g) || []).length;
+  assert.ok(opens >= 1 && opens === closes, `${label}: etiquetas <svg> desbalanceadas (${opens} vs ${closes})`);
+
+  // Zero NaN, undefined, Infinity in coordinates or labels
+  assert.doesNotMatch(html, /\bNaN\b/, `${label}: contiene NaN`);
+  assert.doesNotMatch(html, /\bundefined\b/, `${label}: contiene undefined`);
+  assert.doesNotMatch(html, /\bInfinity\b/, `${label}: contiene Infinity`);
+
+  // Zero external URLs other than standard SVG namespace
+  const urls = html.match(/https?:\/\/[^\s"'`)<>\\]+/g) || [];
+  for (const url of urls) {
+    assert.equal(url, ALLOWED_SVG_NS, `${label}: URL externa no permitida (${url})`);
+  }
+}
+
+test('TheoryVisuals: expone API pública y cubre explícitamente los 54/54 temas del currículo', () => {
+  const ns = loadTheoryVisualsEnv();
+  const TV = ns.TheoryVisuals;
+  assert.ok(TV, 'Debe existir window.MatInteractiva.TheoryVisuals');
+
+  assert.equal(typeof TV.getTopicVisuals, 'function');
+  assert.equal(typeof TV.renderVisualFigure, 'function');
+  assert.equal(typeof TV.renderHeroVisual, 'function');
+  assert.equal(typeof TV.renderDeepVisuals, 'function');
+  assert.ok(Array.isArray(TV.SUPPORTED_TOPIC_IDS), 'SUPPORTED_TOPIC_IDS debe ser un arreglo');
+
+  const allTopics = [];
+  for (const subj of ns.Curriculum) {
+    for (const topic of subj.topics) {
+      allTopics.push({ subj, topic });
+    }
+  }
+
+  assert.equal(allTopics.length, 54, 'El currículo debe contener 54 temas');
+  assert.equal(TV.SUPPORTED_TOPIC_IDS.length, 54, 'SUPPORTED_TOPIC_IDS debe listar exactamente 54 temas');
+
+  const supportedSet = new Set(TV.SUPPORTED_TOPIC_IDS);
+  const curriculumSet = new Set(allTopics.map(({ topic }) => topic.id));
+
+  for (const { topic } of allTopics) {
+    assert.ok(supportedSet.has(topic.id), `Falta entrada explícita en TheoryVisuals para el tema ${topic.id}`);
+    assert.equal(typeof TV.VISUAL_CATALOG[topic.id], 'function', `VISUAL_CATALOG['${topic.id}'] debe ser una fábrica`);
+  }
+
+  for (const id of TV.SUPPORTED_TOPIC_IDS) {
+    assert.ok(curriculumSet.has(id), `ID huérfano en TheoryVisuals que no existe en Curriculum: ${id}`);
+  }
+});
+
+test('TheoryVisuals: los 54 temas generan hero y deep visuals SVG válidos, accesibles, sin NaN y sin URLs externas', () => {
+  const ns = loadTheoryVisualsEnv();
+  const TV = ns.TheoryVisuals;
+
+  let totalFigures = 0;
+
+  for (const subj of ns.Curriculum) {
+    for (const topic of subj.topics) {
+      const specs = TV.getTopicVisuals(topic, subj);
+      assert.ok(specs && specs.hero, `${topic.id}: falta visual hero`);
+      assert.ok(Array.isArray(specs.deep) && specs.deep.length >= 1, `${topic.id}: falta al menos 1 visual deep`);
+
+      const heroHtml = TV.renderHeroVisual(topic, subj);
+      assertValidRenderedVisualHtml(heroHtml, `${topic.id} hero`);
+      assert.match(heroHtml, /data-open-visual-lab="true"/, `${topic.id} hero: debe incluir botón de salto al laboratorio interactivo`);
+
+      const deepHtml = TV.renderDeepVisuals(topic, subj);
+      assertValidRenderedVisualHtml(deepHtml, `${topic.id} deep`);
+      assert.doesNotMatch(deepHtml, /data-open-visual-lab="true"/, `${topic.id} deep: no debe incluir botón de laboratorio por defecto`);
+
+      // Verify all internal SVG defs IDs (markers, clipPaths) are unique across hero + deep of the same topic
+      const combined = heroHtml + '\n' + deepHtml;
+      const idMatches = [...combined.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+      assert.equal(
+        new Set(idMatches).size,
+        idMatches.length,
+        `${topic.id}: hay IDs SVG duplicados entre hero y deep (${idMatches.join(', ')})`
+      );
+
+      totalFigures += 1 + specs.deep.length;
+    }
+  }
+
+  assert.ok(totalFigures >= 108, `Se esperaban al menos 108 figuras SVG (hero + deep para 54 temas), se generaron ${totalFigures}`);
+});
+
+test('TheoryVisuals: respeta opts.showLabButton y provee respaldo limpio para temas futuros', () => {
+  const ns = loadTheoryVisualsEnv();
+  const TV = ns.TheoryVisuals;
+
+  const sampleSpec = TV.getTopicVisuals({ id: 'lim-1', title: 'Límites' }).hero;
+  const withBtn = TV.renderVisualFigure(sampleSpec, { showLabButton: true });
+  const withoutBtn = TV.renderVisualFigure(sampleSpec, { showLabButton: false });
+  assert.match(withBtn, /data-open-visual-lab="true"/);
+  assert.doesNotMatch(withoutBtn, /data-open-visual-lab="true"/);
+
+  const futureTopic = { id: 'future-topic-99', title: 'Topología Introductoria' };
+  const futureSubj = { id: 'topologia', name: 'Topología' };
+  const fbHero = TV.renderHeroVisual(futureTopic, futureSubj);
+  const fbDeep = TV.renderDeepVisuals(futureTopic, futureSubj);
+  assertValidRenderedVisualHtml(fbHero, 'fallback hero');
+  assertValidRenderedVisualHtml(fbDeep, 'fallback deep');
+});

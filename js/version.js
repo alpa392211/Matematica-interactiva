@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.12.2';
-  const APP_RELEASE_DATE = '2026-12-08';
+  const APP_VERSION = '2.13.0';
+  const APP_RELEASE_DATE = '2026-12-10';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.13.0',
+      date: '2026-12-10',
+      items: [
+        'Rediseño visual y navegación más limpia: menos botones repetidos en el panel principal y lecciones, encabezado optimizado y paneles de preparación compactos por defecto',
+        'Menús desplegables y acordeones con centrado suave automático al abrir y restauración limpia de la vista al cerrar',
+        'Fórmulas matemáticas optimizadas en celular y escritorio: ecuaciones cortas intactas, fórmulas largas con saltos limpios en operadores sin cortes y texto en español sin guiones automáticos incómodos',
+        'Diagramas y gráficas vectoriales explicativas integradas directamente en la teoría de los 54 temas (adaptadas a modo claro, modo oscuro e impresión)',
+        'PrepMat completado al 100 % con las 13 ramas matemáticas de la app (Notación Matemática, Límites, Cálculo Avanzado y Probabilidad), +52 ejercicios curados nuevos (26 problemas aplicados y 26 ejercicios matemáticos) y +52 generadores paramétricos',
+        'Corregido el botón «No volver a mostrar avisos» en las novedades de actualización: ahora guarda correctamente tu preferencia entre recargas y se puede activar o desactivar libremente desde Ajustes',
+        'Nuevo recordatorio diario opcional de apoyo voluntario en Ko-fi con un mensaje distinto para cada día de la semana (máximo una vez al día) y control para activarlo o desactivarlo desde Ajustes'
+      ]
+    },
     {
       version: '2.12.2',
       date: '2026-12-08',
@@ -637,6 +650,11 @@
     const releaseNotes = Array.isArray(opts.releaseNotes) ? opts.releaseNotes : RELEASE_NOTES;
     const maxNotes = typeof opts.maxNotes === 'number' && opts.maxNotes > 0 ? opts.maxNotes : 3;
     const alreadyShownInSession = Boolean(opts.alreadyShownInSession);
+    const muteUpdateNotices = Boolean(opts.muteUpdateNotices);
+
+    if (muteUpdateNotices) {
+      return { shouldShow: false, reason: 'muted', isFirstInstall: false, notes: [], hasMore: false };
+    }
 
     if (alreadyShownInSession) {
       return { shouldShow: false, reason: 'already-shown-in-session', isFirstInstall: false, notes: [], hasMore: false };

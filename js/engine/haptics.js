@@ -32,7 +32,9 @@ window.MatInteractiva = window.MatInteractiva || {};
     morningNotifStyle: 'mixto',
     morningNotifLastDate: '',
     favoriteFormulas: [],
-    muteUpdateNotices: false
+    muteUpdateNotices: false,
+    kofiReminderEnabled: true,
+    kofiReminderLastDate: ''
   };
 
   const VALID_LIGHT_BGS = new Set(['cristal', 'esmeralda', 'aurora']);
@@ -116,7 +118,9 @@ window.MatInteractiva = window.MatInteractiva || {};
       morningNotifStyle: VALID_NOTIF_STYLES.has(raw.morningNotifStyle) ? raw.morningNotifStyle : 'mixto',
       morningNotifLastDate: typeof raw.morningNotifLastDate === 'string' ? raw.morningNotifLastDate.trim() : '',
       favoriteFormulas: normalizeStringArray(raw.favoriteFormulas),
-      muteUpdateNotices: Boolean(raw.muteUpdateNotices)
+      muteUpdateNotices: Boolean(raw.muteUpdateNotices),
+      kofiReminderEnabled: raw.kofiReminderEnabled !== false,
+      kofiReminderLastDate: typeof raw.kofiReminderLastDate === 'string' ? raw.kofiReminderLastDate.trim() : ''
     };
   }
 
@@ -165,10 +169,16 @@ window.MatInteractiva = window.MatInteractiva || {};
       key === 'showThemeButton' ||
       key === 'graphGestureHintSeen' ||
       key === 'welcomeTourCompleted' ||
-      key === 'morningNotifEnabled'
+      key === 'morningNotifEnabled' ||
+      key === 'muteUpdateNotices' ||
+      key === 'kofiReminderEnabled'
     ) {
       current[key] = Boolean(value);
-    } else if (key === 'lastSeenVersion' || key === 'morningNotifLastDate') {
+    } else if (
+      key === 'lastSeenVersion' ||
+      key === 'morningNotifLastDate' ||
+      key === 'kofiReminderLastDate'
+    ) {
       current[key] = typeof value === 'string' ? value.trim() : '';
     } else if (key === 'morningNotifTime') {
       current.morningNotifTime = normalizeMorningTime(value);
@@ -248,6 +258,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       levelByTopic: {},
       favoriteFormulas: current.favoriteFormulas,
       lastSeenVersion: opts.includeUpdateNotice ? '' : current.lastSeenVersion,
+      kofiReminderLastDate: opts.includeUpdateNotice ? '' : current.kofiReminderLastDate,
       welcomeTourCompleted: opts.includeWelcomeTour ? false : current.welcomeTourCompleted
     });
     return savePreferences(next);

@@ -1025,7 +1025,9 @@ html[data-theme="dark"] .dash-prepmat-star-badge {
 
 .topic-selector-btn .topic-num {
   width: 22px;
+  min-width: 22px;
   height: 22px;
+  flex-shrink: 0;
   border-radius: var(--radius-full);
   background: rgba(148, 163, 184, 0.22);
   display: inline-flex;
@@ -1367,8 +1369,12 @@ html[data-theme="dark"] .hscroll-arrow:hover {
   font-family: var(--font-math);
   font-size: 1.28rem;
   color: var(--text-main);
-  padding: 0.35rem 0;
+  padding: 0.35rem 0.1rem;
+  max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
 }
 
 .formula-note {
@@ -1406,37 +1412,52 @@ html[data-theme="dark"] .hscroll-arrow:hover {
    -------------------------------------------------------------------------- */
 .math-inline {
   font-family: var(--font-math);
-  font-size: 1.03em;
+  font-size: 1.02em;
   color: var(--primary-900);
   background: var(--primary-50);
-  padding: 0.12rem 0.36rem;
-  margin: 0.06rem 0;
-  border-radius: 5px;
-  display: inline-block;
-  vertical-align: middle;
+  background: color-mix(in srgb, var(--primary-50) 75%, transparent);
+  padding: 0.04rem 0.26rem;
+  margin: 0 0.04rem;
+  border-radius: 4px;
+  display: inline;
+  vertical-align: baseline;
   white-space: nowrap;
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-  line-height: 1.42;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  line-height: 1.48;
 }
 
-.math-inline::-webkit-scrollbar {
-  display: none;
+.math-inline .katex {
+  white-space: nowrap;
+  display: inline;
+  font-size: 1.02em !important;
+  line-height: 1.25;
+  hyphens: none;
+}
+
+.math-inline.is-long-math,
+.math-inline.is-long-math .katex,
+.math-inline-group.is-long-math > .math-inline,
+.math-inline-group.is-long-math > .math-inline .katex {
+  white-space: normal;
+}
+
+.math-inline .katex .katex-html > .base {
+  display: inline-block;
+  white-space: nowrap;
 }
 
 .math-inline-group {
-  display: inline-flex;
-  align-items: baseline;
-  max-width: 100%;
+  display: inline;
   white-space: nowrap;
   vertical-align: baseline;
+  hyphens: none;
 }
 
 .math-inline-group > .math-inline {
-  min-width: 0;
-  flex: 0 1 auto;
   max-width: 100%;
 }
 
@@ -1447,14 +1468,32 @@ html[data-theme="dark"] .hscroll-arrow:hover {
   display: flex;
   align-items: center;
   justify-content: center;
+  justify-content: safe center;
   padding: 0.9rem 1.15rem;
   background: var(--bg-surface-alt);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
   margin: 0.75rem 0;
   overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
   max-width: 100%;
   line-height: 1.5;
+  hyphens: none;
+}
+
+.math-block > .katex-display {
+  margin: 0 !important;
+  padding: 0.1rem 0;
+  overflow-x: visible;
+  max-width: none;
+  flex-shrink: 0;
+}
+
+.math-block > .katex,
+.math-block > .m-rendered {
+  flex-shrink: 0;
 }
 
 .m-rendered {
@@ -1622,15 +1661,27 @@ html[data-theme="dark"] .hscroll-arrow:hover {
 }
 
 .katex-display {
+  display: flex;
+  justify-content: center;
+  justify-content: safe center;
   margin: 0.5rem 0 !important;
   overflow-x: auto;
   overflow-y: hidden;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
   max-width: 100%;
-  padding: 0.25rem 0;
+  padding: 0.3rem 0.1rem;
+  hyphens: none;
+}
+
+.katex-display > .katex {
+  flex-shrink: 0;
+  font-size: 1.05em !important;
 }
 
 .katex {
-  font-size: 1.08em !important;
+  font-size: 1.04em !important;
+  hyphens: none;
 }
 
 /* --------------------------------------------------------------------------
@@ -2051,12 +2102,15 @@ html[data-theme="dark"] .hscroll-arrow:hover {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .step-explanation {
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--text-main);
+  line-height: 1.55;
 }
 
 .step-math-work {
@@ -2070,6 +2124,14 @@ html[data-theme="dark"] .hscroll-arrow:hover {
   align-self: flex-start;
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.step-math-work .katex-display {
+  justify-content: flex-start;
+  margin: 0.2rem 0 !important;
 }
 
 .step-reason {
@@ -2234,8 +2296,12 @@ html[data-theme="dark"] .hscroll-arrow:hover {
   font-weight: 600;
   color: var(--text-main);
   margin-bottom: 1rem;
-  line-height: 1.65;
+  line-height: 1.72;
   overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .math-quick-keypad {
@@ -2403,6 +2469,7 @@ html[data-theme="dark"] .hscroll-arrow:hover {
   font-size: 0.98rem;
   font-weight: 700;
   color: var(--text-main);
+  line-height: 1.6;
 }
 
 .quiz-options-grid {
@@ -2426,6 +2493,17 @@ html[data-theme="dark"] .hscroll-arrow:hover {
   gap: 0.65rem;
   transition: all var(--transition-fast);
   overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.quiz-option-btn > span:not(.option-letter) {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .quiz-option-btn:hover {
@@ -2492,7 +2570,8 @@ html[data-theme="dark"] .hscroll-arrow:hover {
   }
   .formula-expression, .math-block {
     font-size: 1.04rem;
-    justify-content: flex-start;
+    justify-content: center;
+    justify-content: safe center;
   }
   .lesson-canvas-box {
     height: 280px;
@@ -3360,6 +3439,7 @@ html[data-theme="dark"] .hscroll-arrow:hover {
   max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
+  scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
   padding-bottom: 0.2rem;
 }
@@ -4804,8 +4884,9 @@ html[data-theme="dark"] .settings-dev-feedback.is-error {
   color: var(--text-main);
   font-size: 0.9rem;
   line-height: 1.62;
-  overflow-wrap: anywhere;
-  animation: lgPopoverSpringIn 180ms var(--ease-smooth) both;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
 }
 
 .simple-explain-panel-head {
@@ -4839,7 +4920,9 @@ html[data-theme="dark"] .settings-dev-feedback.is-error {
   gap: 0.55rem;
   box-shadow: var(--shadow-xs);
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
 }
 
 .approach-card-head {
@@ -4908,6 +4991,7 @@ html[data-theme="dark"] .settings-dev-feedback.is-error {
   line-height: 1.55;
   color: var(--text-main);
   overflow-x: auto;
+  scrollbar-width: thin;
 }
 
 .approach-mini-tag {
@@ -4970,7 +5054,9 @@ html[data-theme="dark"] .settings-dev-feedback.is-error {
   flex-direction: column;
   gap: 0.45rem;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
 }
 
 .alt-method-head {
@@ -7277,4 +7363,224 @@ button,
   gap: 0.6rem;
   margin-top: 0.2rem;
 }
+
+/* ==========================================================================
+   Despeje de Cabecera Sticky y Animación Suave de Acordeones / Desplegables
+   ========================================================================== */
+.study-accordion,
+.content-card,
+.theory-section-block,
+details,
+.exercise-card {
+  scroll-margin-top: 84px;
+}
+
+@keyframes accordionReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+details[open] > *:not(summary),
+.simple-explain-panel:not([hidden]) {
+  animation: accordionReveal 200ms var(--ease-smooth) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  details[open] > *:not(summary),
+  .simple-explain-panel:not([hidden]) {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Toast Diario Discreto de Apoyo Voluntario (Ko-fi)
+   ========================================================================== */
+.kofi-daily-toast {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  width: min(340px, calc(100vw - 2rem));
+  z-index: 110;
+  background: var(--bg-surface);
+  -webkit-backdrop-filter: blur(var(--lg-blur-panel)) saturate(var(--lg-sat-panel));
+  backdrop-filter: blur(var(--lg-blur-panel)) saturate(var(--lg-sat-panel));
+  border: 1px solid var(--lg-border-outer);
+  border-left: 4px solid #d93834;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-glass-lg);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  opacity: 0;
+  transform: translateY(16px) scale(0.98);
+  pointer-events: none;
+  transition: opacity 260ms var(--ease-smooth), transform 300ms var(--ease-out-expo);
+}
+
+.kofi-daily-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+html.has-open-overlay .kofi-daily-toast,
+html.has-welcome-tour .kofi-daily-toast,
+body.has-expanded-graph .kofi-daily-toast {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.kofi-toast-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.55rem;
+}
+
+.kofi-toast-title {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.32;
+}
+
+.kofi-toast-close {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.kofi-toast-close:hover,
+.kofi-toast-close:focus-visible {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-light);
+  color: var(--text-main);
+  outline: none;
+}
+
+.kofi-toast-body {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.kofi-toast-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding-top: 0.15rem;
+}
+
+.kofi-toast-cta {
+  width: auto;
+  min-height: 36px;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.8rem;
+  box-shadow: 0 4px 12px -4px rgba(184, 40, 36, 0.5);
+}
+
+.kofi-toast-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0.38rem 0.72rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-medium);
+  background: var(--bg-surface-alt);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.kofi-toast-secondary-btn:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--primary-400);
+  color: var(--text-main);
+}
+
+.kofi-toast-mute-btn {
+  margin-left: auto;
+  padding: 0.25rem 0.35rem;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.kofi-toast-mute-btn:hover,
+.kofi-toast-mute-btn:focus-visible {
+  color: var(--text-main);
+  text-decoration: underline;
+  outline: none;
+}
+
+html[data-theme="dark"] .kofi-daily-toast {
+  border-left-color: #ff6e6b;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .kofi-daily-toast {
+    border-left-color: #ff6e6b;
+  }
+}
+
+@media (max-width: 767px) {
+  .kofi-daily-toast {
+    left: 50%;
+    right: auto;
+    bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px));
+    width: min(360px, calc(100vw - 1.5rem));
+    transform: translate(-50%, 16px) scale(0.98);
+  }
+
+  .kofi-daily-toast.is-visible {
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  .kofi-toast-cta,
+  .kofi-toast-secondary-btn {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kofi-daily-toast,
+  .kofi-toast-close,
+  .kofi-toast-secondary-btn,
+  .kofi-toast-mute-btn {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+
 

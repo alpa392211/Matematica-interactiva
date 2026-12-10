@@ -112,6 +112,7 @@
       "js/views/components.js",
       "js/views/dashboard.js",
       "js/views/legal.js",
+      "js/tools/theory-visuals.js",
       "js/views/topic-theory.js",
       "js/views/topic-practice.js",
       "js/views/quiz.js",

@@ -1085,9 +1085,13 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     // 2. Expresiones matemáticas en línea $...$ (agrupando paréntesis/puntuación pegados)
     out = out.replace(/([(\[«¿¡]+)?\$([^$\n]+?)\$([)\]».,;:!?%]+)?/g, function (_, openPunc, mathContent, closePunc) {
-      const inlineHtml = '<span class="math-inline">' + renderMath(mathContent.trim(), false) + '</span>';
+      const trimmedMath = mathContent.trim();
+      const isLongMath = trimmedMath.length > 26;
+      const inlineClass = isLongMath ? 'math-inline is-long-math' : 'math-inline';
+      const inlineHtml = '<span class="' + inlineClass + '">' + renderMath(trimmedMath, false) + '</span>';
       if (openPunc || closePunc) {
-        return '<span class="math-inline-group">' + (openPunc || '') + inlineHtml + (closePunc || '') + '</span>';
+        const groupClass = isLongMath ? 'math-inline-group is-long-math' : 'math-inline-group';
+        return '<span class="' + groupClass + '">' + (openPunc || '') + inlineHtml + (closePunc || '') + '</span>';
       }
       return inlineHtml;
     });

@@ -142,6 +142,9 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         <div class="didactic-step-badge"><span>💡</span> Idea Principal</div>
         <h2>¿Qué es este concepto y para qué sirve?</h2>
         ${(th.intro || []).map((p) => `<p class="theory-paragraph">${Comp.rich(p)}</p>`).join('')}
+        ${ns.TheoryVisuals && typeof ns.TheoryVisuals.renderHeroVisual === 'function'
+          ? ns.TheoryVisuals.renderHeroVisual(topic, subj, { showLabButton: Boolean(topic.interactiveGraph || topic.graphPreset) })
+          : ''}
         ${Comp.SimpleExplainBlock(th.simpleIntro, `simple-${topic.id}-intro`, 'is-compact')}
 
         ${prereqs.length ? Comp.Accordion({
@@ -271,6 +274,10 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
               </div>
             `).join('')}
 
+            ${ns.TheoryVisuals && typeof ns.TheoryVisuals.renderDeepVisuals === 'function'
+              ? ns.TheoryVisuals.renderDeepVisuals(topic, subj)
+              : ''}
+
             ${concepts.length ? `
               <div class="concept-grid">
                 ${concepts.map((c, idx) => `
@@ -338,8 +345,8 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                 </div>
               `).join('')}
               ${topic.graphPreset ? `
-                <button type="button" class="btn btn-outline btn-sm theory-graph-inline-btn" data-theory-graph="topic-main">
-                  📈 Ver en graficador: ${topic.title}
+                <button type="button" class="btn btn-outline btn-sm theory-graph-inline-btn" data-theory-graph="topic-main" title="Abrir ${topic.title} en el Graficador">
+                  📈 Abrir en Graficador
                 </button>
               ` : ''}
             </div>
@@ -490,6 +497,30 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         }
       });
     });
+
+    // Botón "Abrir laboratorio interactivo" dentro de figuras visuales explicativas
+    if (box._visualLabClickHandler) {
+      box.removeEventListener('click', box._visualLabClickHandler);
+    }
+    box._visualLabClickHandler = (ev) => {
+      const labBtn = ev.target && typeof ev.target.closest === 'function'
+        ? ev.target.closest('[data-open-visual-lab="true"]')
+        : null;
+      if (!labBtn) return;
+      haptic('light');
+      const opened = lazyMgr ? lazyMgr.openAndHydrate('sec-etapa-5') : null;
+      const target = opened || document.getElementById('sec-etapa-5');
+      if (target) {
+        if (target.tagName === 'DETAILS' && !target.open) target.open = true;
+        if (Comp && typeof Comp.centerOnOpen === 'function') {
+          Comp.centerOnOpen(target, { frames: 2 });
+        } else if (typeof target.scrollIntoView === 'function') {
+          const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        }
+      }
+    };
+    box.addEventListener('click', box._visualLabClickHandler);
 
     box.querySelector('#btn-go-examples')?.addEventListener('click', (ev) => onSwitchTab('ejemplos', ev.currentTarget));
     box.querySelector('#btn-go-exercises-direct')?.addEventListener('click', (ev) => onSwitchTab('ejercicios', ev.currentTarget));

@@ -97,7 +97,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         'Entrena con exámenes de <strong>Bachillerato</strong> y <strong>Licenciatura</strong> sin preguntas repetidas.',
         'Elige <strong>Entrenamiento Guiado</strong> o <strong>Simulacro Oficial</strong> con diagnóstico paso a paso.'
       ],
-      highlights: ['9 Ramas', 'Cronómetro', 'Diagnóstico']
+      highlights: ['13 Ramas', 'Cronómetro', 'Diagnóstico']
     },
     {
       id: 'grapher',

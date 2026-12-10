@@ -73,22 +73,20 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     const activeLevel = getActiveTopicLevel(appState, topic);
     appState.difficultyFilter = activeLevel;
 
-    const prepOpen = !appState.prepDismissedTopics || !appState.prepDismissedTopics[topic.id];
+    const prepOpen = Boolean(appState.prepOpenedTopics && appState.prepOpenedTopics[topic.id]) &&
+      !(appState.prepDismissedTopics && appState.prepDismissedTopics[topic.id]);
     const solverMatches = ns.MethodRegistry ? ns.MethodRegistry.getForTopic(topic.id) : [];
 
     const levelLabels = {
-      todos: 'Todos los niveles',
+      todos: 'Todos',
       basico: 'Básico',
       intermedio: 'Intermedio',
       avanzado: 'Avanzado'
     };
 
-    const goalOptions = [
-      { id: 'teoria', icon: '📖', label: 'Aprender', desc: 'Idea y método elegido' },
-      { id: 'ejemplos', icon: '🔍', label: 'Ver ejemplos', desc: `${topic.examples.length} resueltos` },
-      { id: 'ejercicios', icon: '✏️', label: 'Practicar', desc: `${topic.exercises.length} interactivos` },
-      { id: 'evaluacion', icon: '🏆', label: 'Evaluarme', desc: `${topic.quiz.length} preguntas` }
-    ];
+    const activeMethodShortLabel = activeMethodObj
+      ? activeMethodObj.badge.replace(/^Forma\s+\d+\s*·\s*/i, '')
+      : `Todos (${methods.length})`;
 
     main.innerHTML = `
       <!-- Cabecera de la Materia y Selector de Temas -->
@@ -137,14 +135,14 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         </div>
       </div>
 
-      <!-- Pantalla / Panel de Preparación ("Solo abrir lo necesario") -->
+      <!-- Pantalla / Panel de Preparación (colapsado por defecto para priorizar contenido) -->
       <details class="study-prep-card" id="study-prep-panel" ${prepOpen ? 'open' : ''}>
         <summary class="study-prep-summary">
           <div class="study-prep-summary-left">
-            <span class="study-prep-badge">🎯 Preparación</span>
+            <span class="study-prep-badge">🎯 Filtros</span>
             <span class="study-prep-status">
-              Método: <strong>${activeMethodObj ? activeMethodObj.badge.replace(/^Forma\s+\d+\s*·\s*/i, '') : `Todos (${methods.length})`}</strong>
-              · Nivel: <strong>${levelLabels[activeLevel] || 'Todos'}</strong>
+              <span class="map-meta-pill">🧭 ${activeMethodShortLabel}</span>
+              <span class="map-meta-pill">🎚️ ${levelLabels[activeLevel] || 'Todos'}</span>
             </span>
           </div>
           <span class="study-prep-toggle-label">Ajustar <span aria-hidden="true">▾</span></span>
@@ -152,26 +150,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
 
         <div class="study-prep-body">
           <div class="study-prep-row">
-            <div class="study-prep-q">1. ¿Qué quieres hacer hoy?</div>
-            <div class="study-prep-goals" role="group" aria-label="Elegir objetivo de estudio">
-              ${goalOptions.map((g) => `
-                <button
-                  type="button"
-                  class="prep-goal-btn ${appState.activeTab === g.id ? 'is-active' : ''}"
-                  data-prep-goal="${g.id}"
-                  aria-pressed="${appState.activeTab === g.id ? 'true' : 'false'}">
-                  <span class="prep-goal-icon" aria-hidden="true">${g.icon}</span>
-                  <span class="prep-goal-text">
-                    <strong>${g.label}</strong>
-                    <small>${g.desc}</small>
-                  </span>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-
-          <div class="study-prep-row">
-            <div class="study-prep-q">2. ¿Con qué método quieres resolver? <span class="study-prep-hint">(tu elección se recuerda en este tema)</span></div>
+            <div class="study-prep-q">1. ¿Con qué método quieres resolver? <span class="study-prep-hint">(tu elección se recuerda en este tema)</span></div>
             ${Comp.MethodChipsBar({
               topic,
               activeMethodId,
@@ -183,7 +162,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
 
           <div class="study-prep-row study-prep-footer-row">
             <div class="study-prep-level-group">
-              <div class="study-prep-q">3. ¿Con qué nivel practicar?</div>
+              <div class="study-prep-q">2. ¿Con qué nivel practicar?</div>
               <div class="difficulty-pills" role="group" aria-label="Elegir nivel de dificultad">
                 <button type="button" class="diff-pill ${activeLevel === 'todos' ? 'active' : ''}" data-prep-level="todos">Todos</button>
                 <button type="button" class="diff-pill ${activeLevel === 'basico' ? 'active' : ''}" data-prep-level="basico">Básico</button>
@@ -192,7 +171,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
               </div>
             </div>
             <button type="button" class="btn btn-primary btn-sm" id="btn-prep-start">
-              ✓ Comenzar estudio
+              ✓ Aplicar filtros
             </button>
           </div>
         </div>
@@ -286,23 +265,10 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     // Eventos del Panel de Preparación
     const prepDetails = main.querySelector('#study-prep-panel');
     prepDetails?.addEventListener('toggle', () => {
+      appState.prepOpenedTopics = appState.prepOpenedTopics || {};
       appState.prepDismissedTopics = appState.prepDismissedTopics || {};
+      appState.prepOpenedTopics[topic.id] = prepDetails.open;
       appState.prepDismissedTopics[topic.id] = !prepDetails.open;
-    });
-
-    main.querySelectorAll('[data-prep-goal]').forEach((btn) => {
-      btn.addEventListener('click', (ev) => {
-        const nextTab = btn.getAttribute('data-prep-goal') || 'teoria';
-        guardNavigation(
-          { view: 'subject', subjectId: subj.id, topicId: topic.id, tab: nextTab },
-          () => {
-            haptic('light');
-            appState.activeTab = nextTab;
-            renderSubjectWorkspace(ctx, subj, topic);
-          },
-          ev.currentTarget
-        );
-      });
     });
 
     main.querySelectorAll('[data-prep-method]').forEach((btn) => {
@@ -325,7 +291,9 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
 
     main.querySelector('#btn-prep-start')?.addEventListener('click', () => {
       haptic('confirm');
+      appState.prepOpenedTopics = appState.prepOpenedTopics || {};
       appState.prepDismissedTopics = appState.prepDismissedTopics || {};
+      appState.prepOpenedTopics[topic.id] = false;
       appState.prepDismissedTopics[topic.id] = true;
       if (prepDetails) prepDetails.open = false;
       const tabContent = document.getElementById('topic-tab-content');

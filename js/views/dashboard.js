@@ -333,7 +333,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
             </div>
             <details class="hero-more-menu" id="hero-more-menu">
               <summary class="btn btn-glass hero-more-toggle" id="btn-hero-more-toggle">
-                <span>☰ Accesos rápidos y herramientas</span>
+                <span>☰ Accesos rápidos</span>
                 <span class="hero-more-chevron" aria-hidden="true">▾</span>
               </summary>
               <div class="hero-more-panel">
@@ -348,18 +348,6 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                   </button>
                   <button type="button" class="btn btn-glass" id="btn-hero-cuaderno">
                     🖨️ Cuaderno a Lápiz (30 ej.)
-                  </button>
-                  <button type="button" class="btn btn-glass" id="btn-hero-solver">
-                    🧭 Solucionador Simbólico
-                  </button>
-                  <button type="button" class="btn btn-glass" id="btn-hero-graph">
-                    📈 Graficador
-                  </button>
-                  <button type="button" class="btn btn-glass" id="btn-hero-calc">
-                    🧮 Calculadora
-                  </button>
-                  <button type="button" class="btn btn-glass" id="btn-hero-formulas">
-                    📄 Formularios
                   </button>
                   <button type="button" class="btn btn-glass" id="btn-hero-tour">
                     🎬 Recorrido de bienvenida
@@ -419,7 +407,6 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                 <span class="continue-kicker">⚡ Misiones del Día · Logros ${unlockedBadgesCount}/${badgesList.length}</span>
                 <h3 class="duo-hub-title">Retos Activos de Hoy</h3>
               </div>
-              <button type="button" class="btn btn-primary btn-sm" id="btn-hub-daily-practice">🚀 Practicar</button>
             </div>
 
             <div class="duo-missions-list">
@@ -452,15 +439,15 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         </div>
       </section>
 
-      <!-- Continuar donde lo dejaste + Progreso Global -->
-      <section class="continue-learning-bar" aria-label="Continuar aprendizaje">
+      <!-- Progreso Global y Acceso Directo a Práctica -->
+      <section class="continue-learning-bar" aria-label="Resumen de avance y práctica reciente">
         <div class="continue-learning-info">
-          <span class="continue-kicker">Continuar donde lo dejaste · Progreso Global ${stats.globalPercentage}%</span>
+          <span class="continue-kicker">Progreso Global ${stats.globalPercentage}% · Último tema visitado</span>
           <div class="continue-topic-title">${lastSubj.name}: ${lastTopic.title}</div>
           <div class="continue-meta-row">
-            <span>${stats.studiedTopicsCount}/${stats.totalTopics} temas estudiados</span>
+            <span>${stats.studiedTopicsCount}/${stats.totalTopics} temas</span>
             <span>·</span>
-            <span>${stats.totalSolved}/${stats.totalExercises} ejercicios resueltos</span>
+            <span>${stats.totalSolved}/${stats.totalExercises} ejercicios</span>
             <span>·</span>
             <span>${stats.totalQuizzesDone}/${stats.totalTopics} evaluaciones</span>
           </div>
@@ -469,8 +456,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           </div>
         </div>
         <div class="continue-actions">
-          <button type="button" class="btn btn-primary" id="btn-continue-theory">▶ Ir al Tema</button>
-          <button type="button" class="btn btn-outline" id="btn-continue-exercises">✏️ Practicar Ejercicios</button>
+          <button type="button" class="btn btn-outline" id="btn-continue-exercises">✏️ Practicar último tema</button>
         </div>
       </section>
 
@@ -572,7 +558,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           <div class="dash-prepmat-spotlight-main">
             <div class="dash-prepmat-spotlight-badges">
               <span class="dash-prepmat-star-badge">PRO · Simulador</span>
-              <span class="dash-prepmat-meta-pill">9 ramas · Bachillerato &amp; Licenciatura</span>
+              <span class="dash-prepmat-meta-pill">13 ramas · Bachillerato &amp; Licenciatura</span>
             </div>
             <div class="dash-prepmat-spotlight-title">🎓 PrepMat — Simulador Analítico de Exámenes</div>
             <div class="dash-prepmat-spotlight-desc">
@@ -593,31 +579,31 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                 <span class="dash-tool-icon" aria-hidden="true">🖨️</span>
                 <div class="concept-box-title">Cuaderno Imprimible (A Lápiz)</div>
               </div>
-              <div class="concept-box-body">Selector manual de 30 ejercicios (directos y aplicados · 1, 2, 4, 6 u 8/hoja) + solucionario paso a paso impreso aparte.</div>
+              <div class="concept-box-body">Hasta 30 ejercicios directos y aplicados listos para imprimir con solucionario aparte.</div>
               <span class="dash-tool-cta">Abrir cuaderno ›</span>
             </div>
             <div class="concept-box dash-tool-box" data-dash-tool="cuaderno" data-dash-tool-tab="milimetrica">
               <div class="dash-tool-head">
                 <span class="dash-tool-icon" aria-hidden="true">📐</span>
-                <div class="concept-box-title">Hojas Milimétricas Imprimibles</div>
+                <div class="concept-box-title">Hojas Milimétricas</div>
               </div>
-              <div class="concept-box-body">Tamaños Carta, A4 y Oficio; cuadrícula en hoja completa (con margen) o en área específica, con 5 plantillas técnicas.</div>
+              <div class="concept-box-body">Carta, A4 y Oficio con 5 plantillas técnicas de cuadrícula.</div>
               <span class="dash-tool-cta">Imprimir milimétricas ›</span>
             </div>
             <div class="concept-box dash-tool-box" data-dash-tool="cuaderno" data-dash-tool-tab="procedimiento">
               <div class="dash-tool-head">
                 <span class="dash-tool-icon" aria-hidden="true">📋</span>
-                <div class="concept-box-title">Hoja de Procedimiento Paso a Paso</div>
+                <div class="concept-box-title">Hoja de Procedimiento</div>
               </div>
-              <div class="concept-box-body">Plantilla estructurada y ordenada para desarrollar cualquier ejercicio: datos, fórmulas, pasos numerados, justificación y verificación.</div>
+              <div class="concept-box-body">Plantilla paso a paso con datos, fórmulas, desarrollo y verificación.</div>
               <span class="dash-tool-cta">Abrir plantilla ›</span>
             </div>
             <div class="concept-box dash-tool-box" data-dash-tool="cuaderno" data-dash-tool-tab="hojas">
               <div class="dash-tool-head">
                 <span class="dash-tool-icon" aria-hidden="true">🗒️</span>
-                <div class="concept-box-title">Hojas para Imprimir (Raya / Cuadrícula)</div>
+                <div class="concept-box-title">Hojas Raya / Cuadrícula</div>
               </div>
-              <div class="concept-box-body">Hojas listas para imprimir con raya, cuadro pequeño o cuadro grande en varios diseños y colores, con tu nombre, fecha y tipo de letra.</div>
+              <div class="concept-box-body">Hojas imprimibles personalizables con raya o cuadro y encabezado propio.</div>
               <span class="dash-tool-cta">Personalizar hojas ›</span>
             </div>
             <div class="concept-box dash-tool-box" data-dash-tool="formularios">
@@ -625,7 +611,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                 <span class="dash-tool-icon" aria-hidden="true">📄</span>
                 <div class="concept-box-title">Formularios Matemáticos</div>
               </div>
-              <div class="concept-box-body">Hojas de referencia por tema y compendio general listas para imprimir en tamaño carta o PDF.</div>
+              <div class="concept-box-body">Referencia rápida por tema y compendio general imprimible.</div>
               <span class="dash-tool-cta">Abrir herramienta ›</span>
             </div>
           </div>
@@ -642,7 +628,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                 <span class="dash-tool-icon" aria-hidden="true">📈</span>
                 <div class="concept-box-title">Graficador de Funciones</div>
               </div>
-              <div class="concept-box-body">Traza curvas múltiples, rectas tangentes, derivadas e integrales definidas sombreadas.</div>
+              <div class="concept-box-body">Curvas múltiples, rectas tangentes, derivadas e integrales sombreadas.</div>
               <span class="dash-tool-cta">Abrir herramienta ›</span>
             </div>
             <div class="concept-box dash-tool-box" data-dash-tool="editor">
@@ -650,7 +636,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                 <span class="dash-tool-icon" aria-hidden="true">∑</span>
                 <div class="concept-box-title">Editor de Expresiones</div>
               </div>
-              <div class="concept-box-body">Construye fórmulas con fracciones, raíces, límites, derivadas e integrales en tiempo real.</div>
+              <div class="concept-box-body">Construye fórmulas con fracciones, raíces, límites, derivadas e integrales.</div>
               <span class="dash-tool-cta">Abrir herramienta ›</span>
             </div>
           </div>
@@ -667,7 +653,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                 <span class="dash-tool-icon" aria-hidden="true">🧭</span>
                 <div class="concept-box-title">Resolución Guiada por Métodos</div>
               </div>
-              <div class="concept-box-body">Derivada simbólica, tangente y normal, factorización, Ruffini, racionalización y ecuaciones paso a paso.</div>
+              <div class="concept-box-body">Derivadas, tangentes, factorización, Ruffini y ecuaciones paso a paso.</div>
               <span class="dash-tool-cta">Abrir herramienta ›</span>
             </div>
             <div class="concept-box dash-tool-box" data-dash-tool="calculadora">
@@ -675,7 +661,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                 <span class="dash-tool-icon" aria-hidden="true">🧮</span>
                 <div class="concept-box-title">Calculadora Científica</div>
               </div>
-              <div class="concept-box-body">Funciones trigonométricas en DEG/RAD, logaritmos, factoriales, memorias e historial.</div>
+              <div class="concept-box-body">Trigonometría DEG/RAD, logaritmos, factoriales, memorias e historial.</div>
               <span class="dash-tool-cta">Abrir herramienta ›</span>
             </div>
           </div>
@@ -733,7 +719,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
               <div class="study-accordion-title-line">
                 <span class="study-accordion-title">Seguimiento: Temas Pendientes (${stats.pendingTopics.length}), Evaluaciones y Actividad</span>
               </div>
-              <span class="study-accordion-subtitle">Despliega para consultar historial detallado o reiniciar progreso</span>
+              <span class="study-accordion-subtitle">Despliega para consultar temas pendientes y calificaciones</span>
             </div>
           </div>
           <span class="study-accordion-chevron" aria-hidden="true">▾</span>
@@ -800,8 +786,8 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
               </div>
 
               <div class="dash-reset-bar">
-                <span class="dash-storage-note">Progreso guardado en localStorage</span>
-                <button class="btn btn-outline btn-sm" id="btn-reset-progress">Reiniciar Progreso</button>
+                <span class="dash-storage-note">Progreso guardado localmente en este dispositivo</span>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-open-data-settings">⚙️ Gestionar en Ajustes</button>
               </div>
             </div>
           </div>
@@ -839,7 +825,6 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       openSubject(lastSubj.id, lastTopic.id);
     });
     main.querySelector('#btn-hero-daily-practice')?.addEventListener('click', () => openTool('practica-diaria'));
-    main.querySelector('#btn-hub-daily-practice')?.addEventListener('click', () => openTool('practica-diaria', { autoStart: true }));
     main.querySelectorAll('[data-dash-daily-goal]').forEach((btn) => {
       btn.addEventListener('click', () => {
         haptic('light');
@@ -872,12 +857,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     });
     main.querySelector('#btn-hero-cuaderno')?.addEventListener('click', () => openTool('cuaderno'));
     main.querySelector('#btn-hero-prepmat')?.addEventListener('click', () => openTool('prepmat'));
-    main.querySelector('#btn-hero-solver')?.addEventListener('click', () => openTool('solucionador'));
-    main.querySelector('#btn-hero-graph')?.addEventListener('click', () => openTool('graficador'));
-    main.querySelector('#btn-hero-calc')?.addEventListener('click', () => openTool('calculadora'));
-    main.querySelector('#btn-hero-formulas')?.addEventListener('click', () => openTool('formularios'));
     main.querySelector('#btn-hero-tour')?.addEventListener('click', () => startWelcomeTour({ manual: true }));
-    main.querySelector('#btn-continue-theory')?.addEventListener('click', () => openSubject(lastSubj.id, lastTopic.id, 'teoria'));
     main.querySelector('#btn-continue-exercises')?.addEventListener('click', () => openSubject(lastSubj.id, lastTopic.id, 'ejercicios'));
 
     main.querySelectorAll('[data-route-subj]').forEach((btn) => {
@@ -949,22 +929,9 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     });
     makeKeyboardClickable(main, '.dash-tool-box[data-dash-tool]');
 
-    main.querySelector('#btn-reset-progress')?.addEventListener('click', (ev) => {
-      openAppConfirmDialog({
-        title: 'Reiniciar progreso',
-        message: '¿Deseas reiniciar a cero tus estadísticas, ejercicios resueltos y puntos XP?',
-        confirmText: 'Sí, reiniciar',
-        cancelText: 'Cancelar',
-        danger: true,
-        returnFocusEl: ev.currentTarget,
-        onConfirm: () => {
-          ns.Storage.resetAllProgress();
-          appState.exerciseFeedback = {};
-          appState.quizSelections = {};
-          appState.quizSubmitted = {};
-          if (typeof onRefreshDashboard === 'function') onRefreshDashboard();
-        }
-      });
+    main.querySelector('#btn-open-data-settings')?.addEventListener('click', () => {
+      haptic('light');
+      document.getElementById('btn-open-settings')?.click();
     });
 
     enhanceHorizontalScrollStrips(main);

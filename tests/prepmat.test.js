@@ -8,6 +8,7 @@ function loadPrepMatContext() {
   const ctx = { MatInteractiva: {} };
   const { getCurriculumRelativeFiles } = require('./helpers/load-curriculum.js');
   const files = [
+    'vendor/katex/katex.min.js',
     'js/engine/math-parser.js',
     'js/engine/math-renderer.js',
     ...getCurriculumRelativeFiles(),
@@ -20,42 +21,139 @@ function loadPrepMatContext() {
     const fn = new Function('window', src);
     fn(ctx);
   }
-  return ctx.MatInteractiva;
+  return {
+    ns: ctx.MatInteractiva,
+    katex: ctx.katex || global.katex
+  };
 }
 
-test('PrepMat expone 9 ramas tematicas válidas enlazadas al currículo de MateTic', () => {
-  const ns = loadPrepMatContext();
+function assertValidPrepMatLatex(str, label, mathRenderer, katex) {
+  assert.equal(typeof str, 'string', `${label}: debe ser string`);
+  assert.ok(str.trim().length > 0, `${label}: no debe estar vacío`);
+  assert.ok(!/NaN|undefined|Infinity/.test(str), `${label}: valor numérico inválido -> ${str}`);
+  assert.ok(!/\\\$/.test(str), `${label}: símbolo \\$ que rompe delimitador LaTeX -> ${str}`);
+  assert.equal(
+    /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(str),
+    false,
+    `${label}: contiene carácter de control (posible backslash sin escapar) -> ${JSON.stringify(str)}`
+  );
+  if (mathRenderer) {
+    const rendered = mathRenderer.formatRichText(str);
+    assert.doesNotMatch(rendered, /katex-error|color:#cc0000/, `${label}: error KaTeX -> ${str}`);
+  }
+  if (katex) {
+    for (const m of str.matchAll(/\$\$([^$]+)\$\$/g)) {
+      assert.doesNotThrow(
+        () => katex.renderToString(m[1], { displayMode: true, throwOnError: true }),
+        `${label}: error estricto KaTeX en bloque -> ${m[1]}`
+      );
+    }
+    const withoutBlocks = str.replace(/\$\$[\s\S]*?\$\$/g, '');
+    for (const m of withoutBlocks.matchAll(/(?<!\\)\$([^$\n]+?)(?<!\\)\$/g)) {
+      assert.doesNotThrow(
+        () => katex.renderToString(m[1], { displayMode: false, throwOnError: true }),
+        `${label}: error estricto KaTeX en línea -> ${m[1]}`
+      );
+    }
+  }
+}
+
+test('PrepMat expone 13 ramas temáticas válidas cubriendo 1-a-1 las 13 materias del currículo de MateTic', () => {
+  const { ns } = loadPrepMatContext();
   const PM = ns.PrepMatTool;
   assert.ok(PM, 'Debe existir MatInteractiva.PrepMatTool');
-  assert.equal(PM.TOPICS.length, 9, 'Deben existir exactamente 9 ramas tematicas');
+  assert.equal(PM.TOPICS.length, 13, 'Deben existir exactamente 13 ramas temáticas');
 
   const ids = PM.TOPICS.map((t) => t.id);
   for (const required of [
+    'notacion_matematica',
     'aritmetica',
     'algebra',
     'geometria_euclidiana',
-    'trigonometria',
     'geometria_analitica',
+    'trigonometria',
     'funciones',
+    'limites',
     'calculo_diferencial',
     'calculo_integral',
-    'algebra_lineal_edo'
+    'calculo_avanzado',
+    'algebra_lineal_edo',
+    'probabilidad_estadistica'
   ]) {
     assert.ok(ids.includes(required), `Falta la rama requerida: ${required}`);
   }
 
   const subjMap = new Map(ns.Curriculum.map((s) => [s.id, s]));
+  const coveredSubjects = new Set();
   for (const topic of PM.TOPICS) {
     assert.ok(topic.curriculum && subjMap.has(topic.curriculum.subjectId),
       `Enlace curricular inválido en ${topic.id}`);
     const targetSubj = subjMap.get(topic.curriculum.subjectId);
     assert.ok(targetSubj.topics.some((t) => t.id === topic.curriculum.topicId),
       `topicId curricular inválido en ${topic.id}: ${topic.curriculum.topicId}`);
+    coveredSubjects.add(topic.curriculum.subjectId);
+  }
+
+  assert.equal(
+    coveredSubjects.size,
+    ns.Curriculum.length,
+    `PrepMat debe cubrir las ${ns.Curriculum.length} materias del currículo 1-a-1 (cubre ${coveredSubjects.size})`
+  );
+  for (const subj of ns.Curriculum) {
+    assert.ok(coveredSubjects.has(subj.id), `Falta cubrir en PrepMat la materia curricular: ${subj.id}`);
   }
 });
 
-test('QuestionGenerator genera reactivos válidos (0 NaN, 4 opciones únicas y desarrollo analítico) en Bachillerato y Licenciatura', () => {
-  const ns = loadPrepMatContext();
+test('STATIC_BANK contiene >= 86 reactivos curados (>= 24 problemas y >= 54 matemáticos) válidos en KaTeX y sin errores', () => {
+  const { ns, katex } = loadPrepMatContext();
+  const PM = ns.PrepMatTool;
+  const bank = PM.STATIC_BANK;
+  const topicIds = new Set(PM.TOPICS.map((t) => t.id));
+
+  assert.ok(Array.isArray(bank) && bank.length >= 86, `STATIC_BANK debe tener >= 86 reactivos (tiene ${bank.length})`);
+
+  const seenIds = new Set();
+  let wordCount = 0;
+  let directCount = 0;
+  const countByTopic = {};
+
+  for (const q of bank) {
+    assert.ok(typeof q.id === 'string' && q.id.trim().length > 0, 'Cada reactivo estático debe tener id');
+    assert.equal(seenIds.has(q.id), false, `ID duplicado en STATIC_BANK: ${q.id}`);
+    seenIds.add(q.id);
+
+    assert.ok(topicIds.has(q.topic), `Rama desconocida en STATIC_BANK.${q.id}: ${q.topic}`);
+    assert.ok(['bachillerato', 'licenciatura'].includes(q.level), `Nivel inválido en ${q.id}: ${q.level}`);
+    assert.ok(['sencilla', 'media', 'alta'].includes(q.difficulty), `Dificultad inválida en ${q.id}: ${q.difficulty}`);
+    assert.equal(typeof q.isWordProblem, 'boolean', `isWordProblem debe ser booleano explícito en ${q.id}`);
+
+    if (q.isWordProblem) wordCount++;
+    else directCount++;
+    countByTopic[q.topic] = (countByTopic[q.topic] || 0) + 1;
+
+    assert.ok(q.question.length > 10, `Pregunta corta en ${q.id}`);
+    assert.ok(Array.isArray(q.options) && q.options.length === 4, `Opciones inválidas en ${q.id}`);
+    assert.equal(new Set(q.options).size, 4, `Opciones repetidas en ${q.id}`);
+    assert.equal(q.correctIndex, 0, `correctIndex debe ser 0 en ${q.id}`);
+    assert.ok(typeof q.explanation === 'string' && q.explanation.length >= 80,
+      `Explicación corta en ${q.id} (${q.explanation?.length})`);
+
+    assertValidPrepMatLatex(q.question, `${q.id}.question`, ns.MathRenderer, katex);
+    assertValidPrepMatLatex(q.explanation, `${q.id}.explanation`, ns.MathRenderer, katex);
+    q.options.forEach((opt, idx) => {
+      assertValidPrepMatLatex(opt, `${q.id}.options[${idx}]`, ns.MathRenderer, katex);
+    });
+  }
+
+  assert.ok(wordCount >= 24, `Se esperaban >= 24 problemas de enunciado en STATIC_BANK (hay ${wordCount})`);
+  assert.ok(directCount >= 54, `Se esperaban >= 54 ejercicios matemáticos directos en STATIC_BANK (hay ${directCount})`);
+  for (const t of PM.TOPICS) {
+    assert.ok((countByTopic[t.id] || 0) >= 5, `La rama ${t.id} debe tener >= 5 reactivos en STATIC_BANK (tiene ${countByTopic[t.id] || 0})`);
+  }
+});
+
+test('QuestionGenerator genera reactivos válidos (0 NaN, 4 opciones únicas y desarrollo analítico) en las 13 ramas', () => {
+  const { ns } = loadPrepMatContext();
   const PM = ns.PrepMatTool;
   const G = PM.QuestionGenerator;
 
@@ -83,7 +181,7 @@ test('QuestionGenerator genera reactivos válidos (0 NaN, 4 opciones únicas y d
 });
 
 test('ExamEngine crea simulacros progresivos sin enunciados repetidos y evalúa diagnóstico', () => {
-  const ns = loadPrepMatContext();
+  const { ns } = loadPrepMatContext();
   const PM = ns.PrepMatTool;
   const E = PM.ExamEngine;
 
@@ -106,25 +204,31 @@ test('ExamEngine crea simulacros progresivos sin enunciados repetidos y evalúa 
   assert.equal(summary.total, 30);
   assert.equal(summary.correct, expectedCorrect);
   assert.equal(summary.percentage, Math.round((expectedCorrect / 30) * 100));
-  assert.ok(Object.keys(summary.byTopic).length >= 3, 'El simulacro general debe abarcar múltiples ramas');
+  assert.ok(Object.keys(summary.byTopic).length >= 5, 'El simulacro general debe abarcar múltiples ramas');
 });
 
-test('PrepMat incluye >= 6 generadores de enunciado por rama y filtro styleFilter funcional', () => {
-  const ns = loadPrepMatContext();
+test('PrepMat incluye >= 6 generadores de enunciado por rama y filtro styleFilter funcional en las 13 ramas', () => {
+  const { ns } = loadPrepMatContext();
   const PM = ns.PrepMatTool;
   const G = PM.QuestionGenerator;
   const E = PM.ExamEngine;
 
   for (const topic of PM.TOPICS) {
     const wpFactories = new Set();
+    const directFactories = new Set();
     for (const diff of ['sencilla', 'media', 'alta']) {
       for (const lvl of ['bachillerato', 'licenciatura']) {
         G.getFactories(topic.id, diff, lvl, 'word').forEach((fn) => wpFactories.add(fn));
+        G.getFactories(topic.id, diff, lvl, 'direct').forEach((fn) => directFactories.add(fn));
       }
     }
     assert.ok(
       wpFactories.size >= 6,
       `La rama ${topic.id} debe tener al menos 6 generadores de enunciado (tiene ${wpFactories.size})`
+    );
+    assert.ok(
+      directFactories.size >= 6,
+      `La rama ${topic.id} debe tener al menos 6 generadores matemáticos directos (tiene ${directFactories.size})`
     );
 
     const examWord = E.createExam({
@@ -138,6 +242,19 @@ test('PrepMat incluye >= 6 generadores de enunciado por rama y filtro styleFilte
     assert.ok(
       examWord.questions.every((q) => q.isWordProblem === true),
       `El modo "word" en ${topic.id} no debe mezclar reactivos sin enunciado`
+    );
+
+    const examDirect = E.createExam({
+      topic: topic.id,
+      level: 'all',
+      mode: 'training',
+      count: 10,
+      styleFilter: 'direct'
+    });
+    assert.equal(examDirect.questions.length, 10);
+    assert.ok(
+      examDirect.questions.every((q) => q.isWordProblem !== true),
+      `El modo "direct" en ${topic.id} no debe mezclar problemas de enunciado`
     );
 
     const directQ = G.generate(topic.id, 'bachillerato', 'media', 'direct');

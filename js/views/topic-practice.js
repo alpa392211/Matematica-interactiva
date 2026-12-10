@@ -397,25 +397,27 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         </div>
       </div>
 
-      <div class="content-card exercise-method-filter-card">
-        ${Comp.MethodChipsBar({
-          topic,
-          activeMethodId: activeMethodId || 'todos',
-          attrName: 'data-exercise-method',
-          includeAll: true,
-          label: 'Filtrar ejercicios y adaptar pistas por método'
-        })}
-        ${activeLabel ? `
-          <div class="method-filter-notice">
-            <span>Pistas adaptadas a: <strong>${activeLabel}</strong> (${filtered.length} de ${byStyleAndLevel.length} ejercicios mostrados)</span>
-            ${byMethodAndLevel.length && byMethodAndLevel.length < byStyleAndLevel.length ? `
-              <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-all-ex-methods">
-                ${filterByMethodActive ? `Mostrar todos los métodos (${byStyleAndLevel.length})` : `Solo ${activeLabel} (${byMethodAndLevel.length})`}
-              </button>
-            ` : ''}
-          </div>
-        ` : ''}
-      </div>
+      ${(ns.getTopicMethods ? ns.getTopicMethods(topic) : (topic.methods || topic.solvingApproaches || [])).length > 1 ? `
+        <div class="content-card exercise-method-filter-card">
+          ${Comp.MethodChipsBar({
+            topic,
+            activeMethodId: activeMethodId || 'todos',
+            attrName: 'data-exercise-method',
+            includeAll: true,
+            label: 'Filtrar ejercicios y adaptar pistas por método'
+          })}
+          ${activeLabel ? `
+            <div class="method-filter-notice">
+              <span>Pistas adaptadas a: <strong>${activeLabel}</strong> (${filtered.length} de ${byStyleAndLevel.length} ejercicios mostrados)</span>
+              ${byMethodAndLevel.length && byMethodAndLevel.length < byStyleAndLevel.length ? `
+                <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-all-ex-methods">
+                  ${filterByMethodActive ? `Mostrar todos los métodos (${byStyleAndLevel.length})` : `Solo ${activeLabel} (${byMethodAndLevel.length})`}
+                </button>
+              ` : ''}
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
 
       ${filtered.map((ex) => {
         const isSolved = Boolean(storageState.solvedExercises[ex.id]);
@@ -625,6 +627,8 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                 toggleBtn.setAttribute('aria-expanded', 'false');
                 toggleBtn.innerHTML = '⌨️ Teclado Matemático (6 Categorías)';
               }
+              vkbDrawer._uxHandledAt = Date.now();
+              Comp.restoreOnClose?.(vkbDrawer, { anchorEl: toggleBtn });
               syncFloatingMenuButton();
             }
           });
@@ -658,6 +662,9 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         const vkbDrawer = box.querySelector(`#ex-vkb-mount-${exId}`);
         if (!vkbDrawer) return;
         const nextOpen = !appState.exerciseShowKeyboard[exId];
+        if (nextOpen && typeof vkbDrawer._uxPrevScrollY !== 'number') {
+          Comp.captureScrollBeforeOpen?.(vkbDrawer);
+        }
         appState.exerciseShowKeyboard[exId] = nextOpen;
         vkbDrawer.classList.toggle('is-open', nextOpen);
         vkbDrawer.classList.toggle('is-collapsed', !nextOpen);
@@ -666,6 +673,12 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
         btn.innerHTML = `⌨️ ${nextOpen ? 'Ocultar Teclado (6 Categorías)' : 'Teclado Matemático (6 Categorías)'}`;
         if (nextOpen && exerciseControllers[exId]) exerciseControllers[exId].focus();
+        vkbDrawer._uxHandledAt = Date.now();
+        if (nextOpen) {
+          Comp.centerOnOpen?.(vkbDrawer, { frames: 2 });
+        } else {
+          Comp.restoreOnClose?.(vkbDrawer, { anchorEl: btn });
+        }
         syncFloatingMenuButton();
       });
     });

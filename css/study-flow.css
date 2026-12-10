@@ -15,6 +15,7 @@
   box-shadow: var(--shadow-sm);
   margin-bottom: 1rem;
   overflow: hidden;
+  scroll-margin-top: 84px;
 }
 
 .study-prep-summary {
@@ -327,6 +328,7 @@ html[data-theme="dark"] .hints-method-caption {
   box-shadow: var(--shadow-sm);
   margin-bottom: 1rem;
   overflow: hidden;
+  scroll-margin-top: 84px;
 }
 
 .study-accordion.is-nested-accordion {
@@ -532,7 +534,226 @@ html[data-theme="dark"] .solver-mode-pill-tag {
 }
 
 /* --------------------------------------------------------------------------
-   5. Adaptación Móvil y Accesibilidad (Reduced Motion)
+   5. Gráficos y Esquemas Visuales Explicativos en Teoría (TheoryVisuals)
+   -------------------------------------------------------------------------- */
+.theory-visual-figure {
+  background: var(--bg-surface-solid);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 1.05rem 1.15rem;
+  margin: 1.15rem 0;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.theory-visual-figure.is-hero-visual {
+  border-top: 3px solid var(--primary-500);
+}
+
+.theory-visual-head,
+.theory-visual-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.75rem;
+  min-width: 0;
+}
+
+.theory-visual-head-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.48rem;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.theory-visual-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.16rem 0.6rem;
+  border-radius: var(--radius-full);
+  background: var(--primary-50);
+  border: 1px solid var(--primary-200);
+  color: var(--primary-700);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.theory-visual-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.35;
+}
+
+.theory-visual-svg-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-light);
+  overflow: hidden;
+}
+
+.theory-visual-svg-wrap svg,
+.theory-visual-svg {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+}
+
+.theory-visual-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.theory-visual-legend-chip,
+.theory-visual-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.22rem 0.62rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.theory-visual-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+}
+
+.theory-visual-caption {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.58;
+  color: var(--text-secondary);
+}
+
+.theory-visual-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--border-light);
+}
+
+.theory-visual-lab-btn,
+.btn.btn-outline.theory-visual-lab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  min-height: 36px;
+  padding: 0.38rem 0.88rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--primary-300);
+  background: var(--primary-50);
+  color: var(--primary-700);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s var(--ease-spring);
+}
+
+.theory-visual-lab-btn:hover,
+.btn.btn-outline.theory-visual-lab-btn:hover {
+  background: var(--primary-600);
+  border-color: var(--primary-600);
+  color: var(--text-inverse);
+}
+
+.theory-deep-visuals-grid,
+.theory-visuals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.theory-deep-visuals-grid .theory-visual-figure,
+.theory-visuals-grid .theory-visual-figure {
+  margin: 0;
+  height: 100%;
+}
+
+html[data-theme="dark"] .theory-visual-badge {
+  background: rgba(99, 102, 241, 0.22);
+  border-color: rgba(129, 140, 248, 0.36);
+  color: var(--primary-700);
+}
+
+html[data-theme="dark"] .theory-visual-swatch {
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+html[data-theme="dark"] .theory-visual-lab-btn,
+html[data-theme="dark"] .btn.btn-outline.theory-visual-lab-btn {
+  background: rgba(99, 102, 241, 0.2);
+  border-color: rgba(129, 140, 248, 0.42);
+  color: var(--primary-800);
+}
+
+html[data-theme="dark"] .theory-visual-lab-btn:hover,
+html[data-theme="dark"] .btn.btn-outline.theory-visual-lab-btn:hover {
+  background: var(--primary-600);
+  border-color: var(--primary-500);
+  color: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .theory-visual-badge {
+    background: rgba(99, 102, 241, 0.22);
+    border-color: rgba(129, 140, 248, 0.36);
+    color: var(--primary-700);
+  }
+  html:not([data-theme="light"]) .theory-visual-swatch {
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+  html:not([data-theme="light"]) .theory-visual-lab-btn,
+  html:not([data-theme="light"]) .btn.btn-outline.theory-visual-lab-btn {
+    background: rgba(99, 102, 241, 0.2);
+    border-color: rgba(129, 140, 248, 0.42);
+    color: var(--primary-800);
+  }
+  html:not([data-theme="light"]) .theory-visual-lab-btn:hover,
+  html:not([data-theme="light"]) .btn.btn-outline.theory-visual-lab-btn:hover {
+    background: var(--primary-600);
+    border-color: var(--primary-500);
+    color: #ffffff;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. Adaptación Móvil y Accesibilidad (Reduced Motion)
    -------------------------------------------------------------------------- */
 @media (max-width: 767px) {
   .study-prep-goals {
@@ -556,12 +777,53 @@ html[data-theme="dark"] .solver-mode-pill-tag {
   }
 }
 
+@media (max-width: 640px) {
+  .theory-visual-figure {
+    padding: 0.85rem 0.9rem;
+    gap: 0.6rem;
+  }
+
+  .theory-visual-head,
+  .theory-visual-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .theory-visual-head-meta {
+    flex: 1 1 auto;
+  }
+
+  .theory-visual-svg-wrap {
+    padding: 0.5rem;
+  }
+
+  .theory-deep-visuals-grid,
+  .theory-visuals-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+
+  .theory-visual-lab-btn,
+  .btn.btn-outline.theory-visual-lab-btn {
+    width: 100%;
+    min-height: 44px;
+    border-radius: var(--radius-lg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .study-prep-summary,
   .prep-goal-btn,
   .method-chip,
   .study-accordion-summary,
-  .study-accordion-chevron {
+  .study-accordion-chevron,
+  .theory-visual-lab-btn {
     transition: none !important;
+  }
+
+  .study-accordion[open] > *:not(summary),
+  .study-prep-card[open] > *:not(summary) {
+    animation: none !important;
   }
 }

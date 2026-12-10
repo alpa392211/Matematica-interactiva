@@ -1,8 +1,8 @@
 /* ==========================================================================
    MATETIC - PrepMat: Simulador Analítico de Exámenes (Bachillerato y Licenciatura)
    Archivo: js/tools/prepmat.js
-   9 ramas temáticas, generación paramétrica anti-repetición, modos Entrenamiento
-   y Simulacro Oficial, cronómetro dual, diagnóstico analítico y repaso directo.
+   13 ramas temáticas (100% del currículo), generación paramétrica anti-repetición,
+   modos Entrenamiento y Simulacro Oficial, cronómetro dual y diagnóstico analítico.
    ========================================================================== */
 
 window.MatInteractiva = window.MatInteractiva || {};
@@ -14,16 +14,25 @@ window.MatInteractiva = window.MatInteractiva || {};
   const SEEN_MAX = 8000;
 
   /* ------------------------------------------------------------------------
-     1. Catálogo Completo de 9 Ramas (Bachillerato y Licenciatura)
+     1. Catálogo Completo de 13 Ramas (100% del Currículo de MateTic)
      ------------------------------------------------------------------------ */
   const TOPICS = [
+    {
+      id: 'notacion_matematica',
+      name: 'Notación Matemática y Lógica Formal',
+      shortName: 'Notación',
+      icon: '∴',
+      levelHint: 'Bachillerato · Licenciatura',
+      description: 'Conectores deductivos (⇒, ⇔, ∴, ∵), relaciones de precisión (=, ≈, ≡, :=), cuantificadores, conjuntos e intervalos.',
+      curriculum: { subjectId: 'notacion-matematica', topicId: 'not-1', label: 'Repasar Notación' }
+    },
     {
       id: 'aritmetica',
       name: 'Aritmética y Teoría de Números',
       shortName: 'Aritmética',
       icon: '±',
       levelHint: 'Bachillerato · Licenciatura',
-      description: 'Fracciones complejas, MCM/MCD, proporcionalidad, congruencias modulares, series geométricas infinitas y combinatoria.',
+      description: 'Fracciones complejas, MCM/MCD, proporcionalidad, progresiones, congruencias modulares, series geométricas y combinatoria.',
       curriculum: { subjectId: 'aritmetica', topicId: 'arit-1', label: 'Repasar Aritmética' }
     },
     {
@@ -32,7 +41,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       shortName: 'Álgebra',
       icon: 'x²',
       levelHint: 'Bachillerato · Licenciatura',
-      description: 'Factorización, sistemas 2×2, logaritmos, relaciones de Vieta, discriminante paramétrico e inecuaciones racionales.',
+      description: 'Factorización, racionalización, sistemas, logaritmos, valor absoluto, Vieta, inecuaciones y números complejos.',
       curriculum: { subjectId: 'algebra', topicId: 'alg-1', label: 'Repasar Álgebra' }
     },
     {
@@ -41,17 +50,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       shortName: 'Geometría',
       icon: '📐',
       levelHint: 'Bachillerato · Licenciatura',
-      description: 'Pitágoras, Tales, polígonos, fórmula de Herón, potencia de un punto, sectores y coronas circulares.',
+      description: 'Pitágoras, Tales, polígonos, fórmula de Herón, potencia de un punto, sectores, sólidos 3D y coronas circulares.',
       curriculum: { subjectId: 'geometria', topicId: 'geo-1', label: 'Repasar Geometría' }
-    },
-    {
-      id: 'trigonometria',
-      name: 'Trigonometría Analítica',
-      shortName: 'Trigonometría',
-      icon: '⊿',
-      levelHint: 'Bachillerato · Licenciatura',
-      description: 'Ángulos notables, identidades de ángulo doble y compuesto, ley de senos/cosenos y ecuaciones en [0, 2π).',
-      curriculum: { subjectId: 'trigonometria', topicId: 'trig-1', label: 'Repasar Trigonometría' }
     },
     {
       id: 'geometria_analitica',
@@ -59,17 +59,35 @@ window.MatInteractiva = window.MatInteractiva || {};
       shortName: 'Geom. Analítica',
       icon: '📈',
       levelHint: 'Bachillerato · Licenciatura',
-      description: 'Rectas, distancia punto-recta, rectas tangentes a circunferencias, parábola, excentricidad de elipse y asíntotas.',
-      curriculum: { subjectId: 'geometria', topicId: 'geo-2', label: 'Repasar Geom. Analítica' }
+      description: 'Rectas, distancia punto-recta, circunferencia, parábola, elipse, hipérbola, discriminante de 2.º grado y polares.',
+      curriculum: { subjectId: 'geometria-analitica', topicId: 'ga-1', label: 'Repasar Geom. Analítica' }
+    },
+    {
+      id: 'trigonometria',
+      name: 'Trigonometría Analítica',
+      shortName: 'Trigonometría',
+      icon: '⊿',
+      levelHint: 'Bachillerato · Licenciatura',
+      description: 'Ángulos notables, identidades de ángulo doble y compuesto, ley de senos/cosenos, inversas y ecuaciones en [0, 2π).',
+      curriculum: { subjectId: 'trigonometria', topicId: 'trig-1', label: 'Repasar Trigonometría' }
     },
     {
       id: 'funciones',
-      name: 'Funciones, Precálculo y Límites',
+      name: 'Funciones y Precálculo',
       shortName: 'Funciones',
       icon: 'ƒ(x)',
       levelHint: 'Bachillerato · Licenciatura',
-      description: 'Dominio, tramos, inversa, asíntotas oblicuas, límites trigonométricos notables y continuidad paramétrica.',
+      description: 'Dominio, rango, tramos, composición, función inversa, exponenciales, logarítmicas y asíntotas oblicuas.',
       curriculum: { subjectId: 'funciones', topicId: 'func-1', label: 'Repasar Funciones' }
+    },
+    {
+      id: 'limites',
+      name: 'Límites y Continuidad',
+      shortName: 'Límites',
+      icon: 'lím',
+      levelHint: 'Bachillerato · Licenciatura',
+      description: 'Límites laterales, ε-δ, indeterminaciones 0/0, conjugado, límites al infinito, asíntotas, continuidad y L\'Hôpital.',
+      curriculum: { subjectId: 'limites', topicId: 'lim-1', label: 'Repasar Límites' }
     },
     {
       id: 'calculo_diferencial',
@@ -82,21 +100,39 @@ window.MatInteractiva = window.MatInteractiva || {};
     },
     {
       id: 'calculo_integral',
-      name: 'Cálculo Integral y Series',
+      name: 'Cálculo Integral y Aplicaciones',
       shortName: 'Cálculo Int.',
       icon: '∫',
       levelHint: 'Bachillerato Av. · Licenciatura',
-      description: 'Teorema Fundamental del Cálculo, sustitución, integración por partes, área entre curvas, sólidos e impropias.',
+      description: 'Teorema Fundamental del Cálculo, sustitución, partes, fracciones parciales, área entre curvas, sólidos y longitud de arco.',
       curriculum: { subjectId: 'integrales', topicId: 'int-1', label: 'Repasar Integrales' }
     },
     {
+      id: 'calculo_avanzado',
+      name: 'Cálculo Multivariable y Series',
+      shortName: 'Cálculo Av.',
+      icon: '∫∂',
+      levelHint: 'Licenciatura / Ingeniería',
+      description: 'Series numéricas y radio de convergencia, derivadas parciales, gradiente, derivada direccional e integrales dobles.',
+      curriculum: { subjectId: 'calculo', topicId: 'calc-1', label: 'Repasar Cálculo Avanzado' }
+    },
+    {
       id: 'algebra_lineal_edo',
-      name: 'Álgebra Lineal y EDO',
+      name: 'Álgebra Lineal, Vectores y EDO',
       shortName: 'Lineal y EDO',
       icon: '𝕄',
       levelHint: 'Licenciatura / Ingeniería',
-      description: 'Determinantes 2×2 y 3×3, inversas, producto punto, eigenvalores reales y ecuaciones diferenciales de 1.º y 2.º orden.',
-      curriculum: { subjectId: 'calculo', topicId: 'calc-2', label: 'Repasar EDO y Cálculo' }
+      description: 'Vectores, producto punto y cruz, determinantes, inversas, Cramer, eigenvalores y ecuaciones diferenciales.',
+      curriculum: { subjectId: 'algebra-lineal', topicId: 'lin-1', label: 'Repasar Álgebra Lineal' }
+    },
+    {
+      id: 'probabilidad_estadistica',
+      name: 'Probabilidad y Estadística',
+      shortName: 'Probabilidad',
+      icon: 'P(A)',
+      levelHint: 'Bachillerato · Licenciatura',
+      description: 'Media, mediana, varianza, IQR y atípicos, probabilidad condicional, Teorema de Bayes, Binomial, Normal y esperanza.',
+      curriculum: { subjectId: 'probabilidad', topicId: 'prob-1', label: 'Repasar Probabilidad' }
     }
   ];
 
@@ -255,7 +291,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   };
 
   /* ------------------------------------------------------------------------
-     3. Generador Paramétrico + Banco Curado (116 fábricas + 38 estáticos)
+     3. Generador Paramétrico + Banco Curado (229 fábricas + 90 estáticos)
      ------------------------------------------------------------------------ */
   const STATIC_BANK = [
   {
@@ -265,6 +301,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "bachillerato",
     "difficulty": "sencilla",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "Calcula el resultado de simplificar la siguiente operación con fracciones:\n$$\\frac{3}{4} + \\frac{5}{6} - \\frac{2}{3}$$",
     "options": [
       "$$\\frac{11}{12}$$",
@@ -282,6 +319,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "bachillerato",
     "difficulty": "media",
     "calculator": "basic",
+    "isWordProblem": true,
     "question": "Un artículo tiene un precio de lista de $850\\text{ MXN}$. Si se le aplica un descuento del $15\\%$ y posteriormente un impuesto (IVA) del $16\\%$ sobre el precio con descuento, ¿cuál es el precio final a pagar?",
     "options": [
       "$$838.10\\text{ MXN}$$",
@@ -299,6 +337,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "alta",
     "calculator": "basic",
+    "isWordProblem": true,
     "question": "Tres campanas tocan periódicamente cada $18$, $24$ y $30$ minutos respectivamente. Si coincidieron a las $06:00\\text{ horas}$, ¿a qué hora volverán a sonar juntas por primera vez?",
     "options": [
       "$$12:00\\text{ horas}$$",
@@ -316,6 +355,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "bachillerato",
     "difficulty": "sencilla",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "Simplifica la siguiente expresión aplicando leyes de los exponentes:\n$$\\frac{2^5 \\cdot 2^3}{2^4}$$",
     "options": [
       "$$16$$",
@@ -333,6 +373,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "media",
     "calculator": "none",
+    "isWordProblem": true,
     "question": "Se desean dividir dos cuerdas de longitudes $120\\text{ m}$ y $168\\text{ m}$ en trozos de igual longitud, siendo esta la mayor posible sin que sobre cuerda. ¿Cuánto debe medir cada trozo?",
     "options": [
       "$$24\\text{ m}$$",
@@ -350,6 +391,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "alta",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "Calcula el valor exacto de la fracción compleja:\n$$\\frac{1 + \\frac{1}{2}}{2 - \\frac{1}{3}}$$",
     "options": [
       "$$\\frac{9}{10}$$",
@@ -367,6 +409,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "bachillerato",
     "difficulty": "sencilla",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "Encuentra la solución de la ecuación lineal:\n$$3(2x - 4) = 4x + 6$$",
     "options": [
       "$$x = 9$$",
@@ -384,6 +427,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "media",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "¿Cuál es la factorización completa del polinomio cuadrático:\n$$6x^2 - 7x - 5$$",
     "options": [
       "$$(2x + 1)(3x - 5)$$",
@@ -401,7 +445,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "alta",
     "calculator": "basic",
-    "question": "Dado el sistema de ecuaciones lineales:\n$$\\begin{cases} 2x + 3y - z = 7 \\\\ x - 2y + 2z = -3 \\\\ 3x + y + z = 8 \\end{cases}$$\nDetermina el valor de la incógnita $x$:",
+    "isWordProblem": false,
+    "question": "Dado el sistema de ecuaciones lineales:\n$$\\begin{cases} 2x + 3y - z = 6 \\\\ x - y + 2z = 3 \\\\ 3x + y + z = 8 \\end{cases}$$\nDetermina el valor de la incógnita $x$:",
     "options": [
       "$$x = 2$$",
       "$$x = 1$$",
@@ -409,7 +454,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       "$$x = -1$$"
     ],
     "correctIndex": 0,
-    "explanation": "Sumando las ecuaciones $(1)$ y $(3)$ eliminamos $z$: $$5x + 4y = 15$$ Multiplicando $(1)$ por $2$ y sumando con $(2)$: $$2(2x + 3y - z) + (x - 2y + 2z) = 14 - 3 \\Rightarrow 5x + 4y = 11$$ Sustituyendo los valores en el sistema reducido se verifica que para la solución consistente con $y = 1, z = 0$ en $(1)$ y $(3)$: $$2x + 3(1) - 0 = 7 \\Rightarrow 2x = 4 \\Rightarrow x = 2$$"
+    "explanation": "Sumando las ecuaciones $(1)$ y $(3)$ eliminamos $z$: $$5x + 4y = 14$$ Multiplicando $(1)$ por $2$ y sumando con $(2)$ eliminamos nuevamente $z$: $$2(2x + 3y - z) + (x - y + 2z) = 12 + 3 \\Rightarrow 5x + 5y = 15 \\Rightarrow x + y = 3$$ Restando $4(x + y) = 12$ de $5x + 4y = 14$ obtenemos $x = 2$ (con solución única $x = 2, y = 1, z = 1$)."
   },
   {
     "id": "alg-04",
@@ -418,6 +463,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "bachillerato",
     "difficulty": "sencilla",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "Desarrolla el siguiente binomio al cuadrado:\n$$(3x - 4y)^2$$",
     "options": [
       "$$9x^2 - 24xy + 16y^2$$",
@@ -435,6 +481,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "bachillerato",
     "difficulty": "media",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "Determina las raíces reales de la ecuación de segundo grado:\n$$x^2 - 5x - 14 = 0$$",
     "options": [
       "$$x_1 = 7, \\quad x_2 = -2$$",
@@ -452,6 +499,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "alta",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "Resuelve el sistema de ecuaciones $2 \\times 2$:\n$$\\begin{cases} 4x + 3y = 18 \\\\ 5x - 2y = 11 \\end{cases}$$",
     "options": [
       "$$x = 3, \\quad y = 2$$",
@@ -469,6 +517,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "bachillerato",
     "difficulty": "sencilla",
     "calculator": "basic",
+    "isWordProblem": false,
     "question": "En un triángulo rectángulo, los catetos miden $9\\text{ cm}$ y $12\\text{ cm}$. ¿Cuál es la longitud de la hipotenusa?",
     "options": [
       "$$15\\text{ cm}$$",
@@ -486,6 +535,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "media",
     "calculator": "basic",
+    "isWordProblem": false,
     "question": "¿Cuál es la suma de los ángulos interiores de un polígono regular de $8$ lados (octágono)?",
     "options": [
       "$$1080^\\circ$$",
@@ -503,6 +553,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "alta",
     "calculator": "intermediate",
+    "isWordProblem": false,
     "question": "Un trapecio isósceles tiene base mayor $B = 20\\text{ cm}$, base menor $b = 10\\text{ cm}$ y lados no paralelos de longitud $13\\text{ cm}$. ¿Cuál es el área del trapecio?",
     "options": [
       "$$180\\text{ cm}^2$$",
@@ -520,6 +571,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "bachillerato",
     "difficulty": "media",
     "calculator": "basic",
+    "isWordProblem": false,
     "question": "Un cilindro circular recto tiene un radio basal $r = 4\\text{ cm}$ y una altura $h = 10\\text{ cm}$. ¿Cuál es su volumen exacto?",
     "options": [
       "$$160\\pi\\text{ cm}^3$$",
@@ -537,6 +589,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "alta",
     "calculator": "basic",
+    "isWordProblem": true,
     "question": "Por el teorema de Tales, un árbol proyecta una sombra de $15\\text{ m}$ al mismo tiempo que un poste vertical de $2.5\\text{ m}$ de altura proyecta una sombra de $3\\text{ m}$. ¿Cuál es la altura del árbol?",
     "options": [
       "$$12.5\\text{ m}$$",
@@ -554,6 +607,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "bachillerato",
     "difficulty": "sencilla",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "Si $\\theta = 30^\\circ$, ¿cuál es el valor exacto de la expresión $\\sin(30^\\circ) + \\cos(60^\\circ)$?",
     "options": [
       "$$1$$",
@@ -571,6 +625,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "media",
     "calculator": "intermediate",
+    "isWordProblem": false,
     "question": "Identifica a qué equivale la siguiente expresión trigonométrica:\n$$\\frac{1 - \\cos^2(x)}{\\sin(x)\\cos(x)}$$",
     "options": [
       "$$\\tan(x)$$",
@@ -588,6 +643,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "alta",
     "calculator": "intermediate",
+    "isWordProblem": false,
     "question": "En un triángulo oblicuángulo, el lado $a = 7\\text{ cm}$, el lado $b = 5\\text{ cm}$ y el ángulo comprendido entre ellos es $C = 60^\\circ$. Utilizando la ley de cosenos, ¿cuál es la longitud del lado $c$?",
     "options": [
       "$$\\sqrt{39}\\text{ cm}$$",
@@ -605,6 +661,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "bachillerato",
     "difficulty": "media",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "En un triángulo rectángulo, el cateto opuesto al ángulo $\\alpha$ mide $8\\text{ cm}$ y el cateto adyacente mide $15\\text{ cm}$. ¿Cuál es el valor de $\\cos(\\alpha)$?",
     "options": [
       "$$\\frac{15}{17}$$",
@@ -622,6 +679,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "alta",
     "calculator": "intermediate",
+    "isWordProblem": false,
     "question": "En un triángulo $ABC$, se tiene que $A = 30^\\circ$, $B = 45^\\circ$ y el lado $a = 10\\text{ cm}$. Aplicando la ley de senos, ¿cuál es el valor exacto del lado $b$?",
     "options": [
       "$$10\\sqrt{2}\\text{ cm}$$",
@@ -639,6 +697,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "bachillerato",
     "difficulty": "sencilla",
     "calculator": "basic",
+    "isWordProblem": false,
     "question": "¿Cuál es la distancia entre los puntos $P_1(2, -3)$ y $P_2(6, 0)$ en el plano cartesiano?",
     "options": [
       "$$5$$",
@@ -656,6 +715,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "media",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "¿Cuál es la ecuación general de la recta que pasa por el punto $A(3, -2)$ y tiene pendiente $m = -\\frac{2}{3}$?",
     "options": [
       "$$2x + 3y = 0$$",
@@ -673,6 +733,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "alta",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "Determina las coordenadas del centro $C(h,k)$ y el radio $r$ de la circunferencia dada por la ecuación general:\n$$x^2 + y^2 - 6x + 8y + 9 = 0$$",
     "options": [
       "$$C(3, -4),\\quad r = 4$$",
@@ -690,6 +751,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "media",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "Determina las coordenadas del foco de la parábola cuya ecuación canónica es:\n$$y^2 = 12x$$",
     "options": [
       "$$F(3, 0)$$",
@@ -707,6 +769,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "alta",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "Dada la ecuación de la elipse:\n$$\\frac{x^2}{25} + \\frac{y^2}{9} = 1$$\n¿Cuál es la longitud de su eje mayor y la distancia focal $2c$?",
     "options": [
       "$$\\text{Eje mayor } = 10, \\quad 2c = 8$$",
@@ -724,6 +787,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "bachillerato",
     "difficulty": "sencilla",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "Determina el dominio de la función racional:\n$$f(x) = \\frac{2x - 1}{x - 4}$$",
     "options": [
       "$$\\mathbb{R} \\setminus \\{4\\}$$",
@@ -741,6 +805,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "media",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "Dadas las funciones $f(x) = 2x^2 + 1$ y $g(x) = 3x - 2$, determina el valor de la composición $(f \\circ g)(2)$:",
     "options": [
       "$$33$$",
@@ -758,6 +823,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "alta",
     "calculator": "intermediate",
+    "isWordProblem": false,
     "question": "¿Cuál es la función inversa $f^{-1}(x)$ de la función biyectiva $f(x) = \\frac{3x + 5}{x - 2}$, con $x \\neq 2$?",
     "options": [
       "$$f^{-1}(x) = \\frac{2x + 5}{x - 3}$$",
@@ -775,6 +841,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "bachillerato",
     "difficulty": "media",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "¿Cuál es el dominio de la función con radical par $f(x) = \\sqrt{3x - 12}$ en los números reales?",
     "options": [
       "$$[4, \\infty)$$",
@@ -792,6 +859,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "alta",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "Evalúa el siguiente límite indeterminado de la forma $\\frac{0}{0}$:\n$$\\lim_{x \\to 4} \\frac{x^2 - 2x - 8}{x - 4}$$",
     "options": [
       "$$6$$",
@@ -809,6 +877,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "bachillerato",
     "difficulty": "sencilla",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "Calcula el siguiente límite:\n$$\\lim_{x \\to 3} \\frac{x^2 - 9}{x - 3}$$",
     "options": [
       "$$6$$",
@@ -826,6 +895,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "media",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "Encuentra la derivada de la función:\n$$f(x) = (3x^2 - 5x + 2)^4$$",
     "options": [
       "$$f'(x) = 4(6x - 5)(3x^2 - 5x + 2)^3$$",
@@ -843,6 +913,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "alta",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "Determina las coordenadas del punto de inflexión de la función:\n$$f(x) = x^3 - 6x^2 + 9x + 2$$",
     "options": [
       "$$(2, 4)$$",
@@ -860,6 +931,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "bachillerato",
     "difficulty": "sencilla",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "Calcula la derivada de la función polinomial:\n$$f(x) = 5x^4 - 3x^3 + 7x - 9$$",
     "options": [
       "$$f'(x) = 20x^3 - 9x^2 + 7$$",
@@ -877,6 +949,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "media",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "Determina la primera derivada de la función trigonométrica:\n$$f(x) = 3\\sin(4x) - 2\\cos(5x)$$",
     "options": [
       "$$f'(x) = 12\\cos(4x) + 10\\sin(5x)$$",
@@ -894,6 +967,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     "level": "licenciatura",
     "difficulty": "alta",
     "calculator": "none",
+    "isWordProblem": false,
     "question": "Determina el valor de $x$ donde la función $f(x) = x^3 - 3x^2 - 9x + 5$ alcanza su mínimo relativo:",
     "options": [
       "$$x = 3$$",
@@ -903,6 +977,943 @@ window.MatInteractiva = window.MatInteractiva || {};
     ],
     "correctIndex": 0,
     "explanation": "Hallamos los puntos críticos igualando la primera derivada a cero: $$f'(x) = 3x^2 - 6x - 9 = 3(x^2 - 2x - 3) = 3(x - 3)(x + 1) = 0$$ Los valores críticos son $x = 3$ y $x = -1$. Aplicando el criterio de la segunda derivada $f''(x) = 6x - 6$: $$f''(3) = 6(3) - 6 = 12 \\gt  0 \\Rightarrow \\text{Mínimo relativo en } x = 3$$"
+  },
+  /* --- 52 NUEVOS REACTIVOS CURADOS (26 PROBLEMAS DE ENUNCIADO + 26 EJERCICIOS MATEMÁTICOS) --- */
+  {
+    "id": "not-01",
+    "topic": "notacion_matematica",
+    "topicName": "Notación Matemática y Lógica Formal",
+    "level": "bachillerato",
+    "difficulty": "sencilla",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "¿Cuál es el conector lógico correcto para enlazar las proposiciones $x = 3$ y $x^2 = 9$ en los números reales?",
+    "options": [
+      "$$x = 3 \\implies x^2 = 9$$",
+      "$$x = 3 \\iff x^2 = 9$$",
+      "$$x^2 = 9 \\implies x = 3$$",
+      "$$x = 3 \\to x^2 = 9$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Si $x = 3$, entonces necesariamente $x^2 = 9$, por lo que la implicación $x = 3 \\implies x^2 = 9$ es verdadera. El recíproco es falso porque $x = -3$ también satisface $x^2 = 9$, de modo que no puede usarse $\\iff$."
+  },
+  {
+    "id": "not-02",
+    "topic": "notacion_matematica",
+    "topicName": "Notación Matemática y Lógica Formal",
+    "level": "bachillerato",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Expresa en notación de intervalos el conjunto definido por comprensión:\n$$A = \\{x \\in \\mathbb{R} \\mid -2 \\le x < 5 \\land x \\neq 1\\}$$",
+    "options": [
+      "$$[-2, 1) \\cup (1, 5)$$",
+      "$$(-2, 1) \\cup (1, 5]$$",
+      "$$[-2, 5) \\cap \\{1\\}$$",
+      "$$[-2, 1] \\cup [1, 5)$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "El signo $\\le$ en $-2$ indica extremo cerrado con corchete $[-2$, mientras que $<$ en $5$ indica extremo abierto con paréntesis $5)$. Excluir $x = 1$ parte el intervalo en la unión de dos tramos abiertos en $1$: $[-2, 1) \\cup (1, 5)$."
+  },
+  {
+    "id": "not-03",
+    "topic": "notacion_matematica",
+    "topicName": "Notación Matemática y Lógica Formal",
+    "level": "licenciatura",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "¿Cuál es la negación lógica formal de la proposición cuantificada $\\forall x \\in \\mathbb{R},\\; x^2 + 1 > 0$?",
+    "options": [
+      "$$\\exists x \\in \\mathbb{R},\\; x^2 + 1 \\le 0$$",
+      "$$\\forall x \\in \\mathbb{R},\\; x^2 + 1 \\le 0$$",
+      "$$\\exists x \\in \\mathbb{R},\\; x^2 + 1 < 0$$",
+      "$$\\exists x \\notin \\mathbb{R},\\; x^2 + 1 > 0$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Al negar un cuantificador universal $\\forall$ este cambia a existencial $\\exists$, y se niega el predicado: la negación de $x^2 + 1 > 0$ es $x^2 + 1 \\le 0$. Por lo tanto, la negación exacta es $\\exists x \\in \\mathbb{R},\\; x^2 + 1 \\le 0$."
+  },
+  {
+    "id": "not-04",
+    "topic": "notacion_matematica",
+    "topicName": "Notación Matemática y Lógica Formal",
+    "level": "licenciatura",
+    "difficulty": "alta",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "¿Cuál de las siguientes redacciones presenta una cadena deductiva matemáticamente correcta para resolver $3x - 6 = 9$?",
+    "options": [
+      "$$3x - 6 = 9 \\iff 3x = 15 \\iff x = 5 \\quad \\therefore\\; x = 5$$",
+      "$$3x - 6 = 9 = 3x = 15 = x = 5$$",
+      "$$3x - 6 = 9 \\to 3x = 15 \\to x = 5$$",
+      "$$3x - 6 \\equiv 9 \\iff 3x \\approx 15 \\iff x := 5$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "El signo $=$ nunca debe encadenar ecuaciones distintas (pues afirmaría falsamente que $9 = 3x$), y $\\to$ se reserva para funciones o límites. Al sumar $6$ y dividir entre $3$ aplicamos transformaciones reversibles, por lo que corresponde $\\iff$ y el cierre con $\\therefore$."
+  },
+  {
+    "id": "not-05",
+    "topic": "notacion_matematica",
+    "topicName": "Notación Matemática y Lógica Formal",
+    "level": "bachillerato",
+    "difficulty": "sencilla",
+    "calculator": "none",
+    "isWordProblem": true,
+    "question": "Un elevador de carga admite desde $0\\text{ kg}$ (vacío) hasta un máximo permitido de $450\\text{ kg}$ inclusive. ¿Qué intervalo representa el conjunto de cargas seguras $p$ en kilogramos?",
+    "options": [
+      "$$p \\in [0, 450]$$",
+      "$$p \\in (0, 450)$$",
+      "$$p \\in [0, 450)$$",
+      "$$p \\in (450, +\\infty)$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Como ambos extremos están incluidos ($0 \\le p \\le 450$), se emplean corchetes cerrados en ambos límites: $p \\in [0, 450]$. Los paréntesis excluirían la carga vacía o el límite máximo exacto."
+  },
+  {
+    "id": "not-06",
+    "topic": "notacion_matematica",
+    "topicName": "Notación Matemática y Lógica Formal",
+    "level": "bachillerato",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": true,
+    "question": "Un lote de vacunas debe mantenerse estrictamente por encima de $2^\\circ\\text{C}$ y sin exceder $8^\\circ\\text{C}$. ¿Cuál expresión formal describe correctamente la temperatura admisible $T$?",
+    "options": [
+      "$$\\{T \\in \\mathbb{R} \\mid 2 < T \\le 8\\} = (2, 8]$$",
+      "$$\\{T \\in \\mathbb{R} \\mid 2 \\le T < 8\\} = [2, 8)$$",
+      "$$\\{T \\in \\mathbb{R} \\mid 2 < T < 8\\} = (2, 8)$$",
+      "$$\\{T \\in \\mathbb{R} \\mid 2 \\le T \\le 8\\} = [2, 8]$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "La frase «estrictamente por encima de $2$» exige $2 < T$ (extremo abierto con paréntesis), mientras que «sin exceder $8$» significa $T \\le 8$ (extremo cerrado con corchete). En conjunto por comprensión e intervalo: $\\{T \\in \\mathbb{R} \\mid 2 < T \\le 8\\} = (2, 8]$."
+  },
+  {
+    "id": "not-07",
+    "topic": "notacion_matematica",
+    "topicName": "Notación Matemática y Lógica Formal",
+    "level": "licenciatura",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": true,
+    "question": "En un examen de Cálculo, un estudiante simplifica $\\frac{x^2 - 1}{x - 1} = x + 1$ y desea justificar brevemente la cancelación del factor $(x - 1)$ usando notación formal. ¿Cuál escritura es rigurosa?",
+    "options": [
+      "$$\\frac{x^2 - 1}{x - 1} = x + 1 \\quad (\\because\\; x \\neq 1)$$",
+      "$$\\frac{x^2 - 1}{x - 1} = x + 1 \\quad (\\therefore\\; x = 1)$$",
+      "$$\\frac{x^2 - 1}{x - 1} \\approx x + 1 \\quad (\\forall x \\in \\mathbb{R})$$",
+      "$$\\frac{x^2 - 1}{x - 1} := x + 1 \\quad (x \\to 1)$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "La cancelación de $(x - 1)$ solo es válida cuando el denominador no se anula ($x \\neq 1$). El símbolo $\\because$ significa «porque / puesto que» y comunica con exactitud la condición que justifica la igualdad algebraica."
+  },
+  {
+    "id": "not-08",
+    "topic": "notacion_matematica",
+    "topicName": "Notación Matemática y Lógica Formal",
+    "level": "licenciatura",
+    "difficulty": "alta",
+    "calculator": "none",
+    "isWordProblem": true,
+    "question": "Un controlador digital acepta canales numerados con enteros positivos $n \\ge 1$, pero el canal $n = 4$ está reservado y no puede seleccionarse. ¿Cuál conjunto describe con precisión los canales disponibles?",
+    "options": [
+      "$$\\{n \\in \\mathbb{Z} \\mid n \\ge 1 \\land n \\neq 4\\}$$",
+      "$$\\{n \\in \\mathbb{R} \\mid n \\ge 1 \\land n \\neq 4\\}$$",
+      "$$\\{n \\in \\mathbb{Z} \\mid n > 1 \\lor n \\neq 4\\}$$",
+      "$$[1, 4) \\cup (4, +\\infty)$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Los canales son números enteros discretos ($n \\in \\mathbb{Z}$), no reales continuos (lo que descarta $\\mathbb{R}$ y los intervalos reales). Deben cumplir simultáneamente ($\\land$) que $n \\ge 1$ y $n \\neq 4$, quedando $\\{n \\in \\mathbb{Z} \\mid n \\ge 1 \\land n \\neq 4\\}$."
+  },
+  {
+    "id": "lim-01",
+    "topic": "limites",
+    "topicName": "Límites y Continuidad",
+    "level": "bachillerato",
+    "difficulty": "sencilla",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Evalúa el siguiente límite indeterminado factorizando la diferencia de cubos:\n$$\\lim_{x \\to 2} \\frac{x^3 - 8}{x - 2}$$",
+    "options": [
+      "$$12$$",
+      "$$4$$",
+      "$$8$$",
+      "$$0$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Factorizamos la diferencia de cubos $x^3 - 8 = (x - 2)(x^2 + 2x + 4)$ y cancelamos $(x - 2)$ para $x \\neq 2$: $$\\lim_{x \\to 2} (x^2 + 2x + 4) = 2^2 + 2(2) + 4 = 4 + 4 + 4 = 12$$"
+  },
+  {
+    "id": "lim-02",
+    "topic": "limites",
+    "topicName": "Límites y Continuidad",
+    "level": "bachillerato",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Calcula el límite con radical mediante racionalización por conjugado:\n$$\\lim_{x \\to 9} \\frac{\\sqrt{x} - 3}{x - 9}$$",
+    "options": [
+      "$$\\frac{1}{6}$$",
+      "$$\\frac{1}{3}$$",
+      "$$6$$",
+      "$$0$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Multiplicamos numerador y denominador por el conjugado $(\\sqrt{x} + 3)$: $$\\lim_{x \\to 9} \\frac{(\\sqrt{x} - 3)(\\sqrt{x} + 3)}{(x - 9)(\\sqrt{x} + 3)} = \\lim_{x \\to 9} \\frac{x - 9}{(x - 9)(\\sqrt{x} + 3)} = \\lim_{x \\to 9} \\frac{1}{\\sqrt{x} + 3} = \\frac{1}{3 + 3} = \\frac{1}{6}$$"
+  },
+  {
+    "id": "lim-03",
+    "topic": "limites",
+    "topicName": "Límites y Continuidad",
+    "level": "licenciatura",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Dada la función definida por tramos:\n$$f(x) = \\begin{cases} 2x + 1, & x < 3 \\\\ x^2 - 2, & x \\ge 3 \\end{cases}$$\n¿Cuál es el valor de $\\lim_{x \\to 3} f(x)$?",
+    "options": [
+      "$$7$$",
+      "$$5$$",
+      "$$9$$",
+      "$$\\text{No existe}$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Evaluamos ambos límites laterales en $x = 3$: por la izquierda $\\lim_{x \\to 3^-} (2x + 1) = 2(3) + 1 = 7$; por la derecha $\\lim_{x \\to 3^+} (x^2 - 2) = 3^2 - 2 = 7$. Como coinciden ambos laterales, el límite bilateral existe y vale $7$."
+  },
+  {
+    "id": "lim-04",
+    "topic": "limites",
+    "topicName": "Límites y Continuidad",
+    "level": "licenciatura",
+    "difficulty": "alta",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Aplica la Regla de L'Hôpital para calcular el siguiente límite:\n$$\\lim_{x \\to 0} \\frac{e^{2x} - 1 - 2x}{x^2}$$",
+    "options": [
+      "$$2$$",
+      "$$1$$",
+      "$$4$$",
+      "$$0$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Tiene forma indeterminada $\\frac{0}{0}$. Aplicando L'Hôpital una vez: $\\lim_{x \\to 0} \\frac{2e^{2x} - 2}{2x}$, que sigue siendo $\\frac{0}{0}$. Aplicando L'Hôpital por segunda vez: $$\\lim_{x \\to 0} \\frac{4e^{2x}}{2} = \\frac{4(1)}{2} = 2$$"
+  },
+  {
+    "id": "lim-05",
+    "topic": "limites",
+    "topicName": "Límites y Continuidad",
+    "level": "bachillerato",
+    "difficulty": "sencilla",
+    "calculator": "none",
+    "isWordProblem": true,
+    "question": "La concentración de un fármaco en el torrente sanguíneo (en $\\text{mg/L}$) tras $t$ horas de infusión continua está dada por $C(t) = \\frac{6t + 4}{2t + 1}$. ¿A qué concentración de equilibrio tiende cuando $t \\to \\infty$?",
+    "options": [
+      "$$3\\text{ mg/L}$$",
+      "$$4\\text{ mg/L}$$",
+      "$$6\\text{ mg/L}$$",
+      "$$2\\text{ mg/L}$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Dividiendo numerador y denominador por la mayor potencia $t$: $$\\lim_{t \\to \\infty} \\frac{6 + \\frac{4}{t}}{2 + \\frac{1}{t}} = \\frac{6 + 0}{2 + 0} = 3\\text{ mg/L}$$ La concentración se estabiliza en la asíntota horizontal $C = 3\\text{ mg/L}$."
+  },
+  {
+    "id": "lim-06",
+    "topic": "limites",
+    "topicName": "Límites y Continuidad",
+    "level": "bachillerato",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": true,
+    "question": "Una empresa de paquetería cobra según el peso $x$ (en kg) con la tarifa $T(x) = 15x + 20$ si $x \\le 10$, y $T(x) = 12x + k$ si $x > 10$. ¿Qué valor de $k$ garantiza que la tarifa sea continua sin saltos en $x = 10\\text{ kg}$?",
+    "options": [
+      "$$k = 50$$",
+      "$$k = 20$$",
+      "$$k = 30$$",
+      "$$k = 170$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Para que $T(x)$ sea continua en $x = 10$, los límites laterales deben coincidir: $$\\lim_{x \\to 10^-} T(x) = 15(10) + 20 = 170, \\qquad \\lim_{x \\to 10^+} T(x) = 12(10) + k = 120 + k$$ Igualando: $120 + k = 170 \\implies k = 50$."
+  },
+  {
+    "id": "lim-07",
+    "topic": "limites",
+    "topicName": "Límites y Continuidad",
+    "level": "licenciatura",
+    "difficulty": "media",
+    "calculator": "basic",
+    "isWordProblem": true,
+    "question": "Una máquina calibradora sigue la relación lineal $f(x) = 4x - 3$. Para garantizar que la salida no se desvíe más de $\\varepsilon = 0.08$ unidades respecto a $L = 5$ alrededor de $x = 2$, ¿cuál es el radio máximo de tolerancia $\\delta$ en la entrada?",
+    "options": [
+      "$$\\delta = 0.02$$",
+      "$$\\delta = 0.32$$",
+      "$$\\delta = 0.04$$",
+      "$$\\delta = 0.08$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Por la definición $\\varepsilon$-$\\delta$, exigimos $|f(x) - 5| < 0.08$: $$|(4x - 3) - 5| = |4x - 8| = 4|x - 2| < 0.08 \\iff |x - 2| < \\frac{0.08}{4} = 0.02$$ Por tanto, el valor máximo permitido es $\\delta = 0.02$."
+  },
+  {
+    "id": "lim-08",
+    "topic": "limites",
+    "topicName": "Límites y Continuidad",
+    "level": "licenciatura",
+    "difficulty": "alta",
+    "calculator": "none",
+    "isWordProblem": true,
+    "question": "La respuesta inicial de un sensor acústico en el instante $t > 0$ obedece $v(t) = \\frac{\\sin(5t)}{2t}\\text{ m/s}$. ¿Cuál es la velocidad límite registrada al aproximarse a $t \\to 0^+$?",
+    "options": [
+      "$$\\frac{5}{2}\\text{ m/s}$$",
+      "$$\\frac{2}{5}\\text{ m/s}$$",
+      "$$5\\text{ m/s}$$",
+      "$$0\\text{ m/s}$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Usando el límite trigonométrico fundamental $\\lim_{u \\to 0} \\frac{\\sin(u)}{u} = 1$ con $u = 5t$: $$\\lim_{t \\to 0^+} \\frac{\\sin(5t)}{2t} = \\frac{5}{2}\\lim_{t \\to 0^+} \\frac{\\sin(5t)}{5t} = \\frac{5}{2}(1) = \\frac{5}{2}\\text{ m/s}$$"
+  },
+  {
+    "id": "cadv-01",
+    "topic": "calculo_avanzado",
+    "topicName": "Cálculo Multivariable y Series",
+    "level": "licenciatura",
+    "difficulty": "sencilla",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Dada la función de dos variables $f(x, y) = 3x^2 y + 4xy^3 - 5y$, calcula el valor de la derivada parcial $\\frac{\\partial f}{\\partial x}(1, 2)$:",
+    "options": [
+      "$$44$$",
+      "$$39$$",
+      "$$12$$",
+      "$$32$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Derivando respecto a $x$ y tratando a $y$ como constante: $$\\frac{\\partial f}{\\partial x} = 6xy + 4y^3$$ Evaluando en el punto $(1, 2)$: $$\\frac{\\partial f}{\\partial x}(1, 2) = 6(1)(2) + 4(2)^3 = 12 + 32 = 44$$"
+  },
+  {
+    "id": "cadv-02",
+    "topic": "calculo_avanzado",
+    "topicName": "Cálculo Multivariable y Series",
+    "level": "licenciatura",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Calcula la suma exacta de la siguiente serie geométrica infinita convergente:\n$$\\sum_{n=0}^{\\infty} 6\\left(\\frac{1}{3}\\right)^n$$",
+    "options": [
+      "$$9$$",
+      "$$18$$",
+      "$$8$$",
+      "$$\\frac{9}{2}$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "La serie tiene primer término $a = 6$ y razón $r = \\frac{1}{3}$ con $|r| < 1$. Aplicando la fórmula de suma geométrica infinita $S = \\frac{a}{1 - r}$: $$S = \\frac{6}{1 - \\frac{1}{3}} = \\frac{6}{\\frac{2}{3}} = 6 \\cdot \\frac{3}{2} = 9$$"
+  },
+  {
+    "id": "cadv-03",
+    "topic": "calculo_avanzado",
+    "topicName": "Cálculo Multivariable y Series",
+    "level": "licenciatura",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Evalúa la siguiente integral doble iterada sobre el rectángulo $[0, 2] \\times [0, 3]$:\n$$\\int_{0}^{2} \\int_{0}^{3} (2x + y)\\,dy\\,dx$$",
+    "options": [
+      "$$21$$",
+      "$$18$$",
+      "$$24$$",
+      "$$15$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Integramos primero respecto a $y$: $$\\int_{0}^{3} (2x + y)\\,dy = \\left[2xy + \\frac{y^2}{2}\\right]_{0}^{3} = 6x + \\frac{9}{2}$$ Ahora integramos respecto a $x$: $$\\int_{0}^{2} \\left(6x + \\frac{9}{2}\\right)dx = \\left[3x^2 + \\frac{9}{2}x\\right]_{0}^{2} = 12 + 9 = 21$$"
+  },
+  {
+    "id": "cadv-04",
+    "topic": "calculo_avanzado",
+    "topicName": "Cálculo Multivariable y Series",
+    "level": "licenciatura",
+    "difficulty": "alta",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Determina el radio de convergencia $R$ de la siguiente serie de potencias centrada en $x = 2$:\n$$\\sum_{n=1}^{\\infty} \\frac{(x - 2)^n}{3^n}$$",
+    "options": [
+      "$$R = 3$$",
+      "$$R = \\frac{1}{3}$$",
+      "$$R = 2$$",
+      "$$R = 6$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Aplicando el criterio del cociente: $$\\lim_{n \\to \\infty} \\left|\\frac{(x - 2)^{n+1}/3^{n+1}}{(x - 2)^n/3^n}\\right| = \\frac{|x - 2|}{3} < 1 \\iff |x - 2| < 3$$ Por consiguiente, el radio de convergencia es $R = 3$."
+  },
+  {
+    "id": "cadv-05",
+    "topic": "calculo_avanzado",
+    "topicName": "Cálculo Multivariable y Series",
+    "level": "bachillerato",
+    "difficulty": "sencilla",
+    "calculator": "none",
+    "isWordProblem": true,
+    "question": "Un ventanal arquitectónico está delimitado en su parte superior por la parábola $y = 6 - x^2$ y en su base por la viga horizontal $y = 2$ (en metros). ¿Cuál es el área exacta del cristal?",
+    "options": [
+      "$$\\frac{32}{3}\\text{ m}^2$$",
+      "$$\\frac{16}{3}\\text{ m}^2$$",
+      "$$16\\text{ m}^2$$",
+      "$$8\\text{ m}^2$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Los puntos de intersección cumplen $6 - x^2 = 2 \\implies x = \\pm 2$. El área entre ambas curvas es: $$A = \\int_{-2}^{2} [(6 - x^2) - 2]\\,dx = 2\\int_{0}^{2} (4 - x^2)\\,dx = 2\\left[4x - \\frac{x^3}{3}\\right]_{0}^{2} = 2\\left(8 - \\frac{8}{3}\\right) = \\frac{32}{3}\\text{ m}^2$$"
+  },
+  {
+    "id": "cadv-06",
+    "topic": "calculo_avanzado",
+    "topicName": "Cálculo Multivariable y Series",
+    "level": "licenciatura",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": true,
+    "question": "La temperatura en una placa metálica sigue la función $T(x, y) = 100 - 2x^2 - 3y^2$. ¿Cuál es el vector gradiente $\\nabla T(1, 2)$ que indica la dirección de máximo aumento térmico?",
+    "options": [
+      "$$(-4, -12)$$",
+      "$$(-2, -6)$$",
+      "$$(4, 12)$$",
+      "$$(-4, -6)$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "El gradiente reúne las derivadas parciales $\\nabla T = \\left(\\frac{\\partial T}{\\partial x},\\; \\frac{\\partial T}{\\partial y}\\right) = (-4x, -6y)$. Evaluando en $(1, 2)$: $$\\nabla T(1, 2) = (-4(1),\\; -6(2)) = (-4, -12)$$"
+  },
+  {
+    "id": "cadv-07",
+    "topic": "calculo_avanzado",
+    "topicName": "Cálculo Multivariable y Series",
+    "level": "licenciatura",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": true,
+    "question": "Una lámina rectangular ocupa la región $[0, 2] \\times [0, 1]$ (en metros) y tiene densidad superficial $\\rho(x, y) = 6xy\\text{ kg/m}^2$. ¿Cuál es su masa total $M = \\iint_R \\rho(x, y)\\,dA$?",
+    "options": [
+      "$$6\\text{ kg}$$",
+      "$$12\\text{ kg}$$",
+      "$$3\\text{ kg}$$",
+      "$$9\\text{ kg}$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Calculamos la integral doble iterada: $$M = \\int_{0}^{2} \\int_{0}^{1} 6xy\\,dy\\,dx = \\int_{0}^{2} \\left[3xy^2\\right]_{0}^{1} dx = \\int_{0}^{2} 3x\\,dx = \\left[\\frac{3}{2}x^2\\right]_{0}^{2} = \\frac{3}{2}(4) = 6\\text{ kg}$$"
+  },
+  {
+    "id": "cadv-08",
+    "topic": "calculo_avanzado",
+    "topicName": "Cálculo Multivariable y Series",
+    "level": "licenciatura",
+    "difficulty": "alta",
+    "calculator": "basic",
+    "isWordProblem": true,
+    "question": "Un paciente recibe una dosis diaria de $120\\text{ mg}$ de medicamento y su organismo retiene el $60\\%$ de la cantidad presente del día anterior. ¿Cuál es la cantidad de equilibrio acumulada a largo plazo?",
+    "options": [
+      "$$300\\text{ mg}$$",
+      "$$200\\text{ mg}$$",
+      "$$192\\text{ mg}$$",
+      "$$480\\text{ mg}$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Tras infinitas dosis, la cantidad acumulada forma la serie geométrica $\\sum_{n=0}^{\\infty} 120(0.6)^n$. Como $|0.6| < 1$: $$S = \\frac{120}{1 - 0.6} = \\frac{120}{0.4} = 300\\text{ mg}$$"
+  },
+  {
+    "id": "prob-01",
+    "topic": "probabilidad_estadistica",
+    "topicName": "Probabilidad y Estadística",
+    "level": "bachillerato",
+    "difficulty": "sencilla",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Para el conjunto ordenado de datos $\\{4, 8, 10, 12, 16\\}$, determina su media aritmética $\\bar{x}$ y su mediana $Me$:",
+    "options": [
+      "$$\\bar{x} = 10, \\quad Me = 10$$",
+      "$$\\bar{x} = 10, \\quad Me = 12$$",
+      "$$\\bar{x} = 12, \\quad Me = 10$$",
+      "$$\\bar{x} = 8, \\quad Me = 10$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "La suma de los $5$ datos es $4 + 8 + 10 + 12 + 16 = 50$, así que la media es $\\bar{x} = \\frac{50}{5} = 10$. Al estar ordenados, el dato central (posición $3$) es la mediana $Me = 10$."
+  },
+  {
+    "id": "prob-02",
+    "topic": "probabilidad_estadistica",
+    "topicName": "Probabilidad y Estadística",
+    "level": "bachillerato",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Calcula la varianza poblacional $\\sigma^2$ del conjunto completo de datos $\\{2, 4, 6, 8\\}$:",
+    "options": [
+      "$$\\sigma^2 = 5$$",
+      "$$\\sigma^2 = 4$$",
+      "$$\\sigma^2 = \\frac{20}{3}$$",
+      "$$\\sigma^2 = 2.5$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "La media poblacional es $\\mu = \\frac{2 + 4 + 6 + 8}{4} = 5$. Sumamos las desviaciones al cuadrado: $(-3)^2 + (-1)^2 + 1^2 + 3^2 = 9 + 1 + 1 + 9 = 20$. Dividiendo entre $N = 4$: $$\\sigma^2 = \\frac{20}{4} = 5$$"
+  },
+  {
+    "id": "prob-03",
+    "topic": "probabilidad_estadistica",
+    "topicName": "Probabilidad y Estadística",
+    "level": "licenciatura",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Sea una variable aleatoria binomial $X \\sim \\text{Bin}(n = 4,\\; p = 0.5)$. ¿Cuál es el valor exacto de $P(X = 3)$?",
+    "options": [
+      "$$\\frac{1}{4}$$",
+      "$$\\frac{3}{8}$$",
+      "$$\\frac{1}{8}$$",
+      "$$\\frac{1}{16}$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Por la fórmula binomial $P(X = k) = \\binom{n}{k} p^k (1 - p)^{n - k}$: $$P(X = 3) = \\binom{4}{3}\\left(\\frac{1}{2}\\right)^3\\left(\\frac{1}{2}\\right)^1 = 4 \\cdot \\frac{1}{16} = \\frac{1}{4}$$"
+  },
+  {
+    "id": "prob-04",
+    "topic": "probabilidad_estadistica",
+    "topicName": "Probabilidad y Estadística",
+    "level": "licenciatura",
+    "difficulty": "alta",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Si una distribución normal tiene media $\\mu = 70$ y desviación estándar $\\sigma = 10$, ¿qué puntuación estandarizada ($z$-score) corresponde a $x = 85$?",
+    "options": [
+      "$$z = 1.5$$",
+      "$$z = -1.5$$",
+      "$$z = 15$$",
+      "$$z = 0.85$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "La estandarización se define como $z = \\frac{x - \\mu}{\\sigma}$. Sustituyendo los parámetros: $$z = \\frac{85 - 70}{10} = \\frac{15}{10} = 1.5$$ Esto indica que $x = 85$ está $1.5$ desviaciones estándar por encima de la media."
+  },
+  {
+    "id": "prob-05",
+    "topic": "probabilidad_estadistica",
+    "topicName": "Probabilidad y Estadística",
+    "level": "bachillerato",
+    "difficulty": "sencilla",
+    "calculator": "basic",
+    "isWordProblem": true,
+    "question": "En un curso universitario, los exámenes valen el $60\\%$ de la calificación y las tareas el $40\\%$. Si un alumno obtuvo $85$ en exámenes y $95$ en tareas, ¿cuál es su calificación final?",
+    "options": [
+      "$$89$$",
+      "$$90$$",
+      "$$88$$",
+      "$$91$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Calculamos el promedio ponderado multiplicando cada nota por su peso decimal: $$\\bar{x}_p = 0.60(85) + 0.40(95) = 51 + 38 = 89$$"
+  },
+  {
+    "id": "prob-06",
+    "topic": "probabilidad_estadistica",
+    "topicName": "Probabilidad y Estadística",
+    "level": "bachillerato",
+    "difficulty": "media",
+    "calculator": "basic",
+    "isWordProblem": true,
+    "question": "En un análisis salarial (en miles de MXN), los cuartiles son $Q_1 = 12$ y $Q_3 = 20$. Aplicando el criterio de Tukey ($Q_3 + 1.5\\,\\text{IQR}$), ¿a partir de qué valor superior un salario se considera atípico?",
+    "options": [
+      "$$32\\text{ mil MXN}$$",
+      "$$28\\text{ mil MXN}$$",
+      "$$30\\text{ mil MXN}$$",
+      "$$36\\text{ mil MXN}$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "El rango intercuartílico es $\\text{IQR} = Q_3 - Q_1 = 20 - 12 = 8$. La valla superior de Tukey resulta: $$Q_3 + 1.5\\,\\text{IQR} = 20 + 1.5(8) = 20 + 12 = 32\\text{ mil MXN}$$"
+  },
+  {
+    "id": "prob-07",
+    "topic": "probabilidad_estadistica",
+    "topicName": "Probabilidad y Estadística",
+    "level": "licenciatura",
+    "difficulty": "alta",
+    "calculator": "basic",
+    "isWordProblem": true,
+    "question": "Una prueba clínica detecta una condición presente en el $10\\%$ de la población con $90\\%$ de sensibilidad ($P(+\\mid E) = 0.90$) y $10\\%$ de falsos positivos ($P(+\\mid E^c) = 0.10$). Por el Teorema de Bayes, si un paciente da positivo, ¿cuál es la probabilidad real $P(E\\mid +)$?",
+    "options": [
+      "$$50\\%$$",
+      "$$90\\%$$",
+      "$$18\\%$$",
+      "$$81\\%$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Por probabilidad total: $P(+) = P(E)P(+\\mid E) + P(E^c)P(+\\mid E^c) = (0.10)(0.90) + (0.90)(0.10) = 0.09 + 0.09 = 0.18$. Por Bayes: $$P(E\\mid +) = \\frac{0.09}{0.18} = 0.50 = 50\\%$$"
+  },
+  {
+    "id": "prob-08",
+    "topic": "probabilidad_estadistica",
+    "topicName": "Probabilidad y Estadística",
+    "level": "licenciatura",
+    "difficulty": "media",
+    "calculator": "basic",
+    "isWordProblem": true,
+    "question": "Un sistema posee $3$ módulos electrónicos independientes, cada uno con probabilidad $0.1$ de fallar durante una prueba. ¿Cuál es la probabilidad de que falle al menos un módulo?",
+    "options": [
+      "$$0.271$$",
+      "$$0.300$$",
+      "$$0.729$$",
+      "$$0.001$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "La probabilidad de que un módulo NO falle es $1 - 0.1 = 0.9$. Por independencia, que ninguno falle tiene probabilidad $(0.9)^3 = 0.729$. Usando el complemento: $$P(\\text{al menos un fallo}) = 1 - 0.729 = 0.271$$"
+  },
+  {
+    "id": "int-01",
+    "topic": "calculo_integral",
+    "topicName": "Cálculo Integral y Aplicaciones",
+    "level": "bachillerato",
+    "difficulty": "sencilla",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Encuentra la antiderivada general de la función polinomial:\n$$\\int (6x^2 - 4x + 5)\\,dx$$",
+    "options": [
+      "$$2x^3 - 2x^2 + 5x + C$$",
+      "$$12x - 4 + C$$",
+      "$$6x^3 - 4x^2 + 5x + C$$",
+      "$$2x^3 - 4x^2 + 5x + C$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Aplicando la regla de la potencia inversa $\\int x^n\\,dx = \\frac{x^{n+1}}{n+1} + C$ término a término: $$\\int (6x^2 - 4x + 5)\\,dx = 6\\frac{x^3}{3} - 4\\frac{x^2}{2} + 5x + C = 2x^3 - 2x^2 + 5x + C$$"
+  },
+  {
+    "id": "int-02",
+    "topic": "calculo_integral",
+    "topicName": "Cálculo Integral y Aplicaciones",
+    "level": "licenciatura",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Calcula la integral indefinida descomponiendo en fracciones parciales:\n$$\\int \\frac{2}{x^2 - 1}\\,dx$$",
+    "options": [
+      "$$\\ln\\left|\\frac{x - 1}{x + 1}\\right| + C$$",
+      "$$\\ln\\left|\\frac{x + 1}{x - 1}\\right| + C$$",
+      "$$2\\ln|x^2 - 1| + C$$",
+      "$$2\\arctan(x) + C$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Descomponemos $\\frac{2}{(x - 1)(x + 1)} = \\frac{1}{x - 1} - \\frac{1}{x + 1}$. Integrando cada fracción simple: $$\\int \\left(\\frac{1}{x - 1} - \\frac{1}{x + 1}\\right)dx = \\ln|x - 1| - \\ln|x + 1| + C = \\ln\\left|\\frac{x - 1}{x + 1}\\right| + C$$"
+  },
+  {
+    "id": "int-03",
+    "topic": "calculo_integral",
+    "topicName": "Cálculo Integral y Aplicaciones",
+    "level": "licenciatura",
+    "difficulty": "alta",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Determina la longitud de arco exacta de la curva $y = \\frac{2}{3}x^{3/2}$ en el intervalo $[0, 3]$:",
+    "options": [
+      "$$\\frac{14}{3}$$",
+      "$$\\frac{16}{3}$$",
+      "$$\\frac{8}{3}$$",
+      "$$7$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Derivamos $y' = x^{1/2}$, así que $1 + (y')^2 = 1 + x$. Por la fórmula de longitud de arco $L = \\int_a^b \\sqrt{1 + (y')^2}\\,dx$: $$L = \\int_{0}^{3} (1 + x)^{1/2}\\,dx = \\left[\\frac{2}{3}(1 + x)^{3/2}\\right]_{0}^{3} = \\frac{2}{3}(4^{3/2} - 1^{3/2}) = \\frac{2}{3}(8 - 1) = \\frac{14}{3}$$"
+  },
+  {
+    "id": "int-04",
+    "topic": "calculo_integral",
+    "topicName": "Cálculo Integral y Aplicaciones",
+    "level": "bachillerato",
+    "difficulty": "sencilla",
+    "calculator": "none",
+    "isWordProblem": true,
+    "question": "Un taller consume potencia eléctrica a razón de $P(t) = 3t^2 + 2\\text{ kW}$ durante un turno de $t = 0$ a $t = 4\\text{ horas}$. ¿Cuánta energía total (en $\\text{kWh}$) se consumió?",
+    "options": [
+      "$$72\\text{ kWh}$$",
+      "$$50\\text{ kWh}$$",
+      "$$64\\text{ kWh}$$",
+      "$$80\\text{ kWh}$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "La energía acumulada es la integral definida de la potencia: $$E = \\int_{0}^{4} (3t^2 + 2)\\,dt = \\left[t^3 + 2t\\right]_{0}^{4} = (4^3 + 2(4)) - 0 = 64 + 8 = 72\\text{ kWh}$$"
+  },
+  {
+    "id": "int-05",
+    "topic": "calculo_integral",
+    "topicName": "Cálculo Integral y Aplicaciones",
+    "level": "bachillerato",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": true,
+    "question": "Un vehículo se desplaza en línea recta con velocidad $v(t) = 4t + 3\\text{ m/s}$. ¿Qué distancia recorre entre $t = 1\\text{ s}$ y $t = 5\\text{ s}$?",
+    "options": [
+      "$$60\\text{ m}$$",
+      "$$65\\text{ m}$$",
+      "$$52\\text{ m}$$",
+      "$$48\\text{ m}$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Como $v(t) > 0$ en $[1, 5]$, la distancia recorrida es la integral definida: $$d = \\int_{1}^{5} (4t + 3)\\,dt = \\left[2t^2 + 3t\\right]_{1}^{5} = (2(25) + 15) - (2(1) + 3) = 65 - 5 = 60\\text{ m}$$"
+  },
+  {
+    "id": "int-06",
+    "topic": "calculo_integral",
+    "topicName": "Cálculo Integral y Aplicaciones",
+    "level": "licenciatura",
+    "difficulty": "alta",
+    "calculator": "none",
+    "isWordProblem": true,
+    "question": "Un depósito paraboloide se fabrica rotando la curva $y = \\sqrt{x}$ alrededor del eje $x$ para $x \\in [0, 6]$ (en metros). ¿Cuál es el volumen exacto del depósito?",
+    "options": [
+      "$$18\\pi\\text{ m}^3$$",
+      "$$36\\pi\\text{ m}^3$$",
+      "$$12\\pi\\text{ m}^3$$",
+      "$$6\\pi\\text{ m}^3$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Por el método de discos $V = \\pi \\int_{a}^{b} [f(x)]^2\\,dx$: $$V = \\pi \\int_{0}^{6} (\\sqrt{x})^2\\,dx = \\pi \\int_{0}^{6} x\\,dx = \\pi\\left[\\frac{x^2}{2}\\right]_{0}^{6} = \\pi\\left(\\frac{36}{2}\\right) = 18\\pi\\text{ m}^3$$"
+  },
+  {
+    "id": "lin-01",
+    "topic": "algebra_lineal_edo",
+    "topicName": "Álgebra Lineal, Vectores y EDO",
+    "level": "bachillerato",
+    "difficulty": "sencilla",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Dados los vectores $\\mathbf{u} = (3, 4)$ y $\\mathbf{v} = (4, -3)$, calcula su producto punto $\\mathbf{u} \\cdot \\mathbf{v}$ y determina el ángulo entre ellos:",
+    "options": [
+      "$$\\mathbf{u} \\cdot \\mathbf{v} = 0, \\quad \\theta = 90^\\circ$$",
+      "$$\\mathbf{u} \\cdot \\mathbf{v} = 24, \\quad \\theta = 0^\\circ$$",
+      "$$\\mathbf{u} \\cdot \\mathbf{v} = -24, \\quad \\theta = 180^\\circ$$",
+      "$$\\mathbf{u} \\cdot \\mathbf{v} = 1, \\quad \\theta = 45^\\circ$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Multiplicamos componente a componente y sumamos: $$\\mathbf{u} \\cdot \\mathbf{v} = (3)(4) + (4)(-3) = 12 - 12 = 0$$ Como el producto punto de vectores no nulos es cero, son ortogonales y forman un ángulo de $90^\\circ$."
+  },
+  {
+    "id": "lin-02",
+    "topic": "algebra_lineal_edo",
+    "topicName": "Álgebra Lineal, Vectores y EDO",
+    "level": "licenciatura",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Calcula el producto cruz $\\mathbf{u} \\times \\mathbf{v}$ de los vectores en $\\mathbb{R}^3$ dados por $\\mathbf{u} = (1, 2, 0)$ y $\\mathbf{v} = (0, 1, 3)$:",
+    "options": [
+      "$$(6, -3, 1)$$",
+      "$$(6, 3, 1)$$",
+      "$$(-6, 3, -1)$$",
+      "$$(0, 2, 0)$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Desarrollando el determinante simbólico con $\\hat{\\imath}, \\hat{\\jmath}, \\hat{k}$: $$\\mathbf{u} \\times \\mathbf{v} = \\bigl((2)(3)-(0)(1),\\; -[(1)(3)-(0)(0)],\\; (1)(1)-(2)(0)\\bigr) = (6, -3, 1)$$"
+  },
+  {
+    "id": "lin-03",
+    "topic": "algebra_lineal_edo",
+    "topicName": "Álgebra Lineal, Vectores y EDO",
+    "level": "licenciatura",
+    "difficulty": "alta",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Determina los eigenvalores (valores propios) reales de la matriz:\n$$A = \\begin{pmatrix} 4 & 1 \\\\ 2 & 3 \\end{pmatrix}$$",
+    "options": [
+      "$$\\lambda_1 = 5, \\quad \\lambda_2 = 2$$",
+      "$$\\lambda_1 = 4, \\quad \\lambda_2 = 3$$",
+      "$$\\lambda_1 = 6, \\quad \\lambda_2 = 1$$",
+      "$$\\lambda_1 = 5, \\quad \\lambda_2 = -2$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "El polinomio característico es $\\det(A - \\lambda I) = \\lambda^2 - \\text{tr}(A)\\lambda + \\det(A) = 0$. Como $\\text{tr}(A) = 4 + 3 = 7$ y $\\det(A) = 12 - 2 = 10$: $$\\lambda^2 - 7\\lambda + 10 = (\\lambda - 5)(\\lambda - 2) = 0 \\implies \\lambda_1 = 5,\\; \\lambda_2 = 2$$"
+  },
+  {
+    "id": "lin-04",
+    "topic": "algebra_lineal_edo",
+    "topicName": "Álgebra Lineal, Vectores y EDO",
+    "level": "bachillerato",
+    "difficulty": "media",
+    "calculator": "basic",
+    "isWordProblem": true,
+    "question": "Un mecánico aplica una fuerza $\\mathbf{F} = (0, 50, 0)\\text{ N}$ al extremo de una llave descrita por el vector posición $\\mathbf{r} = (0.4, 0, 0)\\text{ m}$. ¿Cuál es el vector torque $\\boldsymbol{\\tau} = \\mathbf{r} \\times \\mathbf{F}$?",
+    "options": [
+      "$$(0, 0, 20)\\text{ N}\\cdot\\text{m}$$",
+      "$$(0, 0, -20)\\text{ N}\\cdot\\text{m}$$",
+      "$$(20, 0, 0)\\text{ N}\\cdot\\text{m}$$",
+      "$$(0, 20, 0)\\text{ N}\\cdot\\text{m}$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "El producto cruz $\\mathbf{r} \\times \\mathbf{F} = (0.4\\hat{\\imath}) \\times (50\\hat{\\jmath}) = (0.4 \\cdot 50)(\\hat{\\imath} \\times \\hat{\\jmath}) = 20\\hat{k}$. En coordenadas vectoriales, $\\boldsymbol{\\tau} = (0, 0, 20)\\text{ N}\\cdot\\text{m}$."
+  },
+  {
+    "id": "lin-05",
+    "topic": "algebra_lineal_edo",
+    "topicName": "Álgebra Lineal, Vectores y EDO",
+    "level": "licenciatura",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": true,
+    "question": "Un taller fabrica $x$ sillas y $y$ mesas respetando el sistema de horas de carpintería y barniz $2x + 3y = 19$ y $x + 2y = 11$. Aplicando la Regla de Cramer, ¿cuántas sillas $x$ se fabrican?",
+    "options": [
+      "$$x = 5\\text{ sillas}$$",
+      "$$x = 3\\text{ sillas}$$",
+      "$$x = 6\\text{ sillas}$$",
+      "$$x = 4\\text{ sillas}$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "El determinante principal es $D = \\begin{vmatrix} 2 & 3 \\\\ 1 & 2 \\end{vmatrix} = 4 - 3 = 1$, y el determinante para $x$ es $D_x = \\begin{vmatrix} 19 & 3 \\\\ 11 & 2 \\end{vmatrix} = 38 - 33 = 5$. Por Cramer: $$x = \\frac{D_x}{D} = \\frac{5}{1} = 5\\text{ sillas}$$"
+  },
+  {
+    "id": "lin-06",
+    "topic": "algebra_lineal_edo",
+    "topicName": "Álgebra Lineal, Vectores y EDO",
+    "level": "licenciatura",
+    "difficulty": "alta",
+    "calculator": "none",
+    "isWordProblem": true,
+    "question": "Una muestra radiactiva de $N(0) = 500\\text{ g}$ se desintegra según la ecuación diferencial $\\frac{dN}{dt} = -0.2N$ ($t$ en años). ¿Qué función modela exactamente la masa restante $N(t)$?",
+    "options": [
+      "$$N(t) = 500e^{-0.2t}$$",
+      "$$N(t) = 500e^{0.2t}$$",
+      "$$N(t) = 500 - 0.2t$$",
+      "$$N(t) = 100e^{-0.2t}$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Separamos variables e integramos: $\\int \\frac{dN}{N} = \\int -0.2\\,dt \\implies \\ln|N| = -0.2t + C \\implies N(t) = N_0 e^{-0.2t}$. Con la condición inicial $N(0) = 500$, obtenemos $N(t) = 500e^{-0.2t}$."
+  },
+  {
+    "id": "ari-07",
+    "topic": "aritmetica",
+    "topicName": "Aritmética",
+    "level": "bachillerato",
+    "difficulty": "media",
+    "calculator": "basic",
+    "isWordProblem": false,
+    "question": "Calcula el valor exacto de la siguiente sumatoria aritmética:\n$$\\sum_{k=1}^{20} (3k - 1)$$",
+    "options": [
+      "$$610$$",
+      "$$630$$",
+      "$$590$$",
+      "$$650$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Usamos la linealidad de la sumatoria y la fórmula de Gauss $\\sum_{k=1}^{n} k = \\frac{n(n + 1)}{2}$: $$\\sum_{k=1}^{20} (3k - 1) = 3\\cdot\\frac{20 \\cdot 21}{2} - 20 = 3(210) - 20 = 630 - 20 = 610$$"
+  },
+  {
+    "id": "ari-08",
+    "topic": "aritmetica",
+    "topicName": "Aritmética",
+    "level": "bachillerato",
+    "difficulty": "media",
+    "calculator": "basic",
+    "isWordProblem": true,
+    "question": "Una estudiante ahorra $200\\text{ MXN}$ el primer mes y cada mes siguiente aumenta su depósito en $50\\text{ MXN}$ respecto al anterior. ¿Cuánto habrá ahorrado en total al completar $12$ meses?",
+    "options": [
+      "$$5700\\text{ MXN}$$",
+      "$$5400\\text{ MXN}$$",
+      "$$6000\\text{ MXN}$$",
+      "$$4800\\text{ MXN}$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Es una progresión aritmética con $a_1 = 200$, $d = 50$ y $n = 12$. El duodécimo depósito es $a_{12} = 200 + 11(50) = 750\\text{ MXN}$. La suma total es: $$S_{12} = \\frac{12(200 + 750)}{2} = 6(950) = 5700\\text{ MXN}$$"
+  },
+  {
+    "id": "alg-07",
+    "topic": "algebra",
+    "topicName": "Álgebra",
+    "level": "licenciatura",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Racionaliza el denominador y simplifica al máximo la siguiente expresión con radicales:\n$$\\frac{6}{\\sqrt{5} - \\sqrt{2}}$$",
+    "options": [
+      "$$2(\\sqrt{5} + \\sqrt{2})$$",
+      "$$2(\\sqrt{5} - \\sqrt{2})$$",
+      "$$3(\\sqrt{5} + \\sqrt{2})$$",
+      "$$6(\\sqrt{5} + \\sqrt{2})$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Multiplicamos numerador y denominador por el conjugado $(\\sqrt{5} + \\sqrt{2})$: $$\\frac{6(\\sqrt{5} + \\sqrt{2})}{(\\sqrt{5})^2 - (\\sqrt{2})^2} = \\frac{6(\\sqrt{5} + \\sqrt{2})}{5 - 2} = \\frac{6(\\sqrt{5} + \\sqrt{2})}{3} = 2(\\sqrt{5} + \\sqrt{2})$$"
+  },
+  {
+    "id": "alg-08",
+    "topic": "algebra",
+    "topicName": "Álgebra",
+    "level": "licenciatura",
+    "difficulty": "alta",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Expresa el cociente de números complejos en forma binómica $a + bi$:\n$$\\frac{3 + 4i}{1 - 2i}$$",
+    "options": [
+      "$$-1 + 2i$$",
+      "$$1 + 2i$$",
+      "$$-1 - 2i$$",
+      "$$\\frac{11}{5} + \\frac{2}{5}i$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Multiplicamos por el conjugado del denominador $(1 + 2i)$ recordando que $i^2 = -1$: $$\\frac{(3 + 4i)(1 + 2i)}{1^2 + 2^2} = \\frac{3 + 6i + 4i + 8i^2}{5} = \\frac{(3 - 8) + 10i}{5} = \\frac{-5 + 10i}{5} = -1 + 2i$$"
+  },
+  {
+    "id": "alg-09",
+    "topic": "algebra",
+    "topicName": "Álgebra",
+    "level": "bachillerato",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": true,
+    "question": "Un eje cilíndrico se fabrica con diámetro nominal de $12\\text{ mm}$ y tolerancia dada por $|d - 12| \\le 0.3$. ¿Qué intervalo de diámetros es aceptado por control de calidad?",
+    "options": [
+      "$$[11.7,\\; 12.3]\\text{ mm}$$",
+      "$$(11.7,\\; 12.3)\\text{ mm}$$",
+      "$$[11.4,\\; 12.6]\\text{ mm}$$",
+      "$$[0.3,\\; 12.3]\\text{ mm}$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "La desigualdad con valor absoluto $|d - 12| \\le 0.3$ equivale a $-0.3 \\le d - 12 \\le 0.3$. Sumando $12$ a los tres miembros: $$11.7 \\le d \\le 12.3 \\iff d \\in [11.7,\\; 12.3]\\text{ mm}$$"
+  },
+  {
+    "id": "geoan-06",
+    "topic": "geometria_analitica",
+    "topicName": "Geometría Analítica",
+    "level": "licenciatura",
+    "difficulty": "alta",
+    "calculator": "none",
+    "isWordProblem": false,
+    "question": "Usando el discriminante $\\Delta = B^2 - 4AC$, identifica qué tipo de cónica representa la ecuación general de segundo grado:\n$$4x^2 + 4xy + y^2 - 6x + 2 = 0$$",
+    "options": [
+      "$$\\text{Parábola } (\\Delta = 0)$$",
+      "$$\\text{Elipse } (\\Delta < 0)$$",
+      "$$\\text{Hipérbola } (\\Delta > 0)$$",
+      "$$\\text{Circunferencia } (A = C)$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Identificamos los coeficientes $A = 4$, $B = 4$ y $C = 1$. Calculando el discriminante: $$\\Delta = B^2 - 4AC = 4^2 - 4(4)(1) = 16 - 16 = 0$$ Como $\\Delta = 0$, la cónica (rotada) corresponde a una parábola."
+  },
+  {
+    "id": "geoan-07",
+    "topic": "geometria_analitica",
+    "topicName": "Geometría Analítica",
+    "level": "licenciatura",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": true,
+    "question": "Un radar aéreo ubica un dron en coordenadas polares $(r, \\theta) = (8\\text{ km},\\; 60^\\circ)$. ¿Cuáles son sus coordenadas cartesianas $(x, y)$ respecto a la torre?",
+    "options": [
+      "$$(4,\\; 4\\sqrt{3})\\text{ km}$$",
+      "$$(4\\sqrt{3},\\; 4)\\text{ km}$$",
+      "$$(4\\sqrt{2},\\; 4\\sqrt{2})\\text{ km}$$",
+      "$$(8,\\; 4\\sqrt{3})\\text{ km}$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "Aplicamos las relaciones $x = r\\cos(\\theta)$ y $y = r\\sin(\\theta)$: $$x = 8\\cos(60^\\circ) = 8\\left(\\frac{1}{2}\\right) = 4\\text{ km}, \\qquad y = 8\\sin(60^\\circ) = 8\\left(\\frac{\\sqrt{3}}{2}\\right) = 4\\sqrt{3}\\text{ km}$$"
+  },
+  {
+    "id": "trig-06",
+    "topic": "trigonometria",
+    "topicName": "Trigonometría",
+    "level": "licenciatura",
+    "difficulty": "media",
+    "calculator": "none",
+    "isWordProblem": true,
+    "question": "Una cámara instalada a $3\\text{ m}$ de altura enfoca un acceso ubicado a $3\\sqrt{3}\\text{ m}$ de distancia horizontal desde la base del poste. ¿Cuál es el ángulo de depresión $\\theta$ de la cámara?",
+    "options": [
+      "$$30^\\circ$$",
+      "$$60^\\circ$$",
+      "$$45^\\circ$$",
+      "$$15^\\circ$$"
+    ],
+    "correctIndex": 0,
+    "explanation": "En el triángulo rectángulo formado, $\\tan(\\theta) = \\frac{\\text{opuesto}}{\\text{adyacente}} = \\frac{3}{3\\sqrt{3}} = \\frac{1}{\\sqrt{3}}$. Aplicando la función inversa: $$\\theta = \\arctan\\left(\\frac{1}{\\sqrt{3}}\\right) = 30^\\circ$$"
   }
 ];
 
@@ -1009,6 +2020,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       'wpAriEngranajesMcm', 'wpAriBacteriasGeometrica', 'wpAriCriptografiaModulo',
       'wpAlgEdadesSistema', 'wpAlgMezclaCafes', 'wpAlgCorralAreaCuadratica',
       'wpAlgVelocidadCorriente', 'wpAlgPresupuestoLogaritmo', 'wpAlgRentaOptimaCuadratica',
+      'wpAlgToleranciaAbs',
       'wpGeoEscaleraPared', 'wpGeoSombraPosteTales', 'wpGeoPiscinaCorona',
       'wpGeoRampaConoAlmacen', 'wpGeoParcelaHeron', 'wpGeoCuerdaTunel',
       'wpTrigRampaAccesibilidad', 'wpTrigTopografoDobleObs', 'wpTrigFaroBarco',
@@ -1022,7 +2034,16 @@ window.MatInteractiva = window.MatInteractiva || {};
       'wpIntCaudalAgua', 'wpIntDistanciaVelocidad', 'wpIntExcedenteConsumidor',
       'wpIntValorPromedioTemp', 'wpIntPanelParabolicoArea', 'wpIntDepositoRevolucion',
       'wpLinCircuitoCorrientes', 'wpLinFuerzasOrtogonales', 'wpLinTransformacionAreaDet',
-      'wpEdoPoblacionMalthus', 'wpEdoEnfriamientoNewton', 'wpEdoOsciladorAmortiguado'
+      'wpLinTorqueCruz',
+      'wpEdoPoblacionMalthus', 'wpEdoEnfriamientoNewton', 'wpEdoOsciladorAmortiguado',
+      'wpNotAscensorIntervalo', 'wpNotTermostatoComprension', 'wpNotCadenaEquivalencia',
+      'wpNotRestriccionDominioSensor', 'wpNotCuantificadorCalidad', 'wpNotCierreDemostracion',
+      'wpLimConcentracionFarmaco', 'wpLimCostoPromedioInfinito', 'wpLimTarifaContinua',
+      'wpLimToleranciaEpsilonDelta', 'wpLimVelocidadInstantanea', 'wpLimAmortiguamientoSensor',
+      'wpCadvDosisAcumuladaSerie', 'wpCadvAreaCurvasProduccion', 'wpCadvGradienteTemperatura',
+      'wpCadvMasaLaminaDoble', 'wpCadvIngresoMarginalParcial', 'wpCadvVolumenTechoDoble',
+      'wpProbPromedioPonderado', 'wpProbBolasUrnaSinRepos', 'wpProbIqrAtipico',
+      'wpProbAlMenosUno', 'wpProbBayesDiagnostico', 'wpProbEsperanzaJuegoSeguro'
     ]),
 
     generate(topic, level, difficulty, styleFilter = 'mixed') {
@@ -1060,6 +2081,11 @@ window.MatInteractiva = window.MatInteractiva || {};
     getFactories(topic, difficulty, level = 'all', styleFilter = 'mixed') {
       // Bancos organizados por rama, dificultad y diferenciación Bachillerato vs. Licenciatura
       const baseMap = {
+        notacion_matematica: {
+          sencilla: [this.notConectorImplicacionEquiv, this.notIntervaloDesigualdad, this.wpNotAscensorIntervalo, this.wpNotTermostatoComprension],
+          media: [this.notConjuntosUnionInter, this.notNegacionCuantificador, this.wpNotCadenaEquivalencia, this.wpNotRestriccionDominioSensor],
+          alta: [this.notRelacionPrecision, this.notConjuntoNumericoMinimo, this.wpNotCuantificadorCalidad, this.wpNotCierreDemostracion]
+        },
         aritmetica: {
           sencilla: [this.ariFraccionesSuma, this.ariPotenciasLeyes, this.ariPorcentajeDirecto, this.ariOrdenOperaciones, this.wpAriTanquesFracciones, this.wpAriEscalaPlano],
           media: [this.ariDescuentoImpuesto, this.ariMcdCuerdas, this.ariFraccionProductoDiv, this.ariInteresSimple, this.wpAriAleacionPorcentaje, this.wpAriEngranajesMcm],
@@ -1067,8 +2093,8 @@ window.MatInteractiva = window.MatInteractiva || {};
         },
         algebra: {
           sencilla: [this.algEcuacionLineal, this.algBinomioCuadrado, this.algBinomiosConjugados, this.algInecuacionLineal, this.wpAlgEdadesSistema, this.wpAlgMezclaCafes],
-          media: [this.algFactorizacionTrinomio, this.algEcuacionCuadratica, this.algFactorizacionAc, this.algRectanguloPerimetro, this.wpAlgCorralAreaCuadratica, this.wpAlgVelocidadCorriente],
-          alta: [this.algSistema2x2, this.algEcuacionRacional, this.algSumaRaicesVieta, this.algLogaritmo, this.wpAlgPresupuestoLogaritmo, this.wpAlgRentaOptimaCuadratica]
+          media: [this.algFactorizacionTrinomio, this.algEcuacionCuadratica, this.algFactorizacionAc, this.algRectanguloPerimetro, this.wpAlgCorralAreaCuadratica, this.wpAlgVelocidadCorriente, this.wpAlgToleranciaAbs],
+          alta: [this.algSistema2x2, this.algEcuacionRacional, this.algSumaRaicesVieta, this.algLogaritmo, this.algComplejoMultiplicacion, this.wpAlgPresupuestoLogaritmo, this.wpAlgRentaOptimaCuadratica]
         },
         geometria_euclidiana: {
           sencilla: [this.geoPitagoras, this.geoAngulosSuplementarios, this.geoAreaTriangulo, this.geoRectanguloPerimetro, this.wpGeoEscaleraPared, this.wpGeoSombraPosteTales],
@@ -1083,12 +2109,17 @@ window.MatInteractiva = window.MatInteractiva || {};
         geometria_analitica: {
           sencilla: [this.geoanDistanciaPuntos, this.geoanPuntoMedio, this.geoanPendienteRecta, this.geoanExtremoSimetrico, this.wpGeoanDronTrayectoria, this.wpGeoanEstacionMedia],
           media: [this.geoanEcuacionRecta, this.geoanParabolaFoco, this.geoanCircunferenciaCanonica, this.geoanDistanciaPuntoRecta, this.wpGeoanCaminoPerpendicular, this.wpGeoanAntenaParabolica],
-          alta: [this.geoanCircunferenciaGeneral, this.geoanElipseElementos, this.geoanParabolaVerticeGeneral, this.geoanHiperbola, this.wpGeoanPuenteElipse, this.wpGeoanZonaCoberturaDistancia]
+          alta: [this.geoanCircunferenciaGeneral, this.geoanElipseElementos, this.geoanParabolaVerticeGeneral, this.geoanHiperbola, this.geoanDiscriminanteConica, this.wpGeoanPuenteElipse, this.wpGeoanZonaCoberturaDistancia]
         },
         funciones: {
           sencilla: [this.funcDominioRacional, this.funcEvaluacionPolinomio, this.funcLimiteDeterminado, this.funcTramos, this.wpFuncTarifaTramos, this.wpFuncAlturaProyectil],
           media: [this.funcComposicionEval, this.funcDominioRadical, this.funcRangoCuadratica, this.funcVerticeParabola, this.wpFuncDepreciacionLinealInversa, this.wpFuncConcentracionAsintota],
           alta: [this.funcInversaRacional, this.funcLimiteIndeterminadoFactor, this.funcLimiteIndeterminadoRadical, this.funcLimiteInfinito, this.wpFuncEnfriamientoExp, this.wpFuncCostoPromedioContinuo]
+        },
+        limites: {
+          sencilla: [this.limFactorizacionCuadratica, this.limRacionalInfinito, this.wpLimConcentracionFarmaco, this.wpLimCostoPromedioInfinito],
+          media: [this.limConjugadoRadical, this.limLateralTrozos, this.wpLimTarifaContinua, this.wpLimToleranciaEpsilonDelta],
+          alta: [this.limTrigonometricoSeno, this.limLHopitalExp, this.wpLimVelocidadInstantanea, this.wpLimAmortiguamientoSensor]
         },
         calculo_diferencial: {
           sencilla: [this.calcDerivadaPolinomio, this.calcLimiteDiferenciaCuadrados, this.calcDerivadaRaizPotencia, this.calcPendienteTangente, this.wpCalcCinematicaInstantanea, this.wpCalcIngresoMarginal],
@@ -1100,14 +2131,25 @@ window.MatInteractiva = window.MatInteractiva || {};
           media: [this.intSustitucionCuadratica, this.intTrigDefinida, this.intAreaEntreCurvas, this.wpIntExcedenteConsumidor, this.wpIntValorPromedioTemp],
           alta: [this.intPorPartesDefinida, this.intSolidoRevolucionDisco, this.intSerieGeometricaImpropia, this.wpIntPanelParabolicoArea, this.wpIntDepositoRevolucion]
         },
+        calculo_avanzado: {
+          sencilla: [this.cadvSerieGeometricaSuma, this.cadvDerivadaParcialEval, this.wpCadvDosisAcumuladaSerie, this.wpCadvAreaCurvasProduccion],
+          media: [this.cadvGradientePunto, this.cadvIntegralDobleRect, this.wpCadvGradienteTemperatura, this.wpCadvMasaLaminaDoble],
+          alta: [this.cadvRadioConvergencia, this.cadvDerivadaDireccional, this.wpCadvIngresoMarginalParcial, this.wpCadvVolumenTechoDoble]
+        },
         algebra_lineal_edo: {
           sencilla: [this.linDet2x2, this.linProductoPuntoParam, this.linNormaProductoMatriz, this.wpLinCircuitoCorrientes, this.wpLinFuerzasOrtogonales],
-          media: [this.linInversa2x2Entrada, this.linDet3x3Cofactores, this.edoSeparablePVI, this.wpLinTransformacionAreaDet, this.wpEdoPoblacionMalthus],
+          media: [this.linInversa2x2Entrada, this.linDet3x3Cofactores, this.edoSeparablePVI, this.wpLinTransformacionAreaDet, this.wpLinTorqueCruz, this.wpEdoPoblacionMalthus],
           alta: [this.linEigenvalores2x2, this.edoLinealPrimerOrden, this.edoSegundoOrdenHomog, this.wpEdoEnfriamientoNewton, this.wpEdoOsciladorAmortiguado]
+        },
+        probabilidad_estadistica: {
+          sencilla: [this.probMediaMediana, this.probClasicaUrna, this.wpProbPromedioPonderado, this.wpProbBolasUrnaSinRepos],
+          media: [this.probVarianzaPoblacional, this.probBinomialExacta, this.wpProbIqrAtipico, this.wpProbAlMenosUno],
+          alta: [this.probZScoreNormal, this.probEsperanzaDiscreta, this.wpProbBayesDiagnostico, this.wpProbEsperanzaJuegoSeguro]
         }
       };
 
       const licMap = {
+        notacion_matematica: baseMap.notacion_matematica,
         aritmetica: {
           sencilla: [this.ariPotenciasLeyes, this.ariOrdenOperaciones, this.ariBinomioPascal, this.wpAriTanquesFracciones, this.wpAriEscalaPlano],
           media: [this.ariMcmCampanas, this.ariFraccionCompleja, this.ariBinomioPascal, this.ariCongruenciaLineal, this.wpAriAleacionPorcentaje, this.wpAriEngranajesMcm],
@@ -1115,8 +2157,8 @@ window.MatInteractiva = window.MatInteractiva || {};
         },
         algebra: {
           sencilla: [this.algFactorizacionTrinomio, this.algInecuacionLineal, this.algLogaritmo, this.wpAlgEdadesSistema, this.wpAlgMezclaCafes],
-          media: [this.algSistema2x2, this.algLogaritmo, this.algDiscriminanteParam, this.algVietaCuadrados, this.wpAlgCorralAreaCuadratica, this.wpAlgVelocidadCorriente],
-          alta: [this.algDiscriminanteParam, this.algVietaCuadrados, this.algInecuacionRacional, this.algSumaRaicesVieta, this.wpAlgPresupuestoLogaritmo, this.wpAlgRentaOptimaCuadratica]
+          media: [this.algSistema2x2, this.algLogaritmo, this.algDiscriminanteParam, this.algVietaCuadrados, this.algComplejoMultiplicacion, this.wpAlgCorralAreaCuadratica, this.wpAlgVelocidadCorriente, this.wpAlgToleranciaAbs],
+          alta: [this.algDiscriminanteParam, this.algVietaCuadrados, this.algInecuacionRacional, this.algSumaRaicesVieta, this.algComplejoMultiplicacion, this.wpAlgPresupuestoLogaritmo, this.wpAlgRentaOptimaCuadratica]
         },
         geometria_euclidiana: {
           sencilla: [this.geoPoligonoAngulos, this.geoSemejanzaTales, this.geoSectorCircular, this.wpGeoEscaleraPared, this.wpGeoSombraPosteTales],
@@ -1131,20 +2173,23 @@ window.MatInteractiva = window.MatInteractiva || {};
         geometria_analitica: {
           sencilla: [this.geoanEcuacionRecta, this.geoanCircunferenciaCanonica, this.geoanDistanciaPuntoRecta, this.wpGeoanDronTrayectoria, this.wpGeoanEstacionMedia],
           media: [this.geoanDistanciaPuntoRecta, this.geoanTangenteCircunferencia, this.geoanParabolaVerticeGeneral, this.wpGeoanCaminoPerpendicular, this.wpGeoanAntenaParabolica],
-          alta: [this.geoanTangenteCircunferencia, this.geoanExcentricidadElipse, this.geoanAsintotasHiperbola, this.geoanHiperbola, this.wpGeoanPuenteElipse, this.wpGeoanZonaCoberturaDistancia]
+          alta: [this.geoanTangenteCircunferencia, this.geoanExcentricidadElipse, this.geoanAsintotasHiperbola, this.geoanHiperbola, this.geoanDiscriminanteConica, this.wpGeoanPuenteElipse, this.wpGeoanZonaCoberturaDistancia]
         },
         funciones: {
           sencilla: [this.funcDominioRadical, this.funcComposicionEval, this.funcTramos, this.wpFuncTarifaTramos, this.wpFuncAlturaProyectil],
           media: [this.funcInversaRacional, this.funcLimiteIndeterminadoFactor, this.funcLimiteTrigNotable, this.wpFuncDepreciacionLinealInversa, this.wpFuncConcentracionAsintota],
           alta: [this.funcLimiteTrigNotable, this.funcAsintotaOblicua, this.funcContinuidadParametro, this.funcLimiteIndeterminadoRadical, this.wpFuncEnfriamientoExp, this.wpFuncCostoPromedioContinuo]
         },
+        limites: baseMap.limites,
         calculo_diferencial: {
           sencilla: [this.calcDerivadaRaizPotencia, this.calcReglaCadenaPotencia, this.calcDerivadaTrigonometrica, this.wpCalcCinematicaInstantanea, this.wpCalcIngresoMarginal],
           media: [this.calcReglaCociente, this.calcDerivadaLn, this.calcDerivadaImplicita, this.calcMaximosMinimos, this.wpCalcEscaleraDeslizante, this.wpCalcGlobosVolumenTasa],
           alta: [this.calcDerivadaImplicita, this.calcLHopitalExp, this.calcTaylorOrden2, this.calcOptimizacionCerca, this.wpCalcCajaSinTapa, this.wpCalcLataCilindrica]
         },
         calculo_integral: baseMap.calculo_integral,
-        algebra_lineal_edo: baseMap.algebra_lineal_edo
+        calculo_avanzado: baseMap.calculo_avanzado,
+        algebra_lineal_edo: baseMap.algebra_lineal_edo,
+        probabilidad_estadistica: baseMap.probabilidad_estadistica
       };
 
       const diffKey = (difficulty === 'sencilla' || difficulty === 'media' || difficulty === 'alta') ? difficulty : 'media';
@@ -4292,9 +5337,9 @@ window.MatInteractiva = window.MatInteractiva || {};
       return {
         calculator: 'none',
         isWordProblem: true,
-        question: `La temperatura de un horno industrial durante un ciclo de $[0, ${b}]$ horas varía según $T(t) = ${3 * a}t^2 + ${c}\\;^\\circ\\text{C}$. ¿Cuál es la **temperatura promedio** durante ese intervalo?`,
-        options: this.buildUniqueOptions(`${avg}\\;^\\circ\\text{C}`, [`${a * b * b * b + c * b}\\;^\\circ\\text{C}`, `${avg + c}\\;^\\circ\\text{C}`, `${3 * a * b * b + c}\\;^\\circ\\text{C}`], (k) => `${avg + k * 2}\\;^\\circ\\text{C}`),
-        explanation: `Aplicamos el valor promedio integral $T_{\\text{prom}} = \\frac{1}{${b} - 0}\\int_0^{${b}} (${3 * a}t^2 + ${c})\\,dt$: $T_{\\text{prom}} = \\frac{1}{${b}}\\left[${a === 1 ? '' : a}t^3 + ${c}t\\right]_0^{${b}} = \\frac{${a * Math.pow(b, 3) + c * b}}{${b}} = ${avg}\\;^\\circ\\text{C}$`
+        question: `La temperatura de un horno industrial durante un ciclo de $[0, ${b}]$ horas varía según $T(t) = ${3 * a}t^2 + ${c}^\\circ\\text{C}$. ¿Cuál es la **temperatura promedio** durante ese intervalo?`,
+        options: this.buildUniqueOptions(`${avg}^\\circ\\text{C}`, [`${a * b * b * b + c * b}^\\circ\\text{C}`, `${avg + c}^\\circ\\text{C}`, `${3 * a * b * b + c}^\\circ\\text{C}`], (k) => `${avg + k * 2}^\\circ\\text{C}`),
+        explanation: `Aplicamos el valor promedio integral $T_{\\text{prom}} = \\frac{1}{${b} - 0}\\int_0^{${b}} (${3 * a}t^2 + ${c})\\,dt$: $T_{\\text{prom}} = \\frac{1}{${b}}\\left[${a === 1 ? '' : a}t^3 + ${c}t\\right]_0^{${b}} = \\frac{${a * Math.pow(b, 3) + c * b}}{${b}} = ${avg}^\\circ\\text{C}$`
       };
     },
 
@@ -4400,7 +5445,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       return {
         calculator: 'none',
         isWordProblem: true,
-        question: `Según la Ley de Enfriamiento de Newton, una taza a $T(0) = ${t0}\\;^\\circ\\text{C}$ se enfría en una sala $a ${tAmb}\\;^\\circ\\text{C}$ cumpliendo $\\frac{dT}{dt} = -${k}(T - ${tAmb})$. ¿Cuál es la función solución $T(t)$?`,
+        question: `Según la Ley de Enfriamiento de Newton, una taza a $T(0) = ${t0}^\\circ\\text{C}$ se enfría en una sala $a ${tAmb}^\\circ\\text{C}$ cumpliendo $\\frac{dT}{dt} = -${k}(T - ${tAmb})$. ¿Cuál es la función solución $T(t)$?`,
         options: this.buildUniqueOptions(
           ans,
           [`T(t) = ${t0}e^{-${k}t}`, `T(t) = ${tAmb} + ${t0}e^{-${k}t}`, `T(t) = ${tAmb} + ${diff}e^{${k}t}`],
@@ -4429,6 +5474,915 @@ window.MatInteractiva = window.MatInteractiva || {};
           (k) => `x(t) = C_1 e^{${lo - k}t} + C_2 e^{${hi}t}`
         ),
         explanation: `Resolvemos la ecuación característica $r^2 + ${p}r + ${q} = (r ${this.signTerm(-lo)})(r ${this.signTerm(-hi)}) = 0$, cuyas raíces son $r_1 = ${lo}$ y $r_2 = ${hi}$. Siendo reales negativas, el sistema es sobreamortiguado con solución $${ans}$.`
+      };
+    },
+
+    // ======================= 10. NOTACIÓN MATEMÁTICA (6 DIRECTOS + 6 ENUNCIADO) =======================
+    notConectorImplicacionEquiv() {
+      const a = this.randInt(2, 12);
+      const a2 = a * a;
+      const reversible = Math.random() < 0.5;
+      if (reversible) {
+        const m = this.randInt(2, 5);
+        const b = this.randInt(1, 9);
+        const rhs = m * a + b;
+        const ans = `${m}x + ${b} = ${rhs} \\iff x = ${a}`;
+        return {
+          calculator: 'none',
+          question: `¿Cuál expresión utiliza correctamente el conector deductivo adecuado para vincular la ecuación $${m}x + ${b} = ${rhs}$ con su solución $x = ${a}$ en $\\mathbb{R}$?`,
+          options: this.buildUniqueOptions(
+            ans,
+            [`${m}x + ${b} = ${rhs} = x = ${a}`, `${m}x + ${b} = ${rhs} \\to x = ${a}`, `${m}x + ${b} = ${rhs} \\approx x = ${a}`],
+            (k) => `${m}x + ${b} = ${rhs} \\iff x = ${a + k}`
+          ),
+          explanation: `Al restar $${b}$ y dividir entre $${m} \\neq 0$ aplicamos operaciones algebraicas reversibles que conservan exactamente el conjunto solución. Por ello el conector riguroso es la doble implicación (equivalencia): $${ans}$.`
+        };
+      }
+      const ans = `x = ${a} \\implies x^2 = ${a2}`;
+      return {
+        calculator: 'none',
+        question: `En los números reales, ¿cuál afirmación enlaza correctamente las proposiciones $x = ${a}$ y $x^2 = ${a2}$ con el conector lógico adecuado?`,
+        options: this.buildUniqueOptions(
+          ans,
+          [`x = ${a} \\iff x^2 = ${a2}`, `x^2 = ${a2} \\implies x = ${a}`, `x = ${a} \\to x^2 = ${a2}`],
+          (k) => `x = ${a + k} \\implies x^2 = ${a2}`
+        ),
+        explanation: `Si $x = ${a}$, al elevar al cuadrado se cumple necesariamente $x^2 = ${a2}$, por lo que $x = ${a} \\implies x^2 = ${a2}$ es verdadera. El recíproco es falso pues $x = -${a}$ también cumple $x^2 = ${a2}$, así que no es equivalencia ($\\iff$).`
+      };
+    },
+
+    notIntervaloDesigualdad() {
+      const a = this.randInt(-8, 4);
+      const b = a + this.randInt(3, 10);
+      const leftClosed = Math.random() < 0.5;
+      const rightClosed = Math.random() < 0.5;
+      const ineqL = leftClosed ? '\\le' : '<';
+      const ineqR = rightClosed ? '\\le' : '<';
+      const bL = leftClosed ? '[' : '(';
+      const bR = rightClosed ? ']' : ')';
+      const ans = `${bL}${a}, ${b}${bR}`;
+      const oppL = leftClosed ? '(' : '[';
+      const oppR = rightClosed ? ')' : ']';
+      return {
+        calculator: 'none',
+        question: `Convierte a notación de intervalos el siguiente subconjunto de los reales:\n$$A = \\{x \\in \\mathbb{R} \\mid ${a} ${ineqL} x ${ineqR} ${b}\\}$$`,
+        options: this.buildUniqueOptions(
+          ans,
+          [`${oppL}${a}, ${b}${bR}`, `${bL}${a}, ${b}${oppR}`, `${oppL}${a}, ${b}${oppR}`],
+          (k) => `${bL}${a - k}, ${b + k}${bR}`
+        ),
+        explanation: `El extremo izquierdo $${a}$ usa ${leftClosed ? 'desigualdad no estricta ($\\le$), por lo que lleva corchete cerrado' : 'desigualdad estricta ($<$), por lo que lleva paréntesis abierto'}, y el extremo derecho $${b}$ usa ${rightClosed ? '$\\le$ (corchete cerrado)' : '$<$ (paréntesis abierto)'}. Resulta $${ans}$.`
+      };
+    },
+
+    notConjuntosUnionInter() {
+      const a = this.randInt(-6, 1);
+      const c = a + this.randInt(2, 4);
+      const b = c + this.randInt(2, 5);
+      const d = b + this.randInt(2, 5);
+      const ans = `(${c}, ${b}]`;
+      return {
+        calculator: 'none',
+        question: `Determina la intersección de los intervalos reales:\n$$[${a}, ${b}] \\cap (${c}, ${d}]$$`,
+        options: this.buildUniqueOptions(
+          ans,
+          [`[${a}, ${d}]`, `[${c}, ${b})`, `(${c}, ${b})`],
+          (k) => `(${c}, ${b + k}]`
+        ),
+        explanation: `La intersección reúne los números que pertenecen simultáneamente a ambos intervalos. El extremo inferior común es $\\max(${a}, ${c}) = ${c}$ (abierto porque $${c} \\notin (${c}, ${d}]$) y el superior es $\\min(${b}, ${d}) = ${b}$ (cerrado porque $${b}$ pertenece a ambos): $${ans}$.`
+      };
+    },
+
+    notNegacionCuantificador() {
+      const c = this.randInt(1, 12);
+      const mode = this.randChoice(['forall_gt', 'forall_ge', 'exists_eq']);
+      if (mode === 'forall_gt') {
+        const ans = `\\exists x \\in \\mathbb{R},\\; x^2 + ${c} \\le 0`;
+        return {
+          calculator: 'none',
+          question: `¿Cuál es la negación lógica formal de la proposición $\\forall x \\in \\mathbb{R},\\; x^2 + ${c} > 0$?`,
+          options: this.buildUniqueOptions(
+            ans,
+            [`\\forall x \\in \\mathbb{R},\\; x^2 + ${c} \\le 0`, `\\exists x \\in \\mathbb{R},\\; x^2 + ${c} < 0`, `\\exists x \\in \\mathbb{R},\\; x^2 + ${c} \\neq 0`],
+            (k) => `\\exists x \\in \\mathbb{R},\\; x^2 + ${c + k} \\le 0`
+          ),
+          explanation: `Al negar una proposición universal $\\forall x, P(x)$ se obtiene $\\exists x, \\neg P(x)$. La negación de la desigualdad estricta $x^2 + ${c} > 0$ es $x^2 + ${c} \\le 0$, por lo tanto resulta $${ans}$.`
+        };
+      }
+      if (mode === 'forall_ge') {
+        const ans = `\\exists n \\in \\mathbb{N},\\; 2n < ${c}`;
+        return {
+          calculator: 'none',
+          question: `Obtén la negación formal de la proposición cuantificada $\\forall n \\in \\mathbb{N},\\; 2n \\ge ${c}$:`,
+          options: this.buildUniqueOptions(
+            ans,
+            [`\\forall n \\in \\mathbb{N},\\; 2n < ${c}`, `\\exists n \\in \\mathbb{N},\\; 2n \\le ${c}`, `\\exists n \\in \\mathbb{N},\\; 2n > ${c}`],
+            (k) => `\\exists n \\in \\mathbb{N},\\; 2n < ${c + k}`
+          ),
+          explanation: `Negar $\\forall n$ produce $\\exists n$, y negar la condición $2n \\ge ${c}$ produce su complemento lógico estricto $2n < ${c}$. Así, la negación exacta es $${ans}$.`
+        };
+      }
+      const ans = `\\forall x \\in \\mathbb{Z},\\; x^2 \\neq ${c}`;
+      return {
+        calculator: 'none',
+        question: `¿Cuál es la negación formal de la proposición existencial $\\exists x \\in \\mathbb{Z},\\; x^2 = ${c}$?`,
+        options: this.buildUniqueOptions(
+          ans,
+          [`\\exists x \\in \\mathbb{Z},\\; x^2 \\neq ${c}`, `\\forall x \\in \\mathbb{Z},\\; x^2 = ${c}`, `\\forall x \\in \\mathbb{Z},\\; x^2 < ${c}`],
+          (k) => `\\forall x \\in \\mathbb{Z},\\; x^2 \\neq ${c + k}`
+        ),
+        explanation: `Al negar un cuantificador existencial $\\exists$ este pasa a universal $\\forall$, y la igualdad $x^2 = ${c}$ se niega como $x^2 \\neq ${c}$. Por consiguiente, la negación formal es $${ans}$.`
+      };
+    },
+
+    notRelacionPrecision() {
+      const k = this.randInt(2, 9);
+      const scenarios = [
+        {
+          q: `Para declarar que la función $f(x)$ se define a partir de ahora como $${k}x - 1$, ¿qué símbolo relacional expresa formalmente una definición?`,
+          ans: `f(x) := ${k}x - 1`,
+          d: [`f(x) \\approx ${k}x - 1`, `f(x) \\implies ${k}x - 1`, `f(x) \\to ${k}x - 1`],
+          exp: `El símbolo $:=$ significa «se define por» y distingue la introducción de un nuevo objeto o fórmula de una ecuación a resolver o una aproximación decimal ($\\approx$). Por ello se redacta $f(x) := ${k}x - 1$.`
+        },
+        {
+          q: `Al expresar la identidad algebraica válida para todo $x \\in \\mathbb{R}$ entre $(x + ${k})^2$ y $x^2 + ${2 * k}x + ${k * k}$, ¿qué símbolo comunica explícitamente identidad universal?`,
+          ans: `(x + ${k})^2 \\equiv x^2 + ${2 * k}x + ${k * k}`,
+          d: [`(x + ${k})^2 \\approx x^2 + ${2 * k}x + ${k * k}`, `(x + ${k})^2 \\to x^2 + ${2 * k}x + ${k * k}`, `(x + ${k})^2 := x^2 + ${2 * k}x + ${k * k}`],
+          exp: `El símbolo $\\equiv$ indica identidad matemática válida para absolutamente todos los valores del dominio, diferenciándose de una ecuación condicional que solo vale para ciertas raíces.`
+        },
+        {
+          q: `Al redondear $\\sqrt{${k * k + 1}}$ a tres decimales como $${Math.sqrt(k * k + 1).toFixed(3)}$, ¿qué relación de precisión debe escribirse?`,
+          ans: `\\sqrt{${k * k + 1}} \\approx ${Math.sqrt(k * k + 1).toFixed(3)}`,
+          d: [`\\sqrt{${k * k + 1}} = ${Math.sqrt(k * k + 1).toFixed(3)}`, `\\sqrt{${k * k + 1}} \\equiv ${Math.sqrt(k * k + 1).toFixed(3)}`, `\\sqrt{${k * k + 1}} := ${Math.sqrt(k * k + 1).toFixed(3)}`],
+          exp: `Como $${k * k + 1}$ no es cuadrado perfecto, $\\sqrt{${k * k + 1}}$ es irracional con infinitos decimales no periódicos. Al truncar o redondear a tres cifras se debe usar $\\approx$ (aproximadamente igual), nunca $=$.`
+        }
+      ];
+      const sc = this.randChoice(scenarios);
+      return {
+        calculator: 'none',
+        question: sc.q,
+        options: this.buildUniqueOptions(sc.ans, sc.d, (step) => `${sc.ans} \\;(${step})`),
+        explanation: sc.exp
+      };
+    },
+
+    notConjuntoNumericoMinimo() {
+      const pick = this.randChoice(['Z', 'Q', 'R', 'C']);
+      if (pick === 'Z') {
+        const n = -this.randInt(2, 25);
+        return {
+          calculator: 'none',
+          question: `En la cadena de conjuntos numéricos $\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{Q} \\subset \\mathbb{R} \\subset \\mathbb{C}$, ¿cuál es el conjunto más pequeño al que pertenece el número $${n}$?`,
+          options: this.buildUniqueOptions('\\mathbb{Z}', ['\\mathbb{N}', '\\mathbb{Q}', '\\mathbb{R}'], (k) => `\\mathbb{R}^${k + 1}`),
+          explanation: `El número $${n}$ es entero negativo, por lo que no pertenece a los naturales $\\mathbb{N}$, pero sí pertenece directamente al conjunto de los números enteros $\\mathbb{Z}$ (el menor conjunto de la cadena que lo contiene).`
+        };
+      }
+      if (pick === 'Q') {
+        const num = this.randChoice([1, 2, 3, 5, 7, 11]);
+        const den = this.randChoice([4, 6, 8, 9, 10]);
+        const frac = this.formatFrac(num, den);
+        if (!frac.includes('frac')) return this.notConjuntoNumericoMinimo();
+        return {
+          calculator: 'none',
+          question: `Dentro de la jerarquía $\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{Q} \\subset \\mathbb{R} \\subset \\mathbb{C}$, ¿cuál es el menor conjunto numérico que contiene a $${frac}$?`,
+          options: this.buildUniqueOptions('\\mathbb{Q}', ['\\mathbb{Z}', '\\mathbb{N}', '\\mathbb{R} \\setminus \\mathbb{Q}'], (k) => `\\mathbb{C}^${k}`),
+          explanation: `El número $${frac}$ es un cociente irreducible de dos enteros con denominador distinto de $1$, así que no es entero ($\\notin \\mathbb{Z}$), pero sí es racional ($\\in \\mathbb{Q}$).`
+        };
+      }
+      if (pick === 'R') {
+        const p = this.randChoice([2, 3, 5, 7, 11, 13, 17, 19]);
+        return {
+          calculator: 'none',
+          question: `En la cadena $\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{Q} \\subset \\mathbb{R} \\subset \\mathbb{C}$, ¿cuál es el menor conjunto que contiene a $\\sqrt{${p}}$?`,
+          options: this.buildUniqueOptions('\\mathbb{R}', ['\\mathbb{Q}', '\\mathbb{Z}', '\\mathbb{C} \\setminus \\mathbb{R}'], (k) => `\\mathbb{N}^${k + 1}`),
+          explanation: `Como $${p}$ es primo (no cuadrado perfecto), $\\sqrt{${p}}$ es un número irracional: no puede escribirse como fracción de enteros ($\\notin \\mathbb{Q}$), pero sí vive en la recta real ($\\in \\mathbb{R}$).`
+        };
+      }
+      const b = this.randInt(2, 9);
+      const a = this.randInt(1, 7);
+      return {
+        calculator: 'none',
+        question: `Dentro de $\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{Q} \\subset \\mathbb{R} \\subset \\mathbb{C}$, ¿cuál es el menor conjunto numérico que contiene a $z = ${a} + ${b}i$?`,
+        options: this.buildUniqueOptions('\\mathbb{C}', ['\\mathbb{R}', '\\mathbb{Q}', '\\mathbb{Z}'], (k) => `\\mathbb{R}^${k + 1}`),
+        explanation: `Debido a que su parte imaginaria $${b} \\neq 0$ multiplica a la unidad imaginaria $i = \\sqrt{-1}$, el número $z = ${a} + ${b}i$ no pertenece a $\\mathbb{R}$, sino exclusivamente al conjunto de los números complejos $\\mathbb{C}$.`
+      };
+    },
+
+    wpNotAscensorIntervalo() {
+      const cap = this.randInt(3, 12) * 50;
+      const minW = this.randChoice([0, 20, 40, 50]);
+      const ans = minW === 0 ? `p \\in [0, ${cap}]` : `p \\in [${minW}, ${cap}]`;
+      return {
+        calculator: 'none',
+        isWordProblem: true,
+        question: `Un montacargas industrial opera de forma segura desde una carga mínima de $${minW}\\text{ kg}$ hasta una carga máxima permitida de $${cap}\\text{ kg}$ (ambos extremos incluidos). ¿Cómo se expresa formalmente el intervalo de cargas seguras $p$?`,
+        options: this.buildUniqueOptions(
+          ans,
+          [`p \\in (${minW}, ${cap})`, `p \\in [${minW}, ${cap})`, `p \\in (${minW}, ${cap}]`],
+          (k) => `p \\in [${minW}, ${cap + k * 50}]`
+        ),
+        explanation: `La condición «desde $${minW}\\text{ kg}$ hasta $${cap}\\text{ kg}$ ambos incluidos» equivale a la doble desigualdad $${minW} \\le p \\le ${cap}$. En notación de intervalos cerrados se escribe $${ans}$.`
+      };
+    },
+
+    wpNotTermostatoComprension() {
+      const tMin = this.randInt(2, 10);
+      const tMax = tMin + this.randInt(4, 14);
+      const ans = `\\{T \\in \\mathbb{R} \\mid ${tMin} < T \\le ${tMax}\\}`;
+      return {
+        calculator: 'none',
+        isWordProblem: true,
+        question: `Una cámara de refrigeración mantiene muestras biológicas estrictamente por encima de $${tMin}^\\circ\\text{C}$ y a lo sumo a $${tMax}^\\circ\\text{C}$. ¿Qué conjunto por comprensión describe las temperaturas válidas $T$?`,
+        options: this.buildUniqueOptions(
+          ans,
+          [`\\{T \\in \\mathbb{R} \\mid ${tMin} \\le T < ${tMax}\\}`, `\\{T \\in \\mathbb{R} \\mid ${tMin} < T < ${tMax}\\}`, `\\{T \\in \\mathbb{Z} \\mid ${tMin} \\le T \\le ${tMax}\\}`],
+          (k) => `\\{T \\in \\mathbb{R} \\mid ${tMin} < T \\le ${tMax + k}\\}`
+        ),
+        explanation: `La temperatura es una magnitud continua ($T \\in \\mathbb{R}$). «Estrictamente por encima de $${tMin}$» exige $${tMin} < T$, y «a lo sumo $${tMax}$» exige $T \\le ${tMax}$, lo que produce $${ans}$.`
+      };
+    },
+
+    wpNotCadenaEquivalencia() {
+      const m = this.randInt(2, 6);
+      const xSol = this.randInt(2, 9);
+      const b = this.randInt(2, 10);
+      const rhs = m * xSol + b;
+      const ans = `${m}x + ${b} = ${rhs} \\iff ${m}x = ${m * xSol} \\iff x = ${xSol} \\quad \\therefore\\; x = ${xSol}`;
+      return {
+        calculator: 'none',
+        isWordProblem: true,
+        question: `Para un reporte técnico, un estudiante resuelve $${m}x + ${b} = ${rhs}$. ¿Cuál de las siguientes redacciones respeta la regla de oro del signo $=$ y cierra correctamente la deducción?`,
+        options: this.buildUniqueOptions(
+          ans,
+          [`${m}x + ${b} = ${rhs} = ${m}x = ${m * xSol} = x = ${xSol}`, `${m}x + ${b} = ${rhs} \\to ${m}x = ${m * xSol} \\to x = ${xSol}`, `${m}x + ${b} \\equiv ${rhs} \\iff x \\approx ${xSol}`],
+          (k) => `${m}x + ${b} = ${rhs} \\iff x = ${xSol + k}`
+        ),
+        explanation: `El signo $=$ solo enlaza cantidades idénticas y nunca debe encadenar ecuaciones seguidas (lo cual afirmaría falsamente que $${rhs} = ${m}x$). Al aplicar operaciones reversibles se emplea $\\iff$ y se concluye con $\\therefore\\; x = ${xSol}$.`
+      };
+    },
+
+    wpNotRestriccionDominioSensor() {
+      const a = this.randInt(2, 9);
+      const ans = `\\mathbb{R} \\setminus \\{${a}\\}`;
+      return {
+        calculator: 'none',
+        isWordProblem: true,
+        question: `La calibración de un sensor usa la razón $g(x) = \\frac{x^2 - ${a * a}}{x - ${a}}$, que permite cancelar $(x - ${a})$ únicamente cuando el denominador no se anula. ¿Cuál es el dominio formal donde la fórmula original está definida?`,
+        options: this.buildUniqueOptions(
+          ans,
+          [`\\mathbb{R}`, `[${a}, +\\infty)`, `\\mathbb{R} \\setminus \\{-${a}, ${a}\\}`],
+          (k) => `\\mathbb{R} \\setminus \\{${a + k}\\}`
+        ),
+        explanation: `Aunque $g(x)$ simplifica a $x + ${a}$ para $x \\neq ${a}$, la expresión original divide entre $(x - ${a})$, lo que excluye únicamente al valor $x = ${a}$. Su dominio es $${ans}$ ($\\because x - ${a} \\neq 0$).`
+      };
+    },
+
+    wpNotCuantificadorCalidad() {
+      const lim = this.randInt(5, 25);
+      const ans = `\\exists p \\in L,\\; e(p) > ${lim}`;
+      return {
+        calculator: 'none',
+        isWordProblem: true,
+        question: `Una fábrica certifica un lote $L$ con la garantía formal «para toda pieza $p \\in L$, su error $e(p)$ cumple $e(p) \\le ${lim}\\;\\mu\\text{m}$» ($\\forall p \\in L,\\; e(p) \\le ${lim}$). ¿Qué enunciado formal expresa exactamente que la garantía falló?`,
+        options: this.buildUniqueOptions(
+          ans,
+          [`\\forall p \\in L,\\; e(p) > ${lim}`, `\\exists p \\in L,\\; e(p) \\ge ${lim}`, `\\exists p \\in L,\\; e(p) < ${lim}`],
+          (k) => `\\exists p \\in L,\\; e(p) > ${lim + k}`
+        ),
+        explanation: `Para refutar una afirmación universal ($\\forall$) basta encontrar al menos un contraejemplo ($\\exists$) que incumpla la condición $e(p) \\le ${lim}$, es decir, que satisfaga $e(p) > ${lim}$: $${ans}$.`
+      };
+    },
+
+    wpNotCierreDemostracion() {
+      const a = this.randInt(2, 8);
+      const ans = `\\because\\; x \\neq ${a}`;
+      return {
+        calculator: 'none',
+        isWordProblem: true,
+        question: `En una demostración de ingeniería se divide ambos lados de $(x - ${a})(x + 1) = 0$ entre $(x - ${a})$ sabiendo que el parámetro físico nunca toma el valor $${a}$. ¿Qué anotación compacta justifica formalmente ese paso?`,
+        options: this.buildUniqueOptions(
+          ans,
+          [`\\therefore\\; x = ${a}`, `\\forall x \\in \\mathbb{R}`, `x \\to ${a}`],
+          (k) => `\\because\\; x \\neq ${a + k}`
+        ),
+        explanation: `Dividir entre $(x - ${a})$ solo es legítimo si $x - ${a} \\neq 0$, es decir, $x \\neq ${a}$. El conector $\\because$ («porque / puesto que») introduce la justificación de un paso, mientras que $\\therefore$ introduce la conclusión.`
+      };
+    },
+
+    // ======================= 11. LÍMITES Y CONTINUIDAD (6 DIRECTOS + 6 ENUNCIADO) =======================
+    limFactorizacionCuadratica() {
+      const a = this.randNonZero(-5, 6);
+      const b = this.randNonZero(-5, 6);
+      if (a === -b) return this.limFactorizacionCuadratica();
+      const B = -(a + b);
+      const C = a * b;
+      const ans = a - b;
+      const numStr = `x^2 ${this.signTerm(B, 'x')} ${this.signTerm(C)}`;
+      const denStr = a > 0 ? `x - ${a}` : `x + ${Math.abs(a)}`;
+      return {
+        calculator: 'none',
+        question: `Calcula el siguiente límite indeterminado de la forma $\\frac{0}{0}$:\n$$\\lim_{x \\to ${a}} \\frac{${numStr}}{${denStr}}$$`,
+        options: this.buildUniqueOptions(`${ans}`, [`${a + b}`, `${2 * a}`, `${-ans}`], (k) => `${ans + k * 2}`),
+        explanation: `Factorizando el numerador como $(${denStr})(x ${this.signTerm(-b)})$ y cancelando $(${denStr})$ para $x \\neq ${a}$: $$\\lim_{x \\to ${a}} (x ${this.signTerm(-b)}) = ${a} ${this.signTerm(-b)} = ${ans}$$`
+      };
+    },
+
+    limRacionalInfinito() {
+      const p = this.randInt(2, 9);
+      const q = this.randNonZero(-7, 7);
+      const s = this.randInt(2, 7);
+      const t = this.randInt(1, 9);
+      const ans = this.formatFrac(p, s);
+      return {
+        calculator: 'none',
+        question: `Evalúa el límite al infinito de la siguiente función racional:\n$$\\lim_{x \\to \\infty} \\frac{${p}x^2 ${this.signTerm(q, 'x')} + 3}{${s}x^2 + ${t}}$$`,
+        options: this.buildUniqueOptions(ans, [this.formatFrac(s, p), this.formatFrac(q, t), '0'], (k) => this.formatFrac(p + k, s)),
+        explanation: `Como numerador y denominador son polinomios del mismo grado ($2$), dividimos entre $x^2$: $$\\lim_{x \\to \\infty} \\frac{${p} ${this.signTerm(q, '/x')} + 3/x^2}{${s} + ${t}/x^2} = \\frac{${p}}{${s}} = ${ans}$$`
+      };
+    },
+
+    limConjugadoRadical() {
+      const a = this.randInt(2, 8);
+      const a2 = a * a;
+      const ans = this.formatFrac(1, 2 * a);
+      return {
+        calculator: 'none',
+        question: `Evalúa el siguiente límite usando el conjugado del numerador:\n$$\\lim_{x \\to ${a2}} \\frac{\\sqrt{x} - ${a}}{x - ${a2}}$$`,
+        options: this.buildUniqueOptions(ans, [this.formatFrac(1, a), `${2 * a}`, '0'], (k) => this.formatFrac(1, 2 * a + k)),
+        explanation: `Multiplicamos numerador y denominador por $(\\sqrt{x} + ${a})$: $$\\lim_{x \\to ${a2}} \\frac{x - ${a2}}{(x - ${a2})(\\sqrt{x} + ${a})} = \\lim_{x \\to ${a2}} \\frac{1}{\\sqrt{x} + ${a}} = \\frac{1}{${a} + ${a}} = ${ans}$$`
+      };
+    },
+
+    limLateralTrozos() {
+      const a = this.randInt(1, 5);
+      const m = this.randInt(2, 5);
+      const c = this.randInt(1, 8);
+      const leftVal = m * a + c;
+      const continuous = Math.random() < 0.6;
+      const d = continuous ? (leftVal - a * a) : (leftVal - a * a + this.randChoice([2, 3, -2]));
+      const rightVal = a * a + d;
+      const ans = continuous ? `${leftVal}` : '\\text{No existe}';
+      return {
+        calculator: 'none',
+        question: `Determina $\\lim_{x \\to ${a}} f(x)$ para la función a trozos:\n$$f(x) = \\begin{cases} ${m}x + ${c}, & x < ${a} \\\\ x^2 ${this.signTerm(d)}, & x \\ge ${a} \\end{cases}$$`,
+        options: this.buildUniqueOptions(
+          ans,
+          continuous ? ['\\text{No existe}', `${leftVal + 2}`, `${a}`] : [`${leftVal}`, `${rightVal}`, `${leftVal + rightVal}`],
+          (k) => `${leftVal + k + 3}`
+        ),
+        explanation: `Evaluamos límites laterales en $x = ${a}$: $\\lim_{x \\to ${a}^-} (${m}x + ${c}) = ${leftVal}$ y $\\lim_{x \\to ${a}^+} (x^2 ${this.signTerm(d)}) = ${rightVal}$. ${continuous ? `Como ambos coinciden en $${leftVal}$, el límite bilateral existe y es $${leftVal}$.` : `Como $${leftVal} \\neq ${rightVal}$, hay un salto y el límite bilateral no existe.`}`
+      };
+    },
+
+    limTrigonometricoSeno() {
+      const k = this.randInt(2, 9);
+      const m = this.randInt(2, 8);
+      if (k === m) return this.limTrigonometricoSeno();
+      const ans = this.formatFrac(k, m);
+      return {
+        calculator: 'none',
+        question: `Calcula el valor exacto del límite trigonométrico notable:\n$$\\lim_{x \\to 0} \\frac{\\sin(${k}x)}{${m}x}$$`,
+        options: this.buildUniqueOptions(ans, [this.formatFrac(m, k), `${k}`, '1'], (s) => this.formatFrac(k + s, m)),
+        explanation: `Reescribimos para usar el límite fundamental $\\lim_{u \\to 0} \\frac{\\sin(u)}{u} = 1$ con $u = ${k}x$: $$\\lim_{x \\to 0} \\frac{${k}}{${m}} \\cdot \\frac{\\sin(${k}x)}{${k}x} = \\frac{${k}}{${m}}(1) = ${ans}$$`
+      };
+    },
+
+    limLHopitalExp() {
+      const k = this.randInt(2, 7);
+      const ans = this.formatFrac(k * k, 2);
+      return {
+        calculator: 'none',
+        question: `Aplica la Regla de L'Hôpital para evaluar el siguiente límite indeterminado $\\frac{0}{0}$:\n$$\\lim_{x \\to 0} \\frac{e^{${k}x} - 1 - ${k}x}{x^2}$$`,
+        options: this.buildUniqueOptions(ans, [`${k}`, `${k * k}`, '0'], (s) => this.formatFrac(k * k + s, 2)),
+        explanation: `Derivando numerador y denominador por L'Hôpital dos veces consecutivas: $$\\lim_{x \\to 0} \\frac{${k}e^{${k}x} - ${k}}{2x} = \\lim_{x \\to 0} \\frac{${k * k}e^{${k}x}}{2} = \\frac{${k * k}}{2} = ${ans}$$`
+      };
+    },
+
+    wpLimConcentracionFarmaco() {
+      const b = this.randInt(2, 8);
+      const ratio = this.randInt(2, 7);
+      const a = b * ratio;
+      const c = this.randInt(3, 12);
+      const d = this.randInt(1, 5);
+      return {
+        calculator: 'none',
+        isWordProblem: true,
+        question: `La concentración de oxígeno disuelto en un biorreactor (en $\\text{mg/L}$) tras $t$ minutos sigue el modelo $C(t) = \\frac{${a}t + ${c}}{${b}t + ${d}}$. ¿A qué concentración de equilibrio tiende cuando $t \\to \\infty$?`,
+        options: this.buildUniqueOptions(`${ratio}\\text{ mg/L}`, [`${a}\\text{ mg/L}`, `${this.formatFrac(c, d)}\\text{ mg/L}`, `${ratio + 2}\\text{ mg/L}`], (k) => `${ratio + k + 2}\\text{ mg/L}`),
+        explanation: `Dividiendo numerador y denominador entre $t$: $$\\lim_{t \\to \\infty} \\frac{${a} + ${c}/t}{${b} + ${d}/t} = \\frac{${a}}{${b}} = ${ratio}\\text{ mg/L}$$ Esta asíntota horizontal representa el valor de estabilización a largo plazo.`
+      };
+    },
+
+    wpLimCostoPromedioInfinito() {
+      const F = this.randInt(4, 15) * 100;
+      const v = this.randInt(12, 48);
+      return {
+        calculator: 'none',
+        isWordProblem: true,
+        question: `Una planta tiene costos fijos de $${F}\\text{ MXN}$ y costo variable de $${v}\\text{ MXN}$ por unidad, con costo promedio $\\bar{C}(x) = \\frac{${F} + ${v}x}{x}$. ¿Cuál es el costo unitario límite cuando la producción crece indefinidamente ($x \\to \\infty$)?`,
+        options: this.buildUniqueOptions(`${v}\\text{ MXN}`, [`${F}\\text{ MXN}`, `0\\text{ MXN}`, `${v + 10}\\text{ MXN}`], (k) => `${v + k * 4}\\text{ MXN}`),
+        explanation: `Separando la fracción en $\\bar{C}(x) = \\frac{${F}}{x} + ${v}$ y tomando el límite cuando $x \\to \\infty$: $$\\lim_{x \\to \\infty} \\left(\\frac{${F}}{x} + ${v}\\right) = 0 + ${v} = ${v}\\text{ MXN}$$ El costo fijo se diluye por completo al aumentar el volumen.`
+      };
+    },
+
+    wpLimTarifaContinua() {
+      const x0 = this.randInt(5, 15);
+      const m1 = this.randInt(10, 20);
+      const b1 = this.randInt(10, 40);
+      const m2 = m1 - this.randInt(2, 6);
+      const kSol = (m1 - m2) * x0 + b1;
+      return {
+        calculator: 'none',
+        isWordProblem: true,
+        question: `Un servicio de mensajería aplica la tarifa $T(x) = ${m1}x + ${b1}$ para envíos de hasta $${x0}\\text{ kg}$, y $T(x) = ${m2}x + k$ si $x > ${x0}\\text{ kg}$. ¿Qué valor de $k$ hace que la tarifa sea continua en $x = ${x0}\\text{ kg}$?`,
+        options: this.buildUniqueOptions(`k = ${kSol}`, [`k = ${b1}`, `k = ${m1 * x0 + b1}`, `k = ${kSol - b1}`], (s) => `k = ${kSol + s * 5}`),
+        explanation: `Igualamos los límites laterales en $x = ${x0}$: $\\lim_{x \\to ${x0}^-} T(x) = ${m1}(${x0}) + ${b1} = ${m1 * x0 + b1}$ y $\\lim_{x \\to ${x0}^+} T(x) = ${m2}(${x0}) + k = ${m2 * x0} + k$. Despejando: $k = ${m1 * x0 + b1} - ${m2 * x0} = ${kSol}$.`
+      };
+    },
+
+    wpLimToleranciaEpsilonDelta() {
+      const m = this.randChoice([2, 4, 5, 8, 10]);
+      const a = this.randInt(1, 6);
+      const b = this.randInt(1, 9);
+      const mult = this.randInt(1, 5);
+      const eps = Number((m * mult * 0.01).toFixed(2));
+      const delta = Number((mult * 0.01).toFixed(2));
+      const L = m * a + b;
+      return {
+        calculator: 'basic',
+        isWordProblem: true,
+        question: `Un amplificador lineal sigue $V(x) = ${m}x + ${b}$, con salida objetivo $L = ${L}$ en $x = ${a}$. Si la especificación tolera un error máximo $\\varepsilon = ${eps}$ en la salida, ¿cuál es la tolerancia máxima $\\delta$ permitida en $x$?`,
+        options: this.buildUniqueOptions(`\\delta = ${delta}`, [`\\delta = ${eps}`, `\\delta = ${Number((eps * m).toFixed(2))}`, `\\delta = ${Number((delta * 2).toFixed(2))}`], (k) => `\\delta = ${Number((delta + k * 0.02).toFixed(2))}`),
+        explanation: `Exigimos $|V(x) - ${L}| < ${eps}$, es decir $|(${m}x + ${b}) - ${L}| = ${m}|x - ${a}| < ${eps}$. Dividiendo entre $${m}$ obtenemos $|x - ${a}| < \\frac{${eps}}{${m}} = ${delta}$, por lo que $\\delta = ${delta}$.`
+      };
+    },
+
+    wpLimVelocidadInstantanea() {
+      const a = this.randInt(2, 6);
+      const b = this.randInt(1, 7);
+      const t0 = this.randInt(2, 6);
+      const vInst = 2 * a * t0 + b;
+      return {
+        calculator: 'none',
+        isWordProblem: true,
+        question: `La posición de un dron ascendente en metros es $s(t) = ${a}t^2 + ${b}t$. Evaluando la velocidad instantánea como el límite $\\lim_{h \\to 0} \\frac{s(${t0} + h) - s(${t0})}{h}$, ¿qué velocidad tiene en $t = ${t0}\\text{ s}$?`,
+        options: this.buildUniqueOptions(`${vInst}\\text{ m/s}`, [`${a * t0 * t0 + b * t0}\\text{ m/s}`, `${2 * a * t0}\\text{ m/s}`, `${a * t0 + b}\\text{ m/s}`], (k) => `${vInst + k * 2}\\text{ m/s}`),
+        explanation: `Expandiendo $s(${t0}+h) - s(${t0}) = ${2 * a * t0 + b}h + ${a}h^2$ y dividiendo entre $h \\neq 0$: $$\\lim_{h \\to 0} (${vInst} + ${a}h) = ${vInst}\\text{ m/s}$$`
+      };
+    },
+
+    wpLimAmortiguamientoSensor() {
+      const A = this.randInt(2, 6);
+      const k = this.randInt(3, 8);
+      const m = this.randChoice([2, 3, 4, 5]);
+      const ans = this.formatFrac(A * k, m);
+      return {
+        calculator: 'none',
+        isWordProblem: true,
+        question: `Al encender un circuito óptico, su intensidad inicial obedece $I(t) = \\frac{${A}\\sin(${k}t)}{${m}t}$ para $t > 0$. ¿Cuál es el valor límite de la intensidad cuando $t \\to 0^+$?`,
+        options: this.buildUniqueOptions(ans, [this.formatFrac(A, m), this.formatFrac(k, m), '0'], (s) => this.formatFrac(A * k + s, m)),
+        explanation: `Factorizamos las constantes y aplicamos $\\lim_{u \\to 0}\\frac{\\sin(u)}{u} = 1$ con $u = ${k}t$: $$\\lim_{t \\to 0^+} \\frac{${A} \\cdot ${k}}{${m}} \\cdot \\frac{\\sin(${k}t)}{${k}t} = \\frac{${A * k}}{${m}} = ${ans}$$`
+      };
+    },
+
+    // ======================= 12. CÁLCULO MULTIVARIABLE Y SERIES (6 DIRECTOS + 6 ENUNCIADO) =======================
+    cadvSerieGeometricaSuma() {
+      const k = this.randChoice([2, 3, 4, 5]);
+      const mult = this.randInt(1, 5);
+      const a = (k - 1) * mult;
+      const sum = k * mult;
+      return {
+        calculator: 'none',
+        question: `Calcula la suma exacta de la serie geométrica infinita:\n$$\\sum_{n=0}^{\\infty} ${a}\\left(\\frac{1}{${k}}\\right)^n$$`,
+        options: this.buildUniqueOptions(`${sum}`, [`${a * k}`, `${sum + mult}`, `${a + mult}`], (s) => `${sum + s * 2}`),
+        explanation: `Con primer término $a = ${a}$ y razón $r = \\frac{1}{${k}}$ ($|r| < 1$), aplicamos $S = \\frac{a}{1 - r}$: $$S = \\frac{${a}}{1 - \\frac{1}{${k}}} = \\frac{${a}}{\\frac{${k - 1}}{${k}}} = ${a} \\cdot \\frac{${k}}{${k - 1}} = ${sum}$$`
+      };
+    },
+
+    cadvDerivadaParcialEval() {
+      const a = this.randInt(2, 5);
+      const b = this.randInt(2, 5);
+      const c = this.randInt(1, 6);
+      const x0 = this.randInt(1, 3);
+      const y0 = this.randInt(1, 3);
+      const wrtX = Math.random() < 0.5;
+      const val = wrtX ? (2 * a * x0 * y0 + b * y0 * y0) : (a * x0 * x0 + 2 * b * x0 * y0 - c);
+      const varSym = wrtX ? 'x' : 'y';
+      const derivExpr = wrtX ? `${2 * a}xy + ${b}y^2` : `${a}x^2 + ${2 * b}xy - ${c}`;
+      return {
+        calculator: 'none',
+        question: `Para la función $f(x, y) = ${a}x^2 y + ${b}xy^2 - ${c}y$, calcula la derivada parcial $\\frac{\\partial f}{\\partial ${varSym}}(${x0}, ${y0})$:`,
+        options: this.buildUniqueOptions(`${val}`, [`${val + c}`, `${val - x0 - 1}`, `${a * x0 * x0 * y0 + b * x0 * y0 * y0}`], (k) => `${val + k * 3}`),
+        explanation: `Derivando parcialmente respecto a $${varSym}$ (manteniendo constante la otra variable) obtenemos $\\frac{\\partial f}{\\partial ${varSym}} = ${derivExpr}$. Evaluando en $(${x0}, ${y0})$ resulta $${val}$.`
+      };
+    },
+
+    cadvGradientePunto() {
+      const a = this.randInt(1, 4);
+      const b = this.randInt(1, 4);
+      const c = this.randInt(1, 4);
+      const x0 = this.randInt(1, 3);
+      const y0 = this.randInt(1, 3);
+      const gx = 2 * a * x0 + b * y0;
+      const gy = b * x0 + 2 * c * y0;
+      return {
+        calculator: 'none',
+        question: `Determina el vector gradiente $\\nabla f(${x0}, ${y0})$ de la función multivariable:\n$$f(x, y) = ${a === 1 ? '' : a}x^2 + ${b === 1 ? '' : b}xy + ${c === 1 ? '' : c}y^2$$`,
+        options: this.buildUniqueOptions(`(${gx}, ${gy})`, [`(${gy}, ${gx})`, `(${2 * a * x0}, ${2 * c * y0})`, `(${gx + b}, ${gy - b})`], (k) => `(${gx + k}, ${gy})`),
+        explanation: `Calculamos las derivadas parciales: $f_x = ${2 * a}x + ${b}y$ y $f_y = ${b}x + ${2 * c}y$. Evaluando en $(${x0}, ${y0})$ obtenemos $f_x = ${gx}$ y $f_y = ${gy}$, por lo que $\\nabla f(${x0}, ${y0}) = (${gx}, ${gy})$.`
+      };
+    },
+
+    cadvIntegralDobleRect() {
+      const a = this.randInt(1, 3);
+      const b = this.randInt(1, 3);
+      const c = this.randChoice([2, 4, 6]);
+      const d = this.randChoice([2, 4, 6]);
+      const val = (c / 2) * a * a * b + (d / 2) * a * b * b;
+      return {
+        calculator: 'none',
+        question: `Evalúa la integral doble iterada sobre $[0, ${a}] \\times [0, ${b}]$:\n$$\\int_{0}^{${a}} \\int_{0}^{${b}} (${c}x + ${d}y)\\,dy\\,dx$$`,
+        options: this.buildUniqueOptions(`${val}`, [`${c * a + d * b}`, `${val * 2}`, `${val + a * b}`], (k) => `${val + k * 2}`),
+        explanation: `Integramos primero respecto a $y$: $\\left[${c}xy + ${d / 2}y^2\\right]_{0}^{${b}} = ${c * b}x + ${(d / 2) * b * b}$. Luego integramos en $x \\in [0, ${a}]$: $$\\left[${(c * b) / 2}x^2 + ${(d / 2) * b * b}x\\right]_{0}^{${a}} = ${val}$$`
+      };
+    },
+
+    cadvRadioConvergencia() {
+      const x0 = this.randInt(1, 6);
+      const R = this.randInt(2, 8);
+      return {
+        calculator: 'none',
+        question: `Determina el radio de convergencia $R$ de la serie de potencias:\n$$\\sum_{n=1}^{\\infty} \\frac{(x - ${x0})^n}{${R}^n}$$`,
+        options: this.buildUniqueOptions(`R = ${R}`, [`R = \\frac{1}{${R}}`, `R = ${x0}`, `R = ${2 * R}`], (k) => `R = ${R + k}`),
+        explanation: `Por el criterio del cociente, $\\lim_{n \\to \\infty}\\left|\\frac{a_{n+1}}{a_n}\\right| = \\frac{|x - ${x0}|}{${R}} < 1 \\iff |x - ${x0}| < ${R}$. En consecuencia, el radio de convergencia es $R = ${R}$.`
+      };
+    },
+
+    cadvDerivadaDireccional() {
+      const a = this.randInt(1, 4);
+      const b = this.randInt(1, 4);
+      const x0 = this.randInt(1, 3);
+      const y0 = this.randInt(1, 3);
+      const fx = 2 * a * x0;
+      const fy = 2 * b * y0;
+      // Vector unitario u = (3/5, 4/5)
+      const num = 3 * fx + 4 * fy;
+      const ans = this.formatFrac(num, 5);
+      return {
+        calculator: 'none',
+        question: `Calcula la derivada direccional $D_{\\mathbf{u}} f(${x0}, ${y0})$ de $f(x, y) = ${a === 1 ? '' : a}x^2 + ${b === 1 ? '' : b}y^2$ en la dirección del vector unitario $\\mathbf{u} = \\left(\\frac{3}{5},\\; \\frac{4}{5}\\right)$:`,
+        options: this.buildUniqueOptions(ans, [this.formatFrac(4 * fx + 3 * fy, 5), `${fx + fy}`, this.formatFrac(Math.abs(3 * fx - 4 * fy), 5)], (k) => this.formatFrac(num + k, 5)),
+        explanation: `El gradiente en $(${x0}, ${y0})$ es $\\nabla f(${x0}, ${y0}) = (${fx}, ${fy})$. Por definición $D_{\\mathbf{u}} f = \\nabla f \\cdot \\mathbf{u}$: $$D_{\\mathbf{u}} f(${x0}, ${y0}) = (${fx})\\left(\\frac{3}{5}\\right) + (${fy})\\left(\\frac{4}{5}\\right) = \\frac{${num}}{5} = ${ans}$$`
+      };
+    },
+
+    wpCadvDosisAcumuladaSerie() {
+      const rPct = this.randChoice([50, 60, 75, 80]);
+      const rDec = rPct / 100;
+      const denom = Number((1 - rDec).toFixed(2));
+      const base = this.randInt(2, 6) * 20;
+      const eq = Math.round(base / denom);
+      return {
+        calculator: 'basic',
+        isWordProblem: true,
+        question: `En un tratamiento crónico, cada dosis aporta $${base}\\text{ mg}$ de principio activo y al inicio de la siguiente toma aún permanece el $${rPct}\\%$ en el organismo. ¿Cuál es la cantidad de equilibrio a largo plazo (serie geométrica)?`,
+        options: this.buildUniqueOptions(`${eq}\\text{ mg}`, [`${Math.round(base * (1 + rDec))}\\text{ mg}`, `${base * 2}\\text{ mg}`, `${eq + base}\\text{ mg}`], (k) => `${eq + k * 25}\\text{ mg}`),
+        explanation: `La acumulación tras infinitas dosis es la serie geométrica $\\sum_{n=0}^{\\infty} ${base}(${rDec})^n$. Como $|${rDec}| < 1$, la suma exacta es: $$S = \\frac{${base}}{1 - ${rDec}} = \\frac{${base}}{${denom}} = ${eq}\\text{ mg}$$`
+      };
+    },
+
+    wpCadvAreaCurvasProduccion() {
+      const a = this.randChoice([3, 6]);
+      const k = this.randInt(1, 2);
+      const c = this.randInt(1, 4);
+      const top = k * a * a + c;
+      const area = (4 * k * Math.pow(a, 3)) / 3;
+      return {
+        calculator: 'none',
+        isWordProblem: true,
+        question: `Un arco decorativo queda encerrado entre el techo parabólico $y = ${top} - ${k === 1 ? '' : k}x^2$ y la viga horizontal $y = ${c}$ (en metros). ¿Cuál es el área exacta de la región entre ambas curvas?`,
+        options: this.buildUniqueOptions(`${area}\\text{ m}^2`, [`${area / 2}\\text{ m}^2`, `${2 * a * (top - c)}\\text{ m}^2`, `${area + c}\\text{ m}^2`], (s) => `${area + s * 6}\\text{ m}^2`),
+        explanation: `Las intersecciones cumplen $${top} - ${k === 1 ? '' : k}x^2 = ${c} \\implies x = \\pm ${a}$. Integrando la diferencia superior menos inferior: $$A = 2\\int_{0}^{${a}} (${top - c} - ${k === 1 ? '' : k}x^2)\\,dx = ${area}\\text{ m}^2$$`
+      };
+    },
+
+    wpCadvGradienteTemperatura() {
+      const a = this.randInt(1, 4);
+      const b = this.randInt(1, 4);
+      const x0 = this.randInt(1, 3);
+      const y0 = this.randInt(1, 3);
+      const tx = -2 * a * x0;
+      const ty = -2 * b * y0;
+      return {
+        calculator: 'none',
+        isWordProblem: true,
+        question: `La temperatura (en $^\\circ\\text{C}$) sobre una placa metálica obedece $T(x, y) = 120 - ${a === 1 ? '' : a}x^2 - ${b === 1 ? '' : b}y^2$. ¿Qué vector gradiente $\\nabla T(${x0}, ${y0})$ señala la dirección de máximo aumento térmico desde $(${x0}, ${y0})$?`,
+        options: this.buildUniqueOptions(`(${tx}, ${ty})`, [`(${-tx}, ${-ty})`, `(${ty}, ${tx})`, `(${-a * x0}, ${-b * y0})`], (k) => `(${tx - k}, ${ty})`),
+        explanation: `El gradiente $\\nabla T = (T_x, T_y) = (-${2 * a}x, -${2 * b}y)$ siempre apunta hacia la dirección de máxima tasa de crecimiento. Evaluando en $(${x0}, ${y0})$ resulta $\\nabla T(${x0}, ${y0}) = (${tx}, ${ty})$.`
+      };
+    },
+
+    wpCadvMasaLaminaDoble() {
+      const L = this.randInt(2, 4);
+      const W = this.randInt(1, 3);
+      const k = this.randChoice([4, 8, 12]);
+      const mass = (k / 4) * L * L * W * W;
+      return {
+        calculator: 'none',
+        isWordProblem: true,
+        question: `Una placa rectangular ocupa la región $[0, ${L}] \\times [0, ${W}]$ (en metros) con densidad superficial variable $\\rho(x, y) = ${k}xy\\text{ kg/m}^2$. ¿Cuál es su masa total $M = \\iint_R \\rho(x, y)\\,dA$?`,
+        options: this.buildUniqueOptions(`${mass}\\text{ kg}`, [`${mass * 2}\\text{ kg}`, `${k * L * W}\\text{ kg}`, `${Math.max(1, mass / 2)}\\text{ kg}`], (s) => `${mass + s * 3}\\text{ kg}`),
+        explanation: `Como el integrando se factoriza en variables separadas: $$M = ${k}\\left(\\int_{0}^{${L}} x\\,dx\\right)\\left(\\int_{0}^{${W}} y\\,dy\\right) = ${k}\\left(\\frac{${L * L}}{2}\\right)\\left(\\frac{${W * W}}{2}\\right) = ${mass}\\text{ kg}$$`
+      };
+    },
+
+    wpCadvIngresoMarginalParcial() {
+      const p1 = this.randInt(20, 60);
+      const a = this.randInt(1, 3);
+      const c = this.randInt(2, 5);
+      const x0 = this.randInt(2, 6);
+      const y0 = this.randInt(2, 5);
+      const rx = p1 - 2 * a * x0 + c * y0;
+      return {
+        calculator: 'none',
+        isWordProblem: true,
+        question: `Una empresa vende $x$ laptops y $y$ tabletas con ingreso conjunto $R(x, y) = ${p1}x - ${a === 1 ? '' : a}x^2 + ${c}xy + 30y$. ¿Cuál es el ingreso marginal respecto a laptops $\\frac{\\partial R}{\\partial x}$ cuando $(x, y) = (${x0}, ${y0})$?`,
+        options: this.buildUniqueOptions(`${rx}\\text{ MXN}`, [`${p1 - a * x0 + c * y0}\\text{ MXN}`, `${rx + 30}\\text{ MXN}`, `${p1 + c * y0}\\text{ MXN}`], (k) => `${rx + k * 2}\\text{ MXN}`),
+        explanation: `Derivando $R(x, y)$ respecto a $x$ con $y$ constante: $\\frac{\\partial R}{\\partial x} = ${p1} - ${2 * a}x + ${c}y$. Sustituyendo $x = ${x0}$ y $y = ${y0}$: $$\\frac{\\partial R}{\\partial x}(${x0}, ${y0}) = ${p1} - ${2 * a * x0} + ${c * y0} = ${rx}\\text{ MXN}$$`
+      };
+    },
+
+    wpCadvVolumenTechoDoble() {
+      const L = this.randInt(2, 4);
+      const W = this.randInt(2, 4);
+      const a = this.randInt(1, 2);
+      const b = this.randInt(1, 2);
+      const h = a * L + b * W + this.randInt(4, 10);
+      const volNum = 2 * h * L * W - a * L * L * W - b * L * W * W;
+      const ans = this.formatFrac(volNum, 2);
+      return {
+        calculator: 'basic',
+        isWordProblem: true,
+        question: `Un almacén de base rectangular $[0, ${L}] \\times [0, ${W}]$ (en metros) tiene un techo inclinado de altura $z = ${h} - ${a === 1 ? '' : a}x - ${b === 1 ? '' : b}y$. ¿Cuál es el volumen interior $V = \\int_0^{${L}}\\int_0^{${W}} z\\,dy\\,dx$?`,
+        options: this.buildUniqueOptions(`${ans}\\text{ m}^3`, [`${h * L * W}\\text{ m}^3`, `${this.formatFrac(volNum + 2 * L * W, 2)}\\text{ m}^3`, `${this.formatFrac(volNum - 2 * L * W, 2)}\\text{ m}^3`], (k) => `${this.formatFrac(volNum + k * 4, 2)}\\text{ m}^3`),
+        explanation: `Integrando primero respecto a $y \\in [0, ${W}]$ y luego respecto a $x \\in [0, ${L}]$: $$V = ${h}(${L})(${W}) - ${a}\\frac{${L}^2}{2}(${W}) - ${b}(${L})\\frac{${W}^2}{2} = ${ans}\\text{ m}^3$$`
+      };
+    },
+
+    // ======================= 13. PROBABILIDAD Y ESTADÍSTICA (6 DIRECTOS + 6 ENUNCIADO) =======================
+    probMediaMediana() {
+      const m = this.randInt(8, 25);
+      const d1 = this.randInt(2, 5);
+      const d2 = d1 + this.randInt(2, 5);
+      const data = [m - d2, m - d1, m, m + d1, m + d2];
+      return {
+        calculator: 'none',
+        question: `Calcula la media aritmética $\\bar{x}$ y la mediana $Me$ del conjunto ordenado de datos:\n$$\\{${data.join(',\\; ')}\\}$$`,
+        options: this.buildUniqueOptions(`\\bar{x} = ${m},\\; Me = ${m}`, [`\\bar{x} = ${m},\\; Me = ${m + d1}`, `\\bar{x} = ${m + d1},\\; Me = ${m}`, `\\bar{x} = ${m - d1},\\; Me = ${m}`], (k) => `\\bar{x} = ${m + k},\\; Me = ${m}`),
+        explanation: `La suma de los $5$ datos es $${5 * m}$, así que la media es $\\bar{x} = \\frac{${5 * m}}{5} = ${m}$. Como el conjunto es simétrico y está ordenado, el tercer dato central es la mediana $Me = ${m}$.`
+      };
+    },
+
+    probClasicaUrna() {
+      const fav = this.randInt(2, 8);
+      const other = this.randInt(3, 10);
+      const tot = fav + other;
+      const ans = this.formatFrac(other, tot);
+      return {
+        calculator: 'none',
+        question: `En un experimento equiprobable con $${tot}$ resultados posibles, el evento $A$ cuenta con $${fav}$ casos favorables. ¿Cuál es la probabilidad del evento complementario $P(A^c)$?`,
+        options: this.buildUniqueOptions(ans, [this.formatFrac(fav, tot), this.formatFrac(fav, other), this.formatFrac(1, tot)], (k) => this.formatFrac(other + k, tot + k)),
+        explanation: `Por la regla del complemento $P(A^c) = 1 - P(A)$: $$P(A^c) = 1 - \\frac{${fav}}{${tot}} = \\frac{${tot} - ${fav}}{${tot}} = \\frac{${other}}{${tot}} = ${ans}$$`
+      };
+    },
+
+    probVarianzaPoblacional() {
+      const mu = this.randInt(6, 20);
+      const e = this.randInt(1, 3);
+      const d = e + this.randInt(2, 4);
+      const data = [mu - d, mu - e, mu + e, mu + d];
+      const sumSq = 2 * (d * d + e * e);
+      const ans = this.formatFrac(sumSq, 4);
+      return {
+        calculator: 'none',
+        question: `Calcula la varianza poblacional $\\sigma^2$ del conjunto completo de $4$ observaciones:\n$$\\{${data.join(',\\; ')}\\}$$`,
+        options: this.buildUniqueOptions(ans, [this.formatFrac(sumSq, 3), `${d * d + e * e}`, `${d - e}`], (k) => this.formatFrac(sumSq + 4 * k, 4)),
+        explanation: `La media poblacional es $\\mu = ${mu}$. Las desviaciones son $-${d}, -${e}, +${e}, +${d}$, cuyos cuadrados suman $${d * d} + ${e * e} + ${e * e} + ${d * d} = ${sumSq}$. Dividiendo entre $N = 4$: $\\sigma^2 = \\frac{${sumSq}}{4} = ${ans}$.`
+      };
+    },
+
+    probBinomialExacta() {
+      const combos = [
+        { n: 3, k: 2, num: 3, den: 8 },
+        { n: 4, k: 2, num: 3, den: 8 },
+        { n: 4, k: 3, num: 1, den: 4 },
+        { n: 5, k: 2, num: 5, den: 16 },
+        { n: 5, k: 4, num: 5, den: 32 },
+        { n: 6, k: 1, num: 3, den: 32 }
+      ];
+      const c = this.randChoice(combos);
+      const ans = this.formatFrac(c.num, c.den);
+      const comb = Math.round((c.num * Math.pow(2, c.n)) / c.den);
+      return {
+        calculator: 'none',
+        question: `Sea una variable aleatoria binomial $X \\sim \\text{Bin}\\left(n = ${c.n},\\; p = \\frac{1}{2}\\right)$. ¿Cuál es el valor exacto de $P(X = ${c.k})$?`,
+        options: this.buildUniqueOptions(ans, [this.formatFrac(1, Math.pow(2, c.n)), this.formatFrac(c.k, c.n), this.formatFrac(c.num + 1, c.den)], (s) => this.formatFrac(c.num + s, c.den + 2)),
+        explanation: `Por la distribución binomial $P(X = k) = \\binom{n}{k}p^k(1 - p)^{n - k}$ con $\\binom{${c.n}}{${c.k}} = ${comb}$: $$P(X = ${c.k}) = ${comb} \\cdot \\left(\\frac{1}{2}\\right)^{${c.n}} = \\frac{${comb}}{${Math.pow(2, c.n)}} = ${ans}$$`
+      };
+    },
+
+    probZScoreNormal() {
+      const mu = this.randInt(50, 100);
+      const sigma = this.randChoice([4, 5, 8, 10]);
+      const zHalf = this.randChoice([-5, -4, -3, -2, 2, 3, 4, 5]);
+      const z = zHalf / 2;
+      const x = mu + z * sigma;
+      return {
+        calculator: 'none',
+        question: `En una distribución normal $X \\sim N(\\mu = ${mu},\\; \\sigma = ${sigma})$, ¿cuál es la puntuación estandarizada ($z$-score) asociada a $x = ${x}$?`,
+        options: this.buildUniqueOptions(`z = ${z}`, [`z = ${-z}`, `z = ${x - mu}`, `z = ${Number((z * 2).toFixed(2))}`], (k) => `z = ${Number((z + k * 0.5).toFixed(2))}`),
+        explanation: `Aplicamos la fórmula de estandarización $z = \\frac{x - \\mu}{\\sigma}$: $$z = \\frac{${x} - ${mu}}{${sigma}} = \\frac{${x - mu}}{${sigma}} = ${z}$$`
+      };
+    },
+
+    probEsperanzaDiscreta() {
+      const x1 = this.randInt(1, 4);
+      const x2 = x1 + this.randInt(2, 4);
+      const x3 = x2 + this.randInt(2, 5);
+      // Pesos: 0.2, 0.5, 0.3
+      const expVal = Number((0.2 * x1 + 0.5 * x2 + 0.3 * x3).toFixed(1));
+      return {
+        calculator: 'basic',
+        question: `Una variable aleatoria discreta $X$ toma los valores $${x1}$, $${x2}$ y $${x3}$ con probabilidades $0.2$, $0.5$ y $0.3$ respectivamente. Calcula su esperanza matemática $E[X]$:`,
+        options: this.buildUniqueOptions(`${expVal}`, [`${Number(((x1 + x2 + x3) / 3).toFixed(1))}`, `${x2}`, `${Number((expVal + 1).toFixed(1))}`], (k) => `${Number((expVal + k * 0.5).toFixed(1))}`),
+        explanation: `Por definición de valor esperado $E[X] = \\sum x_i P(X = x_i)$: $$E[X] = (${x1})(0.2) + (${x2})(0.5) + (${x3})(0.3) = ${Number((0.2 * x1).toFixed(1))} + ${Number((0.5 * x2).toFixed(1))} + ${Number((0.3 * x3).toFixed(1))} = ${expVal}$$`
+      };
+    },
+
+    wpProbPromedioPonderado() {
+      const w1 = this.randChoice([40, 50, 60, 70]);
+      const w2 = 100 - w1;
+      const g1 = this.randInt(60, 95);
+      const g2 = this.randInt(65, 100);
+      if (g1 === g2) return this.wpProbPromedioPonderado();
+      const fin = Number(((w1 * g1 + w2 * g2) / 100).toFixed(1));
+      return {
+        calculator: 'basic',
+        isWordProblem: true,
+        question: `En una asignatura, el examen final pondera el $${w1}\\%$ y los proyectos el $${w2}\\%$. Si una estudiante obtuvo $${g1}$ en el examen y $${g2}$ en proyectos, ¿cuál es su promedio ponderado final?`,
+        options: this.buildUniqueOptions(`${fin}`, [`${Number(((g1 + g2) / 2).toFixed(1))}`, `${Number(((w2 * g1 + w1 * g2) / 100).toFixed(1))}`, `${Number((fin + 2).toFixed(1))}`], (k) => `${Number((fin + k * 1.5).toFixed(1))}`),
+        explanation: `Multiplicamos cada calificación por su peso proporcional: $$\\bar{x}_p = ${w1 / 100}(${g1}) + ${w2 / 100}(${g2}) = ${Number((w1 * g1 / 100).toFixed(1))} + ${Number((w2 * g2 / 100).toFixed(1))} = ${fin}$$`
+      };
+    },
+
+    wpProbBolasUrnaSinRepos() {
+      const ok = this.randInt(4, 9);
+      const bad = this.randInt(2, 6);
+      const tot = ok + bad;
+      const num = ok * (ok - 1);
+      const den = tot * (tot - 1);
+      const ans = this.formatFrac(num, den);
+      return {
+        calculator: 'none',
+        isWordProblem: true,
+        question: `Una caja contiene $${ok}$ sensores buenos y $${bad}$ defectuosos. Si un inspector extrae $2$ sensores al azar **sin reposición**, ¿cuál es la probabilidad de que ambos sean buenos?`,
+        options: this.buildUniqueOptions(ans, [this.formatFrac(ok * ok, tot * tot), this.formatFrac(ok, tot), this.formatFrac(bad * (bad - 1), den)], (k) => this.formatFrac(num + k, den)),
+        explanation: `Por regla de la multiplicación para eventos dependientes: $$P(B_1 \\cap B_2) = \\frac{${ok}}{${tot}} \\cdot \\frac{${ok - 1}}{${tot - 1}} = \\frac{${num}}{${den}} = ${ans}$$`
+      };
+    },
+
+    wpProbIqrAtipico() {
+      const q1 = this.randInt(10, 30);
+      const iqr = this.randChoice([4, 6, 8, 10, 12, 14]);
+      const q3 = q1 + iqr;
+      const fence = q3 + 1.5 * iqr;
+      return {
+        calculator: 'basic',
+        isWordProblem: true,
+        question: `Los tiempos de respuesta de un servidor (en ms) tienen cuartiles $Q_1 = ${q1}\\text{ ms}$ y $Q_3 = ${q3}\\text{ ms}$. Usando la valla superior de Tukey $Q_3 + 1.5\\,\\text{IQR}$, ¿a partir de qué valor un tiempo se clasifica como atípico superior?`,
+        options: this.buildUniqueOptions(`${fence}\\text{ ms}`, [`${q3 + iqr}\\text{ ms}`, `${q3 + 2 * iqr}\\text{ ms}`, `${q1 + 1.5 * iqr}\\text{ ms}`], (k) => `${fence + k * 3}\\text{ ms}`),
+        explanation: `Calculamos primero el rango intercuartílico $\\text{IQR} = Q_3 - Q_1 = ${q3} - ${q1} = ${iqr}\\text{ ms}$. Luego aplicamos la valla de Tukey: $$Q_3 + 1.5\\,\\text{IQR} = ${q3} + 1.5(${iqr}) = ${fence}\\text{ ms}$$`
+      };
+    },
+
+    wpProbAlMenosUno() {
+      const pFail = this.randChoice([0.1, 0.2]);
+      const n = this.randChoice([2, 3]);
+      const pOk = Number((1 - pFail).toFixed(1));
+      const allOk = Number(Math.pow(pOk, n).toFixed(4));
+      const ans = Number((1 - allOk).toFixed(4));
+      return {
+        calculator: 'basic',
+        isWordProblem: true,
+        question: `Una red cuenta con $${n}$ servidores independientes, cada uno con probabilidad $${pFail}$ de reiniciarse durante una actualización. ¿Cuál es la probabilidad de que se reinicie **al menos uno**?`,
+        options: this.buildUniqueOptions(`${ans}`, [`${allOk}`, `${Number((n * pFail).toFixed(3))}`, `${Number(Math.pow(pFail, n).toFixed(4))}`], (k) => `${Number((ans + k * 0.05).toFixed(3))}`),
+        explanation: `La probabilidad de que ningún servidor se reinicie es $(1 - ${pFail})^{${n}} = (${pOk})^{${n}} = ${allOk}$. Por complemento: $$P(\\text{al menos uno}) = 1 - ${allOk} = ${ans}$$`
+      };
+    },
+
+    wpProbBayesDiagnostico() {
+      const cases = [
+        { prev: 10, sens: 90, fp: 10, ans: '50\\%', pPos: '0.18', num: '0.09' },
+        { prev: 20, sens: 80, fp: 20, ans: '50\\%', pPos: '0.32', num: '0.16' },
+        { prev: 20, sens: 90, fp: 15, ans: '60\\%', pPos: '0.30', num: '0.18' },
+        { prev: 25, sens: 80, fp: 20, ans: '\\frac{4}{7}', pPos: '0.35', num: '0.20' },
+        { prev: 50, sens: 90, fp: 10, ans: '90\\%', pPos: '0.50', num: '0.45' },
+        { prev: 10, sens: 80, fp: 20, ans: '\\frac{4}{13}', pPos: '0.26', num: '0.08' }
+      ];
+      const c = this.randChoice(cases);
+      return {
+        calculator: 'basic',
+        isWordProblem: true,
+        question: `En una línea de producción, el $${c.prev}\\%$ de las piezas tiene defecto ($P(D) = ${c.prev / 100}$). Un escáner detecta piezas defectuosas con sensibilidad del $${c.sens}\\%$ ($P(+\\mid D) = ${c.sens / 100}$) y emite falsas alarmas en el $${c.fp}\\%$ de piezas buenas ($P(+\\mid D^c) = ${c.fp / 100}$). Si el escáner suena, ¿cuál es la probabilidad $P(D\\mid +)$?`,
+        options: this.buildUniqueOptions(c.ans, [`${c.sens}\\%`, `${c.prev}\\%`, `${Math.round(Number(c.pPos) * 100)}\\%`], (k) => `${Math.min(99, c.prev + k * 11)}\\%`),
+        explanation: `Por ley de probabilidad total $P(+) = (${c.prev / 100})(${c.sens / 100}) + (${(100 - c.prev) / 100})(${c.fp / 100}) = ${c.pPos}$. Aplicando el Teorema de Bayes: $$P(D\\mid +) = \\frac{${c.num}}{${c.pPos}} = ${c.ans}$$`
+      };
+    },
+
+    wpProbEsperanzaJuegoSeguro() {
+      const premio = this.randInt(4, 12) * 100;
+      const n = this.randChoice([10, 20, 25]);
+      const costo = this.randInt(2, 6) * 10;
+      const gananciaEsp = premio / n - costo;
+      return {
+        calculator: 'basic',
+        isWordProblem: true,
+        question: `En una rifa escolar se venden $${n}$ boletos a $${costo}\\text{ MXN}$ cada uno para sortear un único premio de $${premio}\\text{ MXN}$. ¿Cuál es la ganancia neta esperada $E[G]$ al comprar un boleto?`,
+        options: this.buildUniqueOptions(`${gananciaEsp}\\text{ MXN}`, [`${premio / n}\\text{ MXN}`, `${premio - costo}\\text{ MXN}`, `${-costo}\\text{ MXN}`], (k) => `${gananciaEsp + k * 10}\\text{ MXN}`),
+        explanation: `El valor bruto esperado del boleto es $\\frac{${premio}}{${n}} = ${premio / n}\\text{ MXN}$. Restando el costo pagado de $${costo}\\text{ MXN}$, la ganancia neta esperada resulta $E[G] = ${premio / n} - ${costo} = ${gananciaEsp}\\text{ MXN}$.`
+      };
+    },
+
+    // ======================= 14. REFUERZOS CURRICULARES (2 DIRECTOS + 2 ENUNCIADO) =======================
+    algComplejoMultiplicacion() {
+      const a = this.randNonZero(-5, 5);
+      const b = this.randNonZero(-5, 5);
+      const c = this.randNonZero(-5, 5);
+      const d = this.randNonZero(-5, 5);
+      const re = a * c - b * d;
+      const im = a * d + b * c;
+      const fmtC = (r, m) => (m === 0 ? `${r}` : `${r === 0 ? '' : r}${m > 0 ? (r === 0 ? '' : ' + ') : (r === 0 ? '-' : ' - ')}${Math.abs(m) === 1 ? '' : Math.abs(m)}i`);
+      const ans = fmtC(re, im);
+      return {
+        calculator: 'none',
+        question: `Calcula el producto de los números complejos en forma binómica:\n$$(${fmtC(a, b)})(${fmtC(c, d)})$$`,
+        options: this.buildUniqueOptions(ans, [fmtC(a * c + b * d, im), fmtC(re, -im), fmtC(a * c, b * d)], (k) => fmtC(re + k, im)),
+        explanation: `Aplicamos la propiedad distributiva usando $i^2 = -1$: parte real $(${a})(${c}) - (${b})(${d}) = ${re}$ y parte imaginaria $(${a})(${d}) + (${b})(${c}) = ${im}$, resultando $${ans}$.`
+      };
+    },
+
+    geoanDiscriminanteConica() {
+      const type = this.randChoice(['parabola', 'elipse', 'hiperbola']);
+      let A, B, C, label, signDesc;
+      if (type === 'parabola') {
+        const m = this.randInt(1, 3);
+        const n = this.randInt(1, 3);
+        A = m * m; B = 2 * m * n; C = n * n;
+        label = '\\text{Parábola}';
+        signDesc = '= 0';
+      } else if (type === 'elipse') {
+        A = this.randInt(2, 5); C = this.randInt(2, 5); B = this.randInt(1, 3);
+        if (B * B >= 4 * A * C) B = 1;
+        label = '\\text{Elipse}';
+        signDesc = '< 0';
+      } else {
+        A = this.randInt(1, 3); C = this.randInt(1, 3); B = 2 * A + 2 * C + 1;
+        label = '\\text{Hipérbola}';
+        signDesc = '> 0';
+      }
+      const disc = B * B - 4 * A * C;
+      return {
+        calculator: 'none',
+        question: `Mediante el discriminante $\\Delta = B^2 - 4AC$, clasifica la cónica no degenerada:\n$$${A}x^2 + ${B}xy + ${C}y^2 - 4x + 5 = 0$$`,
+        options: this.buildUniqueOptions(label, ['\\text{Parábola}', '\\text{Elipse}', '\\text{Hipérbola}', '\\text{Recta lineal}'], (k) => `\\text{Caso } ${k}`),
+        explanation: `Identificamos $A = ${A}$, $B = ${B}$ y $C = ${C}$. Evaluando el discriminante: $$\\Delta = (${B})^2 - 4(${A})(${C}) = ${disc} ${signDesc}$$ Por el criterio de la ecuación general de segundo grado, se trata de una ${label.replace(/\\text\{|\}/g, '').toLowerCase()}.`
+      };
+    },
+
+    wpAlgToleranciaAbs() {
+      const nom = this.randInt(10, 40);
+      const tol = this.randChoice([0.2, 0.3, 0.4, 0.5]);
+      const lo = Number((nom - tol).toFixed(1));
+      const hi = Number((nom + tol).toFixed(1));
+      return {
+        calculator: 'none',
+        isWordProblem: true,
+        question: `Un tornillo de precisión tiene longitud nominal de $${nom}\\text{ mm}$ y cumple control de calidad si $|L - ${nom}| \\le ${tol}$. ¿Cuál es el intervalo de longitudes aceptables?`,
+        options: this.buildUniqueOptions(`[${lo},\\; ${hi}]\\text{ mm}`, [`(${lo},\\; ${hi})\\text{ mm}`, `[${Number((nom - 2 * tol).toFixed(1))},\\; ${Number((nom + 2 * tol).toFixed(1))}]\\text{ mm}`, `[${tol},\\; ${hi}]\\text{ mm}`], (k) => `[${lo},\\; ${Number((hi + k * 0.2).toFixed(1))}]\\text{ mm}`),
+        explanation: `La desigualdad $|L - ${nom}| \\le ${tol}$ se descompone en $-${tol} \\le L - ${nom} \\le ${tol}$. Sumando $${nom}$ a los tres miembros obtenemos $${lo} \\le L \\le ${hi}$, es decir $[${lo},\\; ${hi}]\\text{ mm}$.`
+      };
+    },
+
+    wpLinTorqueCruz() {
+      const r = this.randChoice([0.2, 0.4, 0.5, 0.6, 0.8]);
+      const F = this.randInt(2, 9) * 10;
+      const tau = Number((r * F).toFixed(1));
+      return {
+        calculator: 'basic',
+        isWordProblem: true,
+        question: `Sobre una palanca horizontal $\\mathbf{r} = (${r}, 0, 0)\\text{ m}$ se aplica una fuerza perpendicular $\\mathbf{F} = (0, ${F}, 0)\\text{ N}$. ¿Cuál es el vector torque $\\boldsymbol{\\tau} = \\mathbf{r} \\times \\mathbf{F}$?`,
+        options: this.buildUniqueOptions(`(0, 0, ${tau})\\text{ N}\\cdot\\text{m}`, [`(0, 0, -${tau})\\text{ N}\\cdot\\text{m}`, `(${tau}, 0, 0)\\text{ N}\\cdot\\text{m}`, `(0, ${tau}, 0)\\text{ N}\\cdot\\text{m}`], (k) => `(0, 0, ${tau + k * 5})\\text{ N}\\cdot\\text{m}`),
+        explanation: `Por la regla de la mano derecha $\\hat{\\imath} \\times \\hat{\\jmath} = \\hat{k}$, así que $\\boldsymbol{\\tau} = (${r}\\hat{\\imath}) \\times (${F}\\hat{\\jmath}) = ${tau}\\hat{k} = (0, 0, ${tau})\\text{ N}\\cdot\\text{m}$.`
       };
     }
 
@@ -4498,9 +6452,9 @@ window.MatInteractiva = window.MatInteractiva || {};
         pool = pool.filter((q) => q.level === level);
       }
       if (styleFilter === 'word') {
-        pool = pool.filter((q) => q.isWordProblem);
+        pool = pool.filter((q) => q.isWordProblem === true);
       } else if (styleFilter === 'direct') {
-        pool = pool.filter((q) => !q.isWordProblem);
+        pool = pool.filter((q) => q.isWordProblem !== true);
       }
 
       let numHard = 0;
@@ -4893,12 +6847,12 @@ window.MatInteractiva = window.MatInteractiva || {};
 
         <h1 class="prepmat-hero-title">Simulador Analítico de Exámenes</h1>
         <p class="prepmat-hero-desc">
-          Entrena con evaluaciones adaptativas de <strong>9 ramas matemáticas</strong>, generación paramétrica anti-repetición,
+          Entrena con evaluaciones adaptativas de <strong>${TOPICS.length} ramas matemáticas</strong>, generación paramétrica anti-repetición,
           curva progresiva de dificultad y justificación analítica paso a paso en cada reactivo.
         </p>
 
         <div class="prepmat-hero-features">
-          <span class="prepmat-feature-chip">📚 9 ramas oficiales</span>
+          <span class="prepmat-feature-chip">📚 ${TOPICS.length} ramas oficiales</span>
           <span class="prepmat-feature-chip">⚡ Dificultad progresiva</span>
           <span class="prepmat-feature-chip">♾️ Reactivos únicos</span>
           <span class="prepmat-feature-chip">🧠 Desarrollo paso a paso</span>
@@ -4988,8 +6942,8 @@ window.MatInteractiva = window.MatInteractiva || {};
 
         <div class="prepmat-general-cta">
           <div class="prepmat-general-info">
-            <strong>🏆 Simulacro General Integrado (Las 9 Ramas)</strong>
-            <span>Combina de forma balanceada desde Aritmética hasta Cálculo Integral y Álgebra Lineal con dificultad ascendente.</span>
+            <strong>🏆 Simulacro General Integrado (Las ${TOPICS.length} Ramas)</strong>
+            <span>Combina de forma balanceada todas las áreas de la app: desde Notación y Aritmética hasta Límites, Cálculo Multivariable, Álgebra Lineal y Probabilidad.</span>
           </div>
           <button type="button" class="btn btn-primary" id="btn-pm-start-general">
             ▶ Iniciar Simulacro General (${uiState.selectedCount})
