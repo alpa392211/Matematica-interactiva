@@ -59,7 +59,7 @@ test('Gamification: niveles, 8 rangos académicos, multiplicadores de combo y c�
   const G = ns.Gamification;
   assert.ok(G, 'Debe existir MatInteractiva.Gamification');
   assert.equal(G.RANKS.length, 8, 'Deben existir 8 rangos académicos');
-  assert.equal(G.BADGES_CATALOG.length, 16, 'Deben existir 16 insignias desbloqueables');
+  assert.ok(G.BADGES_CATALOG.length >= 28, `Deben existir >= 28 insignias desbloqueables (hay ${G.BADGES_CATALOG.length})`);
   assert.equal(JSON.stringify(G.DAILY_GOAL_OPTIONS.map((o) => o.xp)), JSON.stringify([30, 60, 100, 150]));
 
   const lvl0 = G.getLevelInfo(0);
@@ -257,4 +257,141 @@ test('KofiReminder: 7 mensajes únicos por día de la semana, tope 1 vez/día, d
   const notifSrc = fs.readFileSync(path.join(ROOT_DIR, 'js/engine/notifications.js'), 'utf8');
   assert.doesNotMatch(notifSrc, /https?:\/\//i, 'notifications.js debe leer el href de #btn-kofi-support sin escribir URLs externas');
 });
+
+test('Gamification: catálogo ampliado de logros (>= 28) con IDs únicos y desbloqueo por Práctica Diaria, rachas, XP, materias y meta semanal', () => {
+  const { ns, localStorage } = loadGamificationAndNotifEnv();
+  const G = ns.Gamification;
+
+  // Integridad del catálogo: IDs únicos, iconos y descripciones no vacías
+  const ids = new Set();
+  for (const b of G.BADGES_CATALOG) {
+    assert.ok(b.id && typeof b.id === 'string', 'Cada logro debe tener un id');
+    assert.ok(!ids.has(b.id), `ID de logro duplicado: ${b.id}`);
+    ids.add(b.id);
+    assert.ok(b.icon && b.icon.length > 0, `Logro ${b.id} debe tener icono`);
+    assert.ok(b.title && b.title.length > 2, `Logro ${b.id} debe tener título`);
+    assert.ok(b.desc && b.desc.length > 8, `Logro ${b.id} debe tener descripción`);
+  }
+
+  // Estado inicial vacío: 0 logros desbloqueados
+  const emptyEval = G.evaluateUnlockedBadges({});
+  assert.equal(emptyEval.allBadges.filter((b) => b.unlocked).length, 0);
+
+  // Probar disparadores de sesiones de Práctica Diaria, sesiones perfectas, repaso de errores, rachas, XP, combo, 13 materias y 7 días seguidos de meta diaria
+  const thirteenSubjects = [
+    'notacion', 'aritmetica', 'algebra', 'geometria', 'trigonometria',
+    'geometria-analitica', 'funciones', 'limites', 'derivadas',
+    'integrales', 'calculo-avanzado', 'algebra-lineal', 'probabilidad'
+  ];
+  const fullEval = G.evaluateUnlockedBadges({
+    xp: 2600,
+    dailyGoalXp: 60,
+    streakDays: 30,
+    bestCombo: 8,
+    totalQuickSessions: 30,
+    dpPerfectSessions: 5,
+    dpErrorReviewSessions: 2,
+    dpErrorReviewCleared: 1,
+    dpPracticedSubjects: thirteenSubjects,
+    xpByDate: {
+      '2026-12-01': 60,
+      '2026-12-02': 75,
+      '2026-12-03': 65,
+      '2026-12-04': 80,
+      '2026-12-05': 60,
+      '2026-12-06': 90,
+      '2026-12-07': 100
+    }
+  });
+  const unlockedIds = new Set(fullEval.allBadges.filter((b) => b.unlocked).map((b) => b.id));
+  for (const expectedId of [
+    'combo-3', 'combo-5', 'combo-8',
+    'streak-3', 'streak-7', 'streak-14', 'streak-30',
+    'daily-goal', 'daily-goal-5', 'daily-goal-week',
+    'quick-session', 'quick-sessions-5', 'quick-sessions-15', 'quick-sessions-30',
+    'perfect-session', 'perfect-sessions-5',
+    'error-review-1', 'error-review-clear',
+    'xp-250', 'xp-1000', 'xp-2500',
+    'subjects-3', 'subjects-7', 'subjects-all'
+  ]) {
+    assert.ok(unlockedIds.has(expectedId), `Debe desbloquear el logro "${expectedId}"`);
+  }
+
+  // Probar recordDailyPracticeSessionMeta con persistencia en matematica_interactiva_progreso_v1
+  const meta1 = G.recordDailyPracticeSessionMeta({
+    mode: 'errores',
+    correct: 5,
+    total: 5,
+    survived: true,
+    subjectIds: ['algebra', 'aritmetica', 'derivadas']
+  });
+  const newlyIds = meta1.newlyUnlockedBadges.map((b) => b.id);
+  assert.ok(newlyIds.includes('perfect-session'), 'Sesión 5/5 debe desbloquear perfect-session');
+  assert.ok(newlyIds.includes('error-review-1'), 'Modo errores debe desbloquear error-review-1');
+  assert.ok(newlyIds.includes('error-review-clear'), 'Cola de errores vacía tras repaso debe desbloquear error-review-clear');
+  assert.ok(newlyIds.includes('subjects-3'), 'Practicar 3 materias debe desbloquear subjects-3');
+
+  const persisted = JSON.parse(localStorage.getItem('matematica_interactiva_progreso_v1'));
+  assert.equal(persisted.dpPerfectSessions, 1);
+  assert.equal(persisted.dpErrorReviewSessions, 1);
+  assert.equal(persisted.dpErrorReviewCleared, 1);
+  assert.equal(persisted.dpPracticedSubjects.length, 3);
+});
+
+test('Gamification: bloqueo semanal de 7 días en la meta diaria (getDailyGoalLockStatus y setDailyGoal)', () => {
+  const { ns, localStorage } = loadGamificationAndNotifEnv();
+  const G = ns.Gamification;
+
+  assert.equal(G.DAILY_GOAL_LOCK_DAYS, 7, 'El bloqueo semanal debe durar 7 días');
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const t0 = Date.UTC(2026, 11, 10, 12, 0, 0);
+
+  // Inicialmente desbloqueada
+  const initialStatus = G.getDailyGoalLockStatus(t0);
+  assert.equal(initialStatus.locked, false);
+  assert.equal(initialStatus.daysRemaining, 0);
+
+  // Fijar meta a 50 XP (o 60/100 XP) la bloquea durante 7 días
+  const setRes1 = G.setDailyGoal(50, { now: t0 });
+  assert.equal(setRes1.ok, true);
+  assert.equal(setRes1.locked, true);
+  assert.equal(setRes1.currentGoal, 50);
+  assert.equal(setRes1.daysRemaining, 7);
+  assert.ok(setRes1.unlockDateLabel.length >= 4, 'Debe formatear fecha de desbloqueo');
+
+  // Persiste dentro de matematica_interactiva_progreso_v1 sin crear claves nuevas
+  const persisted = JSON.parse(localStorage.getItem('matematica_interactiva_progreso_v1'));
+  assert.equal(persisted.dailyGoalXp, 50);
+  assert.equal(persisted.dailyGoalSetAt, t0);
+  assert.equal(persisted.dailyGoalLockedUntil, t0 + 7 * DAY_MS);
+
+  // Intento de cambio mientras está bloqueada (día +2): debe rechazarse
+  const tMid = t0 + 2 * DAY_MS;
+  const midStatus = G.getDailyGoalLockStatus(tMid);
+  assert.equal(midStatus.locked, true);
+  assert.equal(midStatus.daysRemaining, 5);
+
+  const rejected = G.setDailyGoal(100, { now: tMid });
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.locked, true);
+  assert.equal(rejected.currentGoal, 50, 'No debe cambiar la meta mientras siga bloqueada');
+
+  // Tras avanzar 7 días exactos: se desbloquea automáticamente y permite cambiarla
+  const tAfterWeek = t0 + 7 * DAY_MS;
+  const unlockedStatus = G.getDailyGoalLockStatus(tAfterWeek);
+  assert.equal(unlockedStatus.locked, false);
+  assert.equal(unlockedStatus.daysRemaining, 0);
+
+  const setRes2 = G.setDailyGoal(100, { now: tAfterWeek });
+  assert.equal(setRes2.ok, true);
+  assert.equal(setRes2.locked, true);
+  assert.equal(setRes2.currentGoal, 100);
+  assert.equal(setRes2.daysRemaining, 7);
+
+  // Opción force permite sobrescribir para pruebas o reinicios
+  const forced = G.setDailyGoal(150, { now: tAfterWeek + DAY_MS, force: true });
+  assert.equal(forced.ok, true);
+  assert.equal(forced.currentGoal, 150);
+});
+
 

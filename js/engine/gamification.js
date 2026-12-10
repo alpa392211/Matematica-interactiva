@@ -27,23 +27,44 @@ window.MatInteractiva = window.MatInteractiva || {};
     { minXp: 4200, title: 'Leyenda de Noether',    badge: '🏆', tier: 8 }
   ];
 
+  const DAILY_GOAL_LOCK_DAYS = 7;
+  const DAILY_GOAL_LOCK_MS = DAILY_GOAL_LOCK_DAYS * 24 * 60 * 60 * 1000;
+  const MONTHS_ES_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
   const BADGES_CATALOG = [
-    { id: 'first-step',       icon: '🌱', title: 'Primer Paso',          desc: 'Resuelve tu primer ejercicio matemático.' },
-    { id: 'ten-solved',       icon: '✏️', title: 'Práctica Constante',   desc: 'Completa 10 ejercicios en cualquier materia.' },
-    { id: 'fifty-solved',     icon: '📘', title: 'Resolución Sólida',    desc: 'Completa 50 ejercicios acumulados.' },
-    { id: 'hundred-solved',   icon: '🏛️', title: 'Centurión Matemático', desc: 'Completa 100 ejercicios acumulados.' },
-    { id: 'combo-3',          icon: '🔥', title: 'En Racha ×3',          desc: 'Encadena 3 respuestas correctas seguidas sin fallar.' },
-    { id: 'combo-8',          icon: '⚡', title: 'Imparable ×8',         desc: 'Alcanza un combo de 8 respuestas correctas seguidas.' },
-    { id: 'streak-3',         icon: '📅', title: 'Hábito en Marcha',     desc: 'Mantén una racha de 3 días consecutivos.' },
-    { id: 'streak-7',         icon: '🏅', title: 'Semana Perfecta',      desc: 'Mantén una racha de 7 días consecutivos.' },
-    { id: 'streak-30',        icon: '👑', title: 'Disciplina de Acero',  desc: 'Alcanza 30 días de racha matemática.' },
-    { id: 'flawless-5',       icon: '💎', title: 'Mente Impecable',      desc: 'Resuelve 5 ejercicios sin usar ninguna pista.' },
-    { id: 'daily-goal',       icon: '🎯', title: 'Meta Cumplida',        desc: 'Completa tu meta diaria de XP por primera vez.' },
-    { id: 'quick-session',    icon: '🚀', title: 'Sesión Relámpago',     desc: 'Completa una ronda de Práctica Diaria Rápida.' },
-    { id: 'quiz-ace',         icon: '🎓', title: 'Evaluación de 100 %',  desc: 'Obtén 100 % en la evaluación de un tema.' },
-    { id: 'notation-scholar', icon: '∴',  title: 'Rigor Formal',         desc: 'Estudia el tema de Expresiones y Notación Matemática.' },
-    { id: 'conics-explorer',  icon: '⊕',  title: 'Explorador de Cónicas', desc: 'Estudia al menos 3 temas de Geometría Analítica y Cónicas.' },
-    { id: 'level-10',         icon: '🌟', title: 'Nivel 10 Alcanzado',   desc: 'Sube hasta el Nivel 10 en el sistema avanzado de XP.' }
+    { id: 'first-step',           icon: '🌱', title: 'Primer Paso',                 desc: 'Resuelve tu primer ejercicio matemático.', category: 'dominio' },
+    { id: 'ten-solved',           icon: '✏️', title: 'Práctica Constante',          desc: 'Completa 10 ejercicios en cualquier materia.', category: 'dominio' },
+    { id: 'fifty-solved',         icon: '📘', title: 'Resolución Sólida',           desc: 'Completa 50 ejercicios acumulados.', category: 'dominio' },
+    { id: 'hundred-solved',       icon: '🏛️', title: 'Centurión Matemático',        desc: 'Completa 100 ejercicios acumulados.', category: 'dominio' },
+    { id: 'combo-3',              icon: '🔥', title: 'En Racha ×3',                 desc: 'Encadena 3 respuestas correctas seguidas sin fallar.', category: 'practica-diaria' },
+    { id: 'combo-5',              icon: '🎯', title: 'Foco Total ×5',               desc: 'Encadena 5 respuestas correctas seguidas sin fallar.', category: 'practica-diaria' },
+    { id: 'combo-8',              icon: '⚡', title: 'Imparable ×8',                desc: 'Alcanza un combo de 8 respuestas correctas seguidas.', category: 'practica-diaria' },
+    { id: 'streak-3',             icon: '📅', title: 'Hábito en Marcha',            desc: 'Mantén una racha de 3 días consecutivos.', category: 'constancia' },
+    { id: 'streak-7',             icon: '🏅', title: 'Semana Perfecta',             desc: 'Mantén una racha de 7 días consecutivos.', category: 'constancia' },
+    { id: 'streak-14',            icon: '📆', title: 'Quincena Matemática',         desc: 'Mantén una racha de 14 días consecutivos de estudio.', category: 'constancia' },
+    { id: 'streak-30',            icon: '👑', title: 'Disciplina de Acero',         desc: 'Alcanza 30 días de racha matemática.', category: 'constancia' },
+    { id: 'flawless-5',           icon: '💎', title: 'Mente Impecable',             desc: 'Resuelve 5 ejercicios sin usar ninguna pista.', category: 'dominio' },
+    { id: 'daily-goal',           icon: '🎯', title: 'Meta Cumplida',               desc: 'Completa tu meta diaria de XP por primera vez.', category: 'constancia' },
+    { id: 'daily-goal-5',         icon: '📌', title: 'Constancia de 5 Días',        desc: 'Alcanza tu meta diaria de XP en 5 días distintos.', category: 'constancia' },
+    { id: 'daily-goal-week',      icon: '🗓️', title: 'Semana de Meta Completa',     desc: 'Cumple tu meta diaria de XP durante 7 días consecutivos.', category: 'constancia' },
+    { id: 'quick-session',        icon: '🚀', title: 'Sesión Relámpago',            desc: 'Completa tu primera sesión de Práctica Diaria.', category: 'practica-diaria' },
+    { id: 'quick-sessions-5',     icon: '🏃', title: 'Ritmo Diario (5)',            desc: 'Completa 5 sesiones de Práctica Diaria.', category: 'practica-diaria' },
+    { id: 'quick-sessions-15',    icon: '🔥', title: 'Entrenamiento Firme (15)',    desc: 'Completa 15 sesiones de Práctica Diaria.', category: 'practica-diaria' },
+    { id: 'quick-sessions-30',    icon: '🏆', title: 'Veterano de Práctica (30)',   desc: 'Completa 30 sesiones de Práctica Diaria.', category: 'practica-diaria' },
+    { id: 'perfect-session',      icon: '✨', title: 'Sesión sin Errores',          desc: 'Termina una ronda de Práctica Diaria con 100 % de precisión.', category: 'practica-diaria' },
+    { id: 'perfect-sessions-5',   icon: '💫', title: 'Precisión Quirúrgica',        desc: 'Completa 5 sesiones de Práctica Diaria sin ningún error.', category: 'practica-diaria' },
+    { id: 'error-review-1',       icon: '🧠', title: 'Corrector Activo',            desc: 'Completa una sesión de Repaso de Errores en Práctica Diaria.', category: 'practica-diaria' },
+    { id: 'error-review-clear',   icon: '🧹', title: 'Mente Despejada',             desc: 'Vacía por completo tu cola de errores tras un Repaso de Errores.', category: 'practica-diaria' },
+    { id: 'xp-250',               icon: '🪙', title: 'Impulso Inicial (250 XP)',    desc: 'Acumula 250 XP totales en tu progreso.', category: 'constancia' },
+    { id: 'xp-1000',              icon: '💰', title: 'Millar Matemático (1000 XP)', desc: 'Acumula 1000 XP totales estudiando y practicando.', category: 'constancia' },
+    { id: 'xp-2500',              icon: '🌠', title: 'Élite Analítica (2500 XP)',   desc: 'Alcanza 2500 XP acumulados en la plataforma.', category: 'constancia' },
+    { id: 'subjects-3',           icon: '🧭', title: 'Explorador Multidisciplinar', desc: 'Practica ejercicios en al menos 3 materias distintas.', category: 'practica-diaria' },
+    { id: 'subjects-7',           icon: '🌍', title: 'Polímata en Formación',       desc: 'Practica ejercicios en al menos 7 materias diferentes.', category: 'practica-diaria' },
+    { id: 'subjects-all',         icon: '🎓', title: 'Maestro de las 13 Ramas',     desc: 'Practica al menos un ejercicio en cada una de las 13 materias.', category: 'practica-diaria' },
+    { id: 'quiz-ace',             icon: '📝', title: 'Evaluación de 100 %',         desc: 'Obtén 100 % en la evaluación de un tema.', category: 'dominio' },
+    { id: 'notation-scholar',     icon: '∴',  title: 'Rigor Formal',                desc: 'Estudia el tema de Expresiones y Notación Matemática.', category: 'dominio' },
+    { id: 'conics-explorer',      icon: '⊕',  title: 'Explorador de Cónicas',       desc: 'Estudia al menos 3 temas de Geometría Analítica y Cónicas.', category: 'dominio' },
+    { id: 'level-10',             icon: '🌟', title: 'Nivel 10 Alcanzado',          desc: 'Sube hasta el Nivel 10 en el sistema avanzado de XP.', category: 'dominio' }
   ];
 
   const MISSION_TEMPLATES = [
@@ -248,6 +269,132 @@ window.MatInteractiva = window.MatInteractiva || {};
     });
   }
 
+  function parseDateKeyUtcMs(dateKey) {
+    const parts = String(dateKey || '').split('-');
+    if (parts.length !== 3) return NaN;
+    const y = Number(parts[0]);
+    const m = Number(parts[1]);
+    const d = Number(parts[2]);
+    if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return NaN;
+    return Date.UTC(y, m - 1, d);
+  }
+
+  function computeLongestConsecutiveDays(dateKeys) {
+    const msList = Array.from(new Set(
+      (Array.isArray(dateKeys) ? dateKeys : [])
+        .map(parseDateKeyUtcMs)
+        .filter((ms) => Number.isFinite(ms))
+    )).sort((a, b) => a - b);
+    if (!msList.length) return 0;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    let best = 1;
+    let run = 1;
+    for (let i = 1; i < msList.length; i++) {
+      if (Math.round((msList[i] - msList[i - 1]) / DAY_MS) === 1) {
+        run += 1;
+        if (run > best) best = run;
+      } else {
+        run = 1;
+      }
+    }
+    return best;
+  }
+
+  function formatShortDateEs(timestampMs) {
+    const d = new Date(timestampMs);
+    if (Number.isNaN(d.getTime())) return '';
+    return `${d.getDate()} ${MONTHS_ES_SHORT[d.getMonth()] || ''}`.trim();
+  }
+
+  function parseTimestampMs(raw) {
+    if (typeof raw === 'number' && Number.isFinite(raw)) return raw > 0 ? raw : 0;
+    if (typeof raw === 'string' && raw.trim()) {
+      const asNum = Number(raw);
+      if (Number.isFinite(asNum)) return asNum > 0 ? asNum : 0;
+      const parsed = Date.parse(raw);
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+    }
+    return 0;
+  }
+
+  function getProgressStateRef(targetState) {
+    if (targetState && typeof targetState === 'object') return targetState;
+    if (ns.Storage && typeof ns.Storage.getState === 'function') {
+      const st = ns.Storage.getState();
+      if (st && typeof st === 'object') return st;
+    }
+    return {};
+  }
+
+  /**
+   * Devuelve el estado del bloqueo semanal de la meta diaria.
+   */
+  function getDailyGoalLockStatus(now = Date.now(), targetState = null) {
+    const st = getProgressStateRef(targetState);
+    const nowMs = (typeof now === 'number' && Number.isFinite(now)) ? now : Date.now();
+    const currentGoal = Number(st.dailyGoalXp) || 60;
+    const lockedUntil = parseTimestampMs(st.dailyGoalLockedUntil);
+    const setAt = parseTimestampMs(st.dailyGoalSetAt);
+    const locked = lockedUntil > nowMs;
+    const daysRemaining = locked
+      ? Math.max(1, Math.ceil((lockedUntil - nowMs) / (24 * 60 * 60 * 1000)))
+      : 0;
+    const unlockDateLabel = locked ? formatShortDateEs(lockedUntil) : '';
+
+    return {
+      locked,
+      currentGoal,
+      lockedUntil: locked ? lockedUntil : 0,
+      setAt,
+      daysRemaining,
+      unlockDateLabel
+    };
+  }
+
+  /**
+   * Fija la meta diaria de XP y la bloquea durante DAILY_GOAL_LOCK_DAYS (7 días).
+   * Si ya está bloqueada y no se pasa { force: true }, rechaza el cambio.
+   */
+  function setDailyGoal(xp, opts = {}) {
+    const options = (opts && typeof opts === 'object') ? opts : {};
+    const nowMs = (typeof options.now === 'number' && Number.isFinite(options.now)) ? options.now : Date.now();
+    const st = getProgressStateRef(options.state || null);
+    const currentStatus = getDailyGoalLockStatus(nowMs, st);
+
+    if (currentStatus.locked && !options.force) {
+      return {
+        ok: false,
+        locked: true,
+        currentGoal: currentStatus.currentGoal,
+        lockedUntil: currentStatus.lockedUntil,
+        setAt: currentStatus.setAt,
+        daysRemaining: currentStatus.daysRemaining,
+        unlockDateLabel: currentStatus.unlockDateLabel
+      };
+    }
+
+    const parsedXp = Number(xp);
+    const validXp = (Number.isFinite(parsedXp) && parsedXp > 0) ? Math.round(parsedXp) : 60;
+    st.dailyGoalXp = validXp;
+    st.dailyGoalSetAt = nowMs;
+    st.dailyGoalLockedUntil = options.unlock ? 0 : (nowMs + DAILY_GOAL_LOCK_MS);
+
+    if (!options.state && ns.Storage && typeof ns.Storage.saveState === 'function') {
+      ns.Storage.saveState();
+    }
+
+    const nextStatus = getDailyGoalLockStatus(nowMs, st);
+    return {
+      ok: true,
+      locked: nextStatus.locked,
+      currentGoal: nextStatus.currentGoal,
+      lockedUntil: nextStatus.lockedUntil,
+      setAt: st.dailyGoalSetAt,
+      daysRemaining: nextStatus.daysRemaining,
+      unlockDateLabel: nextStatus.unlockDateLabel
+    };
+  }
+
   /**
    * Evalúa qué insignias/logros están desbloqueados a partir del estado actual.
    */
@@ -262,9 +409,29 @@ window.MatInteractiva = window.MatInteractiva || {};
     const quizzes = Object.values(st.quizScores || {});
     const studied = st.studiedTopics || {};
     const xpByDate = st.xpByDate || {};
+    const totalXp = Math.max(0, Number(st.xp) || 0);
     const goalXp = Number(st.dailyGoalXp) || 60;
-    const anyDailyGoalMet = Object.values(xpByDate).some((v) => Number(v) >= goalXp);
-    const levelInfo = getLevelInfo(st.xp || 0);
+    const dailyGoalMetKeys = Object.keys(xpByDate).filter((k) => Number(xpByDate[k]) >= goalXp);
+    const dailyGoalMetDays = dailyGoalMetKeys.length;
+    const longestDailyGoalStreak = computeLongestConsecutiveDays(dailyGoalMetKeys);
+    const levelInfo = getLevelInfo(totalXp);
+
+    const totalQuickSessions = Number(st.totalQuickSessions || 0);
+    const perfectSessions = Number(st.dpPerfectSessions || 0);
+    const errorReviewSessions = Number(st.dpErrorReviewSessions || 0);
+    const errorReviewCleared = Number(st.dpErrorReviewCleared || 0);
+
+    const practicedSubjects = new Set(
+      Array.isArray(st.dpPracticedSubjects)
+        ? st.dpPracticedSubjects.filter((s) => s && s !== 'todos')
+        : []
+    );
+    for (const entry of solvedEntries) {
+      if (entry && entry.subjectId && entry.subjectId !== 'todos') {
+        practicedSubjects.add(String(entry.subjectId));
+      }
+    }
+    const practicedSubjectsCount = practicedSubjects.size;
 
     const gaStudiedCount = ['ga-1', 'ga-2', 'ga-3', 'ga-4', 'ga-5', 'ga-6', 'ga-7']
       .filter((id) => Boolean(studied[id])).length;
@@ -275,13 +442,30 @@ window.MatInteractiva = window.MatInteractiva || {};
       'fifty-solved': solvedCount >= 50,
       'hundred-solved': solvedCount >= 100,
       'combo-3': bestCombo >= 3,
+      'combo-5': bestCombo >= 5,
       'combo-8': bestCombo >= 8,
       'streak-3': streak >= 3,
       'streak-7': streak >= 7,
+      'streak-14': streak >= 14,
       'streak-30': streak >= 30,
       'flawless-5': flawlessTotal >= 5,
-      'daily-goal': anyDailyGoalMet,
-      'quick-session': Number(st.totalQuickSessions || 0) >= 1,
+      'daily-goal': dailyGoalMetDays >= 1,
+      'daily-goal-5': dailyGoalMetDays >= 5,
+      'daily-goal-week': longestDailyGoalStreak >= 7,
+      'quick-session': totalQuickSessions >= 1,
+      'quick-sessions-5': totalQuickSessions >= 5,
+      'quick-sessions-15': totalQuickSessions >= 15,
+      'quick-sessions-30': totalQuickSessions >= 30,
+      'perfect-session': perfectSessions >= 1,
+      'perfect-sessions-5': perfectSessions >= 5,
+      'error-review-1': errorReviewSessions >= 1,
+      'error-review-clear': errorReviewCleared >= 1,
+      'xp-250': totalXp >= 250,
+      'xp-1000': totalXp >= 1000,
+      'xp-2500': totalXp >= 2500,
+      'subjects-3': practicedSubjectsCount >= 3,
+      'subjects-7': practicedSubjectsCount >= 7,
+      'subjects-all': practicedSubjectsCount >= 13,
       'quiz-ace': quizzes.some((q) => Number(q.percentage) >= 100),
       'notation-scholar': Boolean(studied['not-1']),
       'conics-explorer': gaStudiedCount >= 3,
@@ -307,6 +491,54 @@ window.MatInteractiva = window.MatInteractiva || {};
         unlocked: Boolean(merged[b.id]),
         unlockedAt: merged[b.id] || null
       }))
+    };
+  }
+
+  /**
+   * Registra métricas adicionales de una sesión de Práctica Diaria (sesión perfecta,
+   * repaso de errores completado/limpiado, cobertura de materias) dentro del estado
+   * existente matematica_interactiva_progreso_v1 y evalúa logros nuevos.
+   */
+  function recordDailyPracticeSessionMeta(summary = {}, targetState = null) {
+    const st = getProgressStateRef(targetState);
+    if (!st || typeof st !== 'object') return { newlyUnlockedBadges: [], allBadges: [] };
+
+    const total = Math.max(0, Number(summary.total) || 0);
+    const correct = Math.max(0, Number(summary.correct) || 0);
+    const mode = summary.mode || 'mixto';
+    const survived = summary.survived !== false;
+    const subjects = Array.isArray(summary.subjectIds) ? summary.subjectIds : [];
+
+    if (survived && total > 0 && correct === total) {
+      st.dpPerfectSessions = (Number(st.dpPerfectSessions) || 0) + 1;
+    }
+
+    if (mode === 'errores' && total > 0 && correct > 0) {
+      st.dpErrorReviewSessions = (Number(st.dpErrorReviewSessions) || 0) + 1;
+      const remainingMistakes = Array.isArray(st.mistakeQueue) ? st.mistakeQueue.length : 0;
+      if (remainingMistakes === 0) {
+        st.dpErrorReviewCleared = (Number(st.dpErrorReviewCleared) || 0) + 1;
+      }
+    }
+
+    if (subjects.length) {
+      const existingSubjs = new Set(Array.isArray(st.dpPracticedSubjects) ? st.dpPracticedSubjects : []);
+      for (const sId of subjects) {
+        if (sId && sId !== 'todos') existingSubjs.add(String(sId));
+      }
+      st.dpPracticedSubjects = Array.from(existingSubjs);
+    }
+
+    const badgeRes = evaluateUnlockedBadges(st);
+    st.unlockedBadges = badgeRes.unlockedMap;
+
+    if (!targetState && ns.Storage && typeof ns.Storage.saveState === 'function') {
+      ns.Storage.saveState();
+    }
+
+    return {
+      newlyUnlockedBadges: badgeRes.newlyUnlocked,
+      allBadges: badgeRes.allBadges
     };
   }
 
@@ -453,6 +685,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   ns.Gamification = {
     DAILY_GOAL_OPTIONS,
+    DAILY_GOAL_LOCK_DAYS,
     RANKS,
     BADGES_CATALOG,
     MISSION_TEMPLATES,
@@ -463,7 +696,10 @@ window.MatInteractiva = window.MatInteractiva || {};
     getComboMultiplier,
     computeExerciseXpAward,
     getDailyMissions,
+    getDailyGoalLockStatus,
+    setDailyGoal,
     evaluateUnlockedBadges,
+    recordDailyPracticeSessionMeta,
     getTopicMastery,
     countMatchingPracticeExercises,
     buildDailyPracticeQueue

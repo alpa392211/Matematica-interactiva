@@ -69,7 +69,9 @@ window.MatInteractiva = window.MatInteractiva || {};
     lastSubmittedRaw: '',
     lastFeedback: null,    // { isCorrect, message, xpEarned, xpBreakdown, solutionSteps, answer, submitted }
     answeredCurrent: false,
-    newlyUnlockedBadges: []
+    newlyUnlockedBadges: [],
+    sessionSubjectIds: [],
+    badgesOpen: false
   };
 
   let activeMathController = null;
@@ -151,6 +153,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     dpState.answeredCurrent = false;
     dpState.showCorrectSteps = false;
     dpState.newlyUnlockedBadges = [];
+    dpState.sessionSubjectIds = [];
     dpState.phase = queue.length ? 'playing' : 'lobby';
     renderDailyPracticeView(container);
   }
@@ -163,8 +166,23 @@ window.MatInteractiva = window.MatInteractiva || {};
     const xpToday = Number((st.xpByDate && st.xpByDate[todayKey]) || 0);
     const goalXp = Number(st.dailyGoalXp) || 60;
     const goalPct = Math.min(100, Math.round((xpToday / goalXp) * 100));
+    const goalLock = (ns.Gamification && typeof ns.Gamification.getDailyGoalLockStatus === 'function')
+      ? ns.Gamification.getDailyGoalLockStatus()
+      : { locked: false, daysRemaining: 0, unlockDateLabel: '' };
     const levelInfo = ns.Gamification ? ns.Gamification.getLevelInfo(st.xp || 0) : { level: 1, progressPct: 0, xpToNext: 60 };
     const missions = ns.Gamification ? ns.Gamification.getDailyMissions(todayKey, st) : [];
+    const badgeEval = (ns.Gamification && typeof ns.Gamification.evaluateUnlockedBadges === 'function')
+      ? ns.Gamification.evaluateUnlockedBadges(st)
+      : { allBadges: [] };
+    const allBadges = Array.isArray(badgeEval.allBadges) ? badgeEval.allBadges : [];
+    const unlockedBadgesCount = allBadges.filter((b) => b.unlocked).length;
+    const badgesPct = allBadges.length ? Math.round((unlockedBadgesCount / allBadges.length) * 100) : 0;
+    const sortedBadges = allBadges.slice().sort((a, b) => {
+      if (a.unlocked !== b.unlocked) return a.unlocked ? -1 : 1;
+      const aDp = a.category === 'practica-diaria' ? 0 : 1;
+      const bDp = b.category === 'practica-diaria' ? 0 : 1;
+      return aDp - bDp;
+    });
     const topicGroups = getTopicsForSelectedSubject(curriculum);
 
     const matchingCount = ns.Gamification && typeof ns.Gamification.countMatchingPracticeExercises === 'function'
@@ -198,7 +216,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
           <div class="dp-goal-strip">
             <div class="dp-goal-strip-head">
-              <span>🎯 Meta diaria: <strong>${xpToday} / ${goalXp} XP</strong> (${goalPct}%)</span>
+              <span>🎯 Meta diaria: <strong>${xpToday} / ${goalXp} XP</strong> (${goalPct}%)${goalLock.locked ? ` · 🔒 Semanal (${goalLock.daysRemaining}d)` : ''}</span>
               <span>Nivel ${levelInfo.level} · Faltan ${levelInfo.xpToNext} XP para Nivel ${levelInfo.level + 1}</span>
             </div>
             <div class="progress-track">
@@ -227,20 +245,29 @@ window.MatInteractiva = window.MatInteractiva || {};
 
           <h2>2. ¿Cómo quieres practicar?</h2>
           <div class="dp-mode-grid" role="group" aria-label="Modalidad de práctica diaria">
-            <button type="button" class="dp-mode-card ${dpState.mode === 'mixto' ? 'active' : ''}" data-dp-mode="mixto">
-              <span class="dp-mode-icon">⚡</span>
-              <strong>Reto Diario Mixto</strong>
-              <span>Mezcla inteligente de temas directos y aplicados adaptados a tu avance.</span>
+            <button type="button" class="dp-mode-card ${dpState.mode === 'mixto' ? 'active' : ''}" data-dp-mode="mixto" aria-pressed="${dpState.mode === 'mixto'}">
+              <div class="dp-mode-card-top">
+                <span class="dp-mode-icon" aria-hidden="true">⚡</span>
+                <strong>Reto Diario Mixto</strong>
+                <span class="dp-mode-badge">${dpState.mode === 'mixto' ? 'Seleccionado ✓' : 'Elegir →'}</span>
+              </div>
+              <span class="dp-mode-desc">Mezcla inteligente de temas directos y aplicados adaptados a tu avance.</span>
             </button>
-            <button type="button" class="dp-mode-card ${dpState.mode === 'materia' ? 'active' : ''}" data-dp-mode="materia">
-              <span class="dp-mode-icon">🎯</span>
-              <strong>Por Materia o Tema</strong>
-              <span>Elige cualquiera de las ${curriculum.length} materias o un tema puntual (ej. Factorización).</span>
+            <button type="button" class="dp-mode-card ${dpState.mode === 'materia' ? 'active' : ''}" data-dp-mode="materia" aria-pressed="${dpState.mode === 'materia'}">
+              <div class="dp-mode-card-top">
+                <span class="dp-mode-icon" aria-hidden="true">🎯</span>
+                <strong>Por Materia o Tema</strong>
+                <span class="dp-mode-badge">${dpState.mode === 'materia' ? 'Seleccionado ✓' : 'Elegir →'}</span>
+              </div>
+              <span class="dp-mode-desc">Elige cualquiera de las ${curriculum.length} materias o un tema puntual (ej. Factorización).</span>
             </button>
-            <button type="button" class="dp-mode-card ${dpState.mode === 'errores' ? 'active' : ''}" data-dp-mode="errores">
-              <span class="dp-mode-icon">🧠</span>
-              <strong>Repaso de Errores (${mistakesCount})</strong>
-              <span>Refuerza los ejercicios donde fallaste previamente (repetición espaciada).</span>
+            <button type="button" class="dp-mode-card ${dpState.mode === 'errores' ? 'active' : ''}" data-dp-mode="errores" aria-pressed="${dpState.mode === 'errores'}">
+              <div class="dp-mode-card-top">
+                <span class="dp-mode-icon" aria-hidden="true">🧠</span>
+                <strong>Repaso de Errores (${mistakesCount})</strong>
+                <span class="dp-mode-badge">${dpState.mode === 'errores' ? 'Seleccionado ✓' : 'Elegir →'}</span>
+              </div>
+              <span class="dp-mode-desc">Refuerza los ejercicios donde fallaste previamente (repetición espaciada).</span>
             </button>
           </div>
 
@@ -271,7 +298,13 @@ window.MatInteractiva = window.MatInteractiva || {};
           ` : ''}
 
           <details class="dp-advanced" id="dp-advanced" ${dpState.advOpen ? 'open' : ''}>
-            <summary>⚙️ Opciones avanzadas: dificultad, estilo, vidas y duración</summary>
+            <summary class="dp-advanced-summary">
+              <span class="dp-advanced-summary-text">
+                <strong>⚙️ Opciones avanzadas</strong>
+                <small>Dificultad, estilo, vidas y duración</small>
+              </span>
+              <span class="dp-advanced-chevron" aria-hidden="true">▾</span>
+            </summary>
           <div class="dp-options-row">
             <div class="ws-control-group">
               <span class="ws-control-label">Nivel de dificultad</span>
@@ -341,6 +374,35 @@ window.MatInteractiva = window.MatInteractiva || {};
                 </div>
               `).join('')}
             </div>
+          </section>
+        ` : ''}
+
+        ${allBadges.length ? `
+          <section class="content-card dp-badges-card" aria-label="Logros de Práctica Diaria">
+            <details class="dp-badges-details" id="dp-badges-details" ${dpState.badgesOpen ? 'open' : ''}>
+              <summary class="dp-badges-summary">
+                <span class="dp-badges-summary-left">
+                  <strong>🏆 Logros de Práctica Diaria</strong>
+                  <span class="dp-badges-count-pill">${unlockedBadgesCount} / ${allBadges.length} (${badgesPct}%)</span>
+                </span>
+                <span class="dp-advanced-chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div class="dp-badges-progress">
+                <div class="progress-track"><div class="progress-fill" style="width:${badgesPct}%"></div></div>
+              </div>
+              <div class="dp-badges-grid">
+                ${sortedBadges.map((b) => `
+                  <div class="dp-badge-card ${b.unlocked ? 'is-unlocked' : 'is-locked'}" title="${escapeHtml(b.desc)}">
+                    <span class="dp-badge-icon" aria-hidden="true">${b.icon}</span>
+                    <div class="dp-badge-info">
+                      <strong>${escapeHtml(b.title)}</strong>
+                      <small>${escapeHtml(b.desc)}</small>
+                    </div>
+                    <span class="dp-badge-status" aria-hidden="true">${b.unlocked ? '✓' : '🔒'}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </details>
           </section>
         ` : ''}
       </div>
@@ -659,6 +721,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     });
 
     container.querySelector('#dp-advanced')?.addEventListener('toggle', (e) => { dpState.advOpen = e.currentTarget.open; });
+    container.querySelector('#dp-badges-details')?.addEventListener('toggle', (e) => { dpState.badgesOpen = e.currentTarget.open; });
     container.querySelector('#btn-dp-start')?.addEventListener('click', () => {
       haptic('confirm');
       startSession(container);
@@ -804,6 +867,9 @@ window.MatInteractiva = window.MatInteractiva || {};
         dpState.sessionCombo += 1;
         dpState.sessionBestCombo = Math.max(dpState.sessionBestCombo, dpState.sessionCombo);
         dpState.correctCount += 1;
+        if (item.subjectId && !dpState.sessionSubjectIds.includes(item.subjectId)) {
+          dpState.sessionSubjectIds.push(item.subjectId);
+        }
         haptic('correct');
         const award = ns.Storage && typeof ns.Storage.recordQuickPracticeAnswer === 'function'
           ? ns.Storage.recordQuickPracticeAnswer({
@@ -819,7 +885,11 @@ window.MatInteractiva = window.MatInteractiva || {};
           : { xpEarned: 15, breakdownText: 'Acierto rápido', newlyUnlockedBadges: [] };
         dpState.totalXpEarned += award.xpEarned || 0;
         if (Array.isArray(award.newlyUnlockedBadges) && award.newlyUnlockedBadges.length) {
-          dpState.newlyUnlockedBadges.push(...award.newlyUnlockedBadges);
+          for (const b of award.newlyUnlockedBadges) {
+            if (b && !dpState.newlyUnlockedBadges.some((x) => x.id === b.id)) {
+              dpState.newlyUnlockedBadges.push(b);
+            }
+          }
         }
         dpState.lastFeedback = {
           isCorrect: true,
@@ -870,7 +940,27 @@ window.MatInteractiva = window.MatInteractiva || {};
           });
           dpState.totalXpEarned += res.bonusXp || 0;
           if (Array.isArray(res.newlyUnlockedBadges) && res.newlyUnlockedBadges.length) {
-            dpState.newlyUnlockedBadges.push(...res.newlyUnlockedBadges);
+            for (const b of res.newlyUnlockedBadges) {
+              if (b && !dpState.newlyUnlockedBadges.some((x) => x.id === b.id)) {
+                dpState.newlyUnlockedBadges.push(b);
+              }
+            }
+          }
+        }
+        if (ns.Gamification && typeof ns.Gamification.recordDailyPracticeSessionMeta === 'function') {
+          const metaRes = ns.Gamification.recordDailyPracticeSessionMeta({
+            mode: dpState.mode,
+            correct: dpState.correctCount,
+            total: dpState.queue.length,
+            survived: !finishedByHearts,
+            subjectIds: dpState.sessionSubjectIds
+          });
+          if (Array.isArray(metaRes.newlyUnlockedBadges) && metaRes.newlyUnlockedBadges.length) {
+            for (const b of metaRes.newlyUnlockedBadges) {
+              if (b && !dpState.newlyUnlockedBadges.some((x) => x.id === b.id)) {
+                dpState.newlyUnlockedBadges.push(b);
+              }
+            }
           }
         }
         if (typeof ns.refreshGlobalHeaderStats === 'function') ns.refreshGlobalHeaderStats();

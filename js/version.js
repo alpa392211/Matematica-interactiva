@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.13.0';
+  const APP_VERSION = '2.14.0';
   const APP_RELEASE_DATE = '2026-12-10';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.14.0',
+      date: '2026-12-10',
+      items: [
+        'Botones unificados y más táctiles en toda la app: bordes nítidos, elevación sutil y respuesta visual consistente al pulsar',
+        'Tarjetas de modalidad y «Opciones avanzadas» en Práctica Diaria rediseñadas con indicador explícito (Seleccionado ✓ / Elegir →) y flecha desplegable clara',
+        'Meta diaria con compromiso semanal (7 días): aviso previo de confirmación antes de fijarla y bloqueo automático durante una semana ocultando los botones hasta cumplirse los 7 días',
+        'Cuadrícula simétrica de 4 botones para elegir la meta diaria (2×2 en móvil y 4 columnas en escritorio) sin desbordes',
+        'Catálogo ampliado a 33 logros (+17 nuevos) que premian sesiones perfectas, repaso de errores, rachas, hitos de XP, combos y cobertura de las 13 materias',
+        'Nuevo panel colapsable «🏆 Logros de Práctica Diaria» integrado directamente en Práctica Diaria con contador y barra de progreso',
+        'Diagramas y gráficas explicativas más grandes y legibles en móvil, con botones compactos y visor ampliable interactivo (🔍 Ampliar) al tocar cualquier figura de teoría'
+      ]
+    },
     {
       version: '2.13.0',
       date: '2026-12-10',

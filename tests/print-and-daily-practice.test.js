@@ -94,3 +94,23 @@ test('CSS de impresión fija altura exacta en 1 hoja Carta para ejercicios, mili
   const compCss = read('css/components.css');
   assert.match(compCss, /\.subject-header-title-wrap\s*\{[\s\S]*min-width:\s*0;/);
 });
+
+test('Práctica Diaria incluye tarjetas clicables, opciones avanzadas con chevron, panel colapsable de logros y Dashboard aplica bloqueo semanal de meta diaria', () => {
+  const dp = read('js/tools/daily-practice.js');
+  assert.match(dp, /dp-mode-card-top/);
+  assert.match(dp, /dp-mode-badge/);
+  assert.match(dp, /dp-advanced-chevron/);
+  assert.match(dp, /id="dp-badges-details"/);
+  assert.match(dp, /dp-badges-grid/);
+  assert.match(dp, /Logros de Práctica Diaria/);
+  assert.match(dp, /recordDailyPracticeSessionMeta/);
+
+  const dash = read('js/views/dashboard.js');
+  assert.match(dash, /duo-goal-pills/);
+  assert.match(dash, /duo-goal-locked-banner/);
+  assert.match(dash, /duo-goal-lock-hint/);
+  assert.match(dash, /getDailyGoalLockStatus/);
+  assert.match(dash, /setDailyGoal/);
+  assert.match(dash, /openAppConfirmDialog/);
+});
+

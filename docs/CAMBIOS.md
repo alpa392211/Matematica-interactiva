@@ -820,3 +820,18 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 - **Precaché y verificación (`js/precache-manifest.js`, `tests/`)**:
   - Regenerado `js/precache-manifest.js` (`153` recursos, incluyendo `js/tools/theory-visuals.js`) y verificada la suite completa `node --test tests/`.
 
+## v2.14.0 — Botones táctiles unificados, meta diaria semanal (7 días), 33 logros en Práctica Diaria y diagramas ampliables en móvil
+- **Catálogo ampliado a 33 logros y panel «Logros de Práctica Diaria» (`js/engine/gamification.js`, `js/tools/daily-practice.js`, `js/views/dashboard.js`, `tests/gamification-and-notifications.test.js`, `tests/print-and-daily-practice.test.js`)**:
+  - Ampliado `BADGES_CATALOG` de 16 a 33 logros (+17 nuevos) recompensando sesiones de Práctica Diaria (5, 15, 30), sesiones sin errores (1 y 5), dominio de Repaso de Errores (completado y cola despejada), combo ×5, racha de 14 días, hitos de XP (250, 1000, 2500), exploración multidisciplinar (3, 7 y las 13 materias) y constancia de meta diaria (5 días y 7 días consecutivos).
+  - Nuevo `Gamification.recordDailyPracticeSessionMeta(...)` persistido dentro de `matematica_interactiva_progreso_v1` sin claves nuevas de `localStorage`, más panel colapsable `#dp-badges-details` («🏆 Logros de Práctica Diaria») con barra de progreso y tarjetas desbloqueadas/bloqueadas.
+- **Compromiso semanal (7 días) en la meta diaria y cuadrícula simétrica (`js/engine/gamification.js`, `js/views/dashboard.js`, `js/tools/daily-practice.js`, `css/components.css`, `css/responsive.css`)**:
+  - Añadidos `DAILY_GOAL_LOCK_DAYS = 7`, `getDailyGoalLockStatus(now)` y `setDailyGoal(xp, opts)` guardando `dailyGoalLockedUntil` y `dailyGoalSetAt` en `matematica_interactiva_progreso_v1`.
+  - En el Panel Principal, al elegir una meta diaria se solicita confirmación (`openAppConfirmDialog`) advirtiendo que quedará fijada por 7 días; al confirmar, desaparecen los 4 botones y se muestra el banner compacto `.duo-goal-locked-banner` hasta que transcurra la semana.
+  - Los 4 botones de `.duo-goal-pills` ahora usan cuadrícula 4 columnas en escritorio y 2×2 en móvil (`<= 640px`), eliminando el desborde 3+1.
+- **Botones táctiles unificados y diagramas ampliables en móvil (`js/tools/theory-visuals.js`, `js/views/topic-theory.js`, `js/tools/daily-practice.js`, `css/study-flow.css`, `css/tools.css`, `css/components.css`, `css/responsive.css`, `tests/theory-visuals.test.js`)**:
+  - Tarjetas de modalidad (`.dp-mode-card`) y `details.dp-advanced > summary` en Práctica Diaria rediseñadas con elevación táctil, indicador explícito (`Seleccionado ✓` / `Elegir →`) y chevron rotatorio `.dp-advanced-chevron`.
+  - Diagramas de teoría con márgenes ajustados y tipografía ampliada para lectura nítida en celular, botones compactos `.theory-visual-actions` (`🔍 Ampliar` + `📈 Abrir laboratorio`) y nuevo visor modal ampliable `#theory-visual-lightbox` (zoom `100%`–`240%` y desplazamiento táctil).
+- **Precaché y verificación (`js/precache-manifest.js`, `tests/`)**:
+  - Regenerado `js/precache-manifest.js` (`153` recursos, `7.66 MiB`) y verificada la suite completa `node --test tests/*.test.js`.
+
+

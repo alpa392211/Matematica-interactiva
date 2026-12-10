@@ -279,6 +279,9 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     const dailyMissions = Array.isArray(stats.dailyMissions) ? stats.dailyMissions : [];
     const badgesList = Array.isArray(stats.badges) ? stats.badges : [];
     const unlockedBadgesCount = badgesList.filter((b) => b.unlocked).length;
+    const goalLock = (ns.Gamification && typeof ns.Gamification.getDailyGoalLockStatus === 'function')
+      ? ns.Gamification.getDailyGoalLockStatus()
+      : { locked: false, currentGoal: dailyGoalXp, daysRemaining: 0, unlockDateLabel: '' };
 
     const showMorningBanner = Boolean(
       ns.MorningNotifications &&
@@ -378,12 +381,21 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
               <span>🛡️ Protectores de racha: <strong>${stats.streakFreezes ?? 1}/2</strong></span>
             </div>
 
-            <div class="duo-goal-picker" role="group" aria-label="Elegir meta diaria de XP">
-              <span class="duo-goal-picker-label">Meta diaria:</span>
-              ${[30, 60, 100, 150].map((g) => `
-                <button type="button" class="diff-pill ${dailyGoalXp === g ? 'active' : ''}" data-dash-daily-goal="${g}">${g} XP</button>
-              `).join('')}
-            </div>
+            ${goalLock.locked ? `
+              <div class="duo-goal-locked-banner" role="status" aria-label="Meta diaria semanal bloqueada">
+                <span>🔒 <strong>Meta semanal activa: ${goalLock.currentGoal} XP/día</strong> · Podrás cambiarla en ${goalLock.daysRemaining} ${goalLock.daysRemaining === 1 ? 'día' : 'días'}${goalLock.unlockDateLabel ? ` (${goalLock.unlockDateLabel})` : ''}</span>
+              </div>
+            ` : `
+              <div class="duo-goal-picker" role="group" aria-label="Elegir meta diaria de XP">
+                <span class="duo-goal-picker-label">Meta diaria:</span>
+                <div class="duo-goal-pills">
+                  ${[30, 60, 100, 150].map((g) => `
+                    <button type="button" class="diff-pill ${dailyGoalXp === g ? 'active' : ''}" data-dash-daily-goal="${g}">${g} XP</button>
+                  `).join('')}
+                </div>
+                <p class="duo-goal-lock-hint">Al elegir tu meta diaria, quedará fijada durante 7 días.</p>
+              </div>
+            `}
 
             ${weeklyXp.length ? `
               <div class="duo-weekly-chart" aria-label="XP ganados en los últimos 7 días">
@@ -829,10 +841,29 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       btn.addEventListener('click', () => {
         haptic('light');
         const g = Number(btn.getAttribute('data-dash-daily-goal')) || 60;
-        if (ns.Storage && typeof ns.Storage.setDailyGoalXp === 'function') {
-          ns.Storage.setDailyGoalXp(g);
+        const applyGoal = () => {
+          if (ns.Gamification && typeof ns.Gamification.setDailyGoal === 'function') {
+            ns.Gamification.setDailyGoal(g);
+          } else if (ns.Storage && typeof ns.Storage.setDailyGoalXp === 'function') {
+            ns.Storage.setDailyGoalXp(g);
+          }
+          if (typeof onRefreshDashboard === 'function') onRefreshDashboard();
+        };
+        const confirmMsg = `Tu meta diaria de ${g} XP/día quedará fijada durante 7 días y no podrás cambiarla hasta que pase una semana. ¿Deseas confirmarla?`;
+        if (typeof openAppConfirmDialog === 'function') {
+          openAppConfirmDialog({
+            title: 'Confirmar meta diaria semanal',
+            message: confirmMsg,
+            confirmText: `Fijar ${g} XP/día`,
+            cancelText: 'Cancelar',
+            returnFocusEl: btn,
+            onConfirm: applyGoal
+          });
+        } else if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
+          if (window.confirm(confirmMsg)) applyGoal();
+        } else {
+          applyGoal();
         }
-        if (typeof onRefreshDashboard === 'function') onRefreshDashboard();
       });
     });
 

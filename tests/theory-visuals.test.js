@@ -161,3 +161,26 @@ test('TheoryVisuals: respeta opts.showLabButton y provee respaldo limpio para te
   assertValidRenderedVisualHtml(fbHero, 'fallback hero');
   assertValidRenderedVisualHtml(fbDeep, 'fallback deep');
 });
+
+test('TheoryVisuals y TopicTheory: incluyen barra compacta de acciones, disparador de zoom y modal lightbox accesible', () => {
+  const ns = loadTheoryVisualsEnv();
+  const TV = ns.TheoryVisuals;
+
+  const geoHero = TV.renderHeroVisual({ id: 'geo-1', title: 'Teorema de Pitágoras' });
+  const geoDeep = TV.renderDeepVisuals({ id: 'geo-1', title: 'Teorema de Pitágoras' });
+
+  for (const [label, html] of [['geo-1 hero', geoHero], ['geo-1 deep', geoDeep]]) {
+    assert.match(html, /class="theory-visual-actions"/, `${label}: debe agrupar botones en .theory-visual-actions`);
+    assert.match(html, /class="[^"]*theory-visual-zoom-btn[^"]*"[^>]*data-zoom-visual="true"/, `${label}: debe incluir botón 🔍 Ampliar con data-zoom-visual="true"`);
+    assert.match(html, /<div\b[^>]*class="theory-visual-svg-wrap"[^>]*data-zoom-visual="true"/, `${label}: el contenedor SVG debe abrir el lightbox al tocarlo`);
+  }
+
+  const topicTheoryCode = fs.readFileSync(
+    path.join(ROOT_DIR, 'js', 'views', 'topic-theory.js'),
+    'utf8'
+  );
+  assert.match(topicTheoryCode, /theory-visual-lightbox/, 'topic-theory.js debe crear dinámicamente #theory-visual-lightbox');
+  assert.match(topicTheoryCode, /openVisualLightbox/, 'topic-theory.js debe implementar y exponer openVisualLightbox');
+  assert.match(topicTheoryCode, /data-zoom-visual="true"/, 'topic-theory.js debe escuchar eventos de [data-zoom-visual="true"]');
+  assert.match(topicTheoryCode, /ev\.key === 'Escape'/, 'el lightbox debe cerrarse con la tecla Escape');
+});

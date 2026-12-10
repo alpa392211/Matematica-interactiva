@@ -1666,9 +1666,47 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
 }
 img, svg, canvas, video { max-width: 100%; }
+@media (max-width: 640px) {
+  .duo-goal-pills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .duo-goal-pills .diff-pill,
+  .duo-goal-pills button {
+    min-height: 42px;
+    padding: 0.45rem 0.5rem;
+  }
+
+  .theory-visual-figure {
+    padding: 0.72rem 0.55rem;
+  }
+
+  .theory-visual-svg-wrap {
+    padding: 0.1rem;
+  }
+
+  .theory-visual-actions .btn,
+  .theory-visual-lab-btn,
+  .theory-visual-zoom-btn {
+    width: auto;
+    min-height: 38px;
+    padding: 0.42rem 0.82rem;
+    border-radius: var(--radius-md);
+  }
+
+  details.dp-advanced > summary,
+  .dp-badges-details > summary {
+    padding: 0.68rem 0.85rem;
+    font-size: 0.85rem;
+  }
+}
+
 @media (max-width: 480px) {
   .brand-logo { width: 36px; height: 36px; font-size: 1.15rem; }
   .content-card, .settings-group-card { padding-left: 14px; padding-right: 14px; }
   .btn { min-height: 44px; }
+  .theory-visual-actions .btn,
+  .tv-lightbox-controls .btn { min-height: 38px; }
   .dp-mode-grid, .dp-filter-grid { grid-template-columns: 1fr; }
 }

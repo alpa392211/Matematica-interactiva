@@ -70,7 +70,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     return [
       `<svg xmlns="${SVG_NS}" viewBox="0 0 ${fmt(safeW)} ${fmt(safeH)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(ariaLabel)}" class="theory-visual-svg">`,
       defs ? `<defs>${defs}</defs>` : '',
-      `<rect x="0" y="0" width="${fmt(safeW)}" height="${fmt(safeH)}" rx="12" fill="${PAL.surfaceAlt}" fill-opacity="0.42" stroke="${PAL.grid}" stroke-width="1"/>`,
+      `<rect x="2" y="2" width="${fmt(safeW - 4)}" height="${fmt(safeH - 4)}" rx="10" fill="${PAL.surfaceAlt}" fill-opacity="0.36" stroke="${PAL.grid}" stroke-width="0.9" stroke-opacity="0.65"/>`,
       body,
       '</svg>'
     ].join('');
@@ -82,11 +82,12 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   function labelPill(x, y, text, opts) {
     const o = opts || {};
-    const size = o.size || 11.5;
+    const rawSize = Number(o.size) || 11.5;
+    const size = rawSize < 11.5 ? Math.max(11.6, rawSize + 0.9) : rawSize;
     const anchor = o.anchor || 'middle';
     const color = o.color || PAL.text;
     const str = String(text || '');
-    const estW = Math.max(24, str.length * (size * 0.62) + 12);
+    const estW = Math.max(26, str.length * (size * 0.62) + 12);
     const estH = size + 7;
     let rx = x - estW / 2;
     if (anchor === 'start') rx = x - 4;
@@ -95,14 +96,15 @@ window.MatInteractiva = window.MatInteractiva || {};
     const font = o.math ? PAL.fontMath : PAL.fontSans;
     const weight = o.bold ? '700' : '600';
     return [
-      `<rect x="${fmt(rx)}" y="${fmt(ry)}" width="${fmt(estW)}" height="${fmt(estH)}" rx="5" fill="${PAL.surface}" fill-opacity="0.9" stroke="${o.stroke || PAL.grid}" stroke-width="0.9"/>`,
+      `<rect x="${fmt(rx)}" y="${fmt(ry)}" width="${fmt(estW)}" height="${fmt(estH)}" rx="5" fill="${PAL.surface}" fill-opacity="0.92" stroke="${o.stroke || PAL.grid}" stroke-width="0.9"/>`,
       `<text x="${fmt(x)}" y="${fmt(y + size * 0.34)}" text-anchor="${anchor}" fill="${color}" font-family="${font}" font-size="${fmt(size)}" font-weight="${weight}">${esc(str)}</text>`
     ].join('');
   }
 
   function txt(x, y, text, opts) {
     const o = opts || {};
-    const size = o.size || 12;
+    const rawSize = Number(o.size) || 12;
+    const size = rawSize < 11 ? Math.max(11.4, rawSize + 1.2) : (rawSize < 12 ? rawSize + 0.5 : rawSize);
     const anchor = o.anchor || 'middle';
     const color = o.color || PAL.text;
     const font = o.math ? PAL.fontMath : (o.mono ? PAL.fontMono : PAL.fontSans);
@@ -1484,33 +1486,33 @@ window.MatInteractiva = window.MatInteractiva || {};
         title: 'Relación de áreas a² + b² = c² en el triángulo rectángulo',
         ariaLabel: 'Triángulo rectángulo 3-4-5 con cuadrados de áreas a cuadrada, b cuadrada y c cuadrada sobre sus lados',
         svg: svgGeometryDiagram({
-          w: 560, h: 280,
+          w: 560, h: 304,
           header: 'La suma de las áreas sobre los catetos iguala al área sobre la hipotenusa',
           render: () => {
-            // Triangle vertices: A=(210,185), B=(290,185), C=(210,125) -> a=60 (3u), b=80 (4u), c=100 (5u)
+            // Triangle vertices: A=(116,200), B=(206,200), C=(116,132.5) -> a=67.5 (3u), b=90 (4u), c=112.5 (5u)
             return [
-              // Square on leg a (left of AC: x from 150 to 210, y from 125 to 185)
-              `<rect x="150" y="125" width="60" height="60" fill="${PAL.cyanSoft}" stroke="${PAL.cyan}" stroke-width="1.8"/>`,
-              txt(180, 159, 'a² = 9', { size: 11.5, bold: true, color: PAL.cyan, math: true }),
-              // Square on leg b (below AB: x from 210 to 290, y from 185 to 265)
-              `<rect x="210" y="185" width="80" height="80" fill="${PAL.tealSoft}" stroke="${PAL.teal}" stroke-width="1.8"/>`,
-              txt(250, 229, 'b² = 16', { size: 11.5, bold: true, color: PAL.teal, math: true }),
-              // Square on hypotenuse BC: from (210,125) to (290,185), normal = (60, -80) -> top pts (270,45) and (350,105)
-              `<polygon points="210,125 290,185 350,105 270,45" fill="${PAL.primarySoft}" stroke="${PAL.primary}" stroke-width="2"/>`,
-              txt(280, 118, 'c² = 25', { size: 12.5, bold: true, color: PAL.primaryDeep, math: true }),
+              // Square on leg a (left of AC: x from 48.5 to 116, y from 132.5 to 200)
+              `<rect x="48.5" y="132.5" width="67.5" height="67.5" fill="${PAL.cyanSoft}" stroke="${PAL.cyan}" stroke-width="2"/>`,
+              txt(82.25, 171, 'a² = 9', { size: 13, bold: true, color: PAL.cyan, math: true }),
+              // Square on leg b (below AB: x from 116 to 206, y from 200 to 290)
+              `<rect x="116" y="200" width="90" height="90" fill="${PAL.tealSoft}" stroke="${PAL.teal}" stroke-width="2"/>`,
+              txt(161, 250, 'b² = 16', { size: 13.5, bold: true, color: PAL.teal, math: true }),
+              // Square on hypotenuse BC: from (116,132.5) to (206,200), normal = (67.5, -90) -> top pts (183.5,42.5) and (273.5,110)
+              `<polygon points="116,132.5 206,200 273.5,110 183.5,42.5" fill="${PAL.primarySoft}" stroke="${PAL.primary}" stroke-width="2.2"/>`,
+              txt(195, 126, 'c² = 25', { size: 14, bold: true, color: PAL.primaryDeep, math: true }),
               // Triangle
-              `<polygon points="210,185 290,185 210,125" fill="${PAL.warningSoft}" stroke="${PAL.warning}" stroke-width="2.2"/>`,
-              `<path d="M 210 173 L 222 173 L 222 185" fill="none" stroke="${PAL.warning}" stroke-width="1.5"/>`,
-              txt(214, 158, 'a=3', { size: 10, bold: true, color: PAL.text, anchor: 'start' }),
-              txt(252, 180, 'b=4', { size: 10, bold: true, color: PAL.text }),
-              txt(256, 148, 'c=5', { size: 10, bold: true, color: PAL.primaryDeep }),
+              `<polygon points="116,200 206,200 116,132.5" fill="${PAL.warningSoft}" stroke="${PAL.warning}" stroke-width="2.4"/>`,
+              `<path d="M 116 186 L 130 186 L 130 200" fill="none" stroke="${PAL.warning}" stroke-width="1.6"/>`,
+              txt(121, 170, 'a=3', { size: 11.5, bold: true, color: PAL.text, anchor: 'start' }),
+              txt(162, 194, 'b=4', { size: 11.5, bold: true, color: PAL.text }),
+              txt(168, 160, 'c=5', { size: 11.5, bold: true, color: PAL.primaryDeep }),
               // Summary card on right
-              `<rect x="380" y="64" width="156" height="156" rx="10" fill="${PAL.surface}" stroke="${PAL.grid}"/>`,
-              txt(458, 92, 'a² + b² = c²', { size: 14, bold: true, color: PAL.primaryDeep, math: true }),
-              txt(458, 122, '9 + 16 = 25', { size: 12, bold: true, color: PAL.success }),
-              txt(458, 156, 'c = √(a² + b²)', { size: 11.5, color: PAL.text, math: true }),
-              txt(458, 182, 'a = √(c² − b²)', { size: 11.5, color: PAL.text, math: true }),
-              txt(458, 206, 'Solo en Δ rectángulos', { size: 9.8, color: PAL.muted })
+              `<rect x="316" y="64" width="218" height="176" rx="12" fill="${PAL.surface}" stroke="${PAL.grid}" stroke-width="1.2"/>`,
+              txt(425, 98, 'a² + b² = c²', { size: 16, bold: true, color: PAL.primaryDeep, math: true }),
+              txt(425, 130, '9 + 16 = 25', { size: 14, bold: true, color: PAL.success }),
+              txt(425, 166, 'c = √(a² + b²)', { size: 13, color: PAL.text, math: true }),
+              txt(425, 194, 'a = √(c² − b²)', { size: 13, color: PAL.text, math: true }),
+              txt(425, 224, 'Solo en Δ rectángulos', { size: 11.5, color: PAL.muted })
             ].join('');
           }
         }),
@@ -4646,20 +4648,27 @@ window.MatInteractiva = window.MatInteractiva || {};
       </div>
     ` : '';
 
+    const safeTitle = esc(spec.title || 'Visualización explicativa');
+
     return `
       <figure class="theory-visual-figure${variantClass}" data-visual-id="${esc(spec.id || 'visual')}" data-visual-kind="${esc(spec.kind || 'diagram')}">
         <div class="theory-visual-head">
           <div class="theory-visual-head-meta">
             <span class="theory-visual-badge">${esc(spec.badge || 'Esquema visual')}</span>
-            <strong class="theory-visual-title">${esc(spec.title || 'Visualización explicativa')}</strong>
+            <strong class="theory-visual-title">${safeTitle}</strong>
           </div>
-          ${showLabButton ? `
-            <button type="button" class="btn btn-outline btn-sm theory-visual-lab-btn" data-open-visual-lab="true">
-              📈 Abrir laboratorio interactivo
+          <div class="theory-visual-actions">
+            <button type="button" class="btn btn-outline btn-sm theory-visual-zoom-btn" data-zoom-visual="true" aria-label="Ampliar figura: ${safeTitle}">
+              🔍 Ampliar
             </button>
-          ` : ''}
+            ${showLabButton ? `
+              <button type="button" class="btn btn-outline btn-sm theory-visual-lab-btn" data-open-visual-lab="true">
+                📈 Abrir laboratorio
+              </button>
+            ` : ''}
+          </div>
         </div>
-        <div class="theory-visual-svg-wrap">
+        <div class="theory-visual-svg-wrap" data-zoom-visual="true" role="button" tabindex="0" title="Toca para ampliar la figura" aria-label="Ampliar diagrama: ${safeTitle}">
           ${spec.svg}
         </div>
         ${legendHtml}

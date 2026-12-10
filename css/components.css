@@ -245,14 +245,17 @@
 
 .btn-outline {
   background: var(--bg-surface-solid);
-  color: var(--text-secondary);
-  border: 1px solid var(--border-medium);
+  color: var(--text-main);
+  border: 1.5px solid var(--border-medium);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .btn-outline:hover {
   border-color: var(--primary-500);
   color: var(--primary-700);
   background: var(--primary-50);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.14);
+  transform: translateY(-1px);
 }
 
 .btn-warning {
@@ -6208,16 +6211,127 @@ html[data-theme="dark"] .wt-next-btn {
 
 .duo-goal-picker {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.35rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.45rem;
+  width: 100%;
 }
 
 .duo-goal-picker-label {
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--text-muted);
-  margin-right: 0.15rem;
+}
+
+.duo-goal-pills {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.duo-goal-pills .diff-pill,
+.duo-goal-pills button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 38px;
+  padding: 0.42rem 0.5rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-medium);
+  background: var(--bg-surface-solid);
+  color: var(--text-main);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.14s var(--ease-spring);
+}
+
+.duo-goal-pills .diff-pill:hover,
+.duo-goal-pills button:hover {
+  border-color: var(--primary-400);
+  background: var(--primary-50);
+  color: var(--primary-700);
+}
+
+.duo-goal-pills .diff-pill:active,
+.duo-goal-pills button:active {
+  transform: scale(0.97);
+}
+
+.duo-goal-pills .diff-pill.active,
+.duo-goal-pills button.active {
+  border-color: var(--primary-600);
+  background: var(--primary-600);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.24);
+}
+
+.duo-goal-locked-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.65rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--radius-md);
+  background: var(--primary-50);
+  border: 1.5px solid var(--primary-200);
+  color: var(--primary-700);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.duo-goal-lock-hint {
+  display: block;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .duo-goal-pills .diff-pill,
+html[data-theme="dark"] .duo-goal-pills button {
+  background: var(--bg-surface-solid);
+  border-color: rgba(148, 163, 184, 0.34);
+  color: var(--text-main);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+html[data-theme="dark"] .duo-goal-pills .diff-pill.active,
+html[data-theme="dark"] .duo-goal-pills button.active {
+  background: var(--primary-600);
+  border-color: var(--primary-500);
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .duo-goal-locked-banner {
+  background: rgba(99, 102, 241, 0.18);
+  border-color: rgba(129, 140, 248, 0.4);
+  color: var(--primary-800);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .duo-goal-pills .diff-pill,
+  html:not([data-theme="light"]) .duo-goal-pills button {
+    background: var(--bg-surface-solid);
+    border-color: rgba(148, 163, 184, 0.34);
+    color: var(--text-main);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  }
+  html:not([data-theme="light"]) .duo-goal-pills .diff-pill.active,
+  html:not([data-theme="light"]) .duo-goal-pills button.active {
+    background: var(--primary-600);
+    border-color: var(--primary-500);
+    color: #ffffff;
+  }
+  html:not([data-theme="light"]) .duo-goal-locked-banner {
+    background: rgba(99, 102, 241, 0.18);
+    border-color: rgba(129, 140, 248, 0.4);
+    color: var(--primary-800);
+  }
 }
 
 .duo-weekly-chart {

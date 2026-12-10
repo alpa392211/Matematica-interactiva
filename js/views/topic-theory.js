@@ -498,29 +498,58 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       });
     });
 
-    // Botón "Abrir laboratorio interactivo" dentro de figuras visuales explicativas
+    // Botón "Abrir laboratorio" y zoom Lightbox dentro de figuras visuales explicativas
     if (box._visualLabClickHandler) {
       box.removeEventListener('click', box._visualLabClickHandler);
     }
+    if (box._visualZoomKeyHandler) {
+      box.removeEventListener('keydown', box._visualZoomKeyHandler);
+    }
     box._visualLabClickHandler = (ev) => {
-      const labBtn = ev.target && typeof ev.target.closest === 'function'
-        ? ev.target.closest('[data-open-visual-lab="true"]')
-        : null;
-      if (!labBtn) return;
-      haptic('light');
-      const opened = lazyMgr ? lazyMgr.openAndHydrate('sec-etapa-5') : null;
-      const target = opened || document.getElementById('sec-etapa-5');
-      if (target) {
-        if (target.tagName === 'DETAILS' && !target.open) target.open = true;
-        if (Comp && typeof Comp.centerOnOpen === 'function') {
-          Comp.centerOnOpen(target, { frames: 2 });
-        } else if (typeof target.scrollIntoView === 'function') {
-          const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      const targetEl = ev.target && typeof ev.target.closest === 'function' ? ev.target : null;
+      if (!targetEl) return;
+
+      const labBtn = targetEl.closest('[data-open-visual-lab="true"]');
+      if (labBtn) {
+        haptic('light');
+        const opened = lazyMgr ? lazyMgr.openAndHydrate('sec-etapa-5') : null;
+        const target = opened || document.getElementById('sec-etapa-5');
+        if (target) {
+          if (target.tagName === 'DETAILS' && !target.open) target.open = true;
+          if (Comp && typeof Comp.centerOnOpen === 'function') {
+            Comp.centerOnOpen(target, { frames: 2 });
+          } else if (typeof target.scrollIntoView === 'function') {
+            const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+          }
+        }
+        return;
+      }
+
+      const zoomTrigger = targetEl.closest('[data-zoom-visual="true"]');
+      if (zoomTrigger) {
+        const figureEl = zoomTrigger.closest('.theory-visual-figure');
+        if (figureEl) {
+          haptic('light');
+          openVisualLightbox(figureEl, zoomTrigger, haptic);
         }
       }
     };
+    box._visualZoomKeyHandler = (ev) => {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      const targetEl = ev.target && typeof ev.target.closest === 'function' ? ev.target : null;
+      if (!targetEl || targetEl.tagName === 'BUTTON') return;
+      const zoomWrap = targetEl.closest('.theory-visual-svg-wrap[data-zoom-visual="true"]');
+      if (!zoomWrap) return;
+      ev.preventDefault();
+      const figureEl = zoomWrap.closest('.theory-visual-figure');
+      if (figureEl) {
+        haptic('light');
+        openVisualLightbox(figureEl, zoomWrap, haptic);
+      }
+    };
     box.addEventListener('click', box._visualLabClickHandler);
+    box.addEventListener('keydown', box._visualZoomKeyHandler);
 
     box.querySelector('#btn-go-examples')?.addEventListener('click', (ev) => onSwitchTab('ejemplos', ev.currentTarget));
     box.querySelector('#btn-go-exercises-direct')?.addEventListener('click', (ev) => onSwitchTab('ejercicios', ev.currentTarget));
@@ -532,7 +561,161 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     enhanceHorizontalScrollStrips(box);
   }
 
+  let activeLightboxTrigger = null;
+  let activeLightboxPrevOverflow = '';
+
+  function ensureVisualLightbox() {
+    let modal = document.getElementById('theory-visual-lightbox');
+    if (modal) return modal;
+
+    modal = document.createElement('div');
+    modal.id = 'theory-visual-lightbox';
+    modal.className = 'theory-visual-lightbox';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'tv-lightbox-title');
+    modal.hidden = true;
+    modal.innerHTML = `
+      <div class="tv-lightbox-dialog" role="document">
+        <div class="tv-lightbox-header">
+          <div class="tv-lightbox-meta">
+            <span class="theory-visual-badge" id="tv-lightbox-badge">Esquema visual</span>
+            <h3 class="tv-lightbox-title" id="tv-lightbox-title">Visualización ampliada</h3>
+          </div>
+          <div class="tv-lightbox-controls">
+            <button type="button" class="btn btn-outline btn-sm tv-lightbox-zoom-btn" id="tv-lightbox-zoom-out" aria-label="Alejar diagrama">−</button>
+            <button type="button" class="btn btn-outline btn-sm tv-lightbox-zoom-level" id="tv-lightbox-zoom-reset" title="Restablecer zoom">100%</button>
+            <button type="button" class="btn btn-outline btn-sm tv-lightbox-zoom-btn" id="tv-lightbox-zoom-in" aria-label="Acercar diagrama">＋</button>
+            <button type="button" class="btn btn-outline btn-sm tv-lightbox-close-btn" id="tv-lightbox-close" aria-label="Cerrar vista ampliada">✕ Cerrar</button>
+          </div>
+        </div>
+        <div class="tv-lightbox-stage" id="tv-lightbox-stage">
+          <div class="tv-lightbox-canvas" id="tv-lightbox-canvas"></div>
+        </div>
+        <div class="tv-lightbox-footer" id="tv-lightbox-footer">
+          <div class="tv-lightbox-legend" id="tv-lightbox-legend" hidden></div>
+          <p class="tv-lightbox-caption" id="tv-lightbox-caption" hidden></p>
+          <span class="tv-lightbox-pan-hint">Desliza para recorrer el diagrama ampliado · Pulsa ＋ / − para ajustar el tamaño</span>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    let zoomScale = 100;
+    const applyZoom = (nextScale) => {
+      zoomScale = Math.max(100, Math.min(240, Math.round(nextScale)));
+      const canvas = modal.querySelector('#tv-lightbox-canvas');
+      const resetBtn = modal.querySelector('#tv-lightbox-zoom-reset');
+      if (canvas) {
+        canvas.style.width = `${zoomScale}%`;
+      }
+      if (resetBtn) {
+        resetBtn.textContent = `${zoomScale}%`;
+      }
+    };
+
+    const closeModal = () => {
+      if (modal.hidden) return;
+      modal.hidden = true;
+      modal.classList.remove('is-open');
+      document.body.style.overflow = activeLightboxPrevOverflow;
+      if (activeLightboxTrigger && typeof activeLightboxTrigger.focus === 'function') {
+        activeLightboxTrigger.focus();
+      }
+      activeLightboxTrigger = null;
+    };
+
+    modal._setZoom = applyZoom;
+    modal._close = closeModal;
+
+    modal.querySelector('#tv-lightbox-close')?.addEventListener('click', closeModal);
+    modal.querySelector('#tv-lightbox-zoom-in')?.addEventListener('click', () => applyZoom(zoomScale + 25));
+    modal.querySelector('#tv-lightbox-zoom-out')?.addEventListener('click', () => applyZoom(zoomScale - 25));
+    modal.querySelector('#tv-lightbox-zoom-reset')?.addEventListener('click', () => {
+      const defaultScale = typeof window !== 'undefined' && window.innerWidth <= 640 ? 150 : 100;
+      applyZoom(zoomScale === defaultScale ? 100 : defaultScale);
+    });
+
+    modal.addEventListener('click', (ev) => {
+      if (ev.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && !modal.hidden) {
+        ev.preventDefault();
+        closeModal();
+      }
+    });
+
+    return modal;
+  }
+
+  function openVisualLightbox(figureEl, triggerEl) {
+    if (typeof document === 'undefined' || !figureEl) return;
+    const svgEl = figureEl.querySelector('.theory-visual-svg-wrap svg');
+    if (!svgEl) return;
+
+    const modal = ensureVisualLightbox();
+    const badgeEl = figureEl.querySelector('.theory-visual-badge');
+    const titleEl = figureEl.querySelector('.theory-visual-title');
+    const legendEl = figureEl.querySelector('.theory-visual-legend');
+    const captionEl = figureEl.querySelector('.theory-visual-caption');
+
+    const mBadge = modal.querySelector('#tv-lightbox-badge');
+    const mTitle = modal.querySelector('#tv-lightbox-title');
+    const mCanvas = modal.querySelector('#tv-lightbox-canvas');
+    const mLegend = modal.querySelector('#tv-lightbox-legend');
+    const mCaption = modal.querySelector('#tv-lightbox-caption');
+    const mStage = modal.querySelector('#tv-lightbox-stage');
+
+    if (mBadge) mBadge.textContent = badgeEl ? badgeEl.textContent.trim() : 'Esquema visual';
+    if (mTitle) mTitle.textContent = titleEl ? titleEl.textContent.trim() : 'Visualización ampliada';
+
+    if (mCanvas) {
+      const clone = svgEl.cloneNode(true);
+      clone.classList.add('tv-lightbox-svg');
+      mCanvas.innerHTML = '';
+      mCanvas.appendChild(clone);
+    }
+
+    if (mLegend) {
+      if (legendEl && legendEl.innerHTML.trim()) {
+        mLegend.innerHTML = legendEl.innerHTML;
+        mLegend.hidden = false;
+      } else {
+        mLegend.innerHTML = '';
+        mLegend.hidden = true;
+      }
+    }
+
+    if (mCaption) {
+      if (captionEl && captionEl.textContent.trim()) {
+        mCaption.textContent = captionEl.textContent.trim();
+        mCaption.hidden = false;
+      } else {
+        mCaption.textContent = '';
+        mCaption.hidden = true;
+      }
+    }
+
+    activeLightboxTrigger = triggerEl || null;
+    activeLightboxPrevOverflow = document.body.style.overflow || '';
+    document.body.style.overflow = 'hidden';
+
+    const initialZoom = typeof window !== 'undefined' && window.innerWidth <= 640 ? 150 : 100;
+    if (typeof modal._setZoom === 'function') modal._setZoom(initialZoom);
+
+    modal.hidden = false;
+    modal.classList.add('is-open');
+    if (mStage) {
+      mStage.scrollLeft = 0;
+      mStage.scrollTop = 0;
+    }
+    modal.querySelector('#tv-lightbox-close')?.focus();
+  }
+
   ns.Views.TopicTheory = {
-    renderTheoryTab
+    renderTheoryTab,
+    openVisualLightbox
   };
 })(window.MatInteractiva);
