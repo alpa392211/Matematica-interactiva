@@ -7696,5 +7696,649 @@ html[data-theme="dark"] .kofi-daily-toast {
   }
 }
 
+/* ==========================================================================
+   MODO BOTONES COMPACTOS (html.compact-buttons — desactivado por defecto)
+   ========================================================================== */
+.btn-label-compact {
+  display: none;
+}
+
+html.compact-buttons .btn-label-verbose {
+  display: none;
+}
+
+html.compact-buttons .btn-label-compact {
+  display: inline;
+}
+
+html.compact-buttons .simple-explain-btn {
+  padding: 0.2rem 0.56rem;
+  min-height: 26px;
+  font-size: 0.72rem;
+  gap: 0.26rem;
+}
+
+html.compact-buttons .btn-outline,
+html.compact-buttons .btn-secondary {
+  padding: 0.34rem 0.68rem;
+  min-height: 32px;
+  font-size: 0.8rem;
+}
+
+html.compact-buttons .btn-outline.btn-sm,
+html.compact-buttons .btn-secondary.btn-sm {
+  padding: 0.24rem 0.54rem;
+  min-height: 28px;
+  font-size: 0.75rem;
+}
+
+html.compact-buttons .topic-selector-btn {
+  padding: 0.32rem 0.62rem;
+  min-height: 32px;
+  font-size: 0.78rem;
+  gap: 0.35rem;
+}
+
+html.compact-buttons .hero-actions .btn {
+  padding: 0.48rem 0.88rem;
+  min-height: 36px;
+  font-size: 0.84rem;
+}
+
+html.compact-buttons .duo-goal-pill,
+html.compact-buttons .duo-goal-pills .diff-pill {
+  padding: 0.26rem 0.54rem;
+  min-height: 30px;
+  font-size: 0.76rem;
+}
+
+html.compact-buttons .map-topic-link-btn,
+html.compact-buttons .idx-view-btn {
+  padding: 0.24rem 0.56rem;
+  min-height: 28px;
+  font-size: 0.75rem;
+}
+
+/* ==========================================================================
+   PLANES DE ESTUDIO: BARRA EN DASHBOARD, MODAL SELECTOR Y PILLS DE AJUSTES
+   ========================================================================== */
+.dash-study-plan-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  padding: 0.85rem 1.05rem;
+  margin-bottom: 1rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(99, 102, 241, 0.06));
+  border: 1px solid var(--primary-200);
+  box-shadow: var(--shadow-xs);
+}
+
+.dash-study-plan-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.dash-study-plan-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-solid);
+  border: 1px solid var(--primary-200);
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.dash-study-plan-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.dash-study-plan-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.dash-study-plan-name {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.dash-study-plan-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.52rem;
+  border-radius: var(--radius-full);
+  background: var(--primary-600);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.dash-study-plan-tagline {
+  margin: 0.2rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.dash-study-plan-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.dash-index-mode-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Modal Selector de Plan de Estudio */
+.study-plan-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10030;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(4px);
+  overscroll-behavior: contain;
+}
+
+.study-plan-window {
+  width: min(980px, 100%);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface-solid);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.36);
+  overflow: hidden;
+}
+
+.study-plan-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--bg-surface-alt);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.study-plan-header-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.study-plan-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.study-plan-subtitle {
+  margin: 0.3rem 0 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.48;
+}
+
+.study-plan-close-btn {
+  flex-shrink: 0;
+}
+
+.study-plan-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  padding: 1.1rem 1.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.study-plan-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-solid);
+  border: 1.5px solid var(--border-light);
+  box-shadow: var(--shadow-xs);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.study-plan-card:hover {
+  border-color: var(--primary-300);
+  box-shadow: var(--shadow-sm);
+}
+
+.study-plan-card.is-selected {
+  border-color: var(--primary-500);
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.06), var(--bg-surface-solid) 65%);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16), var(--shadow-sm);
+}
+
+.study-plan-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.study-plan-card-icon {
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.study-plan-card-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.56rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.study-plan-card.is-selected .study-plan-card-badge {
+  background: var(--primary-600);
+  border-color: var(--primary-600);
+  color: #ffffff;
+}
+
+.study-plan-card-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+.study-plan-card-meta {
+  margin: 0;
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: var(--primary-700);
+}
+
+.study-plan-card-desc {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  line-height: 1.48;
+}
+
+.study-plan-card-list {
+  margin: 0.15rem 0 0.4rem;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.study-plan-select-btn {
+  margin-top: auto;
+  width: 100%;
+  justify-content: center;
+}
+
+.study-plan-footer {
+  padding: 0.75rem 1.25rem;
+  background: var(--bg-surface-alt);
+  border-top: 1px solid var(--border-light);
+}
+
+.study-plan-footer-note {
+  font-size: 0.79rem;
+  color: var(--text-muted);
+}
+
+/* Pills de Plan de Estudio en Ajustes */
+#settings-study-plan-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+#settings-study-plan-pills [data-settings-plan] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.36rem 0.72rem;
+  min-height: 36px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--border-medium);
+  background: var(--bg-surface-solid);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+#settings-study-plan-pills [data-settings-plan]:hover {
+  border-color: var(--primary-400);
+  color: var(--primary-700);
+}
+
+#settings-study-plan-pills [data-settings-plan].is-active {
+  background: var(--primary-600);
+  border-color: var(--primary-600);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   MODOS DE ÍNDICE: TEMARIO NUMERADO (.index-tree-list) Y LISTA COMPACTA (.index-compact-grid)
+   ========================================================================== */
+.index-tree-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.15rem 1.25rem;
+}
+
+.index-tree-chapter {
+  border-bottom: 1px solid var(--border-light);
+  padding-bottom: 0.95rem;
+}
+
+.index-tree-chapter:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.index-tree-chapter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.55rem;
+}
+
+.index-tree-chapter-title-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.index-tree-num {
+  font-weight: 800;
+  font-size: 0.96rem;
+  color: var(--module-color, var(--primary-600));
+  font-variant-numeric: tabular-nums;
+}
+
+.index-tree-symbol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  background: var(--module-color, var(--primary-600));
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.index-tree-chapter-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.index-tree-topics {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 0.75rem;
+  border-left: 2px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.index-tree-topic-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: var(--radius-md);
+  transition: background-color 140ms ease;
+}
+
+.index-tree-topic-item:hover {
+  background: var(--bg-surface-alt);
+}
+
+.index-tree-topic-btn {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  flex: 1 1 240px;
+  border: none;
+  background: transparent;
+  padding: 0.15rem 0;
+  text-align: left;
+  color: var(--text-main);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.index-tree-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-medium);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.index-tree-status-badge.is-done {
+  background: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+.index-tree-topic-code {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.index-tree-topic-name {
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.index-tree-topic-meta {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.index-tree-quick-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.index-compact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr));
+  gap: 0.8rem;
+}
+
+.index-compact-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-solid);
+  border: 1px solid var(--border-light);
+  border-top: 3px solid var(--module-color, var(--primary-500));
+  box-shadow: var(--shadow-xs);
+}
+
+.index-compact-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.index-compact-symbol {
+  width: 34px;
+  height: 34px;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.index-compact-titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.index-compact-titles strong {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+.index-compact-titles small {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.index-compact-enter-btn {
+  flex-shrink: 0;
+  padding: 0.25rem 0.55rem;
+  min-height: 30px;
+}
+
+.index-compact-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+/* Botón opcional de temas fuera de plan en vista de materia */
+.topic-selector-extra-toggle {
+  border-style: dashed !important;
+  color: var(--primary-700);
+  background: transparent;
+}
+
+.topic-extra-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.08rem 0.38rem;
+  border-radius: var(--radius-full);
+  background: rgba(99, 102, 241, 0.14);
+  color: var(--primary-700);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+/* Soporte Dark Mode para Planes de Estudio e Índices */
+html[data-theme="dark"] .dash-study-plan-bar {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(37, 99, 235, 0.12));
+  border-color: rgba(129, 140, 248, 0.36);
+}
+
+html[data-theme="dark"] .dash-study-plan-icon {
+  background: var(--bg-surface-alt);
+  border-color: rgba(129, 140, 248, 0.38);
+}
+
+html[data-theme="dark"] .study-plan-card {
+  border-color: rgba(148, 163, 184, 0.24);
+}
+
+html[data-theme="dark"] .study-plan-card.is-selected {
+  border-color: var(--primary-400);
+  background: linear-gradient(180deg, rgba(99, 102, 241, 0.18), var(--bg-surface-solid) 65%);
+  box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.26), var(--shadow-sm);
+}
+
+html[data-theme="dark"] .study-plan-card-meta,
+html[data-theme="dark"] .topic-extra-badge {
+  color: var(--primary-300);
+}
+
+html[data-theme="dark"] .index-compact-card {
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .dash-study-plan-bar {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(37, 99, 235, 0.12));
+    border-color: rgba(129, 140, 248, 0.36);
+  }
+  html:not([data-theme="light"]) .dash-study-plan-icon {
+    background: var(--bg-surface-alt);
+    border-color: rgba(129, 140, 248, 0.38);
+  }
+  html:not([data-theme="light"]) .study-plan-card {
+    border-color: rgba(148, 163, 184, 0.24);
+  }
+  html:not([data-theme="light"]) .study-plan-card.is-selected {
+    border-color: var(--primary-400);
+    background: linear-gradient(180deg, rgba(99, 102, 241, 0.18), var(--bg-surface-solid) 65%);
+    box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.26), var(--shadow-sm);
+  }
+  html:not([data-theme="light"]) .study-plan-card-meta,
+  html:not([data-theme="light"]) .topic-extra-badge {
+    color: var(--primary-300);
+  }
+  html:not([data-theme="light"]) .index-compact-card {
+    border-color: rgba(148, 163, 184, 0.22);
+  }
+}
+
+
 
 

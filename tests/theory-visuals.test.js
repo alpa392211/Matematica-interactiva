@@ -181,6 +181,34 @@ test('TheoryVisuals y TopicTheory: incluyen barra compacta de acciones, disparad
   );
   assert.match(topicTheoryCode, /theory-visual-lightbox/, 'topic-theory.js debe crear dinámicamente #theory-visual-lightbox');
   assert.match(topicTheoryCode, /openVisualLightbox/, 'topic-theory.js debe implementar y exponer openVisualLightbox');
+  assert.match(topicTheoryCode, /closeVisualLightbox/, 'topic-theory.js debe implementar y exponer closeVisualLightbox');
   assert.match(topicTheoryCode, /data-zoom-visual="true"/, 'topic-theory.js debe escuchar eventos de [data-zoom-visual="true"]');
   assert.match(topicTheoryCode, /ev\.key === 'Escape'/, 'el lightbox debe cerrarse con la tecla Escape');
 });
+
+test('Lightbox #theory-visual-lightbox: bloquea el scroll de fondo y restaura la posición exacta al cerrar', () => {
+  const topicTheoryCode = fs.readFileSync(
+    path.join(ROOT_DIR, 'js', 'views', 'topic-theory.js'),
+    'utf8'
+  );
+  const studyFlowCss = fs.readFileSync(
+    path.join(ROOT_DIR, 'css', 'study-flow.css'),
+    'utf8'
+  );
+
+  // Clases y bloqueo de scroll en topic-theory.js
+  assert.match(topicTheoryCode, /tv-lightbox-locked/, 'topic-theory.js debe aplicar la clase tv-lightbox-locked en html');
+  assert.match(topicTheoryCode, /tv-lightbox-open/, 'topic-theory.js debe aplicar la clase tv-lightbox-open en body');
+  assert.match(topicTheoryCode, /has-open-overlay/, 'topic-theory.js debe sincronizar la clase has-open-overlay');
+  assert.match(topicTheoryCode, /document\.body\.style\.top\s*=\s*`-\$\{activeLightboxSavedScrollY\}px`/, 'debe congelar body.style.top con el scrollY capturado');
+  assert.match(topicTheoryCode, /window\.scrollTo\(\{\s*top:\s*savedScrollY,\s*behavior:\s*'auto'\s*\}\)/, 'debe restaurar exactamente savedScrollY al cerrar el lightbox');
+  assert.match(topicTheoryCode, /addEventListener\('touchmove'[\s\S]{0,80}passive:\s*false/, 'debe adjuntar touchmove no pasivo para impedir scroll del fondo');
+  assert.match(topicTheoryCode, /addEventListener\('wheel'[\s\S]{0,80}passive:\s*false/, 'debe adjuntar wheel no pasivo para impedir scroll-chaining del fondo');
+
+  // Reglas CSS de bloqueo de fondo y contención del escenario en css/study-flow.css
+  assert.match(studyFlowCss, /html\.tv-lightbox-locked\s*\{[^}]*overflow:\s*hidden\s*!important/, 'study-flow.css debe bloquear overflow en html.tv-lightbox-locked');
+  assert.match(studyFlowCss, /body\.tv-lightbox-open\s*\{[^}]*position:\s*fixed\s*!important/, 'study-flow.css debe fijar body.tv-lightbox-open para iOS/Android/Desktop');
+  assert.match(studyFlowCss, /\.tv-lightbox-stage\s*\{[^}]*overscroll-behavior:\s*contain/, 'study-flow.css debe aislar el overscroll dentro de .tv-lightbox-stage');
+  assert.match(studyFlowCss, /\.tv-lightbox-stage\s*\{[^}]*touch-action:\s*pan-x pan-y pinch-zoom/, 'study-flow.css debe permitir pan y pinch-zoom solo dentro de .tv-lightbox-stage');
+});
+

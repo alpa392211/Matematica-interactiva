@@ -292,6 +292,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const btnMuteWn = document.getElementById('btn-toggle-mute-whats-new');
     if (btnMuteWn) btnMuteWn.textContent = noticesOn ? '🔕 No volver a mostrar avisos' : '🔔 Volver a activar avisos de actualización';
     ns.KofiReminder?.syncSettingsUI?.();
+    ns.StudyPlans?.syncSettingsUI?.();
 
     const btnMorning = document.getElementById('btn-toggle-morning-notif');
     const timeMorning = document.getElementById('settings-morning-time');
@@ -1264,6 +1265,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       haptic('light');
     });
     ns.KofiReminder?.bindSettingsToggle?.({ onPrefsChanged: syncPreferenceSwitches, haptic });
+    ns.StudyPlans?.bindSettingsControls?.((ev) => { if (ev && ev.type === 'plan') { renderSidebar(); if (appState.currentView === 'dashboard') navigateToDashboard(); else if (appState.currentView === 'subject' && appState.activeSubjectId) openSubject(appState.activeSubjectId, appState.activeTopicId, appState.activeTab); } });
     whatsNewModal?.addEventListener('click', (ev) => { if (ev.target === whatsNewModal) closeWhatsNew(); });
 
     document.getElementById('btn-install-pwa')?.addEventListener('click', async () => {
@@ -1743,7 +1745,9 @@ window.MatInteractiva = window.MatInteractiva || {};
           }
         }
         if (typeof options.onComplete === 'function') options.onComplete(meta);
-        ns.KofiReminder?.resumePendingToast?.(2500);
+        if (!ns.StudyPlans?.maybeShowFirstLaunchModal?.({ onSelect: () => { renderSidebar(); if (appState.currentView === 'dashboard') navigateToDashboard(); }, onClose: () => ns.KofiReminder?.resumePendingToast?.(2500) })) {
+          ns.KofiReminder?.resumePendingToast?.(2500);
+        }
       }
     });
   }
@@ -1773,10 +1777,11 @@ window.MatInteractiva = window.MatInteractiva || {};
       startWelcomeTour({ isFirstVisit: true });
     } else {
       maybeAutoShowWhatsNew();
+      if (activeDialogStack.length === 0) ns.StudyPlans?.maybeShowFirstLaunchModal?.({ onSelect: () => { renderSidebar(); if (appState.currentView === 'dashboard') navigateToDashboard(); } });
     }
     ns.KofiReminder?.scheduleToast?.({
       delayMs: 4500,
-      canShow: () => !isWelcomeTourActive() && activeDialogStack.length === 0 && !hasActivePrepMatExam() && !hasActiveSubjectQuiz() && !document.body.classList.contains('has-expanded-graph'),
+      canShow: () => !isWelcomeTourActive() && activeDialogStack.length === 0 && !hasActivePrepMatExam() && !hasActiveSubjectQuiz() && !document.body.classList.contains('has-expanded-graph') && !document.getElementById('study-plan-modal'),
       onPrefsChanged: syncPreferenceSwitches,
       haptic
     });
@@ -1786,7 +1791,7 @@ window.MatInteractiva = window.MatInteractiva || {};
      1. Menú Lateral y Cabecera Superior
      ------------------------------------------------------------------------ */
   function renderSidebar() {
-    const curriculum = ns.Curriculum || [];
+    const curriculum = ns.StudyPlans?.filterSubjects ? ns.StudyPlans.filterSubjects(ns.Curriculum || []) : (ns.Curriculum || []);
     const stats = ns.Storage.computeProgressStats(curriculum);
     const navContainer = document.getElementById('sidebar-nav-container');
     if (!navContainer) return;

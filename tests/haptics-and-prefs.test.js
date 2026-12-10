@@ -390,4 +390,61 @@ test('Avisos de actualización (muteUpdateNotices) y recordatorio Ko-fi persiste
   assert.match(html, /id="settings-kofi-reminder-note"/);
 });
 
+test('Preferencias de Plan de Estudio, modo de índice y botones compactos persisten en matematica_interactiva_preferencias_v1', () => {
+  const first = loadHapticsEnv();
+  const defaults = first.Preferences.getPreferences();
+  assert.equal(defaults.compactButtons, false);
+  assert.equal(defaults.studyPlan, 'avanzado');
+  assert.equal(defaults.studyPlanChosen, false);
+  assert.equal(defaults.indexMode, 'path');
+
+  first.Preferences.setPreference('compactButtons', true);
+  first.Preferences.setPreference('studyPlan', 'medio');
+  first.Preferences.setPreference('studyPlanChosen', true);
+  first.Preferences.setPreference('indexMode', 'compact');
+
+  const rawStored = JSON.parse(first.store['matematica_interactiva_preferencias_v1']);
+  assert.equal(rawStored.compactButtons, true);
+  assert.equal(rawStored.studyPlan, 'medio');
+  assert.equal(rawStored.studyPlanChosen, true);
+  assert.equal(rawStored.indexMode, 'compact');
+
+  // Recarga completa con el mismo localStorage
+  const reloaded = loadHapticsEnv({ storageData: { ...first.store } });
+  const loaded = reloaded.Preferences.getPreferences();
+  assert.equal(loaded.compactButtons, true);
+  assert.equal(loaded.studyPlan, 'medio');
+  assert.equal(loaded.studyPlanChosen, true);
+  assert.equal(loaded.indexMode, 'compact');
+
+  // Valores inválidos se normalizan a los valores por defecto seguros
+  reloaded.Preferences.setPreference('studyPlan', 'desconocido');
+  reloaded.Preferences.setPreference('indexMode', 'invalido');
+  const normalized = reloaded.Preferences.getPreferences();
+  assert.equal(normalized.studyPlan, 'avanzado');
+  assert.equal(normalized.indexMode, 'path');
+
+  // resetPreferences restaura compactButtons e indexMode y conserva el plan elegido salvo includeStudyPlan
+  reloaded.Preferences.setPreference('studyPlan', 'basico');
+  reloaded.Preferences.setPreference('studyPlanChosen', true);
+  reloaded.Preferences.setPreference('compactButtons', true);
+  reloaded.Preferences.setPreference('indexMode', 'modules');
+
+  const afterReset = reloaded.Preferences.resetPreferences();
+  assert.equal(afterReset.compactButtons, false);
+  assert.equal(afterReset.indexMode, 'path');
+  assert.equal(afterReset.studyPlan, 'basico');
+  assert.equal(afterReset.studyPlanChosen, true);
+
+  const afterFullReset = reloaded.Preferences.resetPreferences({ includeStudyPlan: true });
+  assert.equal(afterFullReset.studyPlan, 'avanzado');
+  assert.equal(afterFullReset.studyPlanChosen, false);
+
+  // Verificar interruptor #btn-toggle-compact-buttons con .pref-switch-pill en index.html
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /id="btn-toggle-compact-buttons"[\s\S]{0,260}class="pref-switch-pill"/);
+  assert.match(html, /id="settings-compact-buttons-note"/);
+});
+
+
 

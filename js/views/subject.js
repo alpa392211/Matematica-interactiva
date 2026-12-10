@@ -88,6 +88,31 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       ? activeMethodObj.badge.replace(/^Forma\s+\d+\s*·\s*/i, '')
       : `Todos (${methods.length})`;
 
+    const studyPlansApi = ns.StudyPlans || null;
+    const allSubjTopics = Array.isArray(subj.topics) ? subj.topics : [];
+    const showExtraTopics = Boolean(appState.showExtraTopicsBySubject && appState.showExtraTopicsBySubject[subj.id]);
+    const inPlanTopics = [];
+    const extraPlanTopics = [];
+    allSubjTopics.forEach((t, idx) => {
+      const entry = { topic: t, num: idx + 1 };
+      const inPlan = !studyPlansApi || typeof studyPlansApi.isTopicInPlan !== 'function'
+        ? true
+        : studyPlansApi.isTopicInPlan(subj.id, t.id);
+      if (inPlan || t.id === topic.id) {
+        inPlanTopics.push(Object.assign(entry, { isExtra: !inPlan }));
+      } else {
+        extraPlanTopics.push(Object.assign(entry, { isExtra: true }));
+      }
+    });
+    const visibleTopicEntries = showExtraTopics
+      ? allSubjTopics.map((t, idx) => {
+          const inPlan = !studyPlansApi || typeof studyPlansApi.isTopicInPlan !== 'function'
+            ? true
+            : studyPlansApi.isTopicInPlan(subj.id, t.id);
+          return { topic: t, num: idx + 1, isExtra: !inPlan };
+        })
+      : inPlanTopics;
+
     main.innerHTML = `
       <!-- Cabecera de la Materia y Selector de Temas -->
       <div class="subject-header-card">
@@ -126,12 +151,23 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         </div>
 
         <div class="topics-bar">
-          ${subj.topics.map((t, idx) => `
-            <button class="topic-selector-btn ${t.id === topic.id ? 'active' : ''}" data-select-topic="${t.id}">
-              <span class="topic-num">${idx + 1}</span>
+          ${visibleTopicEntries.map(({ topic: t, num, isExtra }) => `
+            <button class="topic-selector-btn ${t.id === topic.id ? 'active' : ''} ${isExtra ? 'is-extra-plan-topic' : ''}" data-select-topic="${t.id}">
+              <span class="topic-num">${num}</span>
               <span>${t.title}</span>
+              ${isExtra ? '<span class="topic-extra-badge" title="Tema de un plan más avanzado">Avanz.</span>' : ''}
             </button>
           `).join('')}
+          ${extraPlanTopics.length > 0 && !showExtraTopics ? `
+            <button type="button" class="topic-selector-btn topic-selector-extra-toggle" id="btn-toggle-extra-plan-topics">
+              + Ver ${extraPlanTopics.length} ${extraPlanTopics.length === 1 ? 'tema avanzado' : 'temas avanzados'} de esta materia
+            </button>
+          ` : ''}
+          ${extraPlanTopics.length > 0 && showExtraTopics ? `
+            <button type="button" class="topic-selector-btn topic-selector-extra-toggle" id="btn-toggle-extra-plan-topics">
+              − Ocultar temas fuera de mi plan
+            </button>
+          ` : ''}
         </div>
       </div>
 
@@ -260,6 +296,13 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           ev.currentTarget
         );
       });
+    });
+
+    main.querySelector('#btn-toggle-extra-plan-topics')?.addEventListener('click', () => {
+      haptic('light');
+      appState.showExtraTopicsBySubject = appState.showExtraTopicsBySubject || {};
+      appState.showExtraTopicsBySubject[subj.id] = !appState.showExtraTopicsBySubject[subj.id];
+      renderSubjectWorkspace(ctx, subj, topic);
     });
 
     // Eventos del Panel de Preparación

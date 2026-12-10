@@ -563,6 +563,126 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
 
   let activeLightboxTrigger = null;
   let activeLightboxPrevOverflow = '';
+  let activeLightboxSavedScrollY = 0;
+  let activeLightboxTouchStartX = 0;
+  let activeLightboxTouchStartY = 0;
+  let activeLightboxGuardsBound = false;
+
+  function canStageScrollInDirection(stage, deltaX, deltaY) {
+    if (!stage) return false;
+    const canScrollY = stage.scrollHeight > stage.clientHeight + 1;
+    const canScrollX = stage.scrollWidth > stage.clientWidth + 1;
+    if (!canScrollY && !canScrollX) return false;
+
+    const absX = Math.abs(deltaX);
+    const absY = Math.abs(deltaY);
+    if (absY >= absX && canScrollY) {
+      if (deltaY < 0 && stage.scrollTop <= 0) return false;
+      if (deltaY > 0 && stage.scrollTop + stage.clientHeight >= stage.scrollHeight - 1) return false;
+      return true;
+    }
+    if (absX > absY && canScrollX) {
+      if (deltaX < 0 && stage.scrollLeft <= 0) return false;
+      if (deltaX > 0 && stage.scrollLeft + stage.clientWidth >= stage.scrollWidth - 1) return false;
+      return true;
+    }
+    return false;
+  }
+
+  function handleLightboxTouchStart(ev) {
+    if (!ev.touches || ev.touches.length !== 1) return;
+    activeLightboxTouchStartX = ev.touches[0].clientX;
+    activeLightboxTouchStartY = ev.touches[0].clientY;
+  }
+
+  function handleLightboxTouchMove(ev) {
+    const targetEl = ev.target && typeof ev.target.closest === 'function' ? ev.target : null;
+    const stage = targetEl ? targetEl.closest('.tv-lightbox-stage') : null;
+    if (!stage) {
+      if (ev.cancelable) ev.preventDefault();
+      return;
+    }
+    // Permitir pinch-zoom con dos dedos dentro del escenario
+    if (ev.touches && ev.touches.length > 1) return;
+    if (!ev.touches || ev.touches.length !== 1) return;
+
+    const curX = ev.touches[0].clientX;
+    const curY = ev.touches[0].clientY;
+    const deltaX = activeLightboxTouchStartX - curX;
+    const deltaY = activeLightboxTouchStartY - curY;
+    activeLightboxTouchStartX = curX;
+    activeLightboxTouchStartY = curY;
+
+    if (!canStageScrollInDirection(stage, deltaX, deltaY)) {
+      if (ev.cancelable) ev.preventDefault();
+    }
+  }
+
+  function handleLightboxWheel(ev) {
+    const targetEl = ev.target && typeof ev.target.closest === 'function' ? ev.target : null;
+    const stage = targetEl ? targetEl.closest('.tv-lightbox-stage') : null;
+    if (!stage) {
+      if (ev.cancelable) ev.preventDefault();
+      return;
+    }
+    if (!canStageScrollInDirection(stage, ev.deltaX || 0, ev.deltaY || 0)) {
+      if (ev.cancelable) ev.preventDefault();
+    }
+  }
+
+  function attachLightboxScrollGuards(modal) {
+    if (!modal || activeLightboxGuardsBound) return;
+    modal.addEventListener('touchstart', handleLightboxTouchStart, { passive: true });
+    modal.addEventListener('touchmove', handleLightboxTouchMove, { passive: false });
+    modal.addEventListener('wheel', handleLightboxWheel, { passive: false });
+    activeLightboxGuardsBound = true;
+  }
+
+  function detachLightboxScrollGuards(modal) {
+    if (!modal || !activeLightboxGuardsBound) return;
+    modal.removeEventListener('touchstart', handleLightboxTouchStart, { passive: true });
+    modal.removeEventListener('touchmove', handleLightboxTouchMove, { passive: false });
+    modal.removeEventListener('wheel', handleLightboxWheel, { passive: false });
+    activeLightboxGuardsBound = false;
+  }
+
+  function closeVisualLightbox() {
+    if (typeof document === 'undefined') return;
+    const modal = document.getElementById('theory-visual-lightbox');
+    if (!modal || modal.hidden) return;
+
+    modal.hidden = true;
+    modal.classList.remove('is-open');
+    detachLightboxScrollGuards(modal);
+
+    const savedScrollY = activeLightboxSavedScrollY;
+    const htmlEl = document.documentElement;
+    const prevScrollBehavior = htmlEl.style.scrollBehavior;
+    htmlEl.style.scrollBehavior = 'auto';
+    htmlEl.classList.remove('tv-lightbox-locked', 'has-open-overlay');
+    document.body.classList.remove('tv-lightbox-open');
+    document.body.style.top = '';
+    document.body.style.overflow = activeLightboxPrevOverflow;
+
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      void document.body.offsetHeight;
+      window.scrollTo({ top: savedScrollY, behavior: 'auto' });
+    }
+    if (prevScrollBehavior) {
+      htmlEl.style.scrollBehavior = prevScrollBehavior;
+    } else {
+      htmlEl.style.removeProperty('scroll-behavior');
+    }
+
+    if (activeLightboxTrigger && typeof activeLightboxTrigger.focus === 'function') {
+      try {
+        activeLightboxTrigger.focus({ preventScroll: true });
+      } catch (_) {
+        activeLightboxTrigger.focus();
+      }
+    }
+    activeLightboxTrigger = null;
+  }
 
   function ensureVisualLightbox() {
     let modal = document.getElementById('theory-visual-lightbox');
@@ -614,21 +734,10 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       }
     };
 
-    const closeModal = () => {
-      if (modal.hidden) return;
-      modal.hidden = true;
-      modal.classList.remove('is-open');
-      document.body.style.overflow = activeLightboxPrevOverflow;
-      if (activeLightboxTrigger && typeof activeLightboxTrigger.focus === 'function') {
-        activeLightboxTrigger.focus();
-      }
-      activeLightboxTrigger = null;
-    };
-
     modal._setZoom = applyZoom;
-    modal._close = closeModal;
+    modal._close = closeVisualLightbox;
 
-    modal.querySelector('#tv-lightbox-close')?.addEventListener('click', closeModal);
+    modal.querySelector('#tv-lightbox-close')?.addEventListener('click', closeVisualLightbox);
     modal.querySelector('#tv-lightbox-zoom-in')?.addEventListener('click', () => applyZoom(zoomScale + 25));
     modal.querySelector('#tv-lightbox-zoom-out')?.addEventListener('click', () => applyZoom(zoomScale - 25));
     modal.querySelector('#tv-lightbox-zoom-reset')?.addEventListener('click', () => {
@@ -637,13 +746,13 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     });
 
     modal.addEventListener('click', (ev) => {
-      if (ev.target === modal) closeModal();
+      if (ev.target === modal) closeVisualLightbox();
     });
 
     document.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape' && !modal.hidden) {
         ev.preventDefault();
-        closeModal();
+        closeVisualLightbox();
       }
     });
 
@@ -699,8 +808,17 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     }
 
     activeLightboxTrigger = triggerEl || null;
-    activeLightboxPrevOverflow = document.body.style.overflow || '';
-    document.body.style.overflow = 'hidden';
+    if (modal.hidden) {
+      activeLightboxSavedScrollY = typeof window !== 'undefined'
+        ? (window.scrollY || document.documentElement?.scrollTop || document.body?.scrollTop || 0)
+        : 0;
+      activeLightboxPrevOverflow = document.body.style.overflow || '';
+      document.documentElement.classList.add('has-open-overlay', 'tv-lightbox-locked');
+      document.body.classList.add('tv-lightbox-open');
+      document.body.style.top = `-${activeLightboxSavedScrollY}px`;
+      document.body.style.overflow = 'hidden';
+      attachLightboxScrollGuards(modal);
+    }
 
     const initialZoom = typeof window !== 'undefined' && window.innerWidth <= 640 ? 150 : 100;
     if (typeof modal._setZoom === 'function') modal._setZoom(initialZoom);
@@ -716,6 +834,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
 
   ns.Views.TopicTheory = {
     renderTheoryTab,
-    openVisualLightbox
+    openVisualLightbox,
+    closeVisualLightbox
   };
 })(window.MatInteractiva);

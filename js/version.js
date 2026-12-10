@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.14.0';
+  const APP_VERSION = '2.15.0';
   const APP_RELEASE_DATE = '2026-12-10';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.15.0',
+      date: '2026-12-10',
+      items: [
+        'Bloqueo completo del scroll de fondo al ampliar imágenes y diagramas en el visor de teoría, restaurando automáticamente tu posición exacta al cerrar',
+        'Nueva opción «Botones compactos» en Configuración (desactivada por defecto) para acortar botones como «Más sencillo» y reducir controles de estudio cuando prefieras una vista más condensada',
+        'Tres Planes de Estudio elegibles al iniciar por primera vez o en cualquier momento desde el Panel Principal y Configuración sin perder tu progreso',
+        'Plan Básico (Cálculo Esencial: 8 materias, 23 temas), Plan Medio (Cálculo Completo: 11 materias, 41 temas) y Plan Avanzado (Ruta Integral Completa: 13 materias, 54 temas con Multivariable, Series, EDO, Álgebra Lineal y Probabilidad)',
+        'Cuatro Sistemas de Índice seleccionables para navegar tu plan de estudio: Ruta guiada, Por módulos, Temario numerado y Lista compacta',
+        'Barra lateral y selector de temas sincronizados con tu Plan de Estudio activo, con acceso opcional a temas avanzados adicionales en cada materia',
+        'Preferencias de plan de estudio, modo de índice y botones compactos guardadas localmente y compatibles con uso 100 % sin conexión (PWA)'
+      ]
+    },
     {
       version: '2.14.0',
       date: '2026-12-10',

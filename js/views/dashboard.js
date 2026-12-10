@@ -34,11 +34,39 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     const enrichedStats = Object.assign({}, stats, {
       studiedTopicsMap: storageRaw.studiedTopics || {}
     });
-    const lastSubj = curriculum.find((s) => s.id === stats.lastVisited.subjectId) || curriculum[0];
+    const studyPlansApi = ns.StudyPlans || null;
+    const activePlan = (studyPlansApi && typeof studyPlansApi.getActivePlan === 'function')
+      ? studyPlansApi.getActivePlan()
+      : {
+          id: 'avanzado',
+          name: 'Plan Avanzado · Ruta Integral Completa',
+          shortName: 'Plan Avanzado',
+          badge: 'Completo',
+          icon: '🚀',
+          tagline: 'Todos los temas completos de la plataforma'
+        };
+    const planCurriculum = (studyPlansApi && typeof studyPlansApi.filterSubjects === 'function')
+      ? studyPlansApi.filterSubjects(curriculum)
+      : curriculum;
+    const planStats = (studyPlansApi && typeof studyPlansApi.getPlanStats === 'function')
+      ? studyPlansApi.getPlanStats(activePlan.id, curriculum)
+      : {
+          planId: activePlan.id,
+          planName: activePlan.name,
+          shortName: activePlan.shortName,
+          subjectCount: planCurriculum.length,
+          topicCount: planCurriculum.reduce((acc, s) => acc + (s.topics ? s.topics.length : 0), 0),
+          totalCurriculumSubjects: curriculum.length,
+          totalCurriculumTopics: stats.totalTopics,
+          completedTopics: stats.studiedTopicsCount,
+          percentage: stats.globalPercentage
+        };
+
+    const lastSubj = curriculum.find((s) => s.id === stats.lastVisited.subjectId) || planCurriculum[0] || curriculum[0];
     const lastTopic = lastSubj.topics.find((t) => t.id === stats.lastVisited.topicId) || lastSubj.topics[0];
 
     const idxHelper = ns.CurriculumIndex;
-    const allEntries = idxHelper ? idxHelper.buildCurriculumEntries(curriculum, enrichedStats) : [];
+    const allEntries = idxHelper ? idxHelper.buildCurriculumEntries(planCurriculum, enrichedStats) : [];
     const routes = idxHelper ? idxHelper.buildSuggestedRoutes(curriculum, enrichedStats) : [];
     const blocks = idxHelper ? idxHelper.BLOCKS : [];
     const totalMethodsCount = curriculum.reduce(
@@ -48,8 +76,22 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
 
     const isCompactViewport = typeof window !== 'undefined' && window.innerWidth < 768;
 
-    if (!appState.dashboardIndexMode) {
-      appState.dashboardIndexMode = 'classic'; // 'classic' | 'levels' | 'catalog'
+    const indexModesList = (studyPlansApi && Array.isArray(studyPlansApi.INDEX_MODES) && studyPlansApi.INDEX_MODES.length)
+      ? studyPlansApi.INDEX_MODES
+      : [
+          { id: 'path', label: 'Ruta guiada', icon: '🗺️', description: 'Camino visual progresivo con nodos interactivos.' },
+          { id: 'modules', label: 'Por módulos', icon: '🗂️', description: 'Materias agrupadas por bloques temáticos con progreso.' },
+          { id: 'tree', label: 'Temario numerado', icon: '📑', description: 'Índice académico numerado estilo libro para salto directo.' },
+          { id: 'compact', label: 'Lista compacta', icon: '⚡', description: 'Cuadrícula rápida y densa para explorar todo el plan.' }
+        ];
+    const validIndexModeIds = indexModesList.map((m) => m.id);
+    const persistedMode = studyPlansApi && typeof studyPlansApi.getIndexMode === 'function'
+      ? studyPlansApi.getIndexMode()
+      : null;
+    if (persistedMode && validIndexModeIds.includes(persistedMode)) {
+      appState.dashboardIndexMode = persistedMode;
+    } else if (!appState.dashboardIndexMode || !validIndexModeIds.includes(appState.dashboardIndexMode)) {
+      appState.dashboardIndexMode = 'path';
     }
 
     function renderMapCardsHtml() {
@@ -62,108 +104,20 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       if (!filtered.length) {
         return `
           <div class="content-card">
-            <p class="theory-paragraph no-margin">No se encontraron materias ni temas que coincidan con "${appState.dashboardMapQuery}".</p>
+            <p class="theory-paragraph no-margin">No se encontraron materias ni temas en <strong>${activePlan.shortName}</strong> que coincidan con "${appState.dashboardMapQuery || 'el filtro actual'}".</p>
           </div>
         `;
       }
 
-      const mode = appState.dashboardIndexMode || 'classic';
+      const mode = appState.dashboardIndexMode || 'path';
 
-      /* Perspectiva 2: Mapa Visual por Bloques y Niveles */
-      if (mode === 'levels') {
-        const grouped = new Map();
-        for (const entry of filtered) {
-          const bKey = entry.blockId || 'otros';
-          if (!grouped.has(bKey)) {
-            grouped.set(bKey, { label: entry.blockLabel || 'Bloque', items: [] });
-          }
-          grouped.get(bKey).items.push(entry);
-        }
-        return `
-          <div class="idx-levels-stack">
-            ${Array.from(grouped.entries()).map(([bKey, group]) => {
-              const bTopics = group.items.reduce((acc, e) => acc + e.topics.length, 0);
-              return `
-                <div class="idx-level-band" data-level-block="${bKey}">
-                  <div class="idx-level-band-head">
-                    <h3 class="idx-level-band-title">${group.label}</h3>
-                    <span class="map-meta-pill">${group.items.length} materias · ${bTopics} temas</span>
-                  </div>
-                  <div class="idx-level-cards-grid">
-                    ${group.items.map((entry) => `
-                      <article class="idx-level-card" style="--module-color: ${entry.color}">
-                        <div class="idx-level-card-top">
-                          <span class="module-map-symbol" aria-hidden="true">${entry.symbol}</span>
-                          <div class="idx-level-card-titles">
-                            <strong>${entry.name}</strong>
-                            <small>${entry.levelTag} · ${entry.stats.percentage || 0}% avance</small>
-                          </div>
-                          <button type="button" class="btn btn-outline btn-sm" data-map-open-subj="${entry.id}" data-map-open-topic="${entry.topics[0] ? entry.topics[0].id : ''}" data-map-open-tab="teoria">
-                            Entrar →
-                          </button>
-                        </div>
-                        <div class="idx-level-topic-chips">
-                          ${entry.topics.map((t) => `
-                            <button type="button" class="idx-topic-chip ${t.studied ? 'is-done' : ''}" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="teoria">
-                              <span class="idx-chip-num">${t.orderNum}</span>
-                              <span class="idx-chip-text">${t.title}</span>
-                              ${t.studied ? '<span class="idx-chip-check" aria-hidden="true">✓</span>' : ''}
-                            </button>
-                          `).join('')}
-                        </div>
-                      </article>
-                    `).join('')}
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `;
-      }
-
-      /* Perspectiva 3: Catálogo / Tabla Rápida Escaneable */
-      if (mode === 'catalog') {
-        const rows = [];
-        for (const entry of filtered) {
-          for (const t of entry.topics) {
-            rows.push({ entry, t });
-          }
-        }
-        return `
-          <div class="idx-catalog-wrap content-card">
-            <div class="idx-catalog-meta">
-              Mostrando <strong>${rows.length} temas</strong> en <strong>${filtered.length} materias</strong>
-            </div>
-            <div class="idx-catalog-list">
-              ${rows.map(({ entry, t }) => `
-                <div class="idx-catalog-row" style="--module-color: ${entry.color}">
-                  <div class="idx-catalog-main">
-                    <span class="idx-catalog-subj-pill" style="background: ${entry.color};">${entry.symbol} ${entry.name}</span>
-                    <button type="button" class="idx-catalog-topic-btn" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="teoria">
-                      ${t.orderNum}. ${t.title}
-                    </button>
-                    <span class="map-topic-status ${t.studied ? 'done' : ''}">${t.studied ? '✓ Estudiado' : `~${t.estMinutes} min`}</span>
-                  </div>
-                  <div class="idx-catalog-actions">
-                    <button type="button" class="map-topic-link-btn" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="teoria">📖 Teoría</button>
-                    <button type="button" class="map-topic-link-btn" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="ejemplos">🔍 Ej. (${t.examplesCount})</button>
-                    <button type="button" class="map-topic-link-btn" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="ejercicios">✏️ Práctica (${t.exercisesCount})</button>
-                    <button type="button" class="map-topic-link-btn" data-map-print-subj="${entry.id}" data-map-print-topic="${t.id}">🖨️ A lápiz</button>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `;
-      }
-
-      /* Perspectiva 4: Camino Interactivo (Estilo Duolingo con Coronas y Nodos) */
+      /* Modo 1: Ruta guiada (Camino interactivo con nodos y coronas) */
       if (mode === 'path') {
         const storageSt = ns.Storage ? ns.Storage.getState() : {};
         return `
           <div class="duo-path-stack">
             ${filtered.map((entry, uIdx) => {
-              const subjObj = curriculum.find((s) => s.id === entry.id);
+              const subjObj = planCurriculum.find((s) => s.id === entry.id) || curriculum.find((s) => s.id === entry.id);
               const rawTopics = subjObj ? subjObj.topics : [];
               return `
                 <section class="duo-unit-card" style="--module-color: ${entry.color}">
@@ -202,72 +156,167 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         `;
       }
 
-      /* Perspectiva 1 (Predeterminada): Vista Clásica Actual por Materia */
+      /* Modo 3: Temario numerado (Índice académico estilo libro con salto directo) */
+      if (mode === 'tree') {
+        return `
+          <div class="index-tree-list content-card" role="navigation" aria-label="Temario numerado del plan activo">
+            ${filtered.map((entry, sIdx) => `
+              <section class="index-tree-chapter" style="--module-color: ${entry.color}">
+                <header class="index-tree-chapter-head">
+                  <div class="index-tree-chapter-title-wrap">
+                    <span class="index-tree-num">${sIdx + 1}.</span>
+                    <span class="index-tree-symbol" aria-hidden="true">${entry.symbol}</span>
+                    <h3 class="index-tree-chapter-title">${entry.name}</h3>
+                    <span class="map-meta-pill">${entry.topics.length} temas · ${entry.stats.percentage || 0}%</span>
+                  </div>
+                  <button type="button" class="btn btn-outline btn-sm" data-jump-subject="${entry.id}" data-jump-topic="${entry.topics[0] ? entry.topics[0].id : ''}">
+                    Abrir →
+                  </button>
+                </header>
+                <ol class="index-tree-topics">
+                  ${entry.topics.map((t, tIdx) => `
+                    <li class="index-tree-topic-item ${t.studied ? 'is-done' : ''}">
+                      <button type="button" class="index-tree-topic-btn" data-jump-subject="${entry.id}" data-jump-topic="${t.id}">
+                        <span class="index-tree-status-badge ${t.studied ? 'is-done' : ''}" aria-label="${t.studied ? 'Completado' : 'Pendiente'}">${t.studied ? '✓' : '○'}</span>
+                        <span class="index-tree-topic-code">${sIdx + 1}.${tIdx + 1}</span>
+                        <span class="index-tree-topic-name">${t.title}</span>
+                        <span class="index-tree-topic-meta">~${t.estMinutes} min · ${t.exercisesCount} ej.</span>
+                      </button>
+                      <div class="index-tree-quick-actions">
+                        <button type="button" class="map-topic-link-btn" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="teoria">📖 Teoría</button>
+                        <button type="button" class="map-topic-link-btn" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="ejercicios">✏️ Práctica</button>
+                      </div>
+                    </li>
+                  `).join('')}
+                </ol>
+              </section>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      /* Modo 4: Lista compacta (Cuadrícula rápida y densa de tarjetas con chips) */
+      if (mode === 'compact') {
+        return `
+          <div class="index-compact-grid">
+            ${filtered.map((entry) => `
+              <article class="index-compact-card" style="--module-color: ${entry.color}">
+                <div class="index-compact-card-head">
+                  <span class="module-map-symbol index-compact-symbol" aria-hidden="true">${entry.symbol}</span>
+                  <div class="index-compact-titles">
+                    <strong>${entry.name}</strong>
+                    <small>${entry.topics.length} temas · ${entry.stats.percentage || 0}% avance</small>
+                  </div>
+                  <button type="button" class="btn btn-outline btn-sm index-compact-enter-btn" data-map-open-subj="${entry.id}" data-map-open-topic="${entry.topics[0] ? entry.topics[0].id : ''}" data-map-open-tab="teoria" aria-label="Abrir ${entry.name}">
+                    →
+                  </button>
+                </div>
+                <div class="index-compact-chips">
+                  ${entry.topics.map((t) => `
+                    <button type="button" class="idx-topic-chip ${t.studied ? 'is-done' : ''}" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="teoria">
+                      <span class="idx-chip-num">${t.orderNum}</span>
+                      <span class="idx-chip-text">${t.title}</span>
+                      ${t.studied ? '<span class="idx-chip-check" aria-hidden="true">✓</span>' : ''}
+                    </button>
+                  `).join('')}
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      /* Modo 2: Por módulos (Bloques curriculares agrupados con tarjetas desplegables .module-map-card) */
       const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 1024;
       const forceOpen = Boolean(appState.dashboardMapQuery.trim()) || appState.dashboardBlockFilter !== 'todos';
+      const groupedBlocks = new Map();
+      for (const entry of filtered) {
+        const bKey = entry.blockId || 'otros';
+        if (!groupedBlocks.has(bKey)) {
+          groupedBlocks.set(bKey, { label: entry.blockLabel || 'Bloque', items: [] });
+        }
+        groupedBlocks.get(bKey).items.push(entry);
+      }
 
-      return filtered.map((entry) => {
-        const shouldOpen = isDesktop || forceOpen || entry.id === lastSubj.id;
-        return `
-          <details class="module-map-card" style="--module-color: ${entry.color}" data-card-subject="${entry.id}" ${shouldOpen ? 'open' : ''}>
-            <summary class="module-map-summary">
-              <div class="module-map-summary-top">
-                <div class="module-map-summary-left">
-                  <div class="module-map-symbol" aria-hidden="true">${entry.symbol}</div>
-                  <div class="module-map-title-group">
-                    <div class="module-map-title">${entry.name}</div>
-                    <div class="module-map-block">${entry.blockLabel}</div>
-                  </div>
+      return `
+        <div class="idx-levels-stack">
+          ${Array.from(groupedBlocks.entries()).map(([bKey, group]) => {
+            const bTopics = group.items.reduce((acc, e) => acc + e.topics.length, 0);
+            return `
+              <div class="idx-level-band" data-level-block="${bKey}">
+                <div class="idx-level-band-head">
+                  <h3 class="idx-level-band-title">${group.label}</h3>
+                  <span class="map-meta-pill">${group.items.length} materias · ${bTopics} temas</span>
                 </div>
-                <span class="module-map-chevron" aria-hidden="true">▾</span>
-              </div>
+                <div class="modules-map-grid">
+                  ${group.items.map((entry) => {
+                    const shouldOpen = isDesktop || forceOpen || entry.id === lastSubj.id;
+                    return `
+                      <details class="module-map-card" style="--module-color: ${entry.color}" data-card-subject="${entry.id}" ${shouldOpen ? 'open' : ''}>
+                        <summary class="module-map-summary">
+                          <div class="module-map-summary-top">
+                            <div class="module-map-summary-left">
+                              <div class="module-map-symbol" aria-hidden="true">${entry.symbol}</div>
+                              <div class="module-map-title-group">
+                                <div class="module-map-title">${entry.name}</div>
+                                <div class="module-map-block">${entry.blockLabel}</div>
+                              </div>
+                            </div>
+                            <span class="module-map-chevron" aria-hidden="true">▾</span>
+                          </div>
 
-              <div class="module-map-meta-badges">
-                <span class="map-meta-pill">${entry.topics.length} temas</span>
-                <span class="map-meta-pill">⏱ ~${entry.durationLabel}</span>
-                <span class="map-meta-pill">${entry.levelTag}</span>
-                <span class="map-meta-pill">${entry.stats.percentage || 0}% avance</span>
-              </div>
+                          <div class="module-map-meta-badges">
+                            <span class="map-meta-pill">${entry.topics.length} temas</span>
+                            <span class="map-meta-pill">⏱ ~${entry.durationLabel}</span>
+                            <span class="map-meta-pill">${entry.levelTag}</span>
+                            <span class="map-meta-pill">${entry.stats.percentage || 0}% avance</span>
+                          </div>
 
-              <div class="progress-track">
-                <div class="progress-fill" style="width: ${entry.stats.percentage || 0}%"></div>
-              </div>
-            </summary>
+                          <div class="progress-track">
+                            <div class="progress-fill" style="width: ${entry.stats.percentage || 0}%"></div>
+                          </div>
+                        </summary>
 
-            <div class="module-map-body">
-              <p class="module-map-desc">${entry.shortDesc}</p>
-              <div class="module-map-prereq">
-                <strong>Prerrequisitos:</strong> ${entry.prerequisites.join(', ')} · <strong>Ejercicios:</strong> ${entry.stats.exercisesSolved || 0}/${entry.stats.exercisesTotal || 0}
-              </div>
+                        <div class="module-map-body">
+                          <p class="module-map-desc">${entry.shortDesc}</p>
+                          <div class="module-map-prereq">
+                            <strong>Prerrequisitos:</strong> ${entry.prerequisites.join(', ')} · <strong>Ejercicios:</strong> ${entry.stats.exercisesSolved || 0}/${entry.stats.exercisesTotal || 0}
+                          </div>
 
-              <div class="module-map-topics">
-                ${entry.topics.map((t) => `
-                  <div class="map-topic-row">
-                    <div class="map-topic-head">
-                      <button type="button" class="map-topic-name" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="teoria">
-                        ${t.orderNum}. ${t.title}
-                      </button>
-                      <span class="map-topic-status ${t.studied ? 'done' : ''}">
-                        ${t.studied ? '✓ Estudiado' : `~${t.estMinutes} min`}
-                      </span>
-                    </div>
-                    <div class="map-topic-quick-links">
-                      <button type="button" class="map-topic-link-btn" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="teoria">📖 Teoría</button>
-                      <button type="button" class="map-topic-link-btn" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="ejemplos">🔍 Ejemplos (${t.examplesCount})</button>
-                      <button type="button" class="map-topic-link-btn" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="ejercicios">✏️ Ejercicios (${t.exercisesCount})</button>
-                      <button type="button" class="map-topic-link-btn" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="evaluacion">🏆 Quiz (${t.quizCount})</button>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
+                          <div class="module-map-topics">
+                            ${entry.topics.map((t) => `
+                              <div class="map-topic-row">
+                                <div class="map-topic-head">
+                                  <button type="button" class="map-topic-name" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="teoria">
+                                    ${t.orderNum}. ${t.title}
+                                  </button>
+                                  <span class="map-topic-status ${t.studied ? 'done' : ''}">
+                                    ${t.studied ? '✓ Estudiado' : `~${t.estMinutes} min`}
+                                  </span>
+                                </div>
+                                <div class="map-topic-quick-links">
+                                  <button type="button" class="map-topic-link-btn" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="teoria">📖 Teoría</button>
+                                  <button type="button" class="map-topic-link-btn" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="ejemplos">🔍 Ejemplos (${t.examplesCount})</button>
+                                  <button type="button" class="map-topic-link-btn" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="ejercicios">✏️ Ejercicios (${t.exercisesCount})</button>
+                                  <button type="button" class="map-topic-link-btn" data-map-open-subj="${entry.id}" data-map-open-topic="${t.id}" data-map-open-tab="evaluacion">🏆 Quiz (${t.quizCount})</button>
+                                </div>
+                              </div>
+                            `).join('')}
+                          </div>
 
-              <button type="button" class="btn btn-outline btn-sm" data-map-open-subj="${entry.id}" data-map-open-topic="${entry.topics[0] ? entry.topics[0].id : ''}" data-map-open-tab="teoria">
-                Abrir módulo completo →
-              </button>
-            </div>
-          </details>
-        `;
-      }).join('');
+                          <button type="button" class="btn btn-outline btn-sm" data-map-open-subj="${entry.id}" data-map-open-topic="${entry.topics[0] ? entry.topics[0].id : ''}" data-map-open-tab="teoria">
+                            Abrir módulo completo →
+                          </button>
+                        </div>
+                      </details>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
     }
 
     const levelInfo = stats.levelInfo || { level: 1, progressPct: 0, xpToNext: 60 };
@@ -513,23 +562,43 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
 
       <!-- Mapa Completo de Materias y Temas -->
       <section id="dash-curriculum-map" aria-label="Mapa curricular de materias y temas">
+        <!-- Barra de Plan de Estudio Activo -->
+        <div class="dash-study-plan-bar" data-active-plan="${activePlan.id}">
+          <div class="dash-study-plan-info">
+            <span class="dash-study-plan-icon" aria-hidden="true">${activePlan.icon || '🎯'}</span>
+            <div class="dash-study-plan-copy">
+              <div class="dash-study-plan-title-row">
+                <strong class="dash-study-plan-name">${activePlan.shortName || activePlan.name}</strong>
+                ${activePlan.badge ? `<span class="dash-study-plan-badge">${activePlan.badge}</span>` : ''}
+                <span class="map-meta-pill">${planStats.subjectCount} materias · ${planStats.topicCount} temas · ${planStats.percentage || 0}% avance</span>
+              </div>
+              <p class="dash-study-plan-tagline">${activePlan.tagline || ''}</p>
+            </div>
+          </div>
+          <div class="dash-study-plan-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-open-study-plan">
+              🎯 Cambiar plan
+            </button>
+          </div>
+        </div>
+
         <div class="section-header idx-section-header-flex">
           <div>
-            <h2 class="section-title">🗺️ Índice Completo de Materias y Temas (${curriculum.length} Materias · ${stats.totalTopics} Temas)</h2>
-            <p class="section-subtitle">Conserva el índice clásico o cambia de perspectiva: Por Niveles, Catálogo Rápido o Camino de Práctica.</p>
+            <h2 class="section-title">🗺️ Índice de Materias y Temas (${planStats.subjectCount} Materias · ${planStats.topicCount} Temas)</h2>
+            <p class="section-subtitle">Elige cómo explorar tu ${activePlan.shortName}: Ruta guiada, Por módulos, Temario numerado o Lista compacta.</p>
           </div>
-          <div class="idx-perspective-switch" role="group" aria-label="Cambiar perspectiva del índice">
-            <button type="button" class="idx-view-btn ${appState.dashboardIndexMode === 'classic' ? 'active' : ''}" data-index-mode="classic" aria-pressed="${appState.dashboardIndexMode === 'classic'}">
-              🗂️ Clásico
+          <div class="dash-index-mode-bar idx-perspective-switch" role="group" aria-label="Cambiar sistema de índice">
+            <button type="button" class="idx-view-btn ${appState.dashboardIndexMode === 'path' ? 'active' : ''}" data-index-mode="path" data-index-mode-btn="path" aria-pressed="${appState.dashboardIndexMode === 'path'}">
+              🗺️ Ruta guiada
             </button>
-            <button type="button" class="idx-view-btn ${appState.dashboardIndexMode === 'path' ? 'active' : ''}" data-index-mode="path" aria-pressed="${appState.dashboardIndexMode === 'path'}">
-              🛤️ Camino
+            <button type="button" class="idx-view-btn ${appState.dashboardIndexMode === 'modules' ? 'active' : ''}" data-index-mode="classic" data-index-mode-btn="modules" aria-pressed="${appState.dashboardIndexMode === 'modules'}">
+              🗂️ Por módulos
             </button>
-            <button type="button" class="idx-view-btn ${appState.dashboardIndexMode === 'levels' ? 'active' : ''}" data-index-mode="levels" aria-pressed="${appState.dashboardIndexMode === 'levels'}">
-              🧭 Por Niveles
+            <button type="button" class="idx-view-btn ${appState.dashboardIndexMode === 'tree' ? 'active' : ''}" data-index-mode="catalog" data-index-mode-btn="tree" aria-pressed="${appState.dashboardIndexMode === 'tree'}">
+              📑 Temario numerado
             </button>
-            <button type="button" class="idx-view-btn ${appState.dashboardIndexMode === 'catalog' ? 'active' : ''}" data-index-mode="catalog" aria-pressed="${appState.dashboardIndexMode === 'catalog'}">
-              📋 Catálogo Rápido
+            <button type="button" class="idx-view-btn ${appState.dashboardIndexMode === 'compact' ? 'active' : ''}" data-index-mode="levels" data-index-mode-btn="compact" aria-pressed="${appState.dashboardIndexMode === 'compact'}">
+              ⚡ Lista compacta
             </button>
           </div>
         </div>
@@ -556,7 +625,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           </div>
         </div>
 
-        <div class="${appState.dashboardIndexMode === 'classic' ? 'modules-map-grid' : 'modules-map-alt-wrap'}" id="dash-modules-map-grid">
+        <div class="modules-map-alt-wrap" id="dash-modules-map-grid">
           ${renderMapCardsHtml()}
         </div>
       </section>
@@ -819,6 +888,14 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           openSubject(sId, tId, tTab);
         });
       });
+      mapGrid.querySelectorAll('[data-jump-subject]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          haptic('light');
+          const sId = btn.getAttribute('data-jump-subject');
+          const tId = btn.getAttribute('data-jump-topic') || null;
+          openSubject(sId, tId, 'teoria');
+        });
+      });
       mapGrid.querySelectorAll('[data-map-print-subj]').forEach((btn) => {
         btn.addEventListener('click', () => {
           haptic('light');
@@ -831,6 +908,17 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         sum.addEventListener('click', () => haptic('confirm'));
       });
     }
+
+    main.querySelector('#btn-open-study-plan')?.addEventListener('click', () => {
+      haptic('light');
+      if (ns.StudyPlans && typeof ns.StudyPlans.openPlanSelectorModal === 'function') {
+        ns.StudyPlans.openPlanSelectorModal({
+          onSelect: () => {
+            if (typeof onRefreshDashboard === 'function') onRefreshDashboard();
+          }
+        });
+      }
+    });
 
     main.querySelector('#btn-hero-continue')?.addEventListener('click', () => {
       haptic('confirm');
@@ -912,18 +1000,22 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       });
     }
 
-    main.querySelectorAll('[data-index-mode]').forEach((btn) => {
+    main.querySelectorAll('[data-index-mode-btn], [data-index-mode]').forEach((btn) => {
+      if (btn.dataset.indexModeBound === '1') return;
+      btn.dataset.indexModeBound = '1';
       btn.addEventListener('click', () => {
         haptic('light');
-        const nextMode = btn.getAttribute('data-index-mode') || 'classic';
+        const nextMode = btn.getAttribute('data-index-mode-btn') || btn.getAttribute('data-index-mode') || 'path';
         appState.dashboardIndexMode = nextMode;
-        main.querySelectorAll('[data-index-mode]').forEach((b) => {
-          const isAct = b.getAttribute('data-index-mode') === nextMode;
+        ns.StudyPlans?.setIndexMode?.(nextMode);
+        main.querySelectorAll('[data-index-mode-btn], [data-index-mode]').forEach((b) => {
+          const bMode = b.getAttribute('data-index-mode-btn') || b.getAttribute('data-index-mode');
+          const isAct = bMode === nextMode;
           b.classList.toggle('active', isAct);
           b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
         });
         if (mapGridEl) {
-          mapGridEl.className = nextMode === 'classic' ? 'modules-map-grid' : 'modules-map-alt-wrap';
+          mapGridEl.className = 'modules-map-alt-wrap';
           mapGridEl.innerHTML = renderMapCardsHtml();
           bindMapEvents();
         }

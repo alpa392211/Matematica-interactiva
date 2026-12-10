@@ -131,9 +131,9 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     const safeId = String(domId || 'simple').replace(/[^a-zA-Z0-9_-]/g, '-');
     return `
       <div class="simple-explain-wrap ${extraClass}">
-        <button type="button" class="simple-explain-btn" aria-expanded="false" aria-controls="${safeId}">
+        <button type="button" class="simple-explain-btn" aria-expanded="false" aria-controls="${safeId}" data-compact-label="💡 Más sencillo" data-compact-open-label="🔼 Ocultar">
           <span class="simple-explain-icon" aria-hidden="true">💬</span>
-          <span class="simple-explain-label">Explicar en palabras más sencillas</span>
+          <span class="simple-explain-label"><span class="btn-label-verbose">Explicar en palabras más sencillas</span><span class="btn-label-compact" aria-hidden="true">Más sencillo</span></span>
         </button>
         <div class="simple-explain-panel" id="${safeId}" hidden>
           <div class="simple-explain-panel-head">💡 En palabras más sencillas</div>
@@ -429,7 +429,13 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         btn.classList.toggle('is-open', willOpen);
         const lbl = btn.querySelector('.simple-explain-label');
         if (lbl) {
-          lbl.textContent = willOpen ? 'Ocultar explicación sencilla' : 'Explicar en palabras más sencillas';
+          lbl.innerHTML = willOpen
+            ? '<span class="btn-label-verbose">Ocultar explicación sencilla</span><span class="btn-label-compact" aria-hidden="true">Ocultar</span>'
+            : '<span class="btn-label-verbose">Explicar en palabras más sencillas</span><span class="btn-label-compact" aria-hidden="true">Más sencillo</span>';
+        }
+        const ico = btn.querySelector('.simple-explain-icon');
+        if (ico) {
+          ico.textContent = willOpen ? '🔼' : '💬';
         }
         if (willOpen) {
           centerOnOpen(panel, { frames: 2 });

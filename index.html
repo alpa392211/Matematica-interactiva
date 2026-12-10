@@ -335,6 +335,37 @@
                 <span class="pref-switch-pill" aria-hidden="true"><span class="pref-switch-thumb"></span></span>
               </button>
             </div>
+
+            <div class="settings-control-row">
+              <div class="settings-control-text">
+                <span class="settings-control-label">Botones compactos</span>
+                <span class="settings-control-note" id="settings-compact-buttons-note">Desactivado · Tamaño normal y etiquetas completas (predeterminado)</span>
+              </div>
+              <button
+                type="button"
+                class="pref-switch-btn settings-switch-only"
+                id="btn-toggle-compact-buttons"
+                role="switch"
+                aria-checked="false"
+                aria-label="Activar o desactivar botones compactos">
+                <span class="pref-switch-pill" aria-hidden="true"><span class="pref-switch-thumb"></span></span>
+              </button>
+            </div>
+
+            <div class="settings-control-row settings-wrappable-row">
+              <div class="settings-control-text">
+                <span class="settings-control-label">Plan de estudio</span>
+                <span class="settings-control-note" id="settings-study-plan-note">Adapta el índice entre Básico, Medio o Avanzado sin perder tu progreso</span>
+              </div>
+              <div class="settings-study-plan-controls">
+                <div class="settings-segmented" id="settings-study-plan-pills" role="group" aria-label="Selector de plan de estudio">
+                  <button type="button" class="settings-seg-btn" data-settings-plan="basico" aria-pressed="false">🌱 Básico</button>
+                  <button type="button" class="settings-seg-btn" data-settings-plan="medio" aria-pressed="false">🎯 Medio</button>
+                  <button type="button" class="settings-seg-btn is-active" data-settings-plan="avanzado" aria-pressed="true">🚀 Avanzado</button>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-open-study-plan-modal-settings">Comparar planes</button>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -802,6 +833,7 @@
   <script defer src="js/engine/native-bridge.js"></script>
   <script defer src="js/engine/sounds.js"></script>
   <script defer src="js/engine/haptics.js"></script>
+  <script defer src="js/engine/study-plans.js"></script>
   <script defer src="js/engine/ambient-bg.js"></script>
   <script defer src="js/engine/math-parser.js"></script>
   <script defer src="js/engine/math-renderer.js"></script>

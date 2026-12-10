@@ -28,6 +28,7 @@
       "js/engine/native-bridge.js",
       "js/engine/sounds.js",
       "js/engine/haptics.js",
+      "js/engine/study-plans.js",
       "js/engine/ambient-bg.js",
       "js/engine/math-parser.js",
       "js/engine/math-renderer.js",

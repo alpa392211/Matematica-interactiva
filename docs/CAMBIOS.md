@@ -834,4 +834,19 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 - **Precaché y verificación (`js/precache-manifest.js`, `tests/`)**:
   - Regenerado `js/precache-manifest.js` (`153` recursos, `7.66 MiB`) y verificada la suite completa `node --test tests/*.test.js`.
 
+## v2.15.0 — Planes de Estudio (Básico, Medio y Avanzado), 4 sistemas de índice, botones compactos opcionales y bloqueo de scroll en visor de diagramas
+- **Motor de Planes de Estudio y selector modal (`js/engine/study-plans.js`, `js/engine/haptics.js`, `index.html`, `js/app.js`, `tests/study-plans.test.js`, `tests/haptics-and-prefs.test.js`)**:
+  - Nuevo módulo `MatInteractiva.StudyPlans` con tres planes curriculares verificados contra `CurriculumRegistry`: **Plan Básico · Cálculo Esencial** (8 materias, 23 temas), **Plan Medio · Cálculo Completo** (11 materias, 41 temas) y **Plan Avanzado · Ruta Integral Completa** (13 materias, 54 temas).
+  - Selector modal accesible `#study-plan-modal` mostrado al iniciar por primera vez (coordinado con el recorrido de bienvenida y el recordatorio Ko-fi) y reabrible en cualquier momento desde el Panel Principal (`#btn-open-study-plan`) o Configuración (`#settings-study-plan-pills` y `#btn-open-study-plan-modal-settings`), conservando siempre el progreso intacto.
+  - Preferencias `studyPlan`, `studyPlanChosen`, `indexMode` y `compactButtons` añadidas con valores por defecto retrocompatibles dentro de la clave existente `matematica_interactiva_preferencias_v1` (sin claves nuevas de `localStorage`).
+- **Cuatro sistemas de índice seleccionables (`js/views/dashboard.js`, `js/views/subject.js`, `css/components.css`, `css/responsive.css`)**:
+  - Barra de Plan de Estudio (`.dash-study-plan-bar`) y selector de 4 modos de índice (`.dash-index-mode-bar`) en el Panel Principal: **🗺️ Ruta guiada** (`path`), **🗂️ Por módulos** (`modules`), **📑 Temario numerado** (`tree`) y **⚡ Lista compacta** (`compact`), filtrados según el plan activo y sincronizados con la barra lateral y el selector de temas por materia (con opción desplegable para ver temas avanzados fuera del plan).
+- **Modo «Botones compactos» opcional (`js/engine/haptics.js`, `js/engine/study-plans.js`, `js/views/components.js`, `css/components.css`, `css/study-flow.css`, `css/tools.css`, `css/responsive.css`)**:
+  - Nuevo interruptor `#btn-toggle-compact-buttons` en Configuración (desactivado por defecto) que activa `html.compact-buttons` para acortar etiquetas como `💡 Más sencillo` y compactar botones de acción sin alterar la apariencia predeterminada.
+- **Bloqueo total de scroll de fondo en visor ampliable de diagramas (`js/views/topic-theory.js`, `css/study-flow.css`, `tests/theory-visuals.test.js`)**:
+  - Al abrir `#theory-visual-lightbox`, se congela el scroll de fondo (`html.has-open-overlay`, `html.tv-lightbox-locked`, `body.tv-lightbox-open`, `body.style.top`) con guardas `wheel`/`touchmove` fuera de `.tv-lightbox-stage` y restauración exacta de `window.scrollY` al cerrar.
+- **Precaché y verificación (`js/precache-manifest.js`, `tests/`)**:
+  - Regenerado `js/precache-manifest.js` (`154` recursos, `7.71 MiB`, incluyendo `js/engine/study-plans.js`) y verificada la suite completa `node --test tests/*.test.js`.
+
+
 

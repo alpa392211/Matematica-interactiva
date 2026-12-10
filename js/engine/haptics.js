@@ -34,7 +34,11 @@ window.MatInteractiva = window.MatInteractiva || {};
     favoriteFormulas: [],
     muteUpdateNotices: false,
     kofiReminderEnabled: true,
-    kofiReminderLastDate: ''
+    kofiReminderLastDate: '',
+    compactButtons: false,
+    studyPlan: 'avanzado',
+    studyPlanChosen: false,
+    indexMode: 'path'
   };
 
   const VALID_LIGHT_BGS = new Set(['cristal', 'esmeralda', 'aurora']);
@@ -42,6 +46,8 @@ window.MatInteractiva = window.MatInteractiva || {};
   const VALID_FONTS = new Set(['moderna', 'academica', 'tecnica', 'lectura']);
   const VALID_LEVELS = new Set(['todos', 'basico', 'intermedio', 'avanzado']);
   const VALID_NOTIF_STYLES = new Set(['mixto', 'motivacion', 'reto']);
+  const VALID_STUDY_PLANS = new Set(['basico', 'medio', 'avanzado']);
+  const VALID_INDEX_MODES = new Set(['path', 'modules', 'tree', 'compact']);
 
   /**
    * Patrones hápticos diferenciados (en milisegundos).
@@ -120,7 +126,11 @@ window.MatInteractiva = window.MatInteractiva || {};
       favoriteFormulas: normalizeStringArray(raw.favoriteFormulas),
       muteUpdateNotices: Boolean(raw.muteUpdateNotices),
       kofiReminderEnabled: raw.kofiReminderEnabled !== false,
-      kofiReminderLastDate: typeof raw.kofiReminderLastDate === 'string' ? raw.kofiReminderLastDate.trim() : ''
+      kofiReminderLastDate: typeof raw.kofiReminderLastDate === 'string' ? raw.kofiReminderLastDate.trim() : '',
+      compactButtons: Boolean(raw.compactButtons),
+      studyPlan: VALID_STUDY_PLANS.has(raw.studyPlan) ? raw.studyPlan : 'avanzado',
+      studyPlanChosen: Boolean(raw.studyPlanChosen),
+      indexMode: VALID_INDEX_MODES.has(raw.indexMode) ? raw.indexMode : 'path'
     };
   }
 
@@ -160,6 +170,14 @@ window.MatInteractiva = window.MatInteractiva || {};
     return clonePrefs(memoryPrefs);
   }
 
+  function applyCompactButtons(enabled) {
+    const active = Boolean(enabled);
+    if (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList) {
+      document.documentElement.classList.toggle('compact-buttons', active);
+    }
+    return active;
+  }
+
   function setPreference(key, value) {
     const current = loadPreferences();
     if (
@@ -171,7 +189,9 @@ window.MatInteractiva = window.MatInteractiva || {};
       key === 'welcomeTourCompleted' ||
       key === 'morningNotifEnabled' ||
       key === 'muteUpdateNotices' ||
-      key === 'kofiReminderEnabled'
+      key === 'kofiReminderEnabled' ||
+      key === 'compactButtons' ||
+      key === 'studyPlanChosen'
     ) {
       current[key] = Boolean(value);
     } else if (
@@ -192,12 +212,20 @@ window.MatInteractiva = window.MatInteractiva || {};
       current.darkBgPreset = VALID_DARK_BGS.has(value) ? value : 'cosmos';
     } else if (key === 'fontFamily') {
       current.fontFamily = VALID_FONTS.has(value) ? value : 'moderna';
+    } else if (key === 'studyPlan') {
+      current.studyPlan = VALID_STUDY_PLANS.has(value) ? value : 'avanzado';
+    } else if (key === 'indexMode') {
+      current.indexMode = VALID_INDEX_MODES.has(value) ? value : 'path';
     } else if (key === 'methodByTopic') {
       current.methodByTopic = normalizeStringMap(value);
     } else if (key === 'levelByTopic') {
       current.levelByTopic = normalizeStringMap(value, VALID_LEVELS);
     }
-    return savePreferences(current);
+    const saved = savePreferences(current);
+    if (key === 'compactButtons') {
+      applyCompactButtons(saved.compactButtons);
+    }
+    return saved;
   }
 
   function getFavoriteFormulas() {
@@ -259,9 +287,13 @@ window.MatInteractiva = window.MatInteractiva || {};
       favoriteFormulas: current.favoriteFormulas,
       lastSeenVersion: opts.includeUpdateNotice ? '' : current.lastSeenVersion,
       kofiReminderLastDate: opts.includeUpdateNotice ? '' : current.kofiReminderLastDate,
-      welcomeTourCompleted: opts.includeWelcomeTour ? false : current.welcomeTourCompleted
+      welcomeTourCompleted: opts.includeWelcomeTour ? false : current.welcomeTourCompleted,
+      studyPlan: opts.includeStudyPlan ? 'avanzado' : current.studyPlan,
+      studyPlanChosen: opts.includeStudyPlan ? false : current.studyPlanChosen
     });
-    return savePreferences(next);
+    const saved = savePreferences(next);
+    applyCompactButtons(saved.compactButtons);
+    return saved;
   }
 
   function isSupported() {
@@ -340,12 +372,14 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   // Inicializar estado desde localStorage al cargar el módulo
   loadPreferences();
+  applyCompactButtons(memoryPrefs.compactButtons);
 
   ns.Preferences = {
     STORAGE_KEY: PREFS_STORAGE_KEY,
     DEFAULT_PREFS,
     getPreferences: loadPreferences,
     setPreference,
+    applyCompactButtons,
     getTopicMethod,
     setTopicMethod,
     getTopicLevel,
