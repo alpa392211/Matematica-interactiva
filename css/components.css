@@ -7864,14 +7864,18 @@ html.compact-buttons .idx-view-btn {
 
 .study-plan-window {
   width: min(980px, 100%);
-  max-height: 92vh;
+  max-height: min(88dvh, 760px);
   display: flex;
   flex-direction: column;
   background: var(--bg-surface-solid);
   border: 1px solid var(--border-medium);
   border-radius: var(--radius-xl);
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.36);
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 
 .study-plan-header {
@@ -7882,6 +7886,7 @@ html.compact-buttons .idx-view-btn {
   padding: 1.1rem 1.25rem;
   background: var(--bg-surface-alt);
   border-bottom: 1px solid var(--border-light);
+  flex-shrink: 0;
 }
 
 .study-plan-header-copy {
@@ -7912,9 +7917,12 @@ html.compact-buttons .idx-view-btn {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.9rem;
   padding: 1.1rem 1.25rem;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 }
 
 .study-plan-card {
@@ -8338,6 +8346,256 @@ html[data-theme="dark"] .index-compact-card {
     border-color: rgba(148, 163, 184, 0.22);
   }
 }
+
+/* ==========================================================================
+   Botón Lateral y Modal Promocional: MateTic IA (Apoyo voluntario)
+   ========================================================================== */
+#btn-sidebar-matetic-ia,
+.sidebar-ia-promo-btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.22rem;
+  padding: 0.62rem 0.78rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(99, 102, 241, 0.34);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.13), rgba(139, 92, 246, 0.14));
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 2px 10px rgba(79, 70, 229, 0.10);
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+#btn-sidebar-matetic-ia:hover,
+.sidebar-ia-promo-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(99, 102, 241, 0.58);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.20), rgba(139, 92, 246, 0.20));
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.18);
+}
+
+#btn-sidebar-matetic-ia:active,
+.sidebar-ia-promo-btn:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.sidebar-ia-promo-head,
+.sidebar-ia-promo-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.38rem;
+}
+
+.sidebar-ia-promo-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.sidebar-ia-promo-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.sidebar-ia-promo-badge {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.5rem;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #ffffff;
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sidebar-ia-promo-sub,
+.sidebar-ia-promo-subtitle,
+.sidebar-ia-promo-btn small {
+  display: block;
+  font-size: 0.73rem;
+  line-height: 1.32;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+#matetic-ia-modal,
+.matetic-ia-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10035;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(4px);
+  overscroll-behavior: contain;
+}
+
+#matetic-ia-modal[hidden],
+.matetic-ia-modal[hidden] {
+  display: none !important;
+}
+
+.matetic-ia-window {
+  width: min(540px, 100%);
+  max-height: 88dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  background: var(--bg-surface-solid);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.36);
+  padding: 1.4rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.matetic-ia-badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.26rem 0.72rem;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.matetic-ia-title {
+  margin: 0;
+  font-size: 1.28rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--text-main);
+}
+
+.matetic-ia-lead {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.matetic-ia-features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.matetic-ia-feature-item {
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-light);
+  font-size: 0.87rem;
+  line-height: 1.45;
+  color: var(--text-main);
+}
+
+.matetic-ia-incentive {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.10), rgba(139, 92, 246, 0.08));
+  border: 1px solid rgba(99, 102, 241, 0.28);
+  font-size: 0.85rem;
+  line-height: 1.52;
+  color: var(--text-secondary);
+}
+
+.matetic-ia-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 0.15rem;
+}
+
+.matetic-ia-donate-btn {
+  flex: 1 1 220px;
+  min-height: 44px;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 800;
+}
+
+.matetic-ia-close-btn {
+  min-height: 44px;
+  padding: 0.5rem 1.05rem;
+  justify-content: center;
+}
+
+html[data-theme="dark"] #btn-sidebar-matetic-ia,
+html[data-theme="dark"] .sidebar-ia-promo-btn {
+  border-color: rgba(129, 140, 248, 0.42);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(139, 92, 246, 0.22));
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] #btn-sidebar-matetic-ia:hover,
+html[data-theme="dark"] .sidebar-ia-promo-btn:hover {
+  border-color: rgba(165, 180, 252, 0.62);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.30), rgba(139, 92, 246, 0.30));
+}
+
+html[data-theme="dark"] .matetic-ia-window {
+  border-color: rgba(129, 140, 248, 0.36);
+}
+
+html[data-theme="dark"] .matetic-ia-incentive {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(139, 92, 246, 0.15));
+  border-color: rgba(129, 140, 248, 0.36);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) #btn-sidebar-matetic-ia,
+  html:not([data-theme="light"]) .sidebar-ia-promo-btn {
+    border-color: rgba(129, 140, 248, 0.42);
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(139, 92, 246, 0.22));
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+  }
+  html:not([data-theme="light"]) #btn-sidebar-matetic-ia:hover,
+  html:not([data-theme="light"]) .sidebar-ia-promo-btn:hover {
+    border-color: rgba(165, 180, 252, 0.62);
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.30), rgba(139, 92, 246, 0.30));
+  }
+  html:not([data-theme="light"]) .matetic-ia-window {
+    border-color: rgba(129, 140, 248, 0.36);
+  }
+  html:not([data-theme="light"]) .matetic-ia-incentive {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(139, 92, 246, 0.15));
+    border-color: rgba(129, 140, 248, 0.36);
+  }
+}
+
 
 
 

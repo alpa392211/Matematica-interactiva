@@ -394,4 +394,176 @@ test('Gamification: bloqueo semanal de 7 días en la meta diaria (getDailyGoalLo
   assert.equal(forced.currentGoal, 150);
 });
 
+test('MateticIaPromo: botón #btn-sidebar-matetic-ia en #app-sidebar, modal dinámico sin URLs fijas y bloqueo/restauración de scroll', () => {
+  const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  const sidebarMatch = html.match(/<aside[^>]*id="app-sidebar"[\s\S]*?<\/aside>/);
+  assert.ok(sidebarMatch, 'index.html debe contener #app-sidebar');
+  const sidebarHtml = sidebarMatch[0];
+  assert.match(sidebarHtml, /id="btn-sidebar-matetic-ia"/, '#app-sidebar debe incluir #btn-sidebar-matetic-ia');
+  assert.match(sidebarHtml, /class="[^"]*sidebar-ia-promo-btn[^"]*"/, 'El botón lateral debe usar .sidebar-ia-promo-btn');
+  assert.match(sidebarHtml, /MateTic IA/, 'El botón lateral debe mencionar MateTic IA');
+  assert.match(sidebarHtml, /Próximamente/, 'El botón lateral debe mostrar la insignia Próximamente');
+
+  // Verificar que notifications.js no contiene URLs externas fijas
+  const notifSrc = fs.readFileSync(path.join(ROOT_DIR, 'js/engine/notifications.js'), 'utf8');
+  assert.doesNotMatch(notifSrc, /https?:\/\//i, 'notifications.js no debe hardcodear URLs externas');
+
+  // Entorno DOM simulado para probar bindTrigger, openModal, copia dinámica de href y closeModal
+  const localStorage = createStorageMock();
+  const docListeners = new Map();
+  const htmlClasses = new Set();
+  const bodyClasses = new Set();
+  const appendedNodes = [];
+  let scrolledTo = null;
+
+  const makeClassList = (set) => ({
+    add(...cls) { cls.forEach((c) => set.add(c)); },
+    remove(...cls) { cls.forEach((c) => set.delete(c)); },
+    contains(c) { return set.has(c); },
+    toggle(c, force) {
+      const next = typeof force === 'boolean' ? force : !set.has(c);
+      if (next) set.add(c); else set.delete(c);
+      return next;
+    }
+  });
+
+  const makeEl = (tag) => {
+    const attrs = new Map();
+    const listeners = new Map();
+    const el = {
+      tagName: tag.toUpperCase(),
+      id: '',
+      className: '',
+      _innerHTML: '',
+      style: {},
+      classList: makeClassList(new Set()),
+      setAttribute(k, v) { attrs.set(k, String(v)); },
+      getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null; },
+      addEventListener(type, fn) {
+        if (!listeners.has(type)) listeners.set(type, []);
+        listeners.get(type).push(fn);
+      },
+      dispatch(type, ev = {}) {
+        (listeners.get(type) || []).forEach((fn) => fn(ev));
+      },
+      focus() { el._focused = true; },
+      remove() {
+        const idx = appendedNodes.indexOf(el);
+        if (idx >= 0) appendedNodes.splice(idx, 1);
+        el._removed = true;
+      },
+      querySelector(sel) {
+        if (sel === '#btn-matetic-ia-donate') return el._donateLink;
+        if (sel === '#btn-matetic-ia-close') return el._closeBtn;
+        return null;
+      }
+    };
+    Object.defineProperty(el, 'innerHTML', {
+      get() { return el._innerHTML; },
+      set(val) {
+        el._innerHTML = String(val);
+        if (el._innerHTML.includes('btn-matetic-ia-donate')) {
+          el._donateLink = makeEl('a');
+          el._donateLink.id = 'btn-matetic-ia-donate';
+        }
+        if (el._innerHTML.includes('btn-matetic-ia-close')) {
+          el._closeBtn = makeEl('button');
+          el._closeBtn.id = 'btn-matetic-ia-close';
+        }
+      }
+    });
+    return el;
+  };
+
+  const kofiBtn = makeEl('a');
+  kofiBtn.id = 'btn-kofi-support';
+  kofiBtn.setAttribute('href', 'https://example.invalid/kofi-dynamic-test');
+
+  const iaBtn = makeEl('button');
+  iaBtn.id = 'btn-sidebar-matetic-ia';
+
+  const sandbox = {
+    console, Math, Date, Number, String, Array, Object, RegExp, Error, Set, Map, JSON, Promise,
+    isFinite, isNaN, parseFloat, parseInt, setTimeout, clearTimeout,
+    localStorage,
+    scrollY: 320,
+    scrollTo(optsOrX, y) {
+      scrolledTo = typeof optsOrX === 'object' ? optsOrX.top : y;
+    },
+    navigator: {},
+    document: {
+      visibilityState: 'visible',
+      activeElement: iaBtn,
+      documentElement: { classList: makeClassList(htmlClasses) },
+      body: {
+        style: {},
+        classList: makeClassList(bodyClasses),
+        appendChild(node) { appendedNodes.push(node); return node; }
+      },
+      createElement: makeEl,
+      getElementById(id) {
+        if (id === 'btn-kofi-support') return kofiBtn;
+        if (id === 'btn-sidebar-matetic-ia') return iaBtn;
+        if (id === 'matetic-ia-modal') return appendedNodes.find((n) => n.id === 'matetic-ia-modal') || null;
+        return null;
+      },
+      addEventListener(type, fn) {
+        if (!docListeners.has(type)) docListeners.set(type, []);
+        docListeners.get(type).push(fn);
+      },
+      removeEventListener(type, fn) {
+        const arr = docListeners.get(type) || [];
+        const i = arr.indexOf(fn);
+        if (i >= 0) arr.splice(i, 1);
+      }
+    },
+    window: null,
+    globalThis: null
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  sandbox.window.MatInteractiva = {};
+  const ctx = vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(ROOT_DIR, 'js/engine/notifications.js'), 'utf8'), ctx);
+
+  const P = sandbox.window.MatInteractiva.MateticIaPromo;
+  assert.ok(P, 'Debe existir MatInteractiva.MateticIaPromo');
+  assert.equal(typeof P.openModal, 'function');
+  assert.equal(typeof P.closeModal, 'function');
+  assert.equal(typeof P.bindTrigger, 'function');
+
+  let sidebarClosed = false;
+  assert.equal(P.bindTrigger({ closeSidebar: () => { sidebarClosed = true; } }), true);
+  assert.equal(P.bindTrigger(), false, 'bindTrigger debe ser idempotente');
+
+  // Simular clic en #btn-sidebar-matetic-ia
+  iaBtn.dispatch('click');
+  assert.equal(sidebarClosed, true, 'Abrir el modal desde el sidebar debe cerrar el sidebar móvil si se provee callback');
+
+  const modal = appendedNodes.find((n) => n.id === 'matetic-ia-modal');
+  assert.ok(modal, 'Debe renderizar #matetic-ia-modal en document.body');
+  assert.equal(modal.getAttribute('role'), 'dialog');
+  assert.equal(modal.getAttribute('aria-modal'), 'true');
+  assert.match(modal.innerHTML, /MateTic IA/);
+  assert.match(modal.innerHTML, /matetic-ia-window/);
+  assert.match(modal.innerHTML, /kofi-support-btn matetic-ia-donate-btn/);
+  assert.equal(
+    modal._donateLink.getAttribute('href'),
+    'https://example.invalid/kofi-dynamic-test',
+    'El enlace de donación debe copiar href dinámicamente desde #btn-kofi-support'
+  );
+  assert.equal(htmlClasses.has('has-open-overlay'), true);
+  assert.equal(bodyClasses.has('tv-lightbox-open'), true);
+  assert.equal(sandbox.document.body.style.top, '-320px');
+
+  // Cerrar con Escape debe limpiar clases y restaurar scrollY exacto
+  (docListeners.get('keydown') || []).slice().forEach((fn) => fn({ key: 'Escape', preventDefault() {} }));
+  assert.equal(appendedNodes.some((n) => n.id === 'matetic-ia-modal'), false);
+  assert.equal(htmlClasses.has('has-open-overlay'), false);
+  assert.equal(bodyClasses.has('tv-lightbox-open'), false);
+  assert.equal(sandbox.document.body.style.top, '');
+  assert.equal(scrolledTo, 320);
+});
+
+
 

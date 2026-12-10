@@ -356,9 +356,10 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     document.body.appendChild(modal);
 
-    // Bloqueo robusto de scroll de fondo
+    // Bloqueo robusto de scroll de fondo sin interferir con el scroll táctil interno
     const prevBodyTop = document.body.style.top;
-    document.documentElement.classList.add('has-open-overlay');
+    const htmlEl = document.documentElement;
+    htmlEl.classList.add('has-open-overlay', 'tv-lightbox-locked');
     document.body.classList.add('tv-lightbox-open');
     document.body.style.top = `-${savedScrollY}px`;
 
@@ -375,15 +376,23 @@ window.MatInteractiva = window.MatInteractiva || {};
         ns.Preferences.setPreference('studyPlanChosen', true);
       }
       modal.remove();
-      document.documentElement.classList.remove('has-open-overlay');
+      const prevScrollBehavior = htmlEl.style.scrollBehavior;
+      htmlEl.style.scrollBehavior = 'auto';
+      htmlEl.classList.remove('has-open-overlay', 'tv-lightbox-locked');
       document.body.classList.remove('tv-lightbox-open');
       document.body.style.top = prevBodyTop || '';
       if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        void document.body.offsetHeight;
         try {
           window.scrollTo({ top: savedScrollY, behavior: 'auto' });
         } catch (_) {
           window.scrollTo(0, savedScrollY);
         }
+      }
+      if (prevScrollBehavior) {
+        htmlEl.style.scrollBehavior = prevScrollBehavior;
+      } else {
+        htmlEl.style.removeProperty('scroll-behavior');
       }
       if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
         try { previouslyFocused.focus(); } catch (_) {}

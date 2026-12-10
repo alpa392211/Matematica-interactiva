@@ -848,5 +848,21 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 - **Precaché y verificación (`js/precache-manifest.js`, `tests/`)**:
   - Regenerado `js/precache-manifest.js` (`154` recursos, `7.71 MiB`, incluyendo `js/engine/study-plans.js`) y verificada la suite completa `node --test tests/*.test.js`.
 
+## v2.16.0 — Navegación táctil en diagramas ampliados, corrección de scroll en modales/menú móvil, alineación de filtros en Práctica y botón lateral MateTic IA
+- **Navegación táctil directa y sin recorte izquierdo en visor ampliado (`js/views/topic-theory.js`, `css/study-flow.css`, `tests/theory-visuals.test.js`)**:
+  - Eliminado `touch-action: none` de `body.tv-lightbox-open` y `.theory-visual-lightbox`; `.tv-lightbox-stage` usa `display: block; text-align: center; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-x pan-y pinch-zoom;` para permitir deslizar con el dedo en cualquier dirección sin depender de la barra inferior.
+  - Restringido `preventDefault()` de `touchmove`/`wheel` únicamente al fondo exterior (`ev.target === ev.currentTarget`), añadido arrastre con ratón (`pointerType === 'mouse'`) y reinicio/ajuste de `scrollLeft` al abrir o hacer zoom para mostrar completo el borde izquierdo, restaurando con precisión `window.scrollY` al cerrar.
+- **Desplazamiento fluido en modales y menú lateral móvil (`js/engine/study-plans.js`, `css/components.css`, `css/responsive.css`)**:
+  - Corregido el desplazamiento interno en `.study-plan-window` (`max-height: min(88dvh, 760px); overflow-y: auto; touch-action: pan-y;`) y el bloqueo/restauración del fondo (`tv-lightbox-locked` + `has-open-overlay` + `scrollBehavior='auto'`).
+  - Habilitado desplazamiento vertical táctil suave en el menú lateral móvil (`.sidebar`/`.sidebar-scroll`) con relleno inferior respetando `env(safe-area-inset-bottom)` en `.sidebar-footer`.
+- **Alineación móvil en pestaña de Práctica (`css/responsive.css`, `css/components.css`)**:
+  - Reorganizados `.difficulty-pills` en una cuadrícula simétrica 2×2 en móvil (`<= 640px`, con `#btn-topic-print-worksheet` a ancho completo), `.exercise-style-pills` en cuadrícula limpia de 2 columnas (`Todos` a ancho completo) y ajuste limpio de `#study-prep-panel`, `.study-prep-summary` y `.study-prep-status`.
+- **Botón lateral izquierdo MateTic IA e incentivo voluntario de donación (`index.html`, `js/engine/notifications.js`, `js/app.js`, `css/components.css`, `css/responsive.css`, `tests/gamification-and-notifications.test.js`)**:
+  - Añadido el botón `#btn-sidebar-matetic-ia` (`.sidebar-ia-promo-btn`) en `#app-sidebar .sidebar-footer` sobre `#btn-kofi-support` anunciando **✨ MateTic IA (Próximamente)**.
+  - Implementado `window.MatInteractiva.MateticIaPromo` (`openModal`, `closeModal`, `bindTrigger`) que abre el modal accesible `#matetic-ia-modal` explicando el futuro tutor de IA para las 13 materias y 54 temas, copiando dinámicamente el `href` de `#btn-kofi-support` sin hardcodear URLs externas, con bloqueo/restauración limpia de `window.scrollY` y estilos adaptados a modo claro, oscuro y móvil.
+- **Precaché y verificación (`js/version.js`, `js/precache-manifest.js`, `tests/`)**:
+  - Versión actualizada a `2.16.0` (`2026-12-10`), regenerado `js/precache-manifest.js` (`154` recursos, `7.73 MiB`) y verificada la suite completa `node --test tests/*.test.js`.
+
+
 
 

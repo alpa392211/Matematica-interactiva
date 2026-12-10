@@ -1757,6 +1757,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     applySavedTheme();
     syncPreferenceSwitches();
     bindSettingsEvents();
+    ns.MateticIaPromo?.bindTrigger?.({ closeSidebar: closeMobileSidebar, haptic });
     ns.ReportProblem?.initUI?.({ openDialog: openAccessibleDialog, closeDialog: closeAccessibleDialog, closeSidebar: closeMobileSidebar, haptic, getCurrentView: () => (appState && appState.currentView) || '' });
     bindGlobalButtonPhysicsAndScrollGuard();
     initPwaSupport();

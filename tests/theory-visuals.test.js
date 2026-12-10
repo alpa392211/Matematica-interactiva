@@ -204,11 +204,19 @@ test('Lightbox #theory-visual-lightbox: bloquea el scroll de fondo y restaura la
   assert.match(topicTheoryCode, /window\.scrollTo\(\{\s*top:\s*savedScrollY,\s*behavior:\s*'auto'\s*\}\)/, 'debe restaurar exactamente savedScrollY al cerrar el lightbox');
   assert.match(topicTheoryCode, /addEventListener\('touchmove'[\s\S]{0,80}passive:\s*false/, 'debe adjuntar touchmove no pasivo para impedir scroll del fondo');
   assert.match(topicTheoryCode, /addEventListener\('wheel'[\s\S]{0,80}passive:\s*false/, 'debe adjuntar wheel no pasivo para impedir scroll-chaining del fondo');
+  assert.match(topicTheoryCode, /ev\.target === ev\.currentTarget && ev\.cancelable/, 'solo debe bloquear touchmove/wheel sobre el backdrop exterior, nunca dentro de .tv-lightbox-stage');
+  assert.match(topicTheoryCode, /ev\.pointerType !== 'mouse'/, 'el arrastre con puntero debe ser exclusivo para mouse para preservar el scroll táctil nativo');
 
   // Reglas CSS de bloqueo de fondo y contención del escenario en css/study-flow.css
   assert.match(studyFlowCss, /html\.tv-lightbox-locked\s*\{[^}]*overflow:\s*hidden\s*!important/, 'study-flow.css debe bloquear overflow en html.tv-lightbox-locked');
   assert.match(studyFlowCss, /body\.tv-lightbox-open\s*\{[^}]*position:\s*fixed\s*!important/, 'study-flow.css debe fijar body.tv-lightbox-open para iOS/Android/Desktop');
+  const bodyLockRule = studyFlowCss.match(/body\.tv-lightbox-open\s*\{[^}]*\}/);
+  assert.ok(bodyLockRule, 'debe existir regla body.tv-lightbox-open en study-flow.css');
+  assert.doesNotMatch(bodyLockRule[0], /touch-action:\s*none/, 'body.tv-lightbox-open NO debe usar touch-action: none para no bloquear el pan táctil en móviles');
+  assert.match(studyFlowCss, /\.tv-lightbox-stage\s*\{[^}]*display:\s*block/, 'study-flow.css debe usar display: block en .tv-lightbox-stage para evitar recorte izquierdo al hacer zoom');
   assert.match(studyFlowCss, /\.tv-lightbox-stage\s*\{[^}]*overscroll-behavior:\s*contain/, 'study-flow.css debe aislar el overscroll dentro de .tv-lightbox-stage');
-  assert.match(studyFlowCss, /\.tv-lightbox-stage\s*\{[^}]*touch-action:\s*pan-x pan-y pinch-zoom/, 'study-flow.css debe permitir pan y pinch-zoom solo dentro de .tv-lightbox-stage');
+  assert.match(studyFlowCss, /\.tv-lightbox-stage\s*\{[^}]*touch-action:\s*pan-x pan-y pinch-zoom/, 'study-flow.css debe permitir pan y pinch-zoom nativo dentro de .tv-lightbox-stage');
+  assert.match(studyFlowCss, /\.tv-lightbox-stage\.is-dragging\s*\{[^}]*cursor:\s*grabbing/, 'study-flow.css debe incluir estado visual .tv-lightbox-stage.is-dragging');
 });
+
 

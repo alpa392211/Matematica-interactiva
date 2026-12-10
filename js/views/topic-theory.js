@@ -564,75 +564,25 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
   let activeLightboxTrigger = null;
   let activeLightboxPrevOverflow = '';
   let activeLightboxSavedScrollY = 0;
-  let activeLightboxTouchStartX = 0;
-  let activeLightboxTouchStartY = 0;
   let activeLightboxGuardsBound = false;
 
-  function canStageScrollInDirection(stage, deltaX, deltaY) {
-    if (!stage) return false;
-    const canScrollY = stage.scrollHeight > stage.clientHeight + 1;
-    const canScrollX = stage.scrollWidth > stage.clientWidth + 1;
-    if (!canScrollY && !canScrollX) return false;
-
-    const absX = Math.abs(deltaX);
-    const absY = Math.abs(deltaY);
-    if (absY >= absX && canScrollY) {
-      if (deltaY < 0 && stage.scrollTop <= 0) return false;
-      if (deltaY > 0 && stage.scrollTop + stage.clientHeight >= stage.scrollHeight - 1) return false;
-      return true;
-    }
-    if (absX > absY && canScrollX) {
-      if (deltaX < 0 && stage.scrollLeft <= 0) return false;
-      if (deltaX > 0 && stage.scrollLeft + stage.clientWidth >= stage.scrollWidth - 1) return false;
-      return true;
-    }
-    return false;
-  }
-
-  function handleLightboxTouchStart(ev) {
-    if (!ev.touches || ev.touches.length !== 1) return;
-    activeLightboxTouchStartX = ev.touches[0].clientX;
-    activeLightboxTouchStartY = ev.touches[0].clientY;
-  }
-
   function handleLightboxTouchMove(ev) {
-    const targetEl = ev.target && typeof ev.target.closest === 'function' ? ev.target : null;
-    const stage = targetEl ? targetEl.closest('.tv-lightbox-stage') : null;
-    if (!stage) {
-      if (ev.cancelable) ev.preventDefault();
-      return;
-    }
-    // Permitir pinch-zoom con dos dedos dentro del escenario
-    if (ev.touches && ev.touches.length > 1) return;
-    if (!ev.touches || ev.touches.length !== 1) return;
-
-    const curX = ev.touches[0].clientX;
-    const curY = ev.touches[0].clientY;
-    const deltaX = activeLightboxTouchStartX - curX;
-    const deltaY = activeLightboxTouchStartY - curY;
-    activeLightboxTouchStartX = curX;
-    activeLightboxTouchStartY = curY;
-
-    if (!canStageScrollInDirection(stage, deltaX, deltaY)) {
-      if (ev.cancelable) ev.preventDefault();
+    // Solo bloquear el gesto sobre el fondo oscuro exterior; dentro del diálogo
+    // y de .tv-lightbox-stage dejamos 100% nativo el desplazamiento táctil X/Y y pinch-zoom.
+    if (ev.target === ev.currentTarget && ev.cancelable) {
+      ev.preventDefault();
     }
   }
 
   function handleLightboxWheel(ev) {
-    const targetEl = ev.target && typeof ev.target.closest === 'function' ? ev.target : null;
-    const stage = targetEl ? targetEl.closest('.tv-lightbox-stage') : null;
-    if (!stage) {
-      if (ev.cancelable) ev.preventDefault();
-      return;
-    }
-    if (!canStageScrollInDirection(stage, ev.deltaX || 0, ev.deltaY || 0)) {
-      if (ev.cancelable) ev.preventDefault();
+    // Bloquear wheel solo sobre el fondo oscuro exterior para evitar scroll-chaining.
+    if (ev.target === ev.currentTarget && ev.cancelable) {
+      ev.preventDefault();
     }
   }
 
   function attachLightboxScrollGuards(modal) {
     if (!modal || activeLightboxGuardsBound) return;
-    modal.addEventListener('touchstart', handleLightboxTouchStart, { passive: true });
     modal.addEventListener('touchmove', handleLightboxTouchMove, { passive: false });
     modal.addEventListener('wheel', handleLightboxWheel, { passive: false });
     activeLightboxGuardsBound = true;
@@ -640,7 +590,6 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
 
   function detachLightboxScrollGuards(modal) {
     if (!modal || !activeLightboxGuardsBound) return;
-    modal.removeEventListener('touchstart', handleLightboxTouchStart, { passive: true });
     modal.removeEventListener('touchmove', handleLightboxTouchMove, { passive: false });
     modal.removeEventListener('wheel', handleLightboxWheel, { passive: false });
     activeLightboxGuardsBound = false;
@@ -722,6 +671,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     document.body.appendChild(modal);
 
     let zoomScale = 100;
+    const stage = modal.querySelector('#tv-lightbox-stage');
     const applyZoom = (nextScale) => {
       zoomScale = Math.max(100, Math.min(240, Math.round(nextScale)));
       const canvas = modal.querySelector('#tv-lightbox-canvas');
@@ -732,7 +682,62 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       if (resetBtn) {
         resetBtn.textContent = `${zoomScale}%`;
       }
+      if (stage) {
+        if (zoomScale <= 100) {
+          stage.scrollLeft = 0;
+        } else {
+          const maxLeft = Math.max(0, stage.scrollWidth - stage.clientWidth);
+          stage.scrollLeft = Math.max(0, Math.min(stage.scrollLeft, maxLeft));
+        }
+      }
     };
+
+    if (stage) {
+      let isMouseDragging = false;
+      let dragPointerId = null;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let dragStartScrollLeft = 0;
+      let dragStartScrollTop = 0;
+
+      const endMouseDrag = (ev) => {
+        if (!isMouseDragging) return;
+        isMouseDragging = false;
+        stage.classList.remove('is-dragging');
+        if (dragPointerId !== null && typeof stage.releasePointerCapture === 'function') {
+          try {
+            stage.releasePointerCapture(ev && ev.pointerId != null ? ev.pointerId : dragPointerId);
+          } catch (_) {}
+        }
+        dragPointerId = null;
+      };
+
+      // Solo arrastre con ratón en escritorio; en táctil el navegador usa scroll nativo X/Y con inercia
+      stage.addEventListener('pointerdown', (ev) => {
+        if (ev.pointerType !== 'mouse' || ev.button !== 0) return;
+        isMouseDragging = true;
+        dragPointerId = ev.pointerId;
+        dragStartX = ev.clientX;
+        dragStartY = ev.clientY;
+        dragStartScrollLeft = stage.scrollLeft;
+        dragStartScrollTop = stage.scrollTop;
+        stage.classList.add('is-dragging');
+        if (typeof stage.setPointerCapture === 'function') {
+          try {
+            stage.setPointerCapture(ev.pointerId);
+          } catch (_) {}
+        }
+      });
+
+      stage.addEventListener('pointermove', (ev) => {
+        if (!isMouseDragging || ev.pointerType !== 'mouse') return;
+        stage.scrollLeft = dragStartScrollLeft - (ev.clientX - dragStartX);
+        stage.scrollTop = dragStartScrollTop - (ev.clientY - dragStartY);
+      });
+
+      stage.addEventListener('pointerup', endMouseDrag);
+      stage.addEventListener('pointercancel', endMouseDrag);
+    }
 
     modal._setZoom = applyZoom;
     modal._close = closeVisualLightbox;

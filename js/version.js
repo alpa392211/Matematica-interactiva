@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.15.0';
+  const APP_VERSION = '2.16.0';
   const APP_RELEASE_DATE = '2026-12-10';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.16.0',
+      date: '2026-12-10',
+      items: [
+        'Navegación táctil directa en diagramas ampliados: ahora puedes deslizar con el dedo en cualquier dirección sin usar la barra inferior',
+        'Visor ampliado de diagramas sin recorte en el borde izquierdo al abrir o hacer zoom, con arrastre suave con ratón en escritorio',
+        'Restauración exacta de tu posición de lectura al cerrar diagramas ampliados y modales sin saltos inesperados',
+        'Desplazamiento fluido corregido en el modal de Plan de Estudio para acceder a todas las opciones en pantallas pequeñas',
+        'Desplazamiento táctil mejorado hasta la parte inferior del menú lateral móvil respetando el área segura de pantalla',
+        'Alineación limpia en móvil para los filtros de dificultad (cuadrícula 2×2), tipo de ejercicio y barra de filtros en Práctica',
+        'Nuevo botón ✨ MateTic IA (Próximamente) en el menú lateral izquierdo con información del futuro tutor con IA para todas las materias e invitación voluntaria a apoyar en Ko-fi'
+      ]
+    },
     {
       version: '2.15.0',
       date: '2026-12-10',

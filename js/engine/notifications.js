@@ -614,6 +614,175 @@ window.MatInteractiva = window.MatInteractiva || {};
     });
   }
 
+  /* ==========================================================================
+     MateTic IA · Modal Informativo e Incentivo de Donación Voluntaria
+     No incluye URLs externas fijas: copia el href de #btn-kofi-support en vivo.
+     ========================================================================== */
+  let activeIaModalCleanup = null;
+
+  function closeMateticIaModal() {
+    if (typeof activeIaModalCleanup === 'function') {
+      const fn = activeIaModalCleanup;
+      activeIaModalCleanup = null;
+      fn();
+    }
+  }
+
+  function openMateticIaModal(opts = {}) {
+    if (typeof document === 'undefined' || !document.body || typeof document.createElement !== 'function') {
+      return null;
+    }
+
+    closeMateticIaModal();
+    if (typeof opts.closeSidebar === 'function') {
+      opts.closeSidebar();
+    }
+
+    const existing = typeof document.getElementById === 'function'
+      ? document.getElementById('matetic-ia-modal')
+      : null;
+    if (existing && typeof existing.remove === 'function') {
+      existing.remove();
+    }
+
+    const triggerHaptic = (kind) => {
+      if (typeof opts.haptic === 'function') {
+        opts.haptic(kind);
+      } else {
+        ns.Haptics?.[kind]?.();
+      }
+    };
+    triggerHaptic('light');
+
+    const previouslyFocused = document.activeElement || null;
+    const savedScrollY = (typeof window !== 'undefined' && typeof window.scrollY === 'number')
+      ? window.scrollY
+      : 0;
+    const prevBodyTop = (document.body.style && document.body.style.top) || '';
+
+    const modal = document.createElement('div');
+    modal.id = 'matetic-ia-modal';
+    modal.className = 'matetic-ia-modal no-print';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'matetic-ia-modal-title');
+
+    modal.innerHTML = `
+      <div class="matetic-ia-window">
+        <span class="matetic-ia-badge">✨ PRÓXIMA INNOVACIÓN</span>
+        <h2 class="matetic-ia-title" id="matetic-ia-modal-title">MateTic IA · Tu Tutor de Matemáticas</h2>
+        <p class="matetic-ia-lead">Estamos desarrollando MateTic IA, una Inteligencia Artificial educativa diseñada para acompañarte en el estudio completo de todas las materias de la aplicación.</p>
+        <ul class="matetic-ia-features">
+          <li class="matetic-ia-feature-item">🧠 Explicaciones adaptadas a tu ritmo en las 13 materias y 54 temas.</li>
+          <li class="matetic-ia-feature-item">📝 Resolución guiada de dudas paso a paso mientras practicas.</li>
+          <li class="matetic-ia-feature-item">🎯 Refuerzo inteligente según tus errores y tu plan de estudio.</li>
+        </ul>
+        <div class="matetic-ia-incentive">Mantener servidores y modelos de IA gratuitos para estudiantes tiene un costo continuo. Tu donación voluntaria en Ko-fi nos ayuda directamente a hacer realidad MateTic IA y mantener MateTic libre y accesible.</div>
+        <div class="matetic-ia-actions">
+          <a id="btn-matetic-ia-donate" class="kofi-support-btn matetic-ia-donate-btn" target="_blank" rel="noopener noreferrer">☕ Apoyar MateTic IA en Ko-fi</a>
+          <button type="button" id="btn-matetic-ia-close" class="btn btn-outline matetic-ia-close-btn">Cerrar</button>
+        </div>
+      </div>
+    `;
+
+    const kofiHref = getKofiSupportHref();
+    const donateLink = typeof modal.querySelector === 'function'
+      ? modal.querySelector('#btn-matetic-ia-donate')
+      : null;
+    if (donateLink && kofiHref && typeof donateLink.setAttribute === 'function') {
+      donateLink.setAttribute('href', kofiHref);
+    }
+
+    document.body.appendChild(modal);
+
+    if (document.documentElement && document.documentElement.classList) {
+      document.documentElement.classList.add('has-open-overlay');
+    }
+    if (document.body.classList) {
+      document.body.classList.add('tv-lightbox-open');
+    }
+    if (document.body.style) {
+      document.body.style.top = `-${savedScrollY}px`;
+    }
+
+    const onKeyDown = (ev) => {
+      if (ev && ev.key === 'Escape') {
+        if (typeof ev.preventDefault === 'function') ev.preventDefault();
+        closeMateticIaModal();
+      }
+    };
+
+    const cleanup = () => {
+      if (typeof document.removeEventListener === 'function') {
+        document.removeEventListener('keydown', onKeyDown);
+      }
+      if (typeof modal.remove === 'function') {
+        modal.remove();
+      }
+      if (document.documentElement && document.documentElement.classList) {
+        document.documentElement.classList.remove('has-open-overlay');
+      }
+      if (document.body.classList) {
+        document.body.classList.remove('tv-lightbox-open');
+      }
+      if (document.body.style) {
+        document.body.style.top = prevBodyTop || '';
+      }
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        try {
+          window.scrollTo({ top: savedScrollY, behavior: 'auto' });
+        } catch (_) {
+          window.scrollTo(0, savedScrollY);
+        }
+      }
+      if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
+        try { previouslyFocused.focus(); } catch (_) {}
+      }
+      if (typeof opts.onClose === 'function') opts.onClose();
+    };
+
+    activeIaModalCleanup = cleanup;
+    if (typeof document.addEventListener === 'function') {
+      document.addEventListener('keydown', onKeyDown);
+    }
+
+    if (typeof modal.addEventListener === 'function') {
+      modal.addEventListener('click', (ev) => {
+        if (ev && ev.target === modal) {
+          triggerHaptic('light');
+          closeMateticIaModal();
+        }
+      });
+    }
+
+    const closeBtn = typeof modal.querySelector === 'function'
+      ? modal.querySelector('#btn-matetic-ia-close')
+      : null;
+    if (closeBtn && typeof closeBtn.addEventListener === 'function') {
+      closeBtn.addEventListener('click', () => {
+        triggerHaptic('light');
+        closeMateticIaModal();
+      });
+    }
+
+    if (closeBtn && typeof closeBtn.focus === 'function') {
+      try { closeBtn.focus(); } catch (_) {}
+    }
+
+    return modal;
+  }
+
+  function bindMateticIaTrigger(opts = {}) {
+    if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return false;
+    const btn = document.getElementById('btn-sidebar-matetic-ia');
+    if (!btn || btn.__mtIaPromoBound) return false;
+    btn.__mtIaPromoBound = true;
+    btn.addEventListener('click', () => {
+      openMateticIaModal(opts);
+    });
+    return true;
+  }
+
   ns.MorningNotifications = {
     syncNativeDailyNotification,
     ALL_MORNING_MESSAGES,
@@ -646,5 +815,11 @@ window.MatInteractiva = window.MatInteractiva || {};
     resumePendingToast,
     syncSettingsUI: syncKofiSettingsUI,
     bindSettingsToggle: bindKofiSettingsToggle
+  };
+
+  ns.MateticIaPromo = {
+    openModal: openMateticIaModal,
+    closeModal: closeMateticIaModal,
+    bindTrigger: bindMateticIaTrigger
   };
 })(window.MatInteractiva);
