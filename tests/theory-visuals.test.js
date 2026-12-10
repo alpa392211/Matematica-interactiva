@@ -217,6 +217,25 @@ test('Lightbox #theory-visual-lightbox: bloquea el scroll de fondo y restaura la
   assert.match(studyFlowCss, /\.tv-lightbox-stage\s*\{[^}]*overscroll-behavior:\s*contain/, 'study-flow.css debe aislar el overscroll dentro de .tv-lightbox-stage');
   assert.match(studyFlowCss, /\.tv-lightbox-stage\s*\{[^}]*touch-action:\s*pan-x pan-y pinch-zoom/, 'study-flow.css debe permitir pan y pinch-zoom nativo dentro de .tv-lightbox-stage');
   assert.match(studyFlowCss, /\.tv-lightbox-stage\.is-dragging\s*\{[^}]*cursor:\s*grabbing/, 'study-flow.css debe incluir estado visual .tv-lightbox-stage.is-dragging');
+  assert.match(studyFlowCss, /\.tv-lightbox-stage\.is-pinching\s+\.tv-lightbox-canvas\s*\{[^}]*transition:\s*none/, 'study-flow.css debe desactivar transición de ancho durante el pellizco para 60fps');
+
+  // Soporte nativo de pinch-to-zoom con 2 dedos y texto de ayuda actualizado
+  assert.match(topicTheoryCode, /stage\.addEventListener\('touchstart'/, 'topic-theory.js debe escuchar touchstart en .tv-lightbox-stage para pinch-to-zoom');
+  assert.match(topicTheoryCode, /ev\.touches\.length !== 2/, 'pinch-to-zoom solo debe activarse con exactamente 2 dedos, dejando 1 dedo 100% nativo');
+  assert.match(topicTheoryCode, /Math\.hypot\(dx,\s*dy\)/, 'pinch-to-zoom debe calcular la distancia entre dedos con Math.hypot');
+  assert.match(topicTheoryCode, /Math\.min\(300,/, 'pinch-to-zoom y zoom manual deben permitir hasta 300%');
+  assert.match(topicTheoryCode, /stage\.addEventListener\('touchend'/, 'topic-theory.js debe limpiar el estado de pinch en touchend');
+  assert.match(topicTheoryCode, /pellizca con dos dedos para hacer zoom/, 'la pista del pie debe informar sobre el gesto de pellizco con dos dedos');
+
+  // Whitelist global de scroll táctil en js/app.js y css/layout.css
+  const appCode = fs.readFileSync(path.join(ROOT_DIR, 'js', 'app.js'), 'utf8');
+  const layoutCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'layout.css'), 'utf8');
+  assert.match(appCode, /\.tv-lightbox-stage/, 'js/app.js debe incluir .tv-lightbox-stage en la whitelist de touchmove');
+  assert.match(appCode, /\.study-plan-window/, 'js/app.js debe incluir .study-plan-window en la whitelist de touchmove');
+  assert.match(appCode, /\.matetic-ia-window/, 'js/app.js debe incluir .matetic-ia-window en la whitelist de touchmove');
+  assert.match(layoutCss, /\.tv-lightbox-stage\s*\{[^}]*touch-action:\s*pan-x pan-y pinch-zoom\s*!important/, 'layout.css debe garantizar pan y pinch-zoom en .tv-lightbox-stage');
+  assert.match(layoutCss, /\.study-plan-window,\s*\.matetic-ia-window\s*\{[^}]*touch-action:\s*pan-y\s*!important/, 'layout.css debe garantizar scroll táctil vertical en .study-plan-window y .matetic-ia-window');
 });
+
 
 

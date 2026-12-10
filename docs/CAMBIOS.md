@@ -863,6 +863,18 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 - **Precaché y verificación (`js/version.js`, `js/precache-manifest.js`, `tests/`)**:
   - Versión actualizada a `2.16.0` (`2026-12-10`), regenerado `js/precache-manifest.js` (`154` recursos, `7.73 MiB`) y verificada la suite completa `node --test tests/*.test.js`.
 
-
-
-
+## v2.17.0 — Desbloqueo táctil global en overlays, pellizco de 2 dedos en diagramas, pie lateral comprimido, MateTic AI y botones compactos sin solapamiento
+- **Desplazamiento táctil desbloqueado en overlays (`js/app.js`, `css/layout.css`)**:
+  - Actualizada la lista blanca global de `touchmove` con `html.has-open-overlay` para permitir el desplazamiento táctil nativo dentro de `.tv-lightbox-stage`, `.study-plan-window` y `.matetic-ia-window` mientras el fondo exterior permanece bloqueado.
+  - Declarados `touch-action: pan-x pan-y pinch-zoom !important` para `.tv-lightbox-stage` y `touch-action: pan-y !important` para `.study-plan-window` y `.matetic-ia-window`.
+- **Zoom táctil con dos dedos (pellizco) en diagramas ampliados (`js/views/topic-theory.js`, `css/study-flow.css`, `tests/theory-visuals.test.js`)**:
+  - Implementado gesto de pellizco con 2 dedos (`100%`–`300%`) con preservación del punto focal de desplazamiento y supresión de transiciones durante `.is-pinching`, manteniendo el paneo libre nativo con 1 dedo.
+- **Contraste en Planes de Estudio y modo «Botones compactos» sin solapamiento (`css/components.css`, `css/study-flow.css`, `css/tools.css`, `css/responsive.css`)**:
+  - Corregido el contraste del botón `.study-plan-close-btn` (`✕ Cerrar`) en modo claro y oscuro usando `var(--text-main)` sobre `var(--bg-surface)` con borde visible `var(--border-medium)`.
+  - Endurecidas todas las reglas de `html.compact-buttons` (`height: auto`, `white-space: normal`, `line-height: 1.25`, `max-width: 100%`, `flex-wrap: wrap` y separación mínima) para garantizar cero solapamientos en móvil.
+- **Pie lateral comprimido, «Reportar un problema» en Configuración y nueva identidad MateTic AI (`index.html`, `js/engine/notifications.js`, `css/layout.css`, `css/components.css`, `css/responsive.css`, `tests/gamification-and-notifications.test.js`, `tests/report-problem.test.js`)**:
+  - Trasladado `#btn-open-report` («Reportar un problema») desde `#app-sidebar .sidebar-footer` hacia `#settings-modal` (sección Aplicación, junto a `#btn-open-legal-settings`), conservando intacto su identificador y lógica offline.
+  - Comprimido `#app-sidebar .sidebar-footer` con `.sidebar-footer-compact-row` agrupando `#btn-open-settings` (`⚙️ Ajustes`) y `#btn-kofi-support` (`☕ Apoyar`).
+  - Renovada la marca a **MateTic AI** (*Artificial Intelligence*) con emblema SVG inline azul de estrella luminosa (`.matetic-ai-star-svg` con IDs de gradiente únicos entre barra lateral y modal `#matetic-ia-modal`) e invitación voluntaria a apoyar en Ko-fi sin URLs externas fijas en JS.
+- **Precaché y verificación (`js/version.js`, `js/precache-manifest.js`, `docs/CAMBIOS.md`, `tests/`)**:
+  - Versión actualizada a `2.17.0` (`2026-12-10`), regenerado `js/precache-manifest.js` (`154` recursos) y verificada la suite completa `node --test tests/*.test.js`.

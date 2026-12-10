@@ -166,7 +166,8 @@
   }
   .sidebar-footer {
     flex-shrink: 0;
-    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    padding: 0.58rem 0.78rem calc(1rem + env(safe-area-inset-bottom, 0px));
+    gap: 0.42rem;
   }
   .sidebar-overlay {
     -webkit-tap-highlight-color: transparent;
@@ -1820,19 +1821,46 @@ img, svg, canvas, video { max-width: 100%; }
     grid-template-columns: minmax(0, 1fr);
   }
 
+  html.compact-buttons .hero-actions,
+  html.compact-buttons .hero-primary-row,
+  html.compact-buttons .learning-tabs,
+  html.compact-buttons .difficulty-pills,
+  html.compact-buttons .exercise-style-pills,
+  html.compact-buttons .duo-goal-pills,
+  html.compact-buttons .theory-visual-actions,
+  html.compact-buttons .method-chips-bar,
+  html.compact-buttons .method-chips-row,
+  html.compact-buttons .dp-mode-grid {
+    gap: 0.4rem;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
   html.compact-buttons .theory-visual-actions .btn,
   html.compact-buttons .theory-visual-lab-btn,
   html.compact-buttons .theory-visual-zoom-btn {
-    min-height: 30px;
-    padding: 0.26rem 0.6rem;
+    height: auto;
+    min-height: 32px;
+    padding: 0.28rem 0.6rem;
     font-size: 0.73rem;
+    line-height: 1.25;
+    white-space: normal;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
   html.compact-buttons .duo-goal-pills .diff-pill,
-  html.compact-buttons .duo-goal-pills button {
+  html.compact-buttons .duo-goal-pills button,
+  html.compact-buttons .difficulty-pills .diff-pill,
+  html.compact-buttons .exercise-style-pills .diff-pill {
+    height: auto;
     min-height: 32px;
-    padding: 0.26rem 0.45rem;
+    padding: 0.28rem 0.48rem;
     font-size: 0.75rem;
+    line-height: 1.25;
+    white-space: normal;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 }
 
@@ -1845,15 +1873,25 @@ img, svg, canvas, video { max-width: 100%; }
   .dp-mode-grid, .dp-filter-grid { grid-template-columns: 1fr; }
 
   html.compact-buttons .btn {
+    height: auto;
     min-height: 34px;
     padding: 0.34rem 0.66rem;
     font-size: 0.8rem;
+    line-height: 1.25;
+    white-space: normal;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
   html.compact-buttons .simple-explain-btn {
-    min-height: 26px;
-    padding: 0.2rem 0.52rem;
+    height: auto;
+    min-height: 28px;
+    padding: 0.22rem 0.52rem;
     font-size: 0.72rem;
+    line-height: 1.25;
+    white-space: normal;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 }
 

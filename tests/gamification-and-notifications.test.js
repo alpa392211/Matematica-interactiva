@@ -394,15 +394,23 @@ test('Gamification: bloqueo semanal de 7 días en la meta diaria (getDailyGoalLo
   assert.equal(forced.currentGoal, 150);
 });
 
-test('MateticIaPromo: botón #btn-sidebar-matetic-ia en #app-sidebar, modal dinámico sin URLs fijas y bloqueo/restauración de scroll', () => {
+test('MateticIaPromo: botón #btn-sidebar-matetic-ia en #app-sidebar con MateTic AI (Artificial Intelligence), SVG estrella, footer compacto y modal dinámico sin URLs fijas', () => {
   const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
   const sidebarMatch = html.match(/<aside[^>]*id="app-sidebar"[\s\S]*?<\/aside>/);
   assert.ok(sidebarMatch, 'index.html debe contener #app-sidebar');
   const sidebarHtml = sidebarMatch[0];
   assert.match(sidebarHtml, /id="btn-sidebar-matetic-ia"/, '#app-sidebar debe incluir #btn-sidebar-matetic-ia');
   assert.match(sidebarHtml, /class="[^"]*sidebar-ia-promo-btn[^"]*"/, 'El botón lateral debe usar .sidebar-ia-promo-btn');
-  assert.match(sidebarHtml, /MateTic IA/, 'El botón lateral debe mencionar MateTic IA');
+  assert.match(sidebarHtml, /class="[^"]*sidebar-ia-logo[^"]*"/, 'El botón lateral debe incluir el contenedor .sidebar-ia-logo');
+  assert.match(sidebarHtml, /<svg[^>]*class="[^"]*matetic-ai-star-svg[^"]*"/, 'El botón lateral debe incluir el SVG inline .matetic-ai-star-svg');
+  assert.match(sidebarHtml, /MateTic AI/, 'El botón lateral debe mostrar la marca MateTic AI');
+  assert.doesNotMatch(sidebarHtml, /MateTic IA/, 'El botón lateral no debe usar la marca antigua MateTic IA');
+  assert.match(sidebarHtml, /Artificial Intelligence/, 'El botón lateral debe incluir Artificial Intelligence');
   assert.match(sidebarHtml, /Próximamente/, 'El botón lateral debe mostrar la insignia Próximamente');
+  assert.match(sidebarHtml, /class="sidebar-footer-compact-row"/, 'El footer lateral debe usar .sidebar-footer-compact-row');
+  assert.match(sidebarHtml, /id="btn-open-settings"/, 'El footer compacto debe conservar #btn-open-settings');
+  assert.match(sidebarHtml, /id="btn-kofi-support"/, 'El footer compacto debe conservar #btn-kofi-support');
+  assert.doesNotMatch(sidebarHtml, /id="btn-open-report"/, '#btn-open-report debe moverse fuera del sidebar hacia Ajustes');
 
   // Verificar que notifications.js no contiene URLs externas fijas
   const notifSrc = fs.readFileSync(path.join(ROOT_DIR, 'js/engine/notifications.js'), 'utf8');
@@ -544,9 +552,15 @@ test('MateticIaPromo: botón #btn-sidebar-matetic-ia en #app-sidebar, modal din�
   assert.ok(modal, 'Debe renderizar #matetic-ia-modal en document.body');
   assert.equal(modal.getAttribute('role'), 'dialog');
   assert.equal(modal.getAttribute('aria-modal'), 'true');
-  assert.match(modal.innerHTML, /MateTic IA/);
+  assert.match(modal.innerHTML, /MateTic AI/);
+  assert.doesNotMatch(modal.innerHTML, /MateTic IA/);
+  assert.match(modal.innerHTML, /ARTIFICIAL INTELLIGENCE/i);
+  assert.match(modal.innerHTML, /matetic-ia-hero-logo/);
+  assert.match(modal.innerHTML, /<svg[^>]*class="[^"]*matetic-ai-star-svg[^"]*"/);
+  assert.match(modal.innerHTML, /Impulsar MateTic AI en Ko-fi/);
   assert.match(modal.innerHTML, /matetic-ia-window/);
   assert.match(modal.innerHTML, /kofi-support-btn matetic-ia-donate-btn/);
+  assert.doesNotMatch(modal.innerHTML, /matetic-ai-bg-sidebar/, 'Los gradientes SVG del modal deben usar IDs únicos distintos a los del sidebar');
   assert.equal(
     modal._donateLink.getAttribute('href'),
     'https://example.invalid/kofi-dynamic-test',

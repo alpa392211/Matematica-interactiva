@@ -84,27 +84,47 @@
           id="btn-sidebar-matetic-ia"
           aria-haspopup="dialog"
           aria-controls="matetic-ia-modal"
-          aria-label="Conoce MateTic IA y apoya su desarrollo">
+          aria-label="Conoce MateTic AI (Artificial Intelligence) y apoya su desarrollo">
           <span class="sidebar-ia-promo-head">
-            <span class="sidebar-ia-promo-icon" aria-hidden="true">✨</span>
-            <span class="sidebar-ia-promo-title">MateTic IA</span>
-            <span class="sidebar-ia-promo-badge">Próximamente</span>
+            <span class="sidebar-ia-logo" aria-hidden="true">
+              <svg class="matetic-ai-star-svg" viewBox="0 0 40 40" width="32" height="32" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="matetic-ai-bg-sidebar" x1="3" y1="3" x2="37" y2="37" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#2563eb" />
+                    <stop offset="52%" stop-color="#4f46e5" />
+                    <stop offset="100%" stop-color="#06b6d4" />
+                  </linearGradient>
+                  <linearGradient id="matetic-ai-star-sidebar" x1="12" y1="8" x2="29" y2="32" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="60%" stop-color="#e0f2fe" />
+                    <stop offset="100%" stop-color="#bae6fd" />
+                  </linearGradient>
+                  <linearGradient id="matetic-ai-orbit-sidebar" x1="8" y1="30" x2="33" y2="10" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.35" />
+                    <stop offset="50%" stop-color="#ffffff" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.9" />
+                  </linearGradient>
+                </defs>
+                <rect x="2" y="2" width="36" height="36" rx="11" fill="url(#matetic-ai-bg-sidebar)" />
+                <rect x="2.75" y="2.75" width="34.5" height="34.5" rx="10.25" stroke="rgba(255,255,255,0.28)" stroke-width="1" />
+                <ellipse cx="20" cy="20" rx="14.5" ry="6.2" transform="rotate(-32 20 20)" stroke="rgba(186,230,253,0.48)" stroke-width="1.35" />
+                <path d="M20 7.5C21.1 14.2 25.8 18.9 32.5 20C25.8 21.1 21.1 25.8 20 32.5C18.9 25.8 14.2 21.1 7.5 20C14.2 18.9 18.9 14.2 20 7.5Z" fill="url(#matetic-ai-star-sidebar)" />
+                <path d="M8.5 29.5C13.8 24.4 24.5 15.8 32.5 10.5" stroke="url(#matetic-ai-orbit-sidebar)" stroke-width="2.2" stroke-linecap="round" />
+                <path d="M30.2 8.8L31 11L33.2 11.8L31 12.6L30.2 14.8L29.4 12.6L27.2 11.8L29.4 11L30.2 8.8Z" fill="#e0f2fe" />
+              </svg>
+            </span>
+            <span class="sidebar-ia-promo-copy">
+              <span class="sidebar-ia-promo-title-row">
+                <span class="sidebar-ia-promo-title">MateTic AI</span>
+                <span class="sidebar-ia-promo-badge">Próximamente</span>
+              </span>
+              <span class="sidebar-ia-promo-tag">Artificial Intelligence</span>
+            </span>
           </span>
-          <span class="sidebar-ia-promo-sub">Apoya nuestra IA para estudiar todas las materias</span>
+          <span class="sidebar-ia-promo-sub">Apoya la nueva IA de estudio completo</span>
         </button>
 
-        <a
-          href="https://ko-fi.com/edrx_ngl"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="kofi-support-btn"
-          id="btn-kofi-support"
-          aria-label="Apóyame en Ko-fi (se abre en una pestaña nueva)">
-          <span aria-hidden="true">☕</span>
-          <span>Apóyame en Ko-fi</span>
-        </a>
-
-        <div class="sidebar-footer-btn-row">
+        <div class="sidebar-footer-compact-row">
           <button
             type="button"
             class="sidebar-settings-btn"
@@ -114,18 +134,17 @@
             <span aria-hidden="true">⚙️</span>
             <span>Ajustes</span>
           </button>
+          <a
+            href="https://ko-fi.com/edrx_ngl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="kofi-support-btn"
+            id="btn-kofi-support"
+            aria-label="Apóyame en Ko-fi (se abre en una pestaña nueva)">
+            <span aria-hidden="true">☕</span>
+            <span>Apoyar</span>
+          </a>
         </div>
-
-        <button
-          type="button"
-          class="sidebar-report-btn"
-          id="btn-open-report"
-          aria-haspopup="dialog"
-          aria-controls="report-problem-modal"
-          title="Reportar un error o enviar una sugerencia">
-          <span aria-hidden="true">🐞</span>
-          <span>Reportar un problema</span>
-        </button>
       </div>
     </aside>
 
@@ -457,6 +476,20 @@
                 <span class="settings-control-note">Aviso educativo, descargo de responsabilidad, licencias MIT locales y privacidad</span>
               </div>
               <button type="button" class="btn btn-outline btn-sm" id="btn-open-legal-settings">⚖️ Abrir Legal y privacidad</button>
+            </div>
+
+            <div class="settings-control-row settings-wrappable-row">
+              <div class="settings-control-text">
+                <span class="settings-control-label">Reportar un problema</span>
+                <span class="settings-control-note">Informa un fallo, corrección matemática o sugerencia de mejora</span>
+              </div>
+              <button
+                type="button"
+                class="btn btn-outline btn-sm"
+                id="btn-open-report"
+                aria-haspopup="dialog"
+                aria-controls="report-problem-modal"
+                title="Reportar un error o enviar una sugerencia">🐞 Reportar un problema</button>
             </div>
           </div>
         </section>

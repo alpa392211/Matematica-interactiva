@@ -664,7 +664,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         <div class="tv-lightbox-footer" id="tv-lightbox-footer">
           <div class="tv-lightbox-legend" id="tv-lightbox-legend" hidden></div>
           <p class="tv-lightbox-caption" id="tv-lightbox-caption" hidden></p>
-          <span class="tv-lightbox-pan-hint">Desliza para recorrer el diagrama ampliado · Pulsa ＋ / − para ajustar el tamaño</span>
+          <span class="tv-lightbox-pan-hint">Desliza con un dedo o pellizca con dos dedos para hacer zoom · + / − también disponibles</span>
         </div>
       </div>
     `;
@@ -672,8 +672,8 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
 
     let zoomScale = 100;
     const stage = modal.querySelector('#tv-lightbox-stage');
-    const applyZoom = (nextScale) => {
-      zoomScale = Math.max(100, Math.min(240, Math.round(nextScale)));
+    const applyZoom = (nextScale, opts) => {
+      zoomScale = Math.max(100, Math.min(300, Math.round(nextScale)));
       const canvas = modal.querySelector('#tv-lightbox-canvas');
       const resetBtn = modal.querySelector('#tv-lightbox-zoom-reset');
       if (canvas) {
@@ -682,7 +682,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       if (resetBtn) {
         resetBtn.textContent = `${zoomScale}%`;
       }
-      if (stage) {
+      if (stage && !(opts && opts.preserveScroll)) {
         if (zoomScale <= 100) {
           stage.scrollLeft = 0;
         } else {
@@ -737,6 +737,57 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
 
       stage.addEventListener('pointerup', endMouseDrag);
       stage.addEventListener('pointercancel', endMouseDrag);
+
+      // Pellizco nativo con 2 dedos (pinch-to-zoom); 1 dedo permanece 100% nativo sin preventDefault
+      let pinchStartDist = 0;
+      let pinchStartZoom = 100;
+      let pinchMidXRatio = 0.5;
+      let pinchMidYRatio = 0.5;
+
+      stage.addEventListener('touchstart', (ev) => {
+        if (!ev.touches || ev.touches.length !== 2) return;
+        const t0 = ev.touches[0];
+        const t1 = ev.touches[1];
+        const dx = t1.clientX - t0.clientX;
+        const dy = t1.clientY - t0.clientY;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 4) return;
+        pinchStartDist = dist;
+        pinchStartZoom = zoomScale;
+        const rect = stage.getBoundingClientRect();
+        const midX = ((t0.clientX + t1.clientX) / 2) - rect.left;
+        const midY = ((t0.clientY + t1.clientY) / 2) - rect.top;
+        pinchMidXRatio = (stage.scrollLeft + midX) / Math.max(1, stage.scrollWidth);
+        pinchMidYRatio = (stage.scrollTop + midY) / Math.max(1, stage.scrollHeight);
+        stage.classList.add('is-pinching');
+      }, { passive: true });
+
+      stage.addEventListener('touchmove', (ev) => {
+        if (!ev.touches || ev.touches.length !== 2 || pinchStartDist <= 0) return;
+        if (ev.cancelable) ev.preventDefault();
+        const t0 = ev.touches[0];
+        const t1 = ev.touches[1];
+        const dx = t1.clientX - t0.clientX;
+        const dy = t1.clientY - t0.clientY;
+        const dist = Math.hypot(dx, dy);
+        const nextZoom = Math.max(100, Math.min(300, Math.round(pinchStartZoom * (dist / pinchStartDist))));
+        applyZoom(nextZoom, { preserveScroll: true });
+        const rect = stage.getBoundingClientRect();
+        const midX = ((t0.clientX + t1.clientX) / 2) - rect.left;
+        const midY = ((t0.clientY + t1.clientY) / 2) - rect.top;
+        const maxLeft = Math.max(0, stage.scrollWidth - stage.clientWidth);
+        const maxTop = Math.max(0, stage.scrollHeight - stage.clientHeight);
+        stage.scrollLeft = Math.max(0, Math.min(maxLeft, Math.round(pinchMidXRatio * stage.scrollWidth - midX)));
+        stage.scrollTop = Math.max(0, Math.min(maxTop, Math.round(pinchMidYRatio * stage.scrollHeight - midY)));
+      }, { passive: false });
+
+      const endPinch = (ev) => {
+        if (ev.touches && ev.touches.length >= 2) return;
+        pinchStartDist = 0;
+        stage.classList.remove('is-pinching');
+      };
+      stage.addEventListener('touchend', endPinch, { passive: true });
+      stage.addEventListener('touchcancel', endPinch, { passive: true });
     }
 
     modal._setZoom = applyZoom;

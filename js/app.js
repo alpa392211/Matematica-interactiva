@@ -666,7 +666,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         return;
       }
       const insideScrollable = target.closest(
-        '.sheet-modal-body, .quick-modal-body, .sidebar-scroll, .calc-fn-sheet, math-field'
+        '.sheet-modal-body, .quick-modal-body, .sidebar-scroll, .calc-fn-sheet, .tv-lightbox-stage, .study-plan-window, .matetic-ia-window, math-field'
       );
       if (!insideScrollable) {
         ev.preventDefault();

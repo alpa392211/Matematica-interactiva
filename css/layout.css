@@ -378,22 +378,39 @@ html[data-theme="dark"] .nav-item-prepmat.active .nav-badge-prepmat {
   color: var(--success-700);
 }
 
-/* Pie de barra lateral integrado y transparente */
+/* Pie de barra lateral integrado, compacto y transparente */
 .sidebar-footer {
-  padding: 0.85rem 1rem 1rem;
+  padding: 0.62rem 0.85rem 0.78rem;
   border-top: 1px solid var(--border-light);
   background: transparent;
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.45rem;
+}
+
+.sidebar-footer-compact-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.42rem;
+  width: 100%;
+  align-items: stretch;
+}
+
+.sidebar-footer-compact-row > * {
+  min-width: 0;
+  width: 100%;
+  min-height: 38px;
+  padding: 0.38rem 0.56rem;
+  font-size: 0.77rem;
+  gap: 0.3rem;
 }
 
 .sidebar-progress-card {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.28rem;
 }
 
 .sidebar-prefs-card {
@@ -521,6 +538,19 @@ html[data-theme="dark"] .nav-item-prepmat.active .nav-badge-prepmat {
 
 .sidebar-settings-btn:active {
   transform: translateY(0);
+}
+
+.sidebar-footer-compact-row .kofi-support-btn,
+.sidebar-footer-compact-row .sidebar-settings-btn,
+.sidebar-footer-compact-row .sidebar-report-btn {
+  min-height: 36px;
+  padding: 0.36rem 0.55rem;
+  font-size: 0.76rem;
+  gap: 0.28rem;
+  border-radius: var(--radius-md);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sidebar-progress-header {
@@ -907,6 +937,19 @@ body.has-welcome-tour {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
+}
+
+.tv-lightbox-stage {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y pinch-zoom !important;
+}
+
+.study-plan-window,
+.matetic-ia-window {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y !important;
 }
 
 .sidebar-overlay {

@@ -869,7 +869,7 @@ body.tv-lightbox-open {
   flex: 1 1 auto;
   overflow: auto;
   overscroll-behavior: contain;
-  touch-action: pan-x pan-y pinch-zoom;
+  touch-action: pan-x pan-y pinch-zoom !important;
   -webkit-overflow-scrolling: touch;
   padding: 0.9rem;
   background: var(--bg-surface-solid);
@@ -881,6 +881,10 @@ body.tv-lightbox-open {
 .tv-lightbox-stage.is-dragging {
   cursor: grabbing;
   user-select: none;
+}
+
+.tv-lightbox-stage.is-pinching .tv-lightbox-canvas {
+  transition: none;
 }
 
 .tv-lightbox-canvas {
@@ -1161,33 +1165,66 @@ html[data-theme="dark"] .btn.btn-outline.theory-visual-zoom-btn:hover {
 /* --------------------------------------------------------------------------
    7. Modo Botones Compactos (html.compact-buttons — desactivado por defecto)
    -------------------------------------------------------------------------- */
+html.compact-buttons .theory-visual-actions,
+html.compact-buttons .method-chips-bar,
+html.compact-buttons .method-chips-row,
+html.compact-buttons .solver-category-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
 html.compact-buttons .theory-visual-lab-btn,
 html.compact-buttons .btn.btn-outline.theory-visual-lab-btn,
 html.compact-buttons .theory-visual-zoom-btn,
 html.compact-buttons .btn.btn-outline.theory-visual-zoom-btn {
+  height: auto;
   min-height: 30px;
-  padding: 0.26rem 0.62rem;
+  padding: 0.28rem 0.62rem;
   font-size: 0.74rem;
+  line-height: 1.25;
+  white-space: normal;
+  text-align: center;
   gap: 0.28rem;
+  max-width: 100%;
+  box-sizing: border-box;
   border-radius: var(--radius-sm);
 }
 
 html.compact-buttons .theory-graph-inline-btn,
 html.compact-buttons .method-open-solver-btn {
-  min-height: 28px;
-  padding: 0.24rem 0.58rem;
+  height: auto;
+  min-height: 30px;
+  padding: 0.26rem 0.58rem;
   font-size: 0.75rem;
+  line-height: 1.25;
+  white-space: normal;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 html.compact-buttons .method-chip {
+  height: auto;
   min-height: 30px;
-  padding: 0.24rem 0.58rem;
+  padding: 0.26rem 0.58rem;
   font-size: 0.76rem;
+  line-height: 1.25;
+  white-space: normal;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 html.compact-buttons .lesson-toc-btn {
-  min-height: 28px;
-  padding: 0.24rem 0.56rem;
+  height: auto;
+  min-height: 30px;
+  padding: 0.26rem 0.56rem;
   font-size: 0.75rem;
+  line-height: 1.25;
+  white-space: normal;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 

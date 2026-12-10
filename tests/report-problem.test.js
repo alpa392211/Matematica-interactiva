@@ -140,7 +140,16 @@ test('ReportProblem: UI en index.html/app.js y ausencia de correo personal en ar
   assert.match(html, /id="report-problem-form"/);
   assert.match(html, /js\/tools\/report-problem\.js/);
   assert.match(appJs, /ReportProblem\?\.initUI/);
-  assert.match(css, /\.sidebar-report-btn/);
+
+  // #btn-open-report debe estar dentro de #settings-modal y fuera de #app-sidebar
+  const sidebarMatch = html.match(/<aside[^>]*id="app-sidebar"[\s\S]*?<\/aside>/);
+  assert.ok(sidebarMatch, 'index.html debe contener #app-sidebar');
+  assert.doesNotMatch(sidebarMatch[0], /id="btn-open-report"/, '#btn-open-report no debe estar en #app-sidebar');
+
+  const settingsMatch = html.match(/id="settings-modal"[\s\S]*?id="whats-new-modal"/);
+  assert.ok(settingsMatch, 'index.html debe contener #settings-modal');
+  assert.match(settingsMatch[0], /id="btn-open-report"/, '#btn-open-report debe vivir dentro de #settings-modal');
+  assert.match(settingsMatch[0], /id="btn-open-legal-settings"/, '#settings-modal debe conservar #btn-open-legal-settings');
 
   // Ningún archivo servido debe contener direcciones gmail o enlaces mailto
   for (const content of [html, appJs, reportJs, css]) {

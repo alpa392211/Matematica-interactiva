@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.16.0';
+  const APP_VERSION = '2.17.0';
   const APP_RELEASE_DATE = '2026-12-10';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.17.0',
+      date: '2026-12-10',
+      items: [
+        'Desplazamiento con el dedo totalmente desbloqueado en los diagramas ampliados, en el selector de Planes de Estudio y en el modal de MateTic AI (corregido el bloqueo táctil global en Android y móvil)',
+        'Zoom táctil con dos dedos (pellizco de 100 % a 300 %) directo sobre los diagramas ampliados, conservando el paneo libre y fluido con un dedo',
+        'Menú lateral comprimido y más ordenado: el pie lateral agrupa «Ajustes» y «Apoyar» en una fila compacta para dar mayor espacio a las materias',
+        '«Reportar un problema» trasladado dentro de Configuración (sección Aplicación) junto a Legal y privacidad, manteniendo el envío y respaldo sin conexión',
+        'Nuevo diseño llamativo para MateTic AI (Artificial Intelligence) con emblema azul de estrella luminosa e invitación voluntaria a impulsar el proyecto en Ko-fi',
+        'Corrección de contraste en el botón «✕ Cerrar» del selector de Planes de Estudio para máxima legibilidad en modo claro y modo oscuro',
+        'Ajuste de tamaños, saltos de línea y separación en el modo «Botones compactos» para evitar cualquier solapamiento entre botones en móvil'
+      ]
+    },
     {
       version: '2.16.0',
       date: '2026-12-10',

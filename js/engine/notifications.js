@@ -615,7 +615,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   /* ==========================================================================
-     MateTic IA · Modal Informativo e Incentivo de Donación Voluntaria
+     MateTic AI · Modal Informativo e Incentivo de Donación Voluntaria
      No incluye URLs externas fijas: copia el href de #btn-kofi-support en vivo.
      ========================================================================== */
   let activeIaModalCleanup = null;
@@ -669,17 +669,46 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     modal.innerHTML = `
       <div class="matetic-ia-window">
-        <span class="matetic-ia-badge">✨ PRÓXIMA INNOVACIÓN</span>
-        <h2 class="matetic-ia-title" id="matetic-ia-modal-title">MateTic IA · Tu Tutor de Matemáticas</h2>
-        <p class="matetic-ia-lead">Estamos desarrollando MateTic IA, una Inteligencia Artificial educativa diseñada para acompañarte en el estudio completo de todas las materias de la aplicación.</p>
+        <div class="matetic-ia-hero">
+          <div class="matetic-ia-hero-logo" aria-hidden="true">
+            <svg class="matetic-ai-star-svg" viewBox="0 0 40 40" width="56" height="56" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="matetic-ai-bg-modal" x1="3" y1="3" x2="37" y2="37" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#2563eb" />
+                  <stop offset="52%" stop-color="#4f46e5" />
+                  <stop offset="100%" stop-color="#06b6d4" />
+                </linearGradient>
+                <linearGradient id="matetic-ai-star-modal" x1="12" y1="8" x2="29" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="60%" stop-color="#e0f2fe" />
+                  <stop offset="100%" stop-color="#bae6fd" />
+                </linearGradient>
+                <linearGradient id="matetic-ai-orbit-modal" x1="8" y1="30" x2="33" y2="10" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.35" />
+                  <stop offset="50%" stop-color="#ffffff" stop-opacity="0.95" />
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.9" />
+                </linearGradient>
+              </defs>
+              <rect x="2" y="2" width="36" height="36" rx="11" fill="url(#matetic-ai-bg-modal)" />
+              <rect x="2.75" y="2.75" width="34.5" height="34.5" rx="10.25" stroke="rgba(255,255,255,0.28)" stroke-width="1" />
+              <ellipse cx="20" cy="20" rx="14.5" ry="6.2" transform="rotate(-32 20 20)" stroke="rgba(186,230,253,0.48)" stroke-width="1.35" />
+              <path d="M20 7.5C21.1 14.2 25.8 18.9 32.5 20C25.8 21.1 21.1 25.8 20 32.5C18.9 25.8 14.2 21.1 7.5 20C14.2 18.9 18.9 14.2 20 7.5Z" fill="url(#matetic-ai-star-modal)" />
+              <path d="M8.5 29.5C13.8 24.4 24.5 15.8 32.5 10.5" stroke="url(#matetic-ai-orbit-modal)" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M30.2 8.8L31 11L33.2 11.8L31 12.6L30.2 14.8L29.4 12.6L27.2 11.8L29.4 11L30.2 8.8Z" fill="#e0f2fe" />
+            </svg>
+          </div>
+          <span class="matetic-ia-badge">✨ ARTIFICIAL INTELLIGENCE · PRÓXIMAMENTE</span>
+        </div>
+        <h2 class="matetic-ia-title" id="matetic-ia-modal-title">MateTic AI · Tu Tutor Inteligente</h2>
+        <p class="matetic-ia-lead">Estamos desarrollando <strong>MateTic AI</strong>, una <strong>Artificial Intelligence</strong> educativa diseñada para el estudio completo de las 13 materias y 54 temas de la aplicación.</p>
         <ul class="matetic-ia-features">
-          <li class="matetic-ia-feature-item">🧠 Explicaciones adaptadas a tu ritmo en las 13 materias y 54 temas.</li>
-          <li class="matetic-ia-feature-item">📝 Resolución guiada de dudas paso a paso mientras practicas.</li>
-          <li class="matetic-ia-feature-item">🎯 Refuerzo inteligente según tus errores y tu plan de estudio.</li>
+          <li class="matetic-ia-feature-item">🧠 Explicaciones claras y adaptadas a tu ritmo en las 13 materias y 54 temas.</li>
+          <li class="matetic-ia-feature-item">📝 Resolución guiada paso a paso para despejar dudas mientras practicas.</li>
+          <li class="matetic-ia-feature-item">🎯 Refuerzo personalizado según tus errores frecuentes y tu plan de estudio.</li>
         </ul>
-        <div class="matetic-ia-incentive">Mantener servidores y modelos de IA gratuitos para estudiantes tiene un costo continuo. Tu donación voluntaria en Ko-fi nos ayuda directamente a hacer realidad MateTic IA y mantener MateTic libre y accesible.</div>
+        <div class="matetic-ia-incentive">Sostener una Artificial Intelligence gratuita y sin anuncios para estudiantes requiere servidores y desarrollo continuo. Tu apoyo voluntario en Ko-fi impulsa directamente a <strong>MateTic AI</strong> para convertirla en una realidad accesible para todos.</div>
         <div class="matetic-ia-actions">
-          <a id="btn-matetic-ia-donate" class="kofi-support-btn matetic-ia-donate-btn" target="_blank" rel="noopener noreferrer">☕ Apoyar MateTic IA en Ko-fi</a>
+          <a id="btn-matetic-ia-donate" class="kofi-support-btn matetic-ia-donate-btn" target="_blank" rel="noopener noreferrer">☕ Impulsar MateTic AI en Ko-fi</a>
           <button type="button" id="btn-matetic-ia-close" class="btn btn-outline matetic-ia-close-btn">Cerrar</button>
         </div>
       </div>
