@@ -191,7 +191,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const afterDe = raw.match(/\b(?:de|para|la\s+expresion|funcion)\s+([^?¿!]+)$/i);
     if (afterDe) return cleanTail(afterDe[1]);
 
-    const afterVerb = raw.match(/\b(?:factoriza|factorizar|deriva|derivar|integra|integrar|calcula|calcular|evalua|evaluar|simplifica|simplificar|racionaliza|racionalizar|resuelve|resolver)\s+([^?¿!]+)$/i);
+    const afterVerb = raw.match(/\b(?:factoriza|factorizar|deriva|derivar|integra|integrar|calcula|calcular|evalua|evaluar|simplifica|simplificar|racionaliza|racionalizar|resuelve|resolver)\s+(?:esto\s+|este\s+|la\s+siguiente\s+)?([^?¿!]+)$/i);
     if (afterVerb) return cleanTail(afterVerb[1]);
 
     return cleanTail(raw);
@@ -205,10 +205,17 @@ window.MatInteractiva = window.MatInteractiva || {};
     cinco: '5', seis: '6', siete: '7', ocho: '8', nueve: '9', diez: '10'
   };
 
-  /** Convierte lenguaje natural en español ("x a la 5", "x a la menos 2", "seno de x") a sintaxis CAS. */
+  /** Convierte lenguaje natural y LaTeX pegado ("5^2\sqrt9", "x a la 5", "seno de x") a sintaxis CAS. */
   function normalizeNaturalMath(input) {
-    let s = String(input || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    let s = String(input || '').trim();
+    s = s.replace(/\\frac\s*\{([^}]+)\}\s*\{([^}]+)\}/g, '(($1)/($2))');
+    s = s.replace(/\\sqrt\s*\{([^}]+)\}/g, 'sqrt($1)');
+    s = s.replace(/\\sqrt\s*(\d+|[a-zA-Z])/g, 'sqrt($1)');
+    s = s.replace(/\\(?:cdot|times)/g, ' * ').replace(/\\div/g, ' / ').replace(/\\pi/g, 'pi');
+    s = s.replace(/(\d|\)|[a-zA-Z])\s*(sqrt\(|sin\(|cos\(|tan\(|ln\(|log\()/g, '$1 * $2');
+    s = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     s = s.replace(/[?¿!.]+$/g, ' ').replace(/\s+/g, ' ').trim();
+    s = s.replace(/^(?:resuelve|calcula|evalua)\s+(?:esto\s+)?/, '');
     s = s.replace(/^(?:la|el|una|un)\s+(?:funcion|expresion|ecuacion)\s+/, '').replace(/^(?:funcion|expresion)\s+/, '');
     s = s.replace(/\bcon\s+respecto\s+a\s+x\b/g, '').replace(/\b(?:numero|valor)\s+/g, '');
     s = s.replace(/\bequis\b/g, 'x');
@@ -373,14 +380,134 @@ window.MatInteractiva = window.MatInteractiva || {};
     return (h / 3) * sum;
   }
 
+  const CONCEPT_ENCYCLOPEDIA = [
+    {
+      re: /\b(?:hipotesis\s+de\s+riemann?|funcion\s+zeta|riemann?)\b/i,
+      title: 'Hipótesis de Riemann (Teoría de Números)',
+      answer: 'La **Hipótesis de Riemann** (1859) es uno de los 7 Problemas del Milenio y afirma que todos los ceros no triviales de la función zeta de Riemann $\\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^s}$ tienen parte real igual a $\\frac{1}{2}$ (es decir, $\\text{Re}(s) = \\frac{1}{2}$).',
+      steps: [
+        'Importancia: controla la distribución fina de los **números primos** y cuánto se desvía $\\pi(x)$ respecto a $\\text{Li}(x)$.',
+        'Aún no ha sido demostrada ni refutada formalmente, aunque se ha verificado computacionalmente para los primeros billones de ceros.'
+      ],
+      tool: 'formularios'
+    },
+    {
+      re: /\brecta\s+tangente\b/i,
+      title: 'Recta Tangente a una Curva',
+      answer: 'La **recta tangente** a una función derivable $f(x)$ en un punto $(x_0, f(x_0))$ es la recta que mejor aproxima localmente a la curva en ese punto y cuya pendiente es la derivada $m = f\'(x_0)$.',
+      steps: [
+        'Ecuación punto-pendiente: $$y - f(x_0) = f\'(x_0)(x - x_0)$$',
+        'Ejemplo rápido: para $f(x) = x^2$ en $x_0 = 2$, $f(2) = 4$ y $f\'(2) = 4$, así que $y = 4x - 4$. Puedes probar: `recta tangente a x^2 en x = 2`.'
+      ],
+      tool: 'graficador',
+      graphExpr: 'x^2'
+    },
+    {
+      re: /\b(?:identidad|formula)\s+de\s+euler\b/i,
+      title: 'Identidad y Fórmula de Euler',
+      answer: 'La **fórmula de Euler** conecta los números complejos con la trigonometría: $$e^{i\\theta} = \\cos(\\theta) + i\\sin(\\theta)$$. Al evaluar en $\\theta = \\pi$ se obtiene la célebre identidad: $$e^{i\\pi} + 1 = 0$$',
+      steps: [
+        'Reúne en una sola igualdad cinco constantes fundamentales: $e$, $i$, $\\pi$, $1$ y $0$.',
+        'Es esencial en análisis complejo, ondas, circuitos y transformadas de Fourier.'
+      ],
+      tool: 'formularios'
+    },
+    {
+      re: /\b(?:l\s*['’]?\s*hopital|lhopital|hopital)\b/i,
+      title: "Regla de L'Hôpital",
+      answer: "La **Regla de L'Hôpital** permite resolver límites indeterminados de la forma $\\frac{0}{0}$ o $\\frac{\\infty}{\\infty}$ derivando por separado numerador y denominador: $$\\lim_{x \\to a} \\frac{f(x)}{g(x)} = \\lim_{x \\to a} \\frac{f'(x)}{g'(x)}$$",
+      steps: [
+        'Verifica primero que al evaluar $x = a$ realmente dé $\\frac{0}{0}$ o $\\frac{\\infty}{\\infty}$ (si no, no se aplica).',
+        'Ejemplo: $\\lim_{x \\to 0} \\frac{\\sin(x)}{x} = \\lim_{x \\to 0} \\frac{\\cos(x)}{1} = 1$.'
+      ],
+      tool: 'graficador',
+      graphExpr: 'sin(x)/x'
+    },
+    {
+      re: /\bregla\s+de\s+la\s+cadena\b/i,
+      title: 'Regla de la Cadena (Derivadas Compuestas)',
+      answer: 'La **regla de la cadena** sirve para derivar funciones compuestas $y = f(g(x))$: derivas la función exterior evaluada en la interior y multiplicas por la derivada de la interior: $$\\frac{d}{dx}[f(g(x))] = f\'(g(x)) \\cdot g\'(x)$$',
+      steps: [
+        'Ejemplo: $\\frac{d}{dx}(x^2 + 1)^3 = 3(x^2 + 1)^2 \\cdot (2x) = 6x(x^2 + 1)^2$.'
+      ],
+      tool: 'solucionador'
+    },
+    {
+      re: /\bteorema\s+fundamental\s+del\s+calculo\b/i,
+      title: 'Teorema Fundamental del Cálculo',
+      answer: 'Une la derivación y la integración como operaciones inversas: si $F\'(x) = f(x)$, entonces $$\\int_a^b f(x)\\,dx = F(b) - F(a)$$',
+      steps: [
+        'Primera parte: $\\frac{d}{dx}\\int_a^x f(t)\\,dt = f(x)$.',
+        'Segunda parte: calcula áreas exactas evaluando una antiderivada en los límites $[a, b]$.'
+      ],
+      tool: 'graficador'
+    },
+    {
+      re: /\b(?:serie|series)\s+de\s+taylor|maclaurin\b/i,
+      title: 'Series de Taylor y Maclaurin',
+      answer: 'Una **serie de Taylor** aproxima una función suave alrededor de $x = a$ mediante un polinomio infinito usando sus derivadas: $$f(x) = \\sum_{n=0}^{\\infty} \\frac{f^{(n)}(a)}{n!}(x - a)^n$$',
+      steps: [
+        'Cuando $a = 0$ se llama serie de Maclaurin, por ejemplo $e^x = 1 + x + \\frac{x^2}{2!} + \\frac{x^3}{3!} + \\cdots$.'
+      ],
+      tool: 'formularios'
+    },
+    {
+      re: /\bfibonacci\b/i,
+      title: 'Sucesión de Fibonacci',
+      answer: 'La **sucesión de Fibonacci** comienza con $0, 1$ y cada término siguiente es la suma de los dos anteriores: $F_n = F_{n-1} + F_{n-2}$ ($0, 1, 1, 2, 3, 5, 8, 13, 21, \\dots$).',
+      steps: [
+        'El cociente entre términos consecutivos $\\frac{F_{n+1}}{F_n}$ tiende al número áureo $\\varphi = \\frac{1 + \\sqrt{5}}{2} \\approx 1.61803$.'
+      ],
+      tool: 'calculadora'
+    },
+    {
+      re: /\bteorema\s+de\s+bayes\b/i,
+      title: 'Teorema de Bayes (Probabilidad)',
+      answer: 'Permite actualizar la probabilidad de una hipótesis $A$ tras observar una evidencia $B$: $$P(A\\mid B) = \\frac{P(B\\mid A)\\,P(A)}{P(B)}$$',
+      steps: [
+        'Donde $P(A)$ es la probabilidad a priori, $P(B\\mid A)$ la verosimilitud y $P(B)$ la probabilidad total.'
+      ],
+      tool: 'formularios'
+    },
+    {
+      re: /\b(?:producto\s+punto|producto\s+escalar|producto\s+cruz|producto\s+vectorial)\b/i,
+      title: 'Producto Punto y Producto Cruz',
+      answer: 'Para vectores $\\vec{u}, \\vec{v}$: el **producto punto** da un escalar $\\vec{u}\\cdot\\vec{v} = |\\vec{u}||\\vec{v}|\\cos\\theta$ (es $0$ si son perpendiculares), mientras que el **producto cruz** en $\\mathbb{R}^3$ da un vector perpendicular a ambos con magnitud $|\\vec{u}\\times\\vec{v}| = |\\vec{u}||\\vec{v}|\\sin\\theta$.',
+      steps: [
+        'En 2D/3D: $(u_1, u_2, u_3)\\cdot(v_1, v_2, v_3) = u_1v_1 + u_2v_2 + u_3v_3$.'
+      ],
+      tool: 'formularios'
+    },
+    {
+      re: /\bintegracion\s+por\s+partes\b/i,
+      title: 'Integración por Partes',
+      answer: 'Se usa para integrar productos como $x e^x$ o $x\\sin(x)$ usando la fórmula: $$\\int u\\,dv = u\\,v - \\int v\\,du$$',
+      steps: [
+        'Regla ILATE para elegir $u$: Inversas trigonométricas, Logarítmicas, Algebraicas, Trigonométricas, Exponenciales.'
+      ],
+      tool: 'formularios'
+    },
+    {
+      re: /\b(?:teorema\s+de\s+pitagoras|pitagoras)\b/i,
+      title: 'Teorema de Pitágoras',
+      answer: 'En todo triángulo rectángulo, el cuadrado de la hipotenusa $c$ es igual a la suma de los cuadrados de los catetos $a$ y $b$: $$a^2 + b^2 = c^2$$',
+      steps: [
+        'Para calcular la hipotenusa directa puedes escribir aquí: `pitagoras catetos 3 y 4`.'
+      ],
+      tool: 'formularios'
+    }
+  ];
+
+  function findEncyclopediaMatch(query) {
+    const qNorm = String(query || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    for (const item of CONCEPT_ENCYCLOPEDIA) {
+      if (item.re.test(qNorm)) return item;
+    }
+    return null;
+  }
+
   function findBestCurriculumMatch(query, context = {}) {
     const curr = Array.isArray(ns.Curriculum) ? ns.Curriculum : [];
-    if (context.topicId) {
-      for (const s of curr) {
-        const t = (s.topics || []).find((item) => item.id === context.topicId);
-        if (t) return { subj: s, topic: t };
-      }
-    }
     const qNorm = String(query || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     let best = null;
     let bestScore = 0;
@@ -398,7 +525,61 @@ window.MatInteractiva = window.MatInteractiva || {};
         }
       }
     }
-    return best;
+    if (best && bestScore > 0) return best;
+
+    const asksCurrentTopic = /\b(este\s+tema|tema\s+actual|esta\s+leccion|aqui|esta\s+materia)\b/i.test(qNorm);
+    if (asksCurrentTopic && context.topicId) {
+      for (const s of curr) {
+        const t = (s.topics || []).find((item) => item.id === context.topicId);
+        if (t) return { subj: s, topic: t };
+      }
+    }
+    return null;
+  }
+
+  /** Limpia JSON accidentales, delimitadores LaTeX \(...\) / \[...\] y artefactos del LLM local. */
+  function sanitizeLlmAnswer(rawText) {
+    let text = String(rawText || '').trim();
+    if (!text) return '';
+    text = text.replace(/<\/?\s*consulta_estudiante\s*>/gi, '').trim();
+
+    // Si el modelo respondió con un bloque JSON (p. ej. {"respuesta":"...","explicacion":"..."}), convertirlo a texto claro
+    const unwrapped = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    if (/^\{[\s\S]*\}$/.test(unwrapped)) {
+      let obj = null;
+      try {
+        obj = JSON.parse(unwrapped);
+      } catch (_) {
+        try {
+          // Modelos locales suelen emitir LaTeX sin doble barra invertida dentro de JSON (ej. \( o \cdot)
+          const escapedJson = unwrapped.replace(/\\([^"\\/bfnrtu])/g, '\\\\$1');
+          obj = JSON.parse(escapedJson);
+        } catch (__) {
+          obj = null;
+        }
+      }
+      if (obj && typeof obj === 'object') {
+        const parts = [];
+        const resp = obj.respuesta || obj.resultado || obj.answer || obj.expresion_canonica;
+        const exp = obj.explicacion || obj.desarrollo || obj.explanation;
+        if (resp) parts.push(`**Resultado:** ${String(resp)}`);
+        if (exp) parts.push(String(exp));
+        if (Array.isArray(obj.pasos) && obj.pasos.length) {
+          obj.pasos.forEach((p, idx) => parts.push(`${idx + 1}. ${String(p)}`));
+        }
+        if (parts.length) text = parts.join('\n\n');
+      }
+    }
+
+    text = text
+      .replace(/\\\[/g, () => '$$')
+      .replace(/\\\]/g, () => '$$')
+      .replace(/\\\(/g, '$')
+      .replace(/\\\)/g, '$')
+      .replace(/\\sqrt(\d+|[a-zA-Z])\b/g, '\\sqrt{$1}')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+    return text;
   }
 
   function applyEffortToResult(result, effortId, extraTip = '') {
@@ -536,6 +717,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               sugerencia_herramienta: 'solucionador'
             },
             answerText: `La ${higherOrder === 2 ? 'segunda ' : (higherOrder === 3 ? 'tercera ' : '')}derivada de $${exprCandidate}$ es $${derivOut}$.`,
+            graphExpr: exprCandidate,
             mathVerified: true
           }, effortId, 'Verificación: puedes evaluar el valor numérico de la derivada en un punto usando la Calculadora.');
         }
@@ -581,6 +763,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               sugerencia_herramienta: 'graficador'
             },
             answerText: `La integral definida $\\int_{${fmtNum(a)}}^{${fmtNum(b)}} (${integrand})\\,dx$ vale aproximadamente $${valFmt}$.`,
+            graphExpr: integrand,
             mathVerified: true
           }, effortId, 'Interpretación geométrica: representa el área neta con signo entre la curva y el eje $x$ en ese intervalo.');
         }
@@ -1154,10 +1337,26 @@ window.MatInteractiva = window.MatInteractiva || {};
       } catch (_) {}
     }
 
-    // 11) Distinguir consulta conceptual de solicitud de cálculo/resolución no soportada
+    // 11) Enciclopedia matemática local + Distinguir consulta conceptual de solicitud no soportada
+    const encyc = findEncyclopediaMatch(raw);
     const match = findBestCurriculumMatch(raw, context);
     const isUnsupportedComputeOrProof = /\b(calcula|calcular|resuelve|resolver|integra|integrar|integral|demuestra|demostrar|demostracion|prueba que|halla|hallar|encuentra|determinante|matriz|inversa|limite|ecuacion diferencial|sistema de|probabilidad de|un tren|un auto|edad de)\b/i.test(norm);
-    const isConceptualQuestion = /\b(que es|explica|explicame|como funciona|idea clave|errores comunes|formula|teorema|definicion|diferencia entre|para que sirve|metodos|resumen|concepto|cuando usar)\b/i.test(norm);
+    const isConceptualQuestion = /\b(que es|explica|explicame|como funciona|idea clave|errores comunes|formula|teorema|definicion|diferencia entre|para que sirve|metodos|resumen|concepto|cuando usar|hipotesis)\b/i.test(norm);
+
+    if (encyc && (!isUnsupportedComputeOrProof || isConceptualQuestion)) {
+      return applyEffortToResult({
+        structured: {
+          es_matematicas: true,
+          tema_relacionado: encyc.title,
+          expresion_canonica: encyc.graphExpr || encyc.title,
+          pasos: encyc.steps.slice(),
+          sugerencia_herramienta: encyc.tool || 'formularios'
+        },
+        answerText: encyc.answer,
+        graphExpr: encyc.graphExpr || null,
+        mathVerified: true
+      }, effortId);
+    }
 
     if (isUnsupportedComputeOrProof && !isConceptualQuestion) {
       const refTopic = match && match.topic ? `Tema relacionado en la app: ${match.topic.title} (${match.subj.name}).` : '';
@@ -1216,13 +1415,25 @@ window.MatInteractiva = window.MatInteractiva || {};
     };
   }
 
-  async function ask({ query, mode = 'structured', effort = null, appState = null, context = {}, history = [], backend = null, envOverrides = {} } = {}) {
+  function resolveConversationalFollowup(raw, history = [], context = {}, effortId = 'equilibrado') {
+    const norm = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const isFollowup = /\b(mensaje anterior|el anterior|cual es la respuesta|ese problema|explicalo mejor|mas detallado|comprueba|verificalo|otro metodo)\b/i.test(norm);
+    if (!isFollowup || !Array.isArray(history) || !history.length) return null;
+    for (let i = history.length - 1; i >= 0; i--) {
+      if (history[i] && history[i].role === 'user' && history[i].content && history[i].content.trim() !== raw.trim()) {
+        return solveDeterministically(history[i].content, context, effortId === 'rapido' ? 'profundo' : effortId);
+      }
+    }
+    return null;
+  }
+
+  async function ask({ query, mode = 'structured', effort = null, appState = null, context = {}, history = [], backend = null, envOverrides = {}, onStreamChunk = null } = {}) {
     const contextBuilder = ns.AIContextBuilder;
     const domainGuard = ns.AIDomainGuard;
 
     const activeCtx = contextBuilder
-      ? contextBuilder.extractActiveContext(appState, context)
-      : Object.assign({}, context);
+      ? contextBuilder.extractActiveContext(appState, Object.assign({ hasHistory: Array.isArray(history) && history.length > 0 }, context))
+      : Object.assign({ hasHistory: Array.isArray(history) && history.length > 0 }, context);
 
     const guard = domainGuard
       ? domainGuard.classifyInput(query, activeCtx)
@@ -1247,6 +1458,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const maxOutputTokens = effortProfile.id === 'equilibrado'
       ? defaultTokens
       : effortProfile.maxTokens;
+    const nativeMaxTokens = effortProfile.id === 'profundo' ? 1100 : (effortProfile.id === 'rapido' ? 280 : 580);
 
     const payload = contextBuilder
       ? contextBuilder.buildPromptPayload({
@@ -1265,27 +1477,52 @@ window.MatInteractiva = window.MatInteractiva || {};
     const profile = detectHardwareProfile(envOverrides);
     const activeBackend = getActiveBackendName(backend);
     let rawResult = null;
+    let isNativeLlmResponse = false;
 
     if (activeBackend !== 'deterministic-fallback' && customBackends[activeBackend]) {
       rawResult = await customBackends[activeBackend].generate(payload, { maxOutputTokens, profile, effort: effortProfile.id });
     } else if (activeBackend === 'capacitor-llama' && ns.Native && ns.Native.LLM && typeof ns.Native.LLM.isModelLoaded === 'function' && ns.Native.LLM.isModelLoaded()) {
-      const genOpts = {
-        effort: effortProfile.id,
-        maxTokens: effortProfile.maxTokens,
-        temperature: effortProfile.temperature,
-        topP: effortProfile.topP,
-        timeoutMs: effortProfile.timeoutMs
-      };
-      rawResult = normalizedMode === 'conceptual'
-        ? await ns.Native.LLM.generateConceptual(payload, genOpts)
-        : await ns.Native.LLM.generateStructured(payload, genOpts);
+      const requestId = `req-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const unsub = (typeof onStreamChunk === 'function' && typeof ns.Native.LLM.onChatStreamChunk === 'function')
+        ? ns.Native.LLM.onChatStreamChunk((ev) => {
+            if (!ev || ev.requestId !== requestId) return;
+            onStreamChunk(sanitizeLlmAnswer(ev.fullText || ''), ev);
+          })
+        : () => {};
+      try {
+        const genOpts = {
+          requestId,
+          effort: effortProfile.id,
+          maxTokens: nativeMaxTokens,
+          temperature: effortProfile.temperature,
+          topP: effortProfile.topP,
+          timeoutMs: effortProfile.timeoutMs
+        };
+        rawResult = normalizedMode === 'conceptual'
+          ? await ns.Native.LLM.generateConceptual(payload, genOpts)
+          : await ns.Native.LLM.generateStructured(payload, genOpts);
+        if (rawResult && rawResult.ok !== false && rawResult.answerText) {
+          isNativeLlmResponse = true;
+          rawResult.answerText = sanitizeLlmAnswer(rawResult.answerText);
+          rawResult.structured = {
+            es_matematicas: true,
+            tema_relacionado: activeCtx.topicTitle || 'MateTic AI · Qwen Local',
+            expresion_canonica: String(query || ''),
+            pasos: [],
+            sugerencia_herramienta: 'ninguna'
+          };
+        }
+      } finally {
+        unsub();
+      }
     }
 
     if (!rawResult || rawResult.ok === false) {
-      rawResult = solveDeterministically(query, activeCtx, effortProfile.id);
+      rawResult = resolveConversationalFollowup(query, history, activeCtx, effortProfile.id)
+        || solveDeterministically(query, activeCtx, effortProfile.id);
     }
 
-    const answerText = String(rawResult.answerText || (rawResult.structured && rawResult.structured.pasos && rawResult.structured.pasos.join(' ')) || '');
+    const answerText = sanitizeLlmAnswer(String(rawResult.answerText || (rawResult.structured && rawResult.structured.pasos && rawResult.structured.pasos.join(' ')) || ''));
     const verification = domainGuard
       ? domainGuard.verifyOutput(answerText)
       : { ok: true, sanitizedText: answerText, mathVerified: Boolean(rawResult.mathVerified) };
@@ -1309,6 +1546,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       effort: effortProfile.id,
       backendUsed: rawResult.backendUsed || activeBackend,
       profile,
+      graphExpr: rawResult.graphExpr || null,
       limitsApplied: {
         maxContextTokens: LIMITS.maxContextTokens,
         maxOutputTokens,
@@ -1318,7 +1556,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         es_matematicas: true,
         tema_relacionado: activeCtx.topicTitle || 'Matemáticas',
         expresion_canonica: String(query || ''),
-        pasos: [verification.sanitizedText],
+        pasos: isNativeLlmResponse ? [] : [verification.sanitizedText],
         sugerencia_herramienta: 'ninguna'
       },
       answerText: verification.sanitizedText,
@@ -1338,6 +1576,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     getActiveBackendName,
     solveDeterministically,
     normalizeNaturalMath,
+    sanitizeLlmAnswer,
     ask
   };
 })(window.MatInteractiva);

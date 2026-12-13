@@ -3246,6 +3246,9 @@ math-field::part(menu-toggle) {
   align-items: center;
   gap: 0.35rem;
   padding-right: 0.35rem;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .ML__keyboard .MLK__toolbar > .right {
@@ -3254,6 +3257,9 @@ math-field::part(menu-toggle) {
 }
 
 .ML__keyboard .mat-mlk-close-btn {
+  position: sticky;
+  right: 4px;
+  z-index: 6;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3264,8 +3270,8 @@ math-field::part(menu-toggle) {
   padding: 0.34rem 0.78rem;
   min-height: 32px;
   border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(15, 23, 42, 0.94);
   color: #f8fafc;
   font-family: var(--font-sans);
   font-size: 0.78rem;

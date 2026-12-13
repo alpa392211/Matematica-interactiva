@@ -261,6 +261,37 @@ window.MatInteractiva = window.MatInteractiva || {};
       };
     },
 
+    onChatStreamChunk(callback) {
+      const plugin = getLLMPlugin();
+      if (!isNative() || !plugin || typeof plugin.addListener !== 'function' || typeof callback !== 'function') {
+        return () => {};
+      }
+      let handle = null;
+      try {
+        const res = plugin.addListener('chatStreamChunk', callback);
+        if (res && typeof res.then === 'function') {
+          res.then((h) => { handle = h; }).catch(() => {});
+        } else {
+          handle = res;
+        }
+      } catch (_) {}
+      return () => {
+        try { handle?.remove?.(); } catch (_) {}
+      };
+    },
+
+    async importLocalModel() {
+      const plugin = getLLMPlugin();
+      if (!isNative() || !plugin || typeof plugin.importLocalModel !== 'function') {
+        return { ok: false, reason: 'native-plugin-unavailable' };
+      }
+      try {
+        return await plugin.importLocalModel();
+      } catch (err) {
+        return { ok: false, reason: String(err && err.message ? err.message : 'import-failed') };
+      }
+    },
+
     async downloadModel(modelId, onProgress = null) {
       const plugin = getLLMPlugin();
       if (!isNative() || !plugin || typeof plugin.downloadModel !== 'function') {

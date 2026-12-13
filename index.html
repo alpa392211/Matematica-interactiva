@@ -51,18 +51,6 @@
       aria-label="Abrir Calculadora Científica Rápida"
       aria-hidden="true"
       tabindex="-1">🧮</button>
-    <button
-      type="button"
-      class="floating-ai-fab no-print"
-      id="btn-floating-matetic-ai"
-      data-open-matetic-ai="true"
-      title="Abrir chat con MateTic AI"
-      aria-label="Abrir chat con MateTic AI"
-      hidden>
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
-        <path d="M12 2.8C12.9 8.2 15.8 11.1 21.2 12C15.8 12.9 12.9 15.8 12 21.2C11.1 15.8 8.2 12.9 2.8 12C8.2 11.1 11.1 8.2 12 2.8Z" fill="#ffffff" />
-      </svg>
-    </button>
 
     <!-- Barra Lateral de Navegación (Sidebar) -->
     <aside class="sidebar" id="app-sidebar" aria-label="Menú principal de materias y herramientas">
@@ -1013,5 +1001,19 @@
 
   <!-- Controlador Principal de la Aplicación -->
   <script defer src="js/app.js"></script>
+
+  <!-- Botón Circular Flotante de MateTic AI (siempre fijo al viewport) -->
+  <button
+    type="button"
+    class="floating-ai-fab no-print"
+    id="btn-floating-matetic-ai"
+    data-open-matetic-ai="true"
+    title="Abrir chat con MateTic AI"
+    aria-label="Abrir chat con MateTic AI"
+    hidden>
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+      <path d="M12 2.8C12.9 8.2 15.8 11.1 21.2 12C15.8 12.9 12.9 15.8 12 21.2C11.1 15.8 8.2 12.9 2.8 12C8.2 11.1 11.1 8.2 12 2.8Z" fill="#ffffff" />
+    </svg>
+  </button>
 </body>
 </html>

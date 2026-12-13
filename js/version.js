@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.26.0';
+  const APP_VERSION = '2.27.0';
   const APP_RELEASE_DATE = '2026-12-13';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.27.0',
+      date: '2026-12-13',
+      items: [
+        'Corrección de pantalla en Android: la app respeta la barra de notificaciones y cámara para evitar traslapes, y el botón flotante de la IA queda fijo abajo a la derecha',
+        'Interfaz de MateTic AI rediseñada estilo ChatGPT/Gemini: selector de modelo arriba, guía automática de primera vez, indicador «Pensando…», streaming en vivo y botones Copiar y Profundizar',
+        'Respuestas de Qwen limpias en español con fórmulas KaTeX nítidas (sin JSON crudo ni mensajes duplicados) y soporte para importar modelos .gguf locales en Android',
+        'Enciclopedia matemática local y seguimientos conversacionales: ahora entiende preguntas como «Hipótesis de Riemann», «Recta tangente», «5^2\\sqrt9» (75) y «Resuelve el mensaje anterior»',
+        'Mini-gráficas interactivas dentro de las burbujas del chat al resolver derivadas, funciones, tangentes o integrales definidas',
+        'Nuevo diseño del panel de inicio morado, botón lateral de MateTic AI sin desfase, compositor limpio sin huecos vacíos y botón «Ocultar» del teclado matemático fijo dentro de la pantalla',
+        'Opciones matemáticas de diagnóstico y exámenes ajustadas en celulares para evitar desbordamientos laterales'
+      ]
+    },
     {
       version: '2.26.0',
       date: '2026-12-13',

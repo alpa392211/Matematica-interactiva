@@ -62,10 +62,12 @@ window.MatInteractiva = window.MatInteractiva || {};
     'pendiente', 'interseccion', 'vertice', 'foco', 'excentricidad', 'lhopital',
     'hopital', 'sandwich', 'sustitucion', 'partes', 'impropia', 'trapecio', 'simpson',
     'sumatoria', 'sigma', 'factorial', 'binomio', 'cuadratica', 'lineal', 'trinomio',
-    'monomio', 'coeficiente', 'variable', 'incognita', 'constante', 'teoria'
+    'monomio', 'coeficiente', 'variable', 'incognita', 'constante', 'teoria',
+    'riemann', 'rieman', 'hipotesis', 'conjetura', 'euler', 'fibonacci', 'zeta', 'laplace', 'fourier',
+    'vectorial', 'escalar', 'asintotico', 'primos', 'gaussiana'
   ];
 
-  const FOLLOWUP_MATH_CUE_RE = /\b(?:paso|pasos|pista|explica|explicame|por\s+que|como\s+se\s+despeja|metodo|resultado|procedimiento|comprobacion|ejemplo|signo|formula)\b/i;
+  const FOLLOWUP_MATH_CUE_RE = /\b(?:paso|pasos|pista|explica|explicame|explicalo|por\s+que|como\s+se\s+despeja|metodo|resultado|respuesta|procedimiento|comprobacion|ejemplo|signo|formula|anterior|mensaje\s+anterior|ese\s+problema|no\s+entendi|otro\s+metodo|otro\s+ejemplo|simplifica|comprueba|verificalo|mas\s+detallado|resuelve\s+el|cual\s+es)\b/i;
 
   const MATH_SYMBOL_PATTERNS = [
     /\\(?:frac|sqrt|int|sum|lim|sin|cos|tan|ln|log|pi|infty|partial|nabla|cdot|times|leq|geq|neq|approx|equiv|forall|exists|in)\b/,
@@ -166,9 +168,9 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
     score += Math.min(6, matchedTerms.size * 2);
 
-    const hasMathContext = Boolean(context.topicId || context.activeProblem || context.subjectId);
-    if (hasMathContext && FOLLOWUP_MATH_CUE_RE.test(normInput) && words.length <= 18) {
-      score += 2;
+    const hasMathContext = Boolean(context.hasHistory || context.topicId || context.activeProblem || context.subjectId);
+    if (hasMathContext && FOLLOWUP_MATH_CUE_RE.test(normInput) && words.length <= 20) {
+      score += 3;
     }
 
     return {

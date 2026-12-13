@@ -107,7 +107,7 @@ test('AIAssistantUI y botones globales: presentes en index.html y herramientas c
   assert.match(html, /<script defer src="js\/tools\/ai-assistant-ui\.js"><\/script>/);
   assert.match(html, /<script defer src="js\/tools\/tool-artwork\.js"><\/script>/);
   assert.match(html, /<script defer src="js\/engine\/smart-search\.js"><\/script>/);
-  assert.match(aiUiCode, /¿Cómo funciona MateTic AI\?/);
+  assert.match(aiUiCode, /Bienvenido a MateTic AI|Cómo funciona MateTic AI/i);
   assert.doesNotMatch(aiUiCode, /<details[^>]*id="ai-how-it-works-box"/, 'No debe duplicar el botón de info con <details>/<summary>');
   assert.match(aiUiCode, /renderAiStudioView/);
   assert.match(aiUiCode, /ns\.AIOrchestrator/);

@@ -1,8 +1,9 @@
 /* ==========================================================================
-   MATETIC AI - Interfaz Universal del Asistente Matemático Local
+   MATETIC AI - Interfaz Estilo ChatGPT/Gemini del Asistente Matemático Local
    Archivo: js/tools/ai-assistant-ui.js
-   Vista dedicada desde barra lateral y modal rápido flotante, con selector
-   de esfuerzo (rápido / equilibrado / profundo) e instalador de Qwen en APK.
+   Incluye guía de primera vez, selector de modelo Qwen + importar .gguf,
+   selector de pensamiento/esfuerzo, indicador "Pensando...", streaming
+   en vivo, acciones Copiar/Profundizar y mini-gráfica inline.
    ========================================================================== */
 
 window.MatInteractiva = window.MatInteractiva || {};
@@ -10,16 +11,18 @@ window.MatInteractiva = window.MatInteractiva || {};
 (function (ns) {
   'use strict';
 
-  const NOTICE_DISMISSED_KEY = 'matetic_ai_notice_seen_v1';
   let activeCleanup = null;
   let chatHistory = [];
   let currentMode = 'structured';
 
-  function getSavedEffort() {
-    const p = ns.Preferences && typeof ns.Preferences.getPreferences === 'function'
+  function getPrefs() {
+    return (ns.Preferences && typeof ns.Preferences.getPreferences === 'function')
       ? ns.Preferences.getPreferences()
-      : null;
-    const eff = p && p.aiEffort;
+      : { aiEffort: 'equilibrado', aiWelcomeSeen: false };
+  }
+
+  function getSavedEffort() {
+    const eff = getPrefs().aiEffort;
     return (eff === 'rapido' || eff === 'profundo' || eff === 'equilibrado') ? eff : 'equilibrado';
   }
 
@@ -34,19 +37,24 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function renderRich(text) {
+    const str = String(text || '');
     if (ns.MathRenderer && typeof ns.MathRenderer.formatRichText === 'function') {
-      return ns.MathRenderer.formatRichText(String(text || ''));
+      return ns.MathRenderer.formatRichText(str);
     }
-    return escapeHtml(text);
+    return escapeHtml(str);
   }
 
-  function markNoticeSeen(collapsed) {
-    try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        if (collapsed) window.localStorage.setItem(NOTICE_DISMISSED_KEY, '1');
-        else window.localStorage.removeItem(NOTICE_DISMISSED_KEY);
+  function renderRichParagraphs(text) {
+    const blocks = String(text || '').split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
+    if (!blocks.length) return '';
+    return blocks.map((blk) => {
+      const lines = blk.split('\n').map((l) => l.trim()).filter(Boolean);
+      const isList = lines.length > 1 && lines.every((l) => /^(\d+[.)]|[-•*])\s+/.test(l));
+      if (isList) {
+        return `<ul class="ai-rich-list">${lines.map((l) => `<li>${renderRich(l.replace(/^(\d+[.)]|[-•*])\s+/, ''))}</li>`).join('')}</ul>`;
       }
-    } catch (_) {}
+      return `<p class="ai-rich-p">${lines.map((l) => renderRich(l)).join('<br>')}</p>`;
+    }).join('');
   }
 
   function isExamLockdownActive() {
@@ -58,6 +66,19 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (n >= 1024 * 1024 * 1024) return `${(n / (1024 * 1024 * 1024)).toFixed(2)} GB`;
     if (n >= 1024 * 1024) return `${Math.round(n / (1024 * 1024))} MB`;
     return `${n} B`;
+  }
+
+  function getModelShortLabel() {
+    const llm = ns.Native && ns.Native.LLM;
+    if (llm && typeof llm.isModelLoaded === 'function' && llm.isModelLoaded()) {
+      const id = String(llm.getLoadedModelId?.() || '');
+      if (id.includes('0.5b')) return 'Qwen2.5 0.5B';
+      if (id.includes('1.5b')) return 'Qwen2.5 1.5B';
+      if (id.includes('3b')) return 'Qwen2.5 3B';
+      if (id.startsWith('custom-')) return id.replace('custom-', '').slice(0, 14);
+      return 'Qwen Local';
+    }
+    return 'Motor Local';
   }
 
   function resolveCurrentContext(overrides = {}) {
@@ -73,7 +94,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (ctx && ctx.topicTitle) {
       return [
         `Explícame la idea clave de ${ctx.topicTitle}`,
-        'Calcula la derivada de x a la 5 paso a paso',
+        'Derivada de x a la 5 paso a paso',
         'Integral de 0 a 2 de x^2'
       ];
     }
@@ -84,21 +105,24 @@ window.MatInteractiva = window.MatInteractiva || {};
     ];
   }
 
-  function buildHowItWorksMarkup(backendName) {
+  function buildWelcomeGuideMarkup(backendName, forceShow = false) {
+    const unseen = !getPrefs().aiWelcomeSeen;
+    const show = forceShow || unseen;
     return `
-      <div class="ai-how-it-works-box" id="ai-how-it-works-box" hidden>
+      <div class="ai-how-it-works-box" id="ai-how-it-works-box" ${show ? '' : 'hidden'}>
         <div class="ai-how-it-works-head">
-          <strong>¿Cómo funciona MateTic AI? (Aviso importante)</strong>
+          <strong>✨ Bienvenido a MateTic AI · Cómo funciona</strong>
         </div>
         <div class="ai-how-it-works-body">
           <ul>
-            <li><strong>Qué resuelve al instante:</strong> derivadas (1.º–3.º orden y recta tangente), integrales básicas y definidas, límites, sistemas 2×2, cuadráticas, inecuaciones, radicales, MCD/MCM, porcentajes, combinatoria, Pitágoras, geometría analítica y estadística.</li>
-            <li><strong>Nivel de esfuerzo:</strong> <em>Rápido</em> da pasos directos; <em>Equilibrado</em> muestra el desarrollo completo; <em>Profundo</em> añade comprobaciones y consejos extra (y más tokens al usar Qwen).</li>
-            <li><strong>Modelos Qwen en Android:</strong> el motor <code>llama.cpp</code> viene integrado en el APK. Toca <strong>🧠 Modelos</strong> para descargar Qwen2.5 (0.5B ligero, 1.5B equilibrado o 3B alto rendimiento) y usarlo sin internet (${escapeHtml(backendName)}).</li>
+            <li><strong>Motor Matemático Instantáneo (0 MB):</strong> resuelve paso a paso derivadas (1.º–3.º orden y tangente), integrales, límites, sistemas 2×2, cuadráticas, inecuaciones, radicales, MCD/MCM, combinatoria, Pitágoras, geometría analítica y estadística.</li>
+            <li><strong>Modelos Qwen2.5 en Android (100 % offline):</strong> el APK incluye <code>llama.cpp</code> (${escapeHtml(backendName)}). Toca el selector de modelo arriba para instalar <strong>0.5B</strong> (ligero), <strong>1.5B</strong> (equilibrado), <strong>3B</strong> (alto rendimiento) o importar tu propio archivo <code>.gguf</code>.</li>
+            <li><strong>Pensamiento y acciones:</strong> elige <em>Rápido</em>, <em>Equilibrado</em> o <em>Profundo</em>, arma fórmulas con <strong>∑</strong>, copia respuestas o pulsa <em>Profundizar</em>.</li>
           </ul>
           <div class="ai-how-it-works-links">
-            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-open-legal">⚖️ Ver Aviso Legal</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-open-promo">☕ Apoyar MateTic AI</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-ai-welcome-accept">Entendido, empezar →</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-open-legal">⚖️ Aviso Legal</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-open-promo">☕ Apoyar</button>
           </div>
         </div>
       </div>
@@ -107,13 +131,16 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   function buildModelsPanelMarkup() {
     return `
-      <section class="ai-models-panel" id="ai-models-panel" aria-label="Modelos locales Qwen y rendimiento" hidden>
+      <section class="ai-models-panel" id="ai-models-panel" aria-label="Selector e instalador de modelos locales" hidden>
         <div class="ai-models-panel-head">
           <div>
             <strong>🧠 Modelos locales Qwen2.5 (llama.cpp)</strong>
             <span class="ai-models-hw-line" id="ai-models-hw-line">Detectando hardware del dispositivo…</span>
           </div>
-          <button type="button" class="btn btn-glass btn-sm" id="btn-ai-models-close" aria-label="Cerrar panel de modelos">✕</button>
+          <div class="ai-models-head-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-import-gguf" hidden>📁 Importar .gguf</button>
+            <button type="button" class="btn btn-glass btn-sm" id="btn-ai-models-close" aria-label="Cerrar panel de modelos">✕</button>
+          </div>
         </div>
         <div class="ai-models-list" id="ai-models-list"></div>
       </section>
@@ -152,18 +179,81 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     let text;
     if (native && llmLoaded) {
-      const activeId = ns.Native.LLM.getLoadedModelId ? ns.Native.LLM.getLoadedModelId() : 'Qwen2.5';
-      text = `<strong>Qwen activo (${escapeHtml(activeId)}):</strong> ejecutándose 100 % sin conexión con <code>llama.cpp</code> en tu dispositivo.`;
+      text = `<strong>${escapeHtml(getModelShortLabel())} activo:</strong> ejecutándose 100 % sin conexión con <code>llama.cpp</code> en tu dispositivo.`;
     } else if (native && llmAvailable) {
-      text = '<strong>Motor llama.cpp listo en tu Android:</strong> toca <strong>🧠 Modelos</strong> arriba para descargar e instalar Qwen (0.5B, 1.5B o 3B), o resuelve ya con el motor matemático local.';
+      text = '<strong>Motor llama.cpp listo:</strong> toca el selector de modelo arriba para instalar <strong>Qwen</strong> (0.5B, 1.5B o 3B) o importar un <code>.gguf</code>.';
     } else if (native) {
-      text = '<strong>App instalada:</strong> el motor matemático local funciona 100 % sin conexión en tu dispositivo.';
+      text = '<strong>App instalada:</strong> motor matemático local listo sin conexión.';
     } else if (isIos) {
-      text = '<strong>Aviso para iPhone/iPad:</strong> los modelos Qwen requieren instalar la app nativa y aún no existe versión de MateTic para iPhone. Aquí funciona el motor matemático ampliado.';
+      text = '<strong>Aviso iPhone/iPad:</strong> aún no existe versión nativa para iOS para instalar Qwen; aquí funciona el motor matemático local ampliado.';
     } else {
-      text = '<strong>Versión web:</strong> para instalar y ejecutar modelos Qwen locales necesitas el APK de MateTic en Android; una página web no puede correr el motor nativo. Aquí funciona el motor matemático ampliado.';
+      text = '<strong>Versión web:</strong> la IA con Qwen funciona instalando el APK de MateTic en Android; en la web funciona el motor matemático local ampliado.';
     }
     return `<div class="ai-platform-notice" id="ai-platform-notice" role="note">ℹ️ ${text}</div>`;
+  }
+
+  function drawInlineGraph(canvas, expr) {
+    if (!canvas || !expr || !ns.MathParser || typeof ns.MathParser.evaluate !== 'function') return false;
+    const ctx2d = canvas.getContext && canvas.getContext('2d');
+    if (!ctx2d) return false;
+    const w = canvas.width || 320;
+    const h = canvas.height || 132;
+    ctx2d.clearRect(0, 0, w, h);
+
+    const xMin = -6;
+    const xMax = 6;
+    const pts = [];
+    let yMin = Infinity;
+    let yMax = -Infinity;
+    for (let i = 0; i <= 140; i++) {
+      const x = xMin + (i / 140) * (xMax - xMin);
+      let y = NaN;
+      try { y = ns.MathParser.evaluate(expr, { x }); } catch (_) {}
+      if (Number.isFinite(y) && Math.abs(y) < 1e4) {
+        pts.push({ x, y });
+        if (y < yMin) yMin = y;
+        if (y > yMax) yMin < Infinity && (yMax = y);
+        if (y > yMax) yMax = y;
+      } else {
+        pts.push(null);
+      }
+    }
+    if (!pts.some(Boolean)) return false;
+    if (!Number.isFinite(yMin) || !Number.isFinite(yMax) || yMax - yMin < 1e-4) {
+      yMin = (yMin || 0) - 2;
+      yMax = (yMax || 0) + 2;
+    } else {
+      const pad = (yMax - yMin) * 0.16;
+      yMin -= pad;
+      yMax += pad;
+    }
+    const toPx = (x) => ((x - xMin) / (xMax - xMin)) * w;
+    const toPy = (y) => h - ((y - yMin) / (yMax - yMin)) * h;
+
+    ctx2d.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx2d.lineWidth = 1;
+    if (yMin <= 0 && yMax >= 0) {
+      const y0 = toPy(0);
+      ctx2d.beginPath(); ctx2d.moveTo(0, y0); ctx2d.lineTo(w, y0); ctx2d.stroke();
+    }
+    if (xMin <= 0 && xMax >= 0) {
+      const x0 = toPx(0);
+      ctx2d.beginPath(); ctx2d.moveTo(x0, 0); ctx2d.lineTo(x0, h); ctx2d.stroke();
+    }
+
+    ctx2d.strokeStyle = '#60a5fa';
+    ctx2d.lineWidth = 2.2;
+    ctx2d.beginPath();
+    let drawing = false;
+    for (const p of pts) {
+      if (!p) { drawing = false; continue; }
+      const px = toPx(p.x);
+      const py = toPy(p.y);
+      if (!drawing) { ctx2d.moveTo(px, py); drawing = true; }
+      else ctx2d.lineTo(px, py);
+    }
+    ctx2d.stroke();
+    return true;
   }
 
   function buildChatBodyMarkup(suggestions, initialQuery = '') {
@@ -176,8 +266,8 @@ window.MatInteractiva = window.MatInteractiva || {};
           <button type="button" class="settings-seg-btn ${currentMode === 'structured' ? 'is-active' : ''}" data-ai-mode="structured" aria-pressed="${currentMode === 'structured'}">📐 Paso a paso</button>
           <button type="button" class="settings-seg-btn ${currentMode === 'conceptual' ? 'is-active' : ''}" data-ai-mode="conceptual" aria-pressed="${currentMode === 'conceptual'}">💡 Conceptual</button>
         </div>
-        <div class="ai-effort-switch" role="group" aria-label="Nivel de esfuerzo de MateTic AI">
-          <button type="button" class="settings-seg-btn ${currentEffort === 'rapido' ? 'is-active' : ''}" data-ai-effort="rapido" aria-pressed="${currentEffort === 'rapido'}" title="Respuestas directas y bajo consumo">⚡ Rápido</button>
+        <div class="ai-effort-switch" role="group" aria-label="Nivel de pensamiento de MateTic AI">
+          <button type="button" class="settings-seg-btn ${currentEffort === 'rapido' ? 'is-active' : ''}" data-ai-effort="rapido" aria-pressed="${currentEffort === 'rapido'}" title="Respuestas directas y rápidas">⚡ Rápido</button>
           <button type="button" class="settings-seg-btn ${currentEffort === 'equilibrado' ? 'is-active' : ''}" data-ai-effort="equilibrado" aria-pressed="${currentEffort === 'equilibrado'}" title="Balance entre detalle y velocidad">⚖️ Equilibrado</button>
           <button type="button" class="settings-seg-btn ${currentEffort === 'profundo' ? 'is-active' : ''}" data-ai-effort="profundo" aria-pressed="${currentEffort === 'profundo'}" title="Máximo detalle y comprobación">🧠 Profundo</button>
         </div>
@@ -222,10 +312,10 @@ window.MatInteractiva = window.MatInteractiva || {};
           id="ai-assistant-input"
           class="ws-input-control ai-assistant-input"
           value="${escapeHtml(initialQuery)}"
-          placeholder="Ej. Derivada de x a la 5, integral de 0 a 2 de x^2..."
+          placeholder="Pregunta algo de matemáticas o escribe una ecuación..."
           autocomplete="off"
           aria-label="Escribe tu consulta matemática para MateTic AI" />
-        <button type="submit" class="btn btn-primary ai-send-btn" id="btn-ai-send">Enviar →</button>
+        <button type="submit" class="btn btn-primary ai-send-btn" id="btn-ai-send" title="Enviar consulta" aria-label="Enviar consulta">↑</button>
       </form>
     `;
   }
@@ -243,12 +333,20 @@ window.MatInteractiva = window.MatInteractiva || {};
     const modelsToggleBtn = root.querySelector('#btn-ai-toggle-models');
     const modelsListEl = root.querySelector('#ai-models-list');
     const modelsHwEl = root.querySelector('#ai-models-hw-line');
+    const importGgufBtn = root.querySelector('#btn-ai-import-gguf');
     const platformNoticeHost = root.querySelector('#ai-platform-notice');
 
     let downloadState = { modelId: null, percent: 0, status: 'idle', downloadedBytes: 0, totalBytes: 0 };
     let unsubProgress = () => {};
+    let isSubmitting = false;
+
+    function syncModelPillLabel() {
+      const lbl = root.querySelector('#ai-model-pill-label');
+      if (lbl) lbl.textContent = getModelShortLabel();
+    }
 
     function refreshPlatformNotice() {
+      syncModelPillLabel();
       if (!platformNoticeHost) return;
       const tmp = document.createElement('div');
       tmp.innerHTML = buildPlatformNoticeMarkup();
@@ -262,8 +360,10 @@ window.MatInteractiva = window.MatInteractiva || {};
       const isNativeAvailable = Boolean(nativeLlm && typeof nativeLlm.isAvailable === 'function' && nativeLlm.isAvailable());
       const catalog = (orch && Array.isArray(orch.MODEL_CATALOG)) ? orch.MODEL_CATALOG : [];
 
+      if (importGgufBtn) importGgufBtn.hidden = !isNativeAvailable;
+
       if (!isNativeAvailable) {
-        modelsHwEl.textContent = 'Disponible en la app Android (APK) con motor llama.cpp';
+        modelsHwEl.textContent = 'Disponible en el APK Android (llama.cpp integrado)';
         modelsListEl.innerHTML = catalog.map((m) => `
           <article class="ai-model-card">
             <div class="ai-model-card-head">
@@ -282,7 +382,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
       const caps = await nativeLlm.getCapabilities();
       const freeLabel = caps.freeStorageBytes ? ` · Libre: ${formatBytesLabel(caps.freeStorageBytes)}` : '';
-      modelsHwEl.textContent = `Motor ${caps.engine || 'llama.cpp'} · RAM: ${caps.ramGb || '?'} GB · ${caps.cpuCores || '?'} núcleos${freeLabel}`;
+      modelsHwEl.textContent = `${caps.hardwareAccel || 'llama.cpp'} · RAM: ${caps.ramGb || '?'} GB · ${caps.cpuCores || '?'} núcleos${freeLabel}`;
       refreshPlatformNotice();
 
       const models = Array.isArray(caps.models) && caps.models.length ? caps.models : catalog;
@@ -406,6 +506,22 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
     }
 
+    importGgufBtn?.addEventListener('click', async () => {
+      const nativeLlm = ns.Native && ns.Native.LLM;
+      if (!nativeLlm || typeof nativeLlm.importLocalModel !== 'function') return;
+      ns.Haptics?.confirm?.();
+      importGgufBtn.disabled = true;
+      importGgufBtn.textContent = 'Importando…';
+      const res = await nativeLlm.importLocalModel();
+      importGgufBtn.disabled = false;
+      importGgufBtn.textContent = '📁 Importar .gguf';
+      if (res && res.ok && res.modelId) {
+        const effProfile = orch?.resolveEffortProfile ? orch.resolveEffortProfile(currentEffort) : { ctxSize: 2048, threads: 4 };
+        await nativeLlm.loadModel(res.modelId, { ctxSize: effProfile.ctxSize, threads: effProfile.threads });
+      }
+      renderModelsPanel();
+    });
+
     infoToggleBtn?.addEventListener('click', () => {
       if (!infoBox) return;
       ns.Haptics?.light?.();
@@ -413,7 +529,14 @@ window.MatInteractiva = window.MatInteractiva || {};
       infoBox.hidden = !willOpen;
       infoToggleBtn.classList.toggle('is-active', willOpen);
       infoToggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-      markNoticeSeen(!willOpen);
+    });
+
+    root.querySelector('#btn-ai-welcome-accept')?.addEventListener('click', () => {
+      ns.Haptics?.confirm?.();
+      ns.Preferences?.setPreference?.('aiWelcomeSeen', true);
+      if (infoBox) infoBox.hidden = true;
+      infoToggleBtn?.classList.remove('is-active');
+      infoToggleBtn?.setAttribute('aria-expanded', 'false');
     });
 
     modelsToggleBtn?.addEventListener('click', () => {
@@ -454,21 +577,97 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
     });
 
+    const syncEffortButtons = () => {
+      root.querySelectorAll('[data-ai-effort]').forEach((b) => {
+        const active = b.getAttribute('data-ai-effort') === currentEffort;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    };
+
     root.querySelectorAll('[data-ai-effort]').forEach((btn) => {
       btn.addEventListener('click', () => {
         ns.Haptics?.light?.();
         currentEffort = btn.getAttribute('data-ai-effort') || 'equilibrado';
         ns.Preferences?.setPreference?.('aiEffort', currentEffort);
-        root.querySelectorAll('[data-ai-effort]').forEach((b) => {
-          const active = b.getAttribute('data-ai-effort') === currentEffort;
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-pressed', active ? 'true' : 'false');
-        });
+        syncEffortButtons();
       });
     });
 
+    function populateAssistantBubble(bubble, entry) {
+      if (entry.blocked) {
+        bubble.className = 'ai-chat-bubble is-assistant is-blocked';
+        bubble.innerHTML = `
+          <div class="ai-bubble-title">🛡️ Blindaje Solo-Matemáticas</div>
+          <p class="ai-bubble-text">${escapeHtml(entry.content || 'Solo puedo responder consultas matemáticas.')}</p>
+        `;
+        return;
+      }
+      bubble.className = 'ai-chat-bubble is-assistant';
+      const steps = Array.isArray(entry.steps) ? entry.steps : [];
+      const toolSug = entry.toolSug;
+      const toolLabels = {
+        graficador: '📈 Graficador',
+        solucionador: '🧭 Solucionador',
+        calculadora: '🧮 Calculadora',
+        formularios: '📄 Formularios',
+        'practica-diaria': '⚡ Práctica Diaria'
+      };
+      const heading = entry.cannotSolveDirectly
+        ? `ℹ️ Alcance · ${escapeHtml(entry.topicLabel || 'Matemáticas')}`
+        : `✨ ${escapeHtml(entry.topicLabel || 'MateTic AI')}`;
+      bubble.innerHTML = `
+        <div class="ai-bubble-title">${heading}</div>
+        <div class="ai-bubble-text">${renderRichParagraphs(entry.content || '')}</div>
+        ${steps.length ? `<ol class="ai-bubble-steps">${steps.map((st) => `<li>${renderRich(st)}</li>`).join('')}</ol>` : ''}
+        ${entry.graphExpr ? `
+          <div class="ai-inline-graph-box">
+            <canvas class="ai-inline-graph" width="320" height="132" aria-label="Gráfica de ${escapeHtml(entry.graphExpr)}"></canvas>
+            <span class="ai-inline-graph-cap">📈 Vista previa: <code>${escapeHtml(entry.graphExpr)}</code></span>
+          </div>
+        ` : ''}
+        <div class="ai-bubble-actions">
+          <button type="button" class="ai-msg-action-btn" data-ai-copy-msg="true">📋 Copiar</button>
+          ${entry.sourceQuery ? '<button type="button" class="ai-msg-action-btn" data-ai-deepen-msg="true">🧠 Profundizar</button>' : ''}
+          ${toolSug && toolLabels[toolSug] && typeof ns.openTool === 'function' ? `
+            <button type="button" class="ai-msg-action-btn" data-ai-jump-tool="${escapeHtml(toolSug)}">${toolLabels[toolSug]}</button>
+          ` : ''}
+        </div>
+      `;
+
+      if (entry.graphExpr) {
+        const cvs = bubble.querySelector('.ai-inline-graph');
+        if (!drawInlineGraph(cvs, entry.graphExpr)) {
+          bubble.querySelector('.ai-inline-graph-box')?.remove();
+        }
+      }
+
+      bubble.querySelector('[data-ai-copy-msg]')?.addEventListener('click', (ev) => {
+        const btn = ev.currentTarget;
+        const plain = [entry.content, ...steps].filter(Boolean).join('\n');
+        try { navigator.clipboard?.writeText?.(plain); } catch (_) {}
+        ns.Haptics?.light?.();
+        btn.textContent = '✓ Copiado';
+        setTimeout(() => { btn.textContent = '📋 Copiar'; }, 1600);
+      });
+
+      bubble.querySelector('[data-ai-deepen-msg]')?.addEventListener('click', () => {
+        if (!entry.sourceQuery || isSubmitting) return;
+        currentEffort = 'profundo';
+        ns.Preferences?.setPreference?.('aiEffort', 'profundo');
+        syncEffortButtons();
+        submitQuery(entry.sourceQuery, { overrideEffort: 'profundo' });
+      });
+
+      bubble.querySelector('[data-ai-jump-tool]')?.addEventListener('click', (ev) => {
+        const tId = ev.currentTarget.getAttribute('data-ai-jump-tool');
+        onClose();
+        ns.openTool?.(tId, entry.graphExpr || null);
+      });
+    }
+
     function appendBubble(entry) {
-      if (!threadEl) return;
+      if (!threadEl) return null;
       const emptyEl = threadEl.querySelector('.ai-chat-empty');
       if (emptyEl) emptyEl.remove();
 
@@ -477,74 +676,67 @@ window.MatInteractiva = window.MatInteractiva || {};
         bubble.className = 'ai-chat-bubble is-user';
         bubble.textContent = entry.content;
       } else {
-        bubble.className = `ai-chat-bubble is-assistant ${entry.blocked ? 'is-blocked' : ''}`;
-        if (entry.blocked) {
-          bubble.innerHTML = `
-            <div class="ai-bubble-title">🛡️ Blindaje Solo-Matemáticas</div>
-            <p class="ai-bubble-text">${escapeHtml(entry.content || 'Solo puedo responder consultas matemáticas.')}</p>
-          `;
-        } else {
-          const steps = Array.isArray(entry.steps) ? entry.steps : [];
-          const toolSug = entry.toolSug;
-          const toolLabels = {
-            graficador: '📈 Abrir Graficador',
-            solucionador: '🧭 Abrir Solucionador',
-            calculadora: '🧮 Abrir Calculadora',
-            formularios: '📄 Abrir Formularios',
-            'practica-diaria': '⚡ Abrir Práctica Diaria'
-          };
-          const heading = entry.cannotSolveDirectly
-            ? `ℹ️ Alcance actual de MateTic AI · ${escapeHtml(entry.topicLabel || 'Matemáticas')}`
-            : `✨ MateTic AI · ${escapeHtml(entry.topicLabel || 'Matemáticas')}`;
-          bubble.innerHTML = `
-            <div class="ai-bubble-title">${heading}</div>
-            <div class="ai-bubble-text">${renderRich(entry.content || '')}</div>
-            ${steps.length ? `<ol class="ai-bubble-steps">${steps.map((st) => `<li>${renderRich(st)}</li>`).join('')}</ol>` : ''}
-            ${toolSug && toolLabels[toolSug] && typeof ns.openTool === 'function' ? `
-              <button type="button" class="btn btn-outline btn-sm ai-tool-jump-btn" data-ai-jump-tool="${escapeHtml(toolSug)}">${toolLabels[toolSug]}</button>
-            ` : ''}
-          `;
-          bubble.querySelector('[data-ai-jump-tool]')?.addEventListener('click', (ev) => {
-            const tId = ev.currentTarget.getAttribute('data-ai-jump-tool');
-            onClose();
-            ns.openTool?.(tId);
-          });
-        }
+        populateAssistantBubble(bubble, entry);
       }
       threadEl.appendChild(bubble);
       threadEl.scrollTop = threadEl.scrollHeight;
+      return bubble;
     }
 
     if (chatHistory.length > 0) {
       chatHistory.forEach((item) => appendBubble(item));
     }
 
-    async function submitQuery(rawQuery) {
+    async function submitQuery(rawQuery, opts = {}) {
       const q = String(rawQuery || '').trim();
-      if (!q || !threadEl) return;
+      if (!q || !threadEl || isSubmitting) return;
+      isSubmitting = true;
 
       const userEntry = { role: 'user', content: q };
       appendBubble(userEntry);
 
+      const thinkingBubble = document.createElement('div');
+      thinkingBubble.className = 'ai-chat-bubble is-assistant is-thinking';
+      thinkingBubble.innerHTML = `
+        <div class="ai-thinking-row">
+          <span class="ai-thinking-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>Pensando (${escapeHtml(opts.overrideEffort || currentEffort)})…</span>
+        </div>
+        <div class="ai-bubble-text ai-stream-live"></div>
+      `;
+      threadEl.appendChild(thinkingBubble);
+      threadEl.scrollTop = threadEl.scrollHeight;
+      const streamLiveEl = thinkingBubble.querySelector('.ai-stream-live');
+
       let res;
-      if (orch && typeof orch.ask === 'function') {
-        res = await orch.ask({
-          query: q,
-          mode: currentMode,
-          effort: currentEffort,
-          context: ctx,
-          history: chatHistory.map((h) => ({ role: h.role, content: h.content }))
-        });
-      } else {
-        res = { ok: false, blocked: true, message: 'Orquestador MateTic AI no disponible en este momento.' };
+      try {
+        if (orch && typeof orch.ask === 'function') {
+          res = await orch.ask({
+            query: q,
+            mode: currentMode,
+            effort: opts.overrideEffort || currentEffort,
+            context: ctx,
+            history: chatHistory.map((h) => ({ role: h.role, content: h.content })),
+            onStreamChunk: (partialText) => {
+              if (!streamLiveEl || !partialText) return;
+              streamLiveEl.innerHTML = renderRichParagraphs(partialText);
+              threadEl.scrollTop = threadEl.scrollHeight;
+            }
+          });
+        } else {
+          res = { ok: false, blocked: true, message: 'Orquestador MateTic AI no disponible en este momento.' };
+        }
+      } finally {
+        isSubmitting = false;
       }
 
-      if (!res.ok || res.blocked) {
-        appendBubble({
+      if (!res || !res.ok || res.blocked) {
+        populateAssistantBubble(thinkingBubble, {
           role: 'assistant',
           blocked: true,
-          content: res.message || 'Solo puedo responder consultas matemáticas.'
+          content: (res && res.message) || 'Solo puedo responder consultas matemáticas.'
         });
+        threadEl.scrollTop = threadEl.scrollHeight;
         return;
       }
 
@@ -555,11 +747,14 @@ window.MatInteractiva = window.MatInteractiva || {};
         steps: (res.structured && Array.isArray(res.structured.pasos)) ? res.structured.pasos : [],
         toolSug: res.structured && res.structured.sugerencia_herramienta,
         topicLabel: (res.structured && res.structured.tema_relacionado) || 'Matemáticas',
+        graphExpr: res.graphExpr || null,
+        sourceQuery: q,
         cannotSolveDirectly: Boolean(res.cannotSolveDirectly)
       };
       chatHistory.push(userEntry, aiEntry);
       if (chatHistory.length > 8) chatHistory = chatHistory.slice(-8);
-      appendBubble(aiEntry);
+      populateAssistantBubble(thinkingBubble, aiEntry);
+      threadEl.scrollTop = threadEl.scrollHeight;
     }
 
     root.querySelectorAll('[data-ai-suggest]').forEach((chip) => {
@@ -680,9 +875,6 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     const ctx = resolveCurrentContext(contextOverrides);
     const orch = ns.AIOrchestrator;
-    const hwProfile = orch && typeof orch.detectHardwareProfile === 'function'
-      ? orch.detectHardwareProfile()
-      : { id: 'deterministic', label: 'Motor Matemático Local' };
     const backendName = orch && typeof orch.getActiveBackendName === 'function'
       ? orch.getActiveBackendName()
       : 'deterministic-fallback';
@@ -692,10 +884,6 @@ window.MatInteractiva = window.MatInteractiva || {};
     const prevBodyTop = document.body.style ? document.body.style.top : '';
     const suggestions = getSuggestedPrompts(ctx);
     const initialQuery = typeof contextOverrides.initialQuery === 'string' ? contextOverrides.initialQuery : '';
-
-    const ctxLabel = ctx.topicTitle
-      ? `${ctx.subjectName ? ctx.subjectName + ' · ' : ''}${ctx.topicTitle}`
-      : (ctx.view && ctx.view !== 'dashboard' ? `Herramienta: ${ctx.view}` : '13 Materias');
 
     const modal = document.createElement('div');
     modal.id = 'matetic-ai-assistant-modal';
@@ -712,23 +900,22 @@ window.MatInteractiva = window.MatInteractiva || {};
             <div class="ai-assistant-title-block">
               <div class="ai-title-status-row">
                 <h2 class="matetic-ia-title" id="matetic-ai-assistant-title">MateTic AI</h2>
-                <span class="ai-status-dot-pill"><span class="ai-live-dot" aria-hidden="true"></span>Local</span>
-                <span class="ai-meta-pill is-profile">${escapeHtml(hwProfile.label)}</span>
-              </div>
-              <div class="ai-assistant-meta-row">
-                <span class="ai-meta-pill">${escapeHtml(ctxLabel)}</span>
+                <button type="button" class="ai-model-pill-btn" id="btn-ai-toggle-models" aria-expanded="false" aria-controls="ai-models-panel" title="Cambiar o instalar modelo Qwen">
+                  <span class="ai-live-dot" aria-hidden="true"></span>
+                  <span id="ai-model-pill-label">${escapeHtml(getModelShortLabel())}</span>
+                  <span aria-hidden="true">▾</span>
+                </button>
               </div>
             </div>
           </div>
           <div class="ai-header-actions">
-            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-toggle-models" aria-expanded="false" aria-controls="ai-models-panel" title="Instalar y elegir modelo Qwen">🧠 Modelos</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-toggle-info" aria-expanded="false" aria-controls="ai-how-it-works-box" title="¿Cómo funciona MateTic AI?">ℹ️</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-clear-chat" title="Limpiar conversación">🧹</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-toggle-info" aria-expanded="${!getPrefs().aiWelcomeSeen ? 'true' : 'false'}" aria-controls="ai-how-it-works-box" title="Cómo funciona MateTic AI">ℹ️</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-clear-chat" title="Nueva conversación">🧹</button>
             <button type="button" class="btn btn-glass btn-sm" id="btn-ai-assistant-close" aria-label="Cerrar MateTic AI">✕</button>
           </div>
         </div>
 
-        ${buildHowItWorksMarkup(backendName)}
+        ${buildWelcomeGuideMarkup(backendName)}
         ${buildChatBodyMarkup(suggestions, initialQuery)}
       </div>
     `;
@@ -785,9 +972,6 @@ window.MatInteractiva = window.MatInteractiva || {};
     close();
     const ctx = resolveCurrentContext({ view: 'matetic-ai' });
     const orch = ns.AIOrchestrator;
-    const hwProfile = orch && typeof orch.detectHardwareProfile === 'function'
-      ? orch.detectHardwareProfile()
-      : { id: 'deterministic', label: 'Motor Matemático Local' };
     const backendName = orch && typeof orch.getActiveBackendName === 'function'
       ? orch.getActiveBackendName()
       : 'deterministic-fallback';
@@ -803,20 +987,22 @@ window.MatInteractiva = window.MatInteractiva || {};
               <div class="ai-assistant-title-block">
                 <div class="ai-title-status-row">
                   <h1 class="ai-studio-title">MateTic AI</h1>
-                  <span class="ai-status-dot-pill"><span class="ai-live-dot" aria-hidden="true"></span>Local · Activo</span>
-                  <span class="ai-meta-pill is-profile">${escapeHtml(hwProfile.label)}</span>
+                  <button type="button" class="ai-model-pill-btn" id="btn-ai-toggle-models" aria-expanded="false" aria-controls="ai-models-panel" title="Cambiar o instalar modelo Qwen">
+                    <span class="ai-live-dot" aria-hidden="true"></span>
+                    <span id="ai-model-pill-label">${escapeHtml(getModelShortLabel())}</span>
+                    <span aria-hidden="true">▾</span>
+                  </button>
                 </div>
-                <p class="ai-studio-subtitle">Tutor matemático sin conexión con selector de esfuerzo y modelos Qwen instalables en Android.</p>
+                <p class="ai-studio-subtitle">Asistente matemático local estilo chat con KaTeX, esfuerzo ajustable y modelos Qwen.</p>
               </div>
             </div>
             <div class="ai-header-actions">
-              <button type="button" class="btn btn-outline btn-sm" id="btn-ai-toggle-models" aria-expanded="false" aria-controls="ai-models-panel" title="Instalar y elegir modelo Qwen">🧠 Modelos</button>
-              <button type="button" class="btn btn-outline btn-sm" id="btn-ai-toggle-info" aria-expanded="false" aria-controls="ai-how-it-works-box" title="¿Cómo funciona MateTic AI?">ℹ️</button>
-              <button type="button" class="btn btn-outline btn-sm" id="btn-ai-clear-chat" title="Limpiar conversación">🧹</button>
-              <button type="button" class="btn btn-outline btn-sm" id="btn-ai-studio-promo" title="Apoyar desarrollo de MateTic AI">☕ Apoyar</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-ai-toggle-info" aria-expanded="${!getPrefs().aiWelcomeSeen ? 'true' : 'false'}" aria-controls="ai-how-it-works-box" title="Cómo funciona MateTic AI">ℹ️</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-ai-clear-chat" title="Nueva conversación">🧹</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-ai-studio-promo" title="Apoyar desarrollo de MateTic AI">☕</button>
             </div>
           </div>
-          ${buildHowItWorksMarkup(backendName)}
+          ${buildWelcomeGuideMarkup(backendName)}
         </header>
 
         <section class="content-card ai-studio-workspace">

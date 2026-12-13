@@ -129,3 +129,40 @@ test('AIOrchestrator: teoría de números, geometría, estadística, determinant
   const pluginJava = path.join(ROOT_DIR, 'android/app/src/main/java/com/alpastudio/matetic/MateTicLLMPlugin.java');
   assert.ok(fs.existsSync(pluginJava), 'MateTicLLMPlugin.java debe existir en android/');
 });
+
+test('AIOrchestrator y AIDomainGuard: enciclopedia, LaTeX pegado, sanitización JSON, seguimientos y minifyCssFallback', () => {
+  const ns = loadEnv();
+  const O = ns.AIOrchestrator;
+
+  // 5^2\sqrt9 -> 75
+  const calc = O.solveDeterministically('Resuelve esto 5^2\\sqrt9', {});
+  assert.ok(!calc.cannotSolveDirectly);
+  assert.match(calc.answerText, /75/);
+
+  // Enciclopedia no secuestrada por context.topicId
+  const riemann = O.solveDeterministically('Hipótesis de rieman', { topicId: 'arit-1' });
+  assert.match(riemann.answerText, /zeta de Riemann/i);
+  assert.doesNotMatch(riemann.structured.tema_relacionado, /Números Reales/i);
+
+  const tang = O.solveDeterministically('Recta tangente', { topicId: 'arit-1' });
+  assert.match(tang.answerText, /recta tangente/i);
+  assert.doesNotMatch(tang.structured.tema_relacionado, /Números Reales/i);
+
+  // Sanitización de JSON accidental y delimitadores LaTeX
+  const cleaned = O.sanitizeLlmAnswer('{"respuesta":"75","explicacion":"Primero \\(5^2=25\\) y luego \\[25\\cdot 3 = 75\\]."}');
+  assert.doesNotMatch(cleaned, /[\{\}]/);
+  assert.match(cleaned, /\$5\^2=25\$/);
+  assert.match(cleaned, /\$\$25\\cdot 3 = 75\$\$/);
+
+  // Seguimiento conversacional permitido cuando hay historial
+  const guardSandbox = { console, Math, Date, Set, Map, Array, Object, String, Number, Boolean, RegExp, JSON, window: null };
+  guardSandbox.window = guardSandbox;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT_DIR, 'js/engine/ai-domain-guard.js'), 'utf8'), guardSandbox);
+  const Guard = guardSandbox.MatInteractiva.AIDomainGuard;
+  const followOk = Guard.classifyInput('Resuelve el mensaje anterior', { hasHistory: true });
+  assert.equal(followOk.allowed, true, 'Debe permitir seguimiento cuando existe historial matemático');
+
+  // build-mobile-www.mjs conserva espacios alrededor de '+' en calc()
+  const buildScript = fs.readFileSync(path.join(ROOT_DIR, 'scripts/build-mobile-www.mjs'), 'utf8');
+  assert.doesNotMatch(buildScript, /replace\(\/\\s\*\(\[\{\}:;,>~\+\]\)/, 'minifyCssFallback no debe eliminar espacios alrededor de +');
+});

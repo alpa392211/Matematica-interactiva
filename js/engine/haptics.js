@@ -42,7 +42,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     studyPlanChosen: false,
     indexMode: 'path',
     aiEffort: 'equilibrado',
-    aiPreferredModelId: ''
+    aiPreferredModelId: '',
+    aiWelcomeSeen: false
   };
 
   const VALID_LIGHT_BGS = new Set(['cristal', 'esmeralda', 'aurora']);
@@ -139,7 +140,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       studyPlanChosen: Boolean(raw.studyPlanChosen),
       indexMode: VALID_INDEX_MODES.has(raw.indexMode) ? raw.indexMode : 'path',
       aiEffort: VALID_AI_EFFORTS.has(raw.aiEffort) ? raw.aiEffort : 'equilibrado',
-      aiPreferredModelId: typeof raw.aiPreferredModelId === 'string' ? raw.aiPreferredModelId.trim() : ''
+      aiPreferredModelId: typeof raw.aiPreferredModelId === 'string' ? raw.aiPreferredModelId.trim() : '',
+      aiWelcomeSeen: Boolean(raw.aiWelcomeSeen)
     };
   }
 

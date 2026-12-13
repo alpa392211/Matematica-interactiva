@@ -1007,3 +1007,13 @@ et.ladenthin:llama-android:6.0.0 (llama.cpp precompilado para rm64-v8a y x86_64
   - Barra de esfuerzo y panel #ai-models-panel con progreso en vivo, activación y liberación de RAM.
 - **Motor Matemático Local Ampliado (js/engine/ai-orchestrator.js, 	ests/ai-natural-language.test.js)**:
   - Añadidas derivadas de orden 1–3, recta tangente, integrales indefinidas y definidas (Simpson), límites (directos, infinito, 0/0), sistemas 2×2, inecuaciones, cuadráticas con raíces complejas, radicales, MCD/MCM, factores primos, porcentajes, combinatoria, Pitágoras, geometría analítica, estadística y determinantes 2×2.
+
+## v2.27.0 — Rediseño IA Estilo ChatGPT/Gemini, Streaming Real, Fix Status Bar Android y Pulido Móvil
+- **Correcciones Android (MainActivity.java, MateTicLLMPlugin.java, scripts/build-mobile-www.mjs)**:
+  - Aplicados WindowInsetsCompat (systemBars | displayCutout | ime) y barra de estado #0B1120 en MainActivity para evitar traslape con reloj/notificaciones.
+  - Corregido minifyCssFallback() para preservar espacios alrededor de + en calc(env(safe-area-inset-bottom) + 14px).
+  - Añadido streaming token por token (generateChat -> chatStreamChunk) e importación de .gguf locales (importLocalModel).
+- **IA Conversacional y Enciclopedia (js/engine/ai-context-builder.js, js/engine/ai-domain-guard.js, js/engine/ai-orchestrator.js)**:
+  - Eliminada la petición de JSON crudo al LLM; añadido sanitizeLlmAnswer(), seguimiento conversacional (hasHistory), enciclopedia matemática local y soporte para LaTeX pegado (5^2\sqrt9 -> 75).
+- **UI ChatGPT/Gemini y Pulido Móvil (js/tools/ai-assistant-ui.js, css/components.css, css/tools.css, css/responsive.css, index.html)**:
+  - Guía automática de bienvenida (iWelcomeSeen), selector de modelo arriba, indicador «Pensando…», streaming en vivo, acciones Copiar/Profundizar, mini-gráficas inline, hero morado renovado, compositor cápsula, botón ✕ Ocultar fijo con position: sticky y opciones móviles sin desbordamiento.

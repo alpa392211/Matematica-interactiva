@@ -57,7 +57,7 @@ files.forEach((f) => { before += statSync(f).size; });
 function minifyCssFallback(css) {
   return String(css || '')
     .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\s*([{}:;,>~+])\s*/g, '$1')
+    .replace(/\s*([{}:;,>~])\s*/g, '$1')
     .replace(/\s+/g, ' ')
     .replace(/;}/g, '}')
     .trim();

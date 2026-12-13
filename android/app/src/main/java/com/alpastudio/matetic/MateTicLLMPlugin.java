@@ -1,20 +1,32 @@
 package com.alpastudio.matetic;
 
+import android.app.Activity;
 import android.app.ActivityManager;
 import android.content.Context;
+import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.StatFs;
+import android.provider.OpenableColumns;
+
+import androidx.activity.result.ActivityResult;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+import net.ladenthin.llama.LlamaIterable;
 import net.ladenthin.llama.LlamaModel;
 import net.ladenthin.llama.parameters.ChatRequest;
+import net.ladenthin.llama.parameters.InferenceParameters;
 import net.ladenthin.llama.parameters.ModelParameters;
+import net.ladenthin.llama.value.ChatMessage;
 import net.ladenthin.llama.value.ChatResponse;
+import net.ladenthin.llama.value.LlamaOutput;
 
 import java.io.BufferedInputStream;
 import java.io.File;
@@ -23,8 +35,10 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -173,13 +187,39 @@ public class MateTicLLMPlugin extends Plugin {
             item.put("sizeBytes", installed ? f.length() : 0L);
             item.put("partialBytes", (!installed && part.exists()) ? part.length() : 0L);
             item.put("recommended", spec.id.equals(recommendedId));
+            item.put("custom", false);
             modelsArr.put(item);
+        }
+
+        File[] customFiles = getModelsDir().listFiles((d, name) -> name.startsWith("custom-") && name.endsWith(".gguf"));
+        if (customFiles != null) {
+            for (File cf : customFiles) {
+                if (!isValidGgufFile(cf)) continue;
+                String id = cf.getName().substring(0, cf.getName().length() - 5);
+                String displayName = id.substring("custom-".length()).replace('-', ' ');
+                JSObject item = new JSObject();
+                item.put("id", id);
+                item.put("name", "Local: " + displayName);
+                item.put("tier", "personalizado");
+                item.put("tierLabel", "Importado desde tu dispositivo");
+                item.put("minRamGb", 2.0);
+                item.put("expectedBytes", cf.length());
+                item.put("installed", true);
+                item.put("loaded", id.equals(loadedModelId));
+                item.put("downloading", false);
+                item.put("sizeBytes", cf.length());
+                item.put("partialBytes", 0L);
+                item.put("recommended", false);
+                item.put("custom", true);
+                modelsArr.put(item);
+            }
         }
 
         JSObject out = new JSObject();
         out.put("available", true);
         out.put("engine", "llama.cpp");
         out.put("backend", "capacitor-llama");
+        out.put("hardwareAccel", "ggml-cpu (ARM64 optimizado)");
         out.put("platform", "android");
         out.put("ramGb", ramGb);
         out.put("cpuCores", cores);
@@ -202,6 +242,79 @@ public class MateTicLLMPlugin extends Plugin {
         JSObject res = new JSObject();
         res.put("ok", true);
         call.resolve(res);
+    }
+
+    @PluginMethod
+    public void importLocalModel(PluginCall call) {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        startActivityForResult(call, intent, "handleImportResult");
+    }
+
+    @ActivityCallback
+    private void handleImportResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null || result.getData().getData() == null) {
+            JSObject res = new JSObject();
+            res.put("ok", false);
+            res.put("reason", "cancelled");
+            call.resolve(res);
+            return;
+        }
+        final Uri uri = result.getData().getData();
+        downloadExecutor.execute(() -> {
+            String rawName = "modelo-gguf";
+            try (Cursor cursor = getContext().getContentResolver().query(uri, null, null, null, null)) {
+                if (cursor != null && cursor.moveToFirst()) {
+                    int idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                    if (idx >= 0) rawName = cursor.getString(idx);
+                }
+            } catch (Throwable ignored) {}
+
+            String cleanSlug = rawName.replaceAll("(?i)\\.gguf$", "")
+                    .replaceAll("[^a-zA-Z0-9_-]+", "-")
+                    .replaceAll("^-+|-+$", "");
+            if (cleanSlug.isEmpty()) cleanSlug = "modelo";
+            final String modelId = "custom-" + cleanSlug;
+            final File destFile = getModelFile(modelId);
+            final File tmpFile = getPartFile(modelId);
+
+            try (InputStream rawIn = getContext().getContentResolver().openInputStream(uri)) {
+                if (rawIn == null) throw new IllegalStateException("open-stream-failed");
+                try (InputStream in = new BufferedInputStream(rawIn, 65536);
+                     FileOutputStream out = new FileOutputStream(tmpFile, false)) {
+                    byte[] buf = new byte[65536];
+                    int read;
+                    while ((read = in.read(buf)) != -1) {
+                        out.write(buf, 0, read);
+                    }
+                    out.flush();
+                }
+                if (!isValidGgufFile(tmpFile)) {
+                    //noinspection ResultOfMethodCallIgnored
+                    tmpFile.delete();
+                    throw new IllegalStateException("El archivo seleccionado no es un modelo GGUF válido.");
+                }
+                if (destFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    destFile.delete();
+                }
+                if (!tmpFile.renameTo(destFile)) {
+                    throw new IllegalStateException("No se pudo guardar el modelo.");
+                }
+                JSObject ok = new JSObject();
+                ok.put("ok", true);
+                ok.put("modelId", modelId);
+                ok.put("sizeBytes", destFile.length());
+                call.resolve(ok);
+            } catch (Throwable t) {
+                JSObject err = new JSObject();
+                err.put("ok", false);
+                err.put("reason", String.valueOf(t.getMessage()));
+                call.resolve(err);
+            }
+        });
     }
 
     @PluginMethod
@@ -248,7 +361,7 @@ public class MateTicLLMPlugin extends Plugin {
                 conn.setInstanceFollowRedirects(true);
                 conn.setConnectTimeout(20000);
                 conn.setReadTimeout(30000);
-                conn.setRequestProperty("User-Agent", "MateTic-Android/2.26.0");
+                conn.setRequestProperty("User-Agent", "MateTic-Android/2.27.0");
                 if (existingBytes > 0L) {
                     conn.setRequestProperty("Range", "bytes=" + existingBytes + "-");
                 }
@@ -357,9 +470,8 @@ public class MateTicLLMPlugin extends Plugin {
         final int requestedCtx = call.getInt("ctxSize", 2048);
         final int requestedThreads = call.getInt("threads", 4);
 
-        final ModelSpec spec = CATALOG.get(modelId);
         final File modelFile = getModelFile(modelId);
-        if (spec == null || !isValidGgufFile(modelFile)) {
+        if (!isValidGgufFile(modelFile)) {
             JSObject err = new JSObject();
             err.put("ok", false);
             err.put("reason", "model-not-installed");
@@ -426,14 +538,15 @@ public class MateTicLLMPlugin extends Plugin {
     }
 
     private void runChat(PluginCall call, boolean conceptual) {
+        final String requestId = call.getString("requestId", "");
         final String systemPrompt = call.getString("systemPrompt",
-                "Eres MateTic AI, tutor matemático en español. Explica paso a paso con claridad y rigor.");
+                "Eres MateTic AI, tutor matemático en español. Explica paso a paso con claridad usando LaTeX ($...$).");
         final String userMessage = call.getString("userMessage", "");
         final JSArray historyArr = call.getArray("history");
-        final int maxTokens = Math.max(80, Math.min(900, call.getInt("maxTokens", conceptual ? 420 : 300)));
-        final float temp = call.getFloat("temperature", conceptual ? 0.28f : 0.18f);
+        final int maxTokens = Math.max(120, Math.min(1200, call.getInt("maxTokens", conceptual ? 580 : 480)));
+        final float temp = call.getFloat("temperature", conceptual ? 0.28f : 0.2f);
         final float topP = call.getFloat("topP", 0.9f);
-        final int timeoutMs = Math.max(10000, Math.min(120000, call.getInt("timeoutMs", 45000)));
+        final int timeoutMs = Math.max(15000, Math.min(140000, call.getInt("timeoutMs", 60000)));
         final String effort = call.getString("effort", "equilibrado");
 
         if (userMessage == null || userMessage.trim().isEmpty()) {
@@ -454,9 +567,8 @@ public class MateTicLLMPlugin extends Plugin {
                     return;
                 }
                 try {
-                    ChatRequest req = ChatRequest.empty()
-                            .appendMessage("system", systemPrompt);
-
+                    List<ChatMessage> msgList = new ArrayList<>();
+                    msgList.add(new ChatMessage("system", systemPrompt));
                     if (historyArr != null) {
                         for (int i = 0; i < historyArr.length(); i++) {
                             try {
@@ -464,23 +576,63 @@ public class MateTicLLMPlugin extends Plugin {
                                 String role = turn.optString("role", "user");
                                 String content = turn.optString("content", "");
                                 if (!content.trim().isEmpty()) {
-                                    req = req.appendMessage(role, content);
+                                    msgList.add(new ChatMessage(role, content));
                                 }
                             } catch (Throwable ignored) {}
                         }
                     }
+                    msgList.add(new ChatMessage("user", userMessage));
 
-                    req = req.appendMessage("user", userMessage)
-                            .withInferenceCustomizer(inf -> inf
-                                    .withNPredict(maxTokens)
-                                    .withTemperature(temp)
-                                    .withTopP(topP)
-                                    .withRepeatPenalty(1.1f)
-                                    .withTMaxPredictMs(timeoutMs));
+                    StringBuilder fullText = new StringBuilder();
+                    try {
+                        InferenceParameters infParams = InferenceParameters.empty()
+                                .withMessages(msgList)
+                                .withNPredict(maxTokens)
+                                .withTemperature(temp)
+                                .withTopP(topP)
+                                .withRepeatPenalty(1.12f)
+                                .withTMaxPredictMs(timeoutMs);
 
-                    ChatResponse response = loadedModel.chat(req);
-                    String content = response != null ? response.getFirstContent() : "";
-                    if (content == null || content.trim().isEmpty()) {
+                        long lastEmit = 0L;
+                        try (LlamaIterable stream = loadedModel.generateChat(infParams)) {
+                            for (LlamaOutput chunk : stream) {
+                                if (chunk != null && chunk.text != null && !chunk.text.isEmpty()) {
+                                    fullText.append(chunk.text);
+                                    long now = System.currentTimeMillis();
+                                    if (now - lastEmit >= 45L) {
+                                        lastEmit = now;
+                                        JSObject ev = new JSObject();
+                                        ev.put("requestId", requestId);
+                                        ev.put("token", chunk.text);
+                                        ev.put("fullText", fullText.toString());
+                                        notifyListeners("chatStreamChunk", ev);
+                                    }
+                                }
+                            }
+                        }
+                    } catch (Throwable ignoredStream) {
+                        fullText.setLength(0);
+                    }
+
+                    String content = fullText.toString().trim();
+                    if (content.isEmpty()) {
+                        ChatRequest req = ChatRequest.empty();
+                        for (ChatMessage m : msgList) {
+                            req = req.appendMessage(m);
+                        }
+                        req = req.withInferenceCustomizer(inf -> inf
+                                .withNPredict(maxTokens)
+                                .withTemperature(temp)
+                                .withTopP(topP)
+                                .withRepeatPenalty(1.12f)
+                                .withTMaxPredictMs(timeoutMs));
+                        ChatResponse response = loadedModel.chat(req);
+                        content = response != null && response.getFirstContent() != null
+                                ? response.getFirstContent().trim()
+                                : "";
+                    }
+
+                    if (content.isEmpty()) {
                         JSObject err = new JSObject();
                         err.put("ok", false);
                         err.put("reason", "empty-response");
@@ -488,9 +640,18 @@ public class MateTicLLMPlugin extends Plugin {
                         return;
                     }
 
+                    if (!requestId.isEmpty()) {
+                        JSObject endEv = new JSObject();
+                        endEv.put("requestId", requestId);
+                        endEv.put("token", "");
+                        endEv.put("fullText", content);
+                        endEv.put("done", true);
+                        notifyListeners("chatStreamChunk", endEv);
+                    }
+
                     JSObject ok = new JSObject();
                     ok.put("ok", true);
-                    ok.put("answerText", content.trim());
+                    ok.put("answerText", content);
                     ok.put("modelId", loadedModelId);
                     ok.put("effort", effort);
                     ok.put("backendUsed", "capacitor-llama");
@@ -524,7 +685,7 @@ public class MateTicLLMPlugin extends Plugin {
     @PluginMethod
     public void deleteModel(PluginCall call) {
         final String modelId = call.getString("modelId", "");
-        if (modelId == null || !CATALOG.containsKey(modelId)) {
+        if (modelId == null || (!CATALOG.containsKey(modelId) && !modelId.startsWith("custom-"))) {
             JSObject err = new JSObject();
             err.put("ok", false);
             err.put("reason", "unknown-model-id");
