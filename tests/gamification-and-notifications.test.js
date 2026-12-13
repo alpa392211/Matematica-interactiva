@@ -173,11 +173,12 @@ test('Storage v2.0.0: retrocompatibilidad con progreso antiguo, Escudo de Racha 
   assert.ok(weekly[6].xp > 0, 'El día de hoy debe registrar el XP ganado en la sesión');
 });
 
-test('MorningNotifications: >= 60 mensajes, rotación determinista por fecha, parseo de hora y preferencia desactivable', async () => {
+test('MorningNotifications: >= 90 frases célebres/ingeniosas sin micro-retos, rotación determinista y desactivable', async () => {
   const { ns } = loadGamificationAndNotifEnv();
   const M = ns.MorningNotifications;
   assert.ok(M, 'Debe existir MatInteractiva.MorningNotifications');
-  assert.ok(M.ALL_MORNING_MESSAGES.length >= 60, `Se esperaban >= 60 mensajes matutinos (hay ${M.ALL_MORNING_MESSAGES.length})`);
+  assert.ok(M.ALL_MORNING_MESSAGES.length >= 90, `Se esperaban >= 90 mensajes matutinos (hay ${M.ALL_MORNING_MESSAGES.length})`);
+  assert.equal(M.ALL_MORNING_MESSAGES.some((m) => m.type === 'reto' || /micro-?reto/i.test(m.title + m.body)), false, 'No debe incluir micro-retos en notificaciones');
 
   // Por defecto desactivadas hasta que el usuario las active
   assert.equal(M.getSettings().enabled, false);
@@ -191,7 +192,11 @@ test('MorningNotifications: >= 60 mensajes, rotación determinista por fecha, pa
   assert.equal(t2.hour, 8);
   assert.equal(t2.minute, 0);
   assert.equal(M.setTime('06:45'), '06:45');
-  assert.equal(M.setStyle('reto'), 'reto');
+  assert.equal(M.setStyle('celebre'), 'celebre');
+  assert.equal(M.setStyle('ingeniosa'), 'ingeniosa');
+  assert.equal(M.setStyle('reto'), 'mixto');
+  assert.equal(M.getDailyMessage('2026-12-03', 'celebre').type, 'celebre');
+  assert.equal(M.getDailyMessage('2026-12-03', 'ingeniosa').type, 'ingeniosa');
 
   // Activación y desactivación limpia
   await M.setEnabled(true);
@@ -407,7 +412,7 @@ test('MateticIaPromo: botón #btn-sidebar-matetic-ia en #app-sidebar con MateTic
   assert.doesNotMatch(sidebarHtml, /MateTic IA/, 'El botón lateral no debe usar la marca antigua MateTic IA');
   assert.match(sidebarHtml, /Inteligencia Artificial/i, 'El botón lateral debe incluir Inteligencia Artificial en español');
   assert.match(sidebarHtml, /local/i, 'El botón lateral debe indicar ejecución local');
-  assert.match(sidebarHtml, /Próximamente/, 'El botón lateral debe mostrar la insignia Próximamente');
+  assert.match(sidebarHtml, /Activo/, 'El botón lateral debe mostrar la insignia Activo');
   assert.match(sidebarHtml, /class="sidebar-footer-compact-row"/, 'El footer lateral debe usar .sidebar-footer-compact-row');
   assert.match(sidebarHtml, /id="btn-open-settings"/, 'El footer compacto debe conservar #btn-open-settings');
   assert.match(sidebarHtml, /id="btn-kofi-support"/, 'El footer compacto debe conservar #btn-kofi-support');

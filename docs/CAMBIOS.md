@@ -899,3 +899,100 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
   - Eliminado el reemplazo `innerHTML` a 60–120 FPS y repintados ociosos durante pausas en `demo-animations.js`; añadido caché LRU (`256` entradas) en `parseToAST` y `findRemovableDiscontinuities` más ámbitos reutilizables en `math-parser.js`; agrupadas fuentes y eliminadas asignaciones por cuadro en `ambient-bg.js`; memoizado `getTopicVisuals` en `theory-visuals.js`; añadido aislamiento GPU (`contain: strict`) y virtualización `content-visibility: auto` (con reinicio en `@media print`).
 - **Precaché y verificación (`js/version.js`, `js/precache-manifest.js`, `docs/CAMBIOS.md`, `tests/`)**:
   - Versión actualizada a `2.18.0` (`2026-12-10`), regenerado `js/precache-manifest.js` (`154` recursos, `7.77 MiB`) y verificada la suite completa `node --test tests/*.test.js`.
+
+## v2.19.0 — Rediseño Visual Multiformato (Celular y Tablet), Micro-Superficies "Zero Floating Text", Nueva Práctica Diaria, 4 Apartados Claros y Arquitectura Base MateTic AI
+- **Tokens y micro-superficies de lectura (`css/variables.css`, `css/components.css`, `css/layout.css`, `css/tools.css`)**:
+  - Definidos tokens de micro-superficies (`--text-surface-bg`, `--text-surface-border`, `--text-pill-bg`, `--text-pill-border`, `--interactive-border`, `--interactive-border-hover`) para modo claro, modo oscuro y respaldo sin transparencia (`prefers-reduced-transparency`), escala tipográfica fluida (`--fs-h1`..`--fs-small`) y acentos cromáticos por apartado (`--tab-theory-*`, `--tab-examples-*`, `--tab-practice-*`, `--tab-quiz-*`).
+  - Eliminados los textos flotantes sobre el fondo animado: `.section-header`, `.difficulty-filter-bar`, `.lesson-nav-footer`, `.prepmat-section-heading`, `.demo-anim-section-header`, `.nav-section-title`, `.nav-subsection-label`, `.settings-section-title`, `.settings-reset-hint`, `.dash-tools-group-title`, `.dp-topic-pill`, `.dp-step-counter` y `.duo-goal-lock-hint` ahora cuentan con superficie o micro-cápsula propia.
+- **Separación clara de 4 apartados por tema (`js/views/subject.js`, `css/components.css`, `css/responsive.css`)**:
+  - Rediseñadas las 4 pestañas (`📖 Teoría`, `🔍 Ejemplos`, `✏️ Problemas`, `🏆 Exámenes`) con badge numérico separado (`.tab-count`), barra sticky bajo `.top-header`, acento visual e indicador inferior al estar activas, cuadrícula 2×2 en celular y 4 columnas iguales en tablet/escritorio.
+- **Rediseño de Práctica Diaria (`js/tools/daily-practice.js`, `css/components.css`, `css/responsive.css`)**:
+  - Vidas grandes y protagonistas en `.dp-hearts-pill` (`.dp-heart-icon` `1.55rem` en tablet/escritorio y `1.35rem` en celular, contador tabular `5/5`, animación `dpHeartShake` al perder vida y cápsula `∞ Modo Libre`).
+  - Enunciado protagonista `.dp-question-statement` con borde lateral de acento, pista de progreso de `14px` y lobby de 2 columnas (`.dp-lobby-layout`) en tablet/escritorio.
+- **Arquitectura responsiva diferenciada Celular vs Tablet (`css/layout.css`, `css/responsive.css`, `css/components.css`, `js/app.js`)**:
+  - Unificado el breakpoint del drawer lateral a `<= 1024px` (`min(86vw, 330px)`), manteniendo `.top-header` sticky y desactivando los botones flotantes intrusivos en todo `<= 1024px`.
+  - Celular (`<= 767px`): botones primarios `>= 50px` (`52px` en Práctica Diaria), secundarios `>= 46px`, placeholder corto en buscador, micro-chips en `.hero-badge` y ocultamiento de flechas `.hscroll-arrow` en pantallas táctiles (`pointer: coarse`).
+  - Tablet (`768px–1024px`): breadcrumb truncable con micro-fondo, píldoras Racha/XP visibles, 2 columnas en `.duo-hub-grid`, `.modules-map-grid`, `.dash-tools-grid` y `.dp-lobby-layout`, y vista lado a lado en Graficador y Calculadora en `901px–1024px`.
+- **Pulido de modales, toasts y textos (`js/engine/study-plans.js`, `js/views/dashboard.js`, `js/tools/welcome-tour.js`, `js/app.js`, `css/components.css`)**:
+  - Corregido el scroll/foco inicial del modal de Planes de Estudio para abrir siempre arriba, compactado el toast de Ko-fi en `<= 640px`, corregida la pluralización `"1 tema"` / `"N temas"`, actualizados los conteos dinámicos del *Welcome Tour* (`13 materias · 54 temas`) y corregida la contracción `"al Panel Principal"`.
+- **Arquitectura Base MateTic AI (`js/engine/ai-domain-guard.js`, `js/engine/ai-context-builder.js`, `js/engine/ai-orchestrator.js`, `js/engine/native-bridge.js`, `index.html`)**:
+  - Implementados `ns.AIDomainGuard` (anti-jailbreak, bloqueo de dominios ajenos, puntuación matemática curricular y verificación post-inferencia), `ns.AIContextBuilder` (contexto `< 350` tokens, `<consulta_estudiante>` y esquema JSON/GBNF), `ns.AIOrchestrator` (perfiles de hardware, límites `2048`/`220`–`380` tokens, historial máx. 2 turnos y motor determinista 100 % offline) y contrato `ns.Native.LLM` en `native-bridge.js` con descarga automática en `pause`.
+- **Pruebas, auditoría en vivo y precaché (`tests/ai-domain-guard.test.js`, `tests/ui-ux-guards.test.js`, `tests/performance-and-mobile.test.js`, `js/version.js`, `js/precache-manifest.js`)**:
+  - Añadidas pruebas de blindaje MateTic AI, guardas de UI/UX y ergonomía móvil; verificada visualmente la app en Claro y Oscuro en `360×800`, `390×844`, `768×1024`, `1024×768` y `1280×800` sin desbordes ni errores de consola.
+
+## v2.20.0 — Pestaña Comprimible de Lección, MateTic AI en Toda la App, Emblemas SVG, Buscador Inteligente, Aviso Legal Estricto y Optimización Móvil
+- **Pestaña comprimible y extraíble al desplazarse (`js/views/subject.js`, `css/components.css`, `css/responsive.css`)**:
+  - Añadido `#learning-tabs-dock` con `IntersectionObserver` sobre `#learning-tabs-sentinel`: al bajar en una lección, los 4 apartados se comprimen en una píldora extraíble (`#btn-learning-tabs-toggle`) que muestra el apartado activo y permite desplegar o contraer los 4 botones en un toque.
+- **Corrección en Práctica Diaria y Emblemas SVG para herramientas (`js/tools/tool-artwork.js`, `js/tools/daily-practice.js`, `js/tools/prepmat.js`, `js/tools/expression-editor.js`, `js/tools/grapher.js`, `js/tools/calculator.js`, `js/tools/guided-solver.js`, `js/tools/formula-sheets.js`, `js/tools/printable-worksheets.js`, `js/views/dashboard.js`, `js/app.js`, `css/components.css`, `css/tools.css`)**:
+  - Corregido el desborde de `.dp-mode-badge` (`Seleccionado ✓` / `Elegir →`) y `.dp-lobby-main .dp-mode-grid` en Práctica Diaria.
+  - Creado `ns.ToolArtwork` con emblemas SVG propios (sin URLs externas) para todas las herramientas no teóricas, sustituyendo el ícono de fuego `🔥` en Práctica Diaria.
+- **Botón universal de MateTic AI y Aviso de Funcionamiento (`js/tools/ai-assistant-ui.js`, `index.html`, `js/app.js`, `js/engine/notifications.js`, `css/components.css`, `css/responsive.css`)**:
+  - Añadido `#btn-open-matetic-ai` en la barra superior y botones contextuales `[data-open-matetic-ai="true"]` en lecciones y herramientas, conectados a `#matetic-ai-assistant-modal` (`ns.AIAssistantUI`) con aviso desplegable *«¿Cómo funciona MateTic AI?»* y ejecución en vivo sobre `ns.AIOrchestrator`.
+- **Aviso Legal más estricto y Notificaciones con frases célebres (`js/views/legal.js`, `js/engine/notifications.js`, `index.html`)**:
+  - Endurecidas las cláusulas «TAL CUAL» y de responsabilidad en `legal.js`, agregando las secciones `7. Uso de MateTic AI y Sistemas Automatizados` y `8. Integridad Académica, Uso Prohibido y Aceptación Vinculante`.
+  - Renovados los mensajes motivacionales de `notifications.js` con citas célebres de matemáticos y físicos históricos y frases ingeniosas.
+- **Más diagramas en Teoría y Buscador Global Inteligente (`js/tools/theory-visuals.js`, `js/views/topic-theory.js`, `js/engine/smart-search.js`, `js/app.js`, `css/layout.css`)**:
+  - Añadido `buildTopicMethodMapVisual` y `renderMethodsVisual` en `theory-visuals.js` + `topic-theory.js`, mostrando el mapa de métodos directamente en `#sec-metodos` y ampliando los 54 temas a `>= 162` figuras SVG.
+  - Creado `ns.SmartSearch` con diccionario de frases coloquiales, sinónimos, tolerancia a errores tipográficos e indicación del tema o herramienta referenciada.
+- **Optimización de empaquetado y rendimiento (`scripts/build-mobile-www.mjs`, `js/engine/ambient-bg.js`, `js/app.js`, `css/components.css`)**:
+  - Añadido minificador CSS integrado en `build-mobile-www.mjs`, tope de partículas en `ambient-bg.js` para equipos `<= 4 GB RAM`, precalentamiento en `requestIdleCallback` y `contain: layout style` en tarjetas repetitivas.
+- **Pruebas y verificación (`tests/smart-search-and-ai-ui.test.js`, `tests/legal-and-ui.test.js`, `tests/ui-ux-guards.test.js`)**:
+  - Suite completa `node --test tests/` y auditoría visual en vivo en móvil, tablet y escritorio.
+
+## v2.21.0 — PrepMat PRO, Notificaciones Sin Micro-retos (90 Frases), Chat MateTic AI Rediseñado con Teclado Matemático y FAB Instalado
+- **PrepMat PRO (`js/tools/prepmat.js`, `css/tools.css`, `tests/prepmat.test.js`)**:
+  - Añadidos 5 perfiles de simulacro oficial (`EXAM_PROFILES`: UNAM, IPN, EXANI-II, PAA/SAT Math y Olimpiada), modo contrarreloj por reactivo (`90s`) o por examen completo con indicador de ritmo (`paceStatus`), **Diagnóstico Adaptativo Inicial** de 12 reactivos con ajuste dinámico de dificultad, **Banco de Errores** (`errorBank` en `matetic_prepmat_v1`) con graduación automática al acertar en Repaso de Errores, y **Ruta de Estudio + acciones post-intento** (Hojas de Fórmulas, Solucionador y explicación con MateTic AI).
+- **Notificaciones con 90 citas célebres y frases ingeniosas sin micro-retos (`js/engine/notifications.js`, `js/engine/haptics.js`, `js/views/dashboard.js`, `js/app.js`, `index.html`)**:
+  - Eliminados todos los micro-retos (`type: 'reto'` y `answer`) y ampliado el catálogo a `90` mensajes únicos (`60` citas célebres de matemáticos y físicos históricos + `30` frases ingeniosas y humor matemático), actualizando `#settings-morning-style` (`mixto`, `celebre`, `ingeniosa`).
+- **Chat de MateTic AI rediseñado + Teclado Matemático integrado (`js/tools/ai-assistant-ui.js`, `css/components.css`)**:
+  - Rediseño del diálogo con indicador `● Local`, limpieza de chat (`#btn-ai-clear-chat`), burbujas mejoradas y panel `#ai-math-composer-panel` con `ns.MathInput.createMathFieldController`, vista previa visual KaTeX en vivo, vista previa del texto exacto convertido para la IA, selector de intención y aviso explícito de funcionamiento.
+- **Botón circular flotante de MateTic AI para app instalada (`index.html`, `js/app.js`, `js/engine/haptics.js`, `css/components.css`)**:
+  - Añadido `#btn-floating-matetic-ai` visible únicamente cuando `isInstalledAppContext()` es verdadero (PWA instalada o WebView nativo) y desactivable desde Ajustes (`#btn-toggle-floating-ai`, preferencia `floatingAiButton`).
+
+## v2.22.0 — Diagnóstico Inicial Opcional y Mi Ruta, Simulacros Temáticos, Buscador Reparado y Chat AI + Teclado Simplificados
+- **Corrección de desbordes y menú lateral (`css/components.css`, `css/tools.css`, `js/app.js`)**:
+  - Ajustados `.dp-start-row`, `.dp-start-btn` y `.dp-badge-card` para eliminar desbordamientos de botones y traslapes con el candado en Práctica Diaria.
+  - Restaurado el ícono limpio `⚡` en el menú lateral para *Práctica Diaria Rápida*, reservando el emblema SVG ilustrado para el apartado propio.
+- **PrepMat con 7 simulacros temáticos (`js/tools/prepmat.js`, `tests/prepmat.test.js`)**:
+  - Reemplazados los perfiles institucionales por 7 simulacros temáticos sin nombres de instituciones y trasladado el diagnóstico inicial fuera de PrepMat.
+- **Evaluación Inicial Opcional y Mi Ruta (`js/tools/diagnostic-route.js`, `js/engine/haptics.js`, `index.html`, `js/app.js`, `js/views/dashboard.js`, `css/tools.css`)**:
+  - Creado `ns.DiagnosticRoute` con diálogo opcional de bienvenida (`#diagnostic-welcome-modal`), examen adaptativo de 12 reactivos, almacenamiento en `matetic_diagnostico_v1` y vista dedicada *Mi Ruta y Diagnóstico* accesible desde el menú lateral y el Panel Principal.
+- **Buscador global reparado (`js/engine/smart-search.js`, `js/app.js`, `css/layout.css`, `css/responsive.css`)**:
+  - Corregido el cacheo con currículo vacío, añadida normalización de símbolos (`√`, `π`, `∫`, `Δ`, `²`, `³`), navegación con teclado (`ArrowUp`/`ArrowDown`/`Enter`/`Escape`) y panel desplegable ancho en escritorio y fijo bajo cabecera en móvil.
+- **Teclado matemático deslizable y Chat AI simplificado (`js/engine/math-input.js`, `js/tools/ai-assistant-ui.js`, `css/tools.css`, `css/components.css`)**:
+  - Añadido `.mvk-tab-glider` persistente en `renderVisualKeyboard()` para deslizarse suavemente sin destruir `.mvk-tabs-bar` al cambiar de categoría.
+  - Simplificado el chat de MateTic AI con cabecera compacta (`ℹ️`, `🧹`, `✕`), compositor unificado `[ ∑ ]` + entrada + `Enviar →` y teclado matemático con botón único `Usar en chat`.
+
+## v2.23.0 — Capacidades Claras de MateTic AI, Mapa Mental en Diagnóstico, Logros Full-Width, Simulacros 25/30/40 y Animación de Retorno
+- **Teclado matemático y barra de apartados (`css/components.css`, `js/app.js`, `js/views/subject.js`)**:
+  - Centradas verticalmente las flechas `.hscroll-arrow` (`top: 0; bottom: 0; margin: auto 0;`), suavizada la máscara lateral y excluida `.hscroll-arrow` de `triggerSpringRebound`.
+  - Añadida `.is-dock-returning` con `@keyframes learningTabsReturnIn` en `#learning-tabs-dock` al regresar hacia arriba.
+- **Alcance y respuestas honestas de MateTic AI (`js/engine/ai-orchestrator.js`, `js/tools/ai-assistant-ui.js`, `tests/ai-domain-guard.test.js`)**:
+  - Exportado `CAPABILITIES`, añadido soporte a ecuaciones lineales y respuestas honestas (`cannotSolveDirectly: true`) cuando una consulta excede el motor simbólico local actual.
+- **Mapa Mental en Mi Ruta y Diagnóstico (`js/tools/diagnostic-route.js`, `css/tools.css`)**:
+  - Eliminado el selector de nivel académico para hacerlo general y añadidos `PREREQUISITE_MAP` + `buildDiagnosticMindMapSvg(saved)` con rutas específicas de bases previas.
+- **Logros en Práctica Diaria y longitudes de PrepMat (`js/tools/daily-practice.js`, `js/tools/prepmat.js`, `css/tools.css`, `tests/prepmat.test.js`)**:
+  - Movidos los Logros de Práctica Diaria debajo de `.dp-lobby-layout` a ancho completo (`.dp-badges-card.is-full-width`).
+  - Ampliada la longitud de PrepMat a `10 / 15 / 30 / 45` reactivos y añadido selector modal `#pm-profile-count-modal` (`25`, `30` o `40` reactivos) al iniciar cada simulacro temático.
+
+## v2.24.0 — MateTic AI Dedicado, Bloqueo de Exámenes Oficiales, Mapa Mental Interactivo y Optimización iPhone 16 / Móvil
+- **MateTic AI sin botones repetitivos, menú dedicado y FAB universal (`index.html`, `js/app.js`, `js/tools/ai-assistant-ui.js`, `css/components.css`)**:
+  - Eliminado `#btn-open-matetic-ai` de la barra superior y habilitado `#btn-floating-matetic-ai` abajo a la derecha en todos los tamaños de pantalla (desactivable en Ajustes).
+  - Habilitado `#btn-sidebar-matetic-ia` con insignia `Activo` para abrir la nueva vista estilizada dedicada `renderAiStudioView()` (`toolId: 'matetic-ai'`).
+  - Eliminado el `<details>` repetitivo en el chat (solo un botón `ℹ️` en cabecera) y ampliada la altura del hilo `#ai-chat-thread` para visualizar mejor las respuestas.
+- **Modo Bloqueo en Exámenes Oficiales (`js/tools/prepmat.js`, `js/tools/calculator.js`, `js/tools/ai-assistant-ui.js`, `js/app.js`, `css/tools.css`)**:
+  - Durante simulacros oficiales (`exam.mode === 'simulacro'`), `body.exam-lockdown-active` bloquea barra lateral, buscador, FAB y acceso a MateTic AI, dejando únicamente `#btn-pm-exit-exam` (`✕ Salir`) y `#btn-pm-open-calc` (`🧮 Calculadora`) cuando el reactivo lo permite.
+  - `CalculatorTool.renderCalculatorView()` adapta su encabezado en `examLockdown` y oculta el botón `✨ MateTic AI`.
+- **Mapa Mental Interactivo en Mi Ruta y Diagnóstico (`js/tools/diagnostic-route.js`, `css/tools.css`, `css/responsive.css`)**:
+  - Añadido `buildDiagnosticMindMapData()`, nodos SVG interactivos (`data-diag-node-id`), selector rápido móvil (`.diag-mindmap-chips`) y panel `#diag-mindmap-detail` con accesos directos a Teoría, Fórmulas y PrepMat.
+- **Optimización Móvil Integral e iPhone 16 (`css/responsive.css`, `css/components.css`, `css/tools.css`)**:
+  - Corregido el encimado/recorte de `.learning-tabs` en pantallas pequeñas (2×2 limpio en `<= 767px`), la alineación del botón `✕` en `#pm-profile-count-modal`, la separación entre bloques en Práctica Diaria y los desbordamientos del índice y apartados en `360px`–`430px`.
+
+## v2.25.0 — Empaquetado APK Android, IA con Texto Natural y Avisos Web/iPhone
+- **MateTic AI entiende lenguaje natural (`js/engine/ai-orchestrator.js`, `tests/ai-natural-language.test.js`)**:
+  - Añadido `normalizeNaturalMath()` (x a la 5, al cuadrado, cuarta/quinta…, seno/coseno/tangente de, más/menos/por/entre), regla de la potencia para `x^n` simbólica, corrección de la extracción de expresión con signos de interrogación finales y respuesta clara cuando una función no se puede leer.
+- **Avisos de plataforma en MateTic AI (`js/tools/ai-assistant-ui.js`, `css/components.css`)**:
+  - Versión web: la IA completa funciona instalando la app. iPhone/iPad: aún no existe versión iOS. App instalada: tutor local activo; modelo Qwen aún no incluido.
+- **APK (`scripts/build-mobile-www.mjs --apk`, `capacitor.config.json`, `android/`)**:
+  - Proyecto Capacitor Android; el modo `--apk` elimina manifest, Service Worker, fila «Instalar» y etiqueta PWA de la carpeta `www/`.
+- `js/views/legal.js`: privacidad sin mención a PWA.

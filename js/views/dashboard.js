@@ -66,6 +66,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     const lastTopic = lastSubj.topics.find((t) => t.id === stats.lastVisited.topicId) || lastSubj.topics[0];
 
     const idxHelper = ns.CurriculumIndex;
+    const plural = (n, singular, pluralWord) => `${n} ${n === 1 ? singular : pluralWord}`;
     const allEntries = idxHelper ? idxHelper.buildCurriculumEntries(planCurriculum, enrichedStats) : [];
     const routes = idxHelper ? idxHelper.buildSuggestedRoutes(curriculum, enrichedStats) : [];
     const blocks = idxHelper ? idxHelper.BLOCKS : [];
@@ -167,7 +168,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                     <span class="index-tree-num">${sIdx + 1}.</span>
                     <span class="index-tree-symbol" aria-hidden="true">${entry.symbol}</span>
                     <h3 class="index-tree-chapter-title">${entry.name}</h3>
-                    <span class="map-meta-pill">${entry.topics.length} temas · ${entry.stats.percentage || 0}%</span>
+                    <span class="map-meta-pill">${plural(entry.topics.length, 'tema', 'temas')} · ${entry.stats.percentage || 0}%</span>
                   </div>
                   <button type="button" class="btn btn-outline btn-sm" data-jump-subject="${entry.id}" data-jump-topic="${entry.topics[0] ? entry.topics[0].id : ''}">
                     Abrir →
@@ -205,7 +206,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                   <span class="module-map-symbol index-compact-symbol" aria-hidden="true">${entry.symbol}</span>
                   <div class="index-compact-titles">
                     <strong>${entry.name}</strong>
-                    <small>${entry.topics.length} temas · ${entry.stats.percentage || 0}% avance</small>
+                    <small>${plural(entry.topics.length, 'tema', 'temas')} · ${entry.stats.percentage || 0}% avance</small>
                   </div>
                   <button type="button" class="btn btn-outline btn-sm index-compact-enter-btn" data-map-open-subj="${entry.id}" data-map-open-topic="${entry.topics[0] ? entry.topics[0].id : ''}" data-map-open-tab="teoria" aria-label="Abrir ${entry.name}">
                     →
@@ -246,7 +247,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
               <div class="idx-level-band" data-level-block="${bKey}">
                 <div class="idx-level-band-head">
                   <h3 class="idx-level-band-title">${group.label}</h3>
-                  <span class="map-meta-pill">${group.items.length} materias · ${bTopics} temas</span>
+                  <span class="map-meta-pill">${plural(group.items.length, 'materia', 'materias')} · ${plural(bTopics, 'tema', 'temas')}</span>
                 </div>
                 <div class="modules-map-grid">
                   ${group.items.map((entry) => {
@@ -266,7 +267,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                           </div>
 
                           <div class="module-map-meta-badges">
-                            <span class="map-meta-pill">${entry.topics.length} temas</span>
+                            <span class="map-meta-pill">${plural(entry.topics.length, 'tema', 'temas')}</span>
                             <span class="map-meta-pill">⏱ ~${entry.durationLabel}</span>
                             <span class="map-meta-pill">${entry.levelTag}</span>
                             <span class="map-meta-pill">${entry.stats.percentage || 0}% avance</span>
@@ -348,15 +349,9 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           <div class="morning-banner-main">
             <div class="morning-banner-title">${morningMsg.title}</div>
             <div class="morning-banner-body">${renderRichSafe(morningMsg.body)}</div>
-            ${morningMsg.answer ? `
-              <details class="morning-banner-answer">
-                <summary>👁️ Ver respuesta del micro-reto</summary>
-                <div class="morning-banner-answer-body">${renderRichSafe(morningMsg.answer)}</div>
-              </details>
-            ` : ''}
           </div>
           <div class="morning-banner-actions">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-morning-practice">🔥 Práctica (3 min)</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-morning-practice">⚡ Práctica (3 min)</button>
             <button type="button" class="btn btn-outline btn-sm" id="btn-morning-dismiss">✓ Listo hoy</button>
             <button type="button" class="btn btn-outline btn-sm" id="btn-morning-disable" title="Desactivar notificaciones matutinas">🔕 Desactivar</button>
           </div>
@@ -367,7 +362,9 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       <section class="hero-banner">
         <div class="hero-content">
           <div class="hero-badge">
-            <span>${stats.rank.badge} Nivel ${levelInfo.level} · ${stats.rank.title} · 🔥 Racha: ${stats.streakDays} ${stats.streakDays === 1 ? 'día' : 'días'} · 🛡️ ×${stats.streakFreezes ?? 1}</span>
+            <span class="hero-badge-chip">${stats.rank.badge} Nivel ${levelInfo.level} · ${stats.rank.title}</span>
+            <span class="hero-badge-chip">🔥 Racha: ${stats.streakDays} ${stats.streakDays === 1 ? 'día' : 'días'}</span>
+            <span class="hero-badge-chip">🛡️ ×${stats.streakFreezes ?? 1}</span>
           </div>
           <h1 class="hero-title">Bienvenido a ${getAppName()}</h1>
           <p class="hero-description">
@@ -377,7 +374,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           <div class="hero-actions">
             <div class="hero-primary-row">
               <button type="button" class="btn btn-white" id="btn-hero-daily-practice">
-                🔥 Práctica Diaria (3 min)
+                ⚡ Práctica Diaria (3 min)
               </button>
               <button type="button" class="btn btn-glass" id="btn-hero-continue">
                 ▶ Continuar: ${lastSubj.name} — ${lastTopic.title}
@@ -395,6 +392,9 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                 </button>
                 <div class="hero-more-divider" aria-hidden="true"></div>
                 <div class="hero-more-links-grid">
+                  <button type="button" class="btn btn-glass" id="btn-dash-diagnostic-route">
+                    🧭 Mi Ruta y Diagnóstico
+                  </button>
                   <button type="button" class="btn btn-glass" id="btn-hero-map">
                     🗺️ Mapa Curricular (${curriculum.length} materias · ${stats.totalTopics} temas)
                   </button>
@@ -570,7 +570,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
               <div class="dash-study-plan-title-row">
                 <strong class="dash-study-plan-name">${activePlan.shortName || activePlan.name}</strong>
                 ${activePlan.badge ? `<span class="dash-study-plan-badge">${activePlan.badge}</span>` : ''}
-                <span class="map-meta-pill">${planStats.subjectCount} materias · ${planStats.topicCount} temas · ${planStats.percentage || 0}% avance</span>
+                <span class="map-meta-pill">${plural(planStats.subjectCount, 'materia', 'materias')} · ${plural(planStats.topicCount, 'tema', 'temas')} · ${planStats.percentage || 0}% avance</span>
               </div>
               <p class="dash-study-plan-tagline">${activePlan.tagline || ''}</p>
             </div>
@@ -657,7 +657,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           <div class="dash-tools-grid">
             <div class="concept-box dash-tool-box" data-dash-tool="cuaderno">
               <div class="dash-tool-head">
-                <span class="dash-tool-icon" aria-hidden="true">🖨️</span>
+                <span class="dash-tool-icon" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('cuaderno') : '🖨️'}</span>
                 <div class="concept-box-title">Cuaderno Imprimible (A Lápiz)</div>
               </div>
               <div class="concept-box-body">Hasta 30 ejercicios directos y aplicados listos para imprimir con solucionario aparte.</div>
@@ -689,7 +689,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
             </div>
             <div class="concept-box dash-tool-box" data-dash-tool="formularios">
               <div class="dash-tool-head">
-                <span class="dash-tool-icon" aria-hidden="true">📄</span>
+                <span class="dash-tool-icon" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('formularios') : '📄'}</span>
                 <div class="concept-box-title">Formularios Matemáticos</div>
               </div>
               <div class="concept-box-body">Referencia rápida por tema y compendio general imprimible.</div>
@@ -706,7 +706,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           <div class="dash-tools-grid">
             <div class="concept-box dash-tool-box" data-dash-tool="graficador">
               <div class="dash-tool-head">
-                <span class="dash-tool-icon" aria-hidden="true">📈</span>
+                <span class="dash-tool-icon" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('graficador') : '📈'}</span>
                 <div class="concept-box-title">Graficador de Funciones</div>
               </div>
               <div class="concept-box-body">Curvas múltiples, rectas tangentes, derivadas e integrales sombreadas.</div>
@@ -714,7 +714,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
             </div>
             <div class="concept-box dash-tool-box" data-dash-tool="editor">
               <div class="dash-tool-head">
-                <span class="dash-tool-icon" aria-hidden="true">∑</span>
+                <span class="dash-tool-icon" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('editor') : '∑'}</span>
                 <div class="concept-box-title">Editor de Expresiones</div>
               </div>
               <div class="concept-box-body">Construye fórmulas con fracciones, raíces, límites, derivadas e integrales.</div>
@@ -731,7 +731,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           <div class="dash-tools-grid">
             <div class="concept-box dash-tool-box" data-dash-tool="solucionador">
               <div class="dash-tool-head">
-                <span class="dash-tool-icon" aria-hidden="true">🧭</span>
+                <span class="dash-tool-icon" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('solucionador') : '🧭'}</span>
                 <div class="concept-box-title">Resolución Guiada por Métodos</div>
               </div>
               <div class="concept-box-body">Derivadas, tangentes, factorización, Ruffini y ecuaciones paso a paso.</div>
@@ -739,7 +739,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
             </div>
             <div class="concept-box dash-tool-box" data-dash-tool="calculadora">
               <div class="dash-tool-head">
-                <span class="dash-tool-icon" aria-hidden="true">🧮</span>
+                <span class="dash-tool-icon" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('calculadora') : '🧮'}</span>
                 <div class="concept-box-title">Calculadora Científica</div>
               </div>
               <div class="concept-box-body">Trigonometría DEG/RAD, logaritmos, factoriales, memorias e historial.</div>
@@ -966,6 +966,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       haptic('light');
       document.getElementById('dash-curriculum-map')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+    main.querySelector('#btn-dash-diagnostic-route')?.addEventListener('click', () => openTool('diagnostico'));
     main.querySelector('#btn-hero-cuaderno')?.addEventListener('click', () => openTool('cuaderno'));
     main.querySelector('#btn-hero-prepmat')?.addEventListener('click', () => openTool('prepmat'));
     main.querySelector('#btn-hero-tour')?.addEventListener('click', () => startWelcomeTour({ manual: true }));

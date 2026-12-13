@@ -186,12 +186,110 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
       app.addListener('pause', () => {
         if (ns.Storage && typeof ns.Storage.flush === 'function') ns.Storage.flush();
+        if (LLM.isAvailable()) {
+          try { LLM.unloadModel(); } catch (_) {}
+        }
       });
       return true;
     } catch (_) {
       return false;
     }
   }
+
+  /* ---------------- MateTic AI (LLM Local Opcional en APK/IPA) ---------------- */
+  function getLLMPlugin() {
+    return getPlugin('MateTicLLM');
+  }
+
+  const LLM = {
+    isAvailable() {
+      const plugin = getLLMPlugin();
+      return Boolean(isNative() && plugin);
+    },
+
+    async getCapabilities() {
+      const plugin = getLLMPlugin();
+      const ramGb = (typeof navigator !== 'undefined' && typeof navigator.deviceMemory === 'number')
+        ? navigator.deviceMemory
+        : null;
+      if (isNative() && plugin && typeof plugin.getCapabilities === 'function') {
+        try {
+          return await plugin.getCapabilities();
+        } catch (_) {}
+      }
+      return {
+        available: false,
+        backend: 'deterministic-fallback',
+        platform: getPlatform(),
+        ramGb,
+        gpu: 'none'
+      };
+    },
+
+    async downloadModel(modelId, onProgress = null) {
+      const plugin = getLLMPlugin();
+      if (!isNative() || !plugin || typeof plugin.downloadModel !== 'function') {
+        return { ok: false, reason: 'native-plugin-unavailable' };
+      }
+      try {
+        return await plugin.downloadModel({ modelId, hasProgressCallback: typeof onProgress === 'function' });
+      } catch (err) {
+        return { ok: false, reason: String(err && err.message ? err.message : 'download-failed') };
+      }
+    },
+
+    async loadModel(modelId, options = {}) {
+      const plugin = getLLMPlugin();
+      if (!isNative() || !plugin || typeof plugin.loadModel !== 'function') {
+        return { ok: false, reason: 'native-plugin-unavailable' };
+      }
+      try {
+        return await plugin.loadModel(Object.assign({ modelId }, options));
+      } catch (err) {
+        return { ok: false, reason: String(err && err.message ? err.message : 'load-failed') };
+      }
+    },
+
+    async generateStructured(payload) {
+      const plugin = getLLMPlugin();
+      if (!isNative() || !plugin || typeof plugin.generateStructured !== 'function') {
+        return { ok: false, reason: 'native-plugin-unavailable' };
+      }
+      return plugin.generateStructured(payload);
+    },
+
+    async generateConceptual(payload) {
+      const plugin = getLLMPlugin();
+      if (!isNative() || !plugin || typeof plugin.generateConceptual !== 'function') {
+        return { ok: false, reason: 'native-plugin-unavailable' };
+      }
+      return plugin.generateConceptual(payload);
+    },
+
+    async unloadModel() {
+      const plugin = getLLMPlugin();
+      if (!isNative() || !plugin || typeof plugin.unloadModel !== 'function') {
+        return { ok: false, reason: 'native-plugin-unavailable' };
+      }
+      try {
+        return await plugin.unloadModel();
+      } catch (_) {
+        return { ok: false, reason: 'unload-failed' };
+      }
+    },
+
+    async deleteModel(modelId) {
+      const plugin = getLLMPlugin();
+      if (!isNative() || !plugin || typeof plugin.deleteModel !== 'function') {
+        return { ok: false, reason: 'native-plugin-unavailable' };
+      }
+      try {
+        return await plugin.deleteModel({ modelId });
+      } catch (_) {
+        return { ok: false, reason: 'delete-failed' };
+      }
+    }
+  };
 
   ns.Native = {
     isNative,
@@ -204,6 +302,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     cancelDailyNotification,
     nativeVibrate,
     bindAppLifecycle,
+    LLM,
     DAILY_NOTIFICATION_ID
   };
 

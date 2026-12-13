@@ -4623,6 +4623,84 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   const topicVisualsCache = new Map();
 
+  function clipText(str, maxLen) {
+    const clean = String(str || '')
+      .replace(/\$+/g, '')
+      .replace(/\\[a-zA-Z]+\{([^}]*)\}/g, '$1')
+      .replace(/\\[a-zA-Z]+/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (clean.length <= maxLen) return clean;
+    return clean.slice(0, Math.max(0, maxLen - 1)).trimEnd() + '…';
+  }
+
+  function buildTopicMethodMapVisual(topic, subj) {
+    const tId = (topic && topic.id) || 'tema';
+    const title = (topic && topic.title) || 'Tema';
+    const subjName = (subj && subj.name) || 'Matemáticas';
+    const methods = (ns.getTopicMethods ? ns.getTopicMethods(topic) : (topic && (topic.methods || topic.solvingApproaches))) || [];
+    const m1 = methods[0];
+    const m2 = methods[1];
+    const m3 = methods[2];
+    const mistakes = (topic && topic.theory && Array.isArray(topic.theory.mistakes)) ? topic.theory.mistakes : [];
+    const firstMistake = mistakes[0] ? clipText(mistakes[0].title || mistakes[0].wrong || 'Verifica dominio y signos', 28) : 'Verifica dominio y signos';
+
+    const nodes = [
+      {
+        id: 'mm1',
+        x: 16,
+        y: 58,
+        w: 164,
+        h: 102,
+        tone: 'primary',
+        badge: m1 ? clipText(m1.badge || 'FORMA 1', 16) : '1. ANALIZAR',
+        title: m1 ? clipText(m1.title, 22) : 'Identifica datos',
+        sub: m1 ? clipText(m1.when || 'Ruta directa', 26) : 'Estructura y dominio'
+      },
+      {
+        id: 'mm2',
+        x: 198,
+        y: 58,
+        w: 164,
+        h: 102,
+        tone: 'cyan',
+        badge: m2 ? clipText(m2.badge || 'FORMA 2', 16) : '2. TRANSFORMAR',
+        title: m2 ? clipText(m2.title, 22) : 'Aplica el método',
+        sub: m2 ? clipText(m2.when || 'Ruta alternativa', 26) : 'Pasos justificados'
+      },
+      {
+        id: 'mm3',
+        x: 380,
+        y: 58,
+        w: 164,
+        h: 102,
+        tone: m3 ? 'success' : 'warning',
+        badge: m3 ? clipText(m3.badge || 'FORMA 3', 16) : '3. PREVENIR',
+        title: m3 ? clipText(m3.title, 22) : 'Evita el error',
+        sub: m3 ? clipText(m3.when || 'Comprobación', 26) : firstMistake
+      }
+    ];
+
+    return {
+      id: `${tId}-deep-methods-map`,
+      kind: 'schema',
+      badge: `Mapa de Métodos · ${subjName}`,
+      title: `Rutas de resolución y punto crítico en ${clipText(title, 38)}`,
+      ariaLabel: `Mapa visual de rutas de resolución para ${clipText(title, 40)}`,
+      svg: svgFlowSchema({
+        w: 560,
+        h: 192,
+        header: `Comparativa rápida de enfoques (${methods.length || 1} disponibles)`,
+        nodes,
+        edges: [
+          { from: 'mm1', to: 'mm2', primary: true },
+          { from: 'mm2', to: 'mm3', primary: true }
+        ]
+      }),
+      caption: `Esquema comparativo de métodos para ${clipText(title, 48)}. Alerta frecuente: ${firstMistake}.`
+    };
+  }
+
   function getTopicVisuals(topic, subj) {
     const t = normalizeTopicArg(topic);
     const factory = t.id && VISUAL_CATALOG[t.id];
@@ -4631,6 +4709,12 @@ window.MatInteractiva = window.MatInteractiva || {};
         return topicVisualsCache.get(t.id);
       }
       const built = factory(t, subj);
+      if (built && Array.isArray(built.deep)) {
+        const hasMethodsMap = built.deep.some((d) => d && d.id && d.id.endsWith('-deep-methods-map'));
+        if (!hasMethodsMap) {
+          built.deep = built.deep.concat([buildTopicMethodMapVisual(t, subj)]);
+        }
+      }
       topicVisualsCache.set(t.id, built);
       return built;
     }
@@ -4691,9 +4775,21 @@ window.MatInteractiva = window.MatInteractiva || {};
     return renderVisualFigure(visuals.hero, o);
   }
 
-  function renderDeepVisuals(topic, subj, opts) {
+  function renderMethodsVisual(topic, subj, opts) {
     const visuals = getTopicVisuals(topic, subj);
     const list = visuals && Array.isArray(visuals.deep) ? visuals.deep : [];
+    const target = list.find((d) => d && d.id && d.id.endsWith('-deep-methods-map')) || list[0];
+    if (!target) return '';
+    const o = Object.assign({ showLabButton: false, variantClass: 'is-methods-visual' }, opts || {});
+    return renderVisualFigure(target, o);
+  }
+
+  function renderDeepVisuals(topic, subj, opts) {
+    const visuals = getTopicVisuals(topic, subj);
+    let list = visuals && Array.isArray(visuals.deep) ? visuals.deep : [];
+    if (opts && opts.excludeMethodsMap && list.length > 1) {
+      list = list.filter((d) => !(d && d.id && d.id.endsWith('-deep-methods-map')));
+    }
     if (!list.length) return '';
     const o = Object.assign({ showLabButton: false, variantClass: 'is-deep-visual' }, opts || {});
     const figures = list.map((spec) => renderVisualFigure(spec, o)).filter(Boolean).join('\n');
@@ -4707,6 +4803,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     getTopicVisuals,
     renderVisualFigure,
     renderHeroVisual,
+    renderMethodsVisual,
     renderDeepVisuals,
     builders: {
       svgCartesianPlot,

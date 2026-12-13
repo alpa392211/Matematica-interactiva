@@ -1,0 +1,187 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const ROOT_DIR = path.resolve(__dirname, '..');
+
+function loadEnv(files) {
+  const sandbox = {
+    console,
+    Math,
+    Date,
+    Set,
+    Map,
+    Array,
+    Object,
+    String,
+    Number,
+    Boolean,
+    RegExp,
+    JSON,
+    window: null
+  };
+  sandbox.window = sandbox;
+  for (const rel of files) {
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8'), sandbox, { filename: rel });
+  }
+  return sandbox.MatInteractiva;
+}
+
+test('SmartSearch: infiere temas y herramientas desde frases naturales, fragmentos y errores tipográficos', () => {
+  const topicFiles = fs.readdirSync(path.join(ROOT_DIR, 'js/data/topics'))
+    .filter((f) => f.endsWith('.js'))
+    .sort()
+    .map((f) => path.join('js/data/topics', f));
+
+  const ns = loadEnv([
+    'js/data/curriculum-registry.js',
+    ...topicFiles,
+    'js/engine/smart-search.js'
+  ]);
+
+  const S = ns.SmartSearch;
+  assert.ok(S, 'Debe exponer ns.SmartSearch');
+
+  // Frases naturales
+  const areaRes = S.search('como sacar el area bajo la curva');
+  assert.ok(areaRes.length > 0 && areaRes.some((r) => r.subjId === 'integrales'), 'Debe inferir Integrales para "area bajo la curva"');
+  assert.ok(areaRes[0].matchReason && areaRes[0].matchReason.length > 5);
+
+  const fracRes = S.search('no entiendo los quebrados');
+  assert.ok(fracRes.some((r) => r.topicId === 'arit-2'), 'Debe inferir Fracciones para "quebrados"');
+
+  const quadRes = S.search('formula chicharronera');
+  assert.ok(quadRes.some((r) => r.topicId === 'alg-3'), 'Debe inferir Ecuaciones cuadráticas para "chicharronera"');
+
+  const tanRes = S.search('velocidad instantanea pendiente');
+  assert.ok(tanRes.some((r) => r.subjId === 'derivadas'), 'Debe inferir Derivadas para "velocidad instantanea pendiente"');
+
+  // Palabras cortas y errores tipográficos
+  const typoRes = S.search('deribada');
+  assert.ok(typoRes.some((r) => r.subjId === 'derivadas'), 'Debe tolerar error tipográfico "deribada"');
+
+  // Herramientas
+  const examRes = S.search('simulacro examen');
+  assert.ok(examRes.some((r) => r.kind === 'tool' && r.toolId === 'prepmat'), 'Debe sugerir PrepMat');
+});
+
+test('ToolArtwork: genera emblemas SVG válidos con IDs únicos y sin fuego en Práctica Diaria', () => {
+  const ns = loadEnv(['js/tools/tool-artwork.js']);
+  const TA = ns.ToolArtwork;
+  assert.ok(TA, 'Debe exponer ns.ToolArtwork');
+
+  const tools = ['practica-diaria', 'prepmat', 'editor', 'graficador', 'calculadora', 'solucionador', 'formularios', 'cuaderno'];
+  const allIds = new Set();
+
+  for (const id of tools) {
+    const svg = TA.getEmblem(id, 48);
+    assert.match(svg, /<svg\b[^>]*viewBox="0 0 48 48"/);
+    assert.doesNotMatch(svg, /\bNaN\b|\bundefined\b|https?:\/\//i);
+    for (const m of svg.matchAll(/\bid="([^"]+)"/g)) {
+      assert.equal(allIds.has(m[1]), false, `ID SVG duplicado: ${m[1]}`);
+      allIds.add(m[1]);
+    }
+  }
+
+  const dpCode = fs.readFileSync(path.join(ROOT_DIR, 'js/tools/daily-practice.js'), 'utf8');
+  assert.match(dpCode, /ToolArtwork\.getEmblem\('practica-diaria'/);
+  assert.doesNotMatch(dpCode, /class="subject-header-symbol"[^>]*>🔥/);
+});
+
+test('AIAssistantUI y botones globales: presentes en index.html y herramientas clave', () => {
+  const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  const aiUiCode = fs.readFileSync(path.join(ROOT_DIR, 'js/tools/ai-assistant-ui.js'), 'utf8');
+  const appCode = fs.readFileSync(path.join(ROOT_DIR, 'js/app.js'), 'utf8');
+
+  const calcCode = fs.readFileSync(path.join(ROOT_DIR, 'js/tools/calculator.js'), 'utf8');
+  const prepmatCode = fs.readFileSync(path.join(ROOT_DIR, 'js/tools/prepmat.js'), 'utf8');
+  const diagCode = fs.readFileSync(path.join(ROOT_DIR, 'js/tools/diagnostic-route.js'), 'utf8');
+
+  // El botón superior de IA se retiró; quedan el FAB universal y el menú dedicado en barra lateral
+  assert.doesNotMatch(html, /id="btn-open-matetic-ai"/);
+  assert.match(html, /id="btn-sidebar-matetic-ia"/);
+  assert.match(html, /<script defer src="js\/tools\/ai-assistant-ui\.js"><\/script>/);
+  assert.match(html, /<script defer src="js\/tools\/tool-artwork\.js"><\/script>/);
+  assert.match(html, /<script defer src="js\/engine\/smart-search\.js"><\/script>/);
+  assert.match(aiUiCode, /¿Cómo funciona MateTic AI\?/);
+  assert.doesNotMatch(aiUiCode, /<details[^>]*id="ai-how-it-works-box"/, 'No debe duplicar el botón de info con <details>/<summary>');
+  assert.match(aiUiCode, /renderAiStudioView/);
+  assert.match(aiUiCode, /ns\.AIOrchestrator/);
+  assert.match(aiUiCode, /data-open-matetic-ai/);
+
+  for (const toolFile of [
+    'js/views/subject.js',
+    'js/tools/daily-practice.js',
+    'js/tools/prepmat.js',
+    'js/tools/expression-editor.js',
+    'js/tools/grapher.js',
+    'js/tools/calculator.js',
+    'js/tools/guided-solver.js'
+  ]) {
+    const code = fs.readFileSync(path.join(ROOT_DIR, toolFile), 'utf8');
+    assert.match(code, /data-open-matetic-ai="true"/, `${toolFile} debe incluir botón contextual de MateTic AI`);
+  }
+
+  // Botón flotante circular visible en todos los tamaños (desactivable) y vista dedicada en barra lateral
+  assert.match(html, /id="btn-floating-matetic-ai"/);
+  assert.match(html, /id="btn-toggle-floating-ai"/);
+  assert.match(appCode, /syncFloatingAiFab/);
+  assert.match(appCode, /toolId === 'matetic-ai'/);
+  assert.match(aiUiCode, /id="btn-ai-toggle-math-kb"/);
+  assert.match(aiUiCode, /id="ai-math-composer-panel"/);
+  assert.match(aiUiCode, /id="ai-math-kb-notice"/);
+  assert.match(aiUiCode, /id="ai-math-preview-visual"/);
+  assert.match(aiUiCode, /id="ai-math-preview-text"/);
+  assert.match(aiUiCode, /id="btn-ai-math-insert"/);
+  assert.match(aiUiCode, /ns\.MathInput\.createMathFieldController/);
+
+  // Bloqueo de exámenes oficiales en PrepMat, Calculadora y MateTic AI
+  assert.match(prepmatCode, /exam-lockdown-active/);
+  assert.match(calcCode, /isExamLockdown/);
+  assert.match(aiUiCode, /isExamLockdownActive/);
+
+  // Mapa mental interactivo con nodos presionables
+  assert.match(diagCode, /data-diag-node-id/);
+  assert.match(diagCode, /buildDiagnosticMindMapData/);
+
+  // Deslizable del teclado matemático y Diagnóstico/Ruta
+  const mathInputCode = fs.readFileSync(path.join(ROOT_DIR, 'js/engine/math-input.js'), 'utf8');
+  assert.match(mathInputCode, /mvk-tab-glider/);
+  assert.match(mathInputCode, /syncTabGlider/);
+  assert.match(html, /js\/tools\/diagnostic-route\.js/);
+  assert.match(appCode, /data-nav-tool="diagnostico"/);
+
+  // DiagnosticRoute en Node
+  const sandbox = {
+    console,
+    Math,
+    Date,
+    localStorage: { _d: {}, getItem(k) { return this._d[k] || null; }, setItem(k, v) { this._d[k] = String(v); }, removeItem(k) { delete this._d[k]; } },
+    window: null
+  };
+  sandbox.window = sandbox;
+  sandbox.MatInteractiva = {
+    PrepMatTool: {
+      TOPICS: [{ id: 'algebra', name: 'Álgebra', curriculum: { subjectId: 'algebra', topicId: 'alg-1' } }]
+    }
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT_DIR, 'js/tools/diagnostic-route.js'), 'utf8'), sandbox);
+  const DR = sandbox.MatInteractiva.DiagnosticRoute;
+  assert.ok(DR, 'Debe exponer ns.DiagnosticRoute');
+  const route = DR.buildStudyRoute([{ topic: 'algebra', topicName: 'Álgebra', isCorrect: false }]);
+  assert.equal(route.percentage, 0);
+  assert.equal(route.areas[0].priority, 'alta');
+  const mapData = DR.buildDiagnosticMindMapData(route);
+  assert.ok(mapData.allNodes.length >= 3, 'Debe construir nodos interactivos del mapa mental');
+  const svg = DR.buildDiagnosticMindMapSvg(route);
+  assert.match(svg, /data-diag-node-id="/);
+  assert.match(svg, /<svg\b[^>]*class="diag-mindmap-svg"/);
+  assert.doesNotMatch(svg, /\bNaN\b|\bundefined\b|https?:\/\//i);
+  DR.saveResult(route);
+  assert.equal(DR.getSavedResult().percentage, 0);
+  assert.doesNotMatch(diagCode, /Nivel académico/i);
+});

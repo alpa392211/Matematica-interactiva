@@ -3033,7 +3033,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       <div class="subject-header-card no-print">
         <div class="subject-header-top">
           <div class="subject-title-group">
-            <div class="subject-big-icon" style="background:linear-gradient(135deg, #1E40AF, #2563EB);">📄</div>
+            <div class="subject-big-icon" style="background:linear-gradient(135deg, #1E40AF, #2563EB);">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('formularios', 48) : '📄'}</div>
             <div class="subject-title-text">
               <h1>Formularios Matemáticos de Estudio e Impresión</h1>
               <p>Compendio riguroso de fórmulas, propiedades, métodos de resolución paso a paso y restricciones de dominio para las ${FORMULA_SHEETS_DATA.length} ramas matemáticas, listo para estudiar o imprimir en Carta, A4 u Oficio (PDF).</p>

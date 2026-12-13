@@ -175,7 +175,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       <div class="subject-header-card">
         <div class="subject-header-top">
           <div class="subject-title-group">
-            <div class="subject-big-icon">📈</div>
+            <div class="subject-big-icon">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('graficador', 48) : '📈'}</div>
             <div class="subject-title-text">
               <h1>Graficador Interactivo de Funciones</h1>
               <p>Visualiza múltiples curvas, rectas tangentes, derivadas, áreas de integrales definidas y raíces reales en tiempo real.</p>
@@ -187,6 +187,7 @@ window.MatInteractiva = window.MatInteractiva || {};
             <button class="btn btn-outline btn-sm" data-preset="exp(0.5*x)">Exponencial</button>
             <button class="btn btn-outline btn-sm" data-preset="4 - x^2">Parábola</button>
             <button class="btn btn-outline btn-sm" data-preset="(x^2 - 1)/(x^2 + 1)">Racional</button>
+            <button type="button" class="btn btn-outline btn-sm ai-trigger-btn" data-open-matetic-ai="true" data-ai-view="graficador">✨ MateTic AI</button>
           </div>
         </div>
       </div>

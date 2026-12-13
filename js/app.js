@@ -304,20 +304,24 @@ window.MatInteractiva = window.MatInteractiva || {};
       btnMorning.classList.toggle('is-on', morningOn);
     }
     if (timeMorning) timeMorning.value = prefs.morningNotifTime || '08:00';
-    if (styleMorning) styleMorning.value = prefs.morningNotifStyle || 'mixto';
+    if (styleMorning) {
+      styleMorning.value = prefs.morningNotifStyle === 'motivacion' ? 'celebre' : (prefs.morningNotifStyle === 'reto' ? 'mixto' : (prefs.morningNotifStyle || 'mixto'));
+    }
     if (noteMorning) {
-      const perm = (ns.MorningNotifications && ns.MorningNotifications.getPermissionStatus)
-        ? ns.MorningNotifications.getPermissionStatus()
-        : 'default';
-      if (!morningOn) {
-        noteMorning.textContent = 'Desactivado · Actívalo para recibir una frase o micro-reto cada mañana (sin servidores externos).';
-      } else if (perm === 'denied') {
-        noteMorning.textContent = `Activo en app (${prefs.morningNotifTime || '08:00'}) · Permiso del sistema bloqueado; se mostrará aviso matutino dentro de MateTic.`;
-      } else {
-        noteMorning.textContent = `Activo cada mañana a las ${prefs.morningNotifTime || '08:00'} (local y desactivable en un clic).`;
-      }
+      const perm = ns.MorningNotifications?.getPermissionStatus ? ns.MorningNotifications.getPermissionStatus() : 'default';
+      noteMorning.textContent = !morningOn
+        ? 'Desactivado · Actívalo para recibir una cita célebre o frase matemática cada mañana (sin servidores externos).'
+        : (perm === 'denied'
+          ? `Activo en app (${prefs.morningNotifTime || '08:00'}) · Permiso del sistema bloqueado; se mostrará aviso matutino dentro de MateTic.`
+          : `Activo cada mañana a las ${prefs.morningNotifTime || '08:00'} (local y desactivable en un clic).`);
     }
 
+    const btnFloatingAi = document.getElementById('btn-toggle-floating-ai');
+    const noteFloatingAi = document.getElementById('settings-floating-ai-note');
+    const floatingAiOn = prefs.floatingAiButton !== false;
+    if (btnFloatingAi) { btnFloatingAi.setAttribute('aria-checked', floatingAiOn ? 'true' : 'false'); btnFloatingAi.classList.toggle('is-on', floatingAiOn); }
+    if (noteFloatingAi) noteFloatingAi.textContent = floatingAiOn ? 'Activo · Botón circular visible abajo a la derecha (se oculta en exámenes oficiales)' : 'Desactivado · Oculto el botón flotante; puedes abrir MateTic AI desde el menú lateral';
+    syncFloatingAiFab();
     syncThemeSegmentedControl();
     applySavedBgPresets();
     applySavedFont();
@@ -405,7 +409,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       }
     }
 
-    const shouldShow = isMobile && !hasOverlay && scrolledPastHeader;
+    const shouldShow = false;
     if (shouldShow === lastFloatingMenuVisible) return;
     lastFloatingMenuVisible = shouldShow;
     [menuBtn, calcBtn].forEach((el) => {
@@ -479,6 +483,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       }
       setOverlayTouchGuard(false);
       syncFloatingMenuButton();
+      syncFloatingAiFab();
       return;
     }
 
@@ -503,6 +508,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       setOverlayTouchGuard(hasOverlay);
     }
     syncFloatingMenuButton();
+    syncFloatingAiFab();
   }
 
   const SCROLL_STRIP_SELECTOR = [
@@ -623,6 +629,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     const triggerSpringRebound = (el) => {
       if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true' || prefersReducedMotion) return;
+      if (el.id === 'btn-open-matetic-ai' || el.id === 'btn-floating-matetic-ai' || el.classList.contains('header-ai-btn') || el.classList.contains('floating-ai-fab') || el.classList.contains('hscroll-arrow')) return;
       if (el.tagName === 'MATH-FIELD' || (typeof el.closest === 'function' && el.closest('math-field'))) return;
       if (el.classList.contains('is-spring-pressed')) {
         el.classList.remove('is-spring-pressed');
@@ -944,9 +951,11 @@ window.MatInteractiva = window.MatInteractiva || {};
         destDesc = 'otro tema o materia de estudio';
       }
 
+      const destPhrase = destDesc.startsWith('el ') ? `al ${destDesc.slice(3)}` : `a ${destDesc}`;
+
       openAppConfirmDialog({
         title: 'Cambiar de sección de estudio',
-        message: `Estás estudiando actualmente en esta sección. ¿Seguro que deseas cambiar a ${destDesc}?`,
+        message: `Estás estudiando actualmente en esta sección. ¿Seguro que deseas cambiar ${destPhrase}?`,
         confirmText: 'Sí, cambiar',
         cancelText: 'Seguir estudiando',
         danger: false,
@@ -1024,14 +1033,15 @@ window.MatInteractiva = window.MatInteractiva || {};
       }
     });
 
-    const btnShowTheme = document.getElementById('btn-toggle-show-theme-btn');
-    btnShowTheme?.addEventListener('click', () => {
+    document.getElementById('btn-toggle-show-theme-btn')?.addEventListener('click', () => {
       if (!ns.Preferences) return;
-      const cur = ns.Preferences.getPreferences();
-      const next = cur.showThemeButton === false;
-      ns.Preferences.setPreference('showThemeButton', next);
-      syncPreferenceSwitches();
-      haptic('light');
+      ns.Preferences.setPreference('showThemeButton', ns.Preferences.getPreferences().showThemeButton === false);
+      syncPreferenceSwitches(); haptic('light');
+    });
+    document.getElementById('btn-toggle-floating-ai')?.addEventListener('click', () => {
+      if (!ns.Preferences) return;
+      ns.Preferences.setPreference('floatingAiButton', ns.Preferences.getPreferences().floatingAiButton === false);
+      syncPreferenceSwitches(); haptic('light');
     });
 
     document.querySelectorAll('[data-theme-choice]').forEach(btn => {
@@ -1160,50 +1170,31 @@ window.MatInteractiva = window.MatInteractiva || {};
     });
 
     document.getElementById('btn-open-whats-new')?.addEventListener('click', () => {
-      haptic('confirm');
-      closeAccessibleDialog(settingsModal);
-      openWhatsNewModal({
-        manual: true,
-        returnFocusEl: document.getElementById('btn-open-settings')
-      });
+      haptic('confirm'); closeAccessibleDialog(settingsModal);
+      openWhatsNewModal({ manual: true, returnFocusEl: document.getElementById('btn-open-settings') });
     });
-
     document.getElementById('btn-start-welcome-tour')?.addEventListener('click', () => {
-      haptic('confirm');
-      closeAccessibleDialog(settingsModal);
-      startWelcomeTour({ manual: true });
+      haptic('confirm'); closeAccessibleDialog(settingsModal); startWelcomeTour({ manual: true });
     });
-
     document.getElementById('btn-open-legal-settings')?.addEventListener('click', (ev) => {
-      haptic('confirm');
-      closeAccessibleDialog(settingsModal);
+      haptic('confirm'); closeAccessibleDialog(settingsModal);
       guardNavigation({ view: 'tool', toolId: 'legal' }, () => openTool('legal'), ev.currentTarget);
     });
 
 
     document.getElementById('btn-toggle-morning-notif')?.addEventListener('click', async () => {
       haptic('light');
-      const cur = (ns.MorningNotifications && ns.MorningNotifications.getSettings)
-        ? ns.MorningNotifications.getSettings().enabled
-        : false;
-      if (ns.MorningNotifications && typeof ns.MorningNotifications.setEnabled === 'function') {
-        await ns.MorningNotifications.setEnabled(!cur);
-      }
+      const cur = ns.MorningNotifications?.getSettings ? ns.MorningNotifications.getSettings().enabled : false;
+      if (ns.MorningNotifications?.setEnabled) await ns.MorningNotifications.setEnabled(!cur);
       syncPreferenceSwitches();
       if (appState.currentView === 'dashboard') navigateToDashboard();
     });
-
     document.getElementById('settings-morning-time')?.addEventListener('change', (ev) => {
-      if (ns.MorningNotifications && typeof ns.MorningNotifications.setTime === 'function') {
-        ns.MorningNotifications.setTime(ev.target.value);
-      }
+      if (ns.MorningNotifications?.setTime) ns.MorningNotifications.setTime(ev.target.value);
       syncPreferenceSwitches();
     });
-
     document.getElementById('settings-morning-style')?.addEventListener('change', (ev) => {
-      if (ns.MorningNotifications && typeof ns.MorningNotifications.setStyle === 'function') {
-        ns.MorningNotifications.setStyle(ev.target.value);
-      }
+      if (ns.MorningNotifications?.setStyle) ns.MorningNotifications.setStyle(ev.target.value);
       syncPreferenceSwitches();
     });
 
@@ -1361,29 +1352,29 @@ window.MatInteractiva = window.MatInteractiva || {};
   function isNativePackagedWebView() {
     try {
       const proto = String(window.location?.protocol || '').toLowerCase();
-      return (
-        proto === 'capacitor:' ||
-        proto === 'ionic:' ||
-        proto === 'file:' ||
-        Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) ||
-        Boolean(window.cordova)
-      );
-    } catch (_) {
-      return false;
-    }
+      return proto === 'capacitor:' || proto === 'ionic:' || proto === 'file:' || Boolean(window.Capacitor?.isNativePlatform?.()) || Boolean(window.cordova);
+    } catch (_) { return false; }
   }
 
   function isSecureSwOrigin() {
     try {
       if (isNativePackagedWebView()) return false;
-      return Boolean(
-        window.isSecureContext ||
-        window.location?.hostname === 'localhost' ||
-        window.location?.hostname === '127.0.0.1'
-      );
-    } catch (_) {
-      return false;
-    }
+      return Boolean(window.isSecureContext || window.location?.hostname === 'localhost' || window.location?.hostname === '127.0.0.1');
+    } catch (_) { return false; }
+  }
+
+  function isInstalledAppContext() { return Boolean(pwaState.isInstalled || isStandaloneApp() || isNativePackagedWebView()); }
+
+  function syncFloatingAiFab() {
+    if (typeof document === 'undefined') return;
+    const fab = document.getElementById('btn-floating-matetic-ai');
+    if (!fab) return;
+    const prefs = ns.Preferences?.getPreferences ? ns.Preferences.getPreferences() : { floatingAiButton: true };
+    const inAiStudio = appState.currentView === 'tool' && appState.activeToolId === 'matetic-ai';
+    const hasOverlay = activeDialogStack.length > 0 || Boolean(document.getElementById('app-sidebar')?.classList.contains('open')) || Boolean(document.body.classList.contains('has-expanded-graph')) || Boolean(document.body.classList.contains('exam-lockdown-active')) || Boolean(document.getElementById('matetic-ai-assistant-modal')) || isWelcomeTourActive() || hasActivePrepMatExam() || inAiStudio;
+    const shouldShow = prefs.floatingAiButton !== false && !hasOverlay;
+    fab.hidden = !shouldShow;
+    fab.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
   }
 
   function syncPwaAndOfflineUI() {
@@ -1430,6 +1421,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     } else {
       installRow.hidden = true;
     }
+    syncFloatingAiFab();
   }
 
   function initPwaSupport() {
@@ -1458,6 +1450,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (typeof navigator === 'undefined' || !('serviceWorker' in navigator) || !isSecureSwOrigin()) {
       pwaState.swStatus = 'unsupported';
       syncPwaAndOfflineUI();
+      syncFloatingAiFab();
       return;
     }
 
@@ -1721,8 +1714,13 @@ window.MatInteractiva = window.MatInteractiva || {};
           }
         }
         if (typeof options.onComplete === 'function') options.onComplete(meta);
-        if (!ns.StudyPlans?.maybeShowFirstLaunchModal?.({ onSelect: () => { renderSidebar(); if (appState.currentView === 'dashboard') navigateToDashboard(); }, onClose: () => ns.KofiReminder?.resumePendingToast?.(2500) })) {
-          ns.KofiReminder?.resumePendingToast?.(2500);
+        const onPlanClose = () => {
+          if (!ns.DiagnosticRoute?.maybeShowFirstLaunchModal?.({ onStart: () => openTool('diagnostico'), onSkip: () => ns.KofiReminder?.resumePendingToast?.(2500) })) {
+            ns.KofiReminder?.resumePendingToast?.(2500);
+          }
+        };
+        if (!ns.StudyPlans?.maybeShowFirstLaunchModal?.({ onSelect: () => { renderSidebar(); if (appState.currentView === 'dashboard') navigateToDashboard(); }, onClose: onPlanClose })) {
+          onPlanClose();
         }
       }
     });
@@ -1733,7 +1731,10 @@ window.MatInteractiva = window.MatInteractiva || {};
     applySavedTheme();
     syncPreferenceSwitches();
     bindSettingsEvents();
-    ns.MateticIaPromo?.bindTrigger?.({ closeSidebar: closeMobileSidebar, haptic });
+    document.getElementById('btn-sidebar-matetic-ia')?.addEventListener('click', (ev) => {
+      haptic('confirm');
+      guardNavigation({ view: 'tool', toolId: 'matetic-ai' }, () => { openTool('matetic-ai'); closeMobileSidebar(); }, ev.currentTarget);
+    });
     ns.ReportProblem?.initUI?.({ openDialog: openAccessibleDialog, closeDialog: closeAccessibleDialog, closeSidebar: closeMobileSidebar, haptic, getCurrentView: () => (appState && appState.currentView) || '' });
     bindGlobalButtonPhysicsAndScrollGuard();
     initPwaSupport();
@@ -1754,7 +1755,13 @@ window.MatInteractiva = window.MatInteractiva || {};
       startWelcomeTour({ isFirstVisit: true });
     } else {
       maybeAutoShowWhatsNew();
-      if (activeDialogStack.length === 0) ns.StudyPlans?.maybeShowFirstLaunchModal?.({ onSelect: () => { renderSidebar(); if (appState.currentView === 'dashboard') navigateToDashboard(); } });
+      if (activeDialogStack.length === 0) {
+        const showedPlan = ns.StudyPlans?.maybeShowFirstLaunchModal?.({
+          onSelect: () => { renderSidebar(); if (appState.currentView === 'dashboard') navigateToDashboard(); },
+          onClose: () => ns.DiagnosticRoute?.maybeShowFirstLaunchModal?.({ onStart: () => openTool('diagnostico') })
+        });
+        if (!showedPlan) ns.DiagnosticRoute?.maybeShowFirstLaunchModal?.({ onStart: () => openTool('diagnostico') });
+      }
     }
     ns.KofiReminder?.scheduleToast?.({
       delayMs: 4500,
@@ -1762,6 +1769,16 @@ window.MatInteractiva = window.MatInteractiva || {};
       onPrefsChanged: syncPreferenceSwitches,
       haptic
     });
+
+    const warmCachesInIdle = () => {
+      try { ns.SmartSearch?.buildIndex?.(); } catch (_) {}
+      try { ns.AIDomainGuard?.buildMathVocabulary?.(); } catch (_) {}
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(warmCachesInIdle, { timeout: 1500 });
+    } else {
+      setTimeout(warmCachesInIdle, 700);
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -1771,6 +1788,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const curriculum = ns.StudyPlans?.filterSubjects ? ns.StudyPlans.filterSubjects(ns.Curriculum || []) : (ns.Curriculum || []);
     const stats = ns.Storage.computeProgressStats(curriculum);
     const navContainer = document.getElementById('sidebar-nav-container');
+    document.getElementById('btn-sidebar-matetic-ia')?.classList.toggle('is-active', appState.currentView === 'tool' && appState.activeToolId === 'matetic-ai');
     if (!navContainer) return;
 
     const visualToolsList = [
@@ -1846,9 +1864,16 @@ window.MatInteractiva = window.MatInteractiva || {};
           </li>
           <li>
             <button class="nav-item nav-item-daily ${appState.currentView === 'tool' && appState.activeToolId === 'practica-diaria' ? 'active' : ''}" data-nav-tool="practica-diaria">
-              <span class="nav-icon">🔥</span>
+              <span class="nav-icon">⚡</span>
               <span class="nav-label">Práctica Diaria Rápida</span>
               <span class="nav-badge nav-badge-daily">${stats.xpToday || 0}/${stats.dailyGoalXp || 60}</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-item ${appState.currentView === 'tool' && appState.activeToolId === 'diagnostico' ? 'active' : ''}" data-nav-tool="diagnostico">
+              <span class="nav-icon">🧭</span>
+              <span class="nav-label">Mi Ruta y Diagnóstico</span>
+              <span class="nav-badge">${ns.DiagnosticRoute?.getSavedResult?.() ? 'Lista' : 'Opcional'}</span>
             </button>
           </li>
         </ul>
@@ -2056,13 +2081,20 @@ window.MatInteractiva = window.MatInteractiva || {};
         summary.parentElement.open = true;
       }
     });
+    const syncSearchPlaceholder = () => {
+      if (!searchInp) return;
+      searchInp.placeholder = window.innerWidth <= 480 ? 'Buscar…' : 'Buscar tema o fórmula…';
+    };
+    syncSearchPlaceholder();
+
     window.addEventListener('resize', () => {
-      if (window.innerWidth > 900) closeMobileSidebar();
+      if (window.innerWidth > 1024) closeMobileSidebar();
       if (window.innerWidth >= 768) {
         document.querySelectorAll(MOBILE_ONLY_DETAILS_SEL).forEach((el) => {
           el.open = true;
         });
       }
+      syncSearchPlaceholder();
       scheduleSyncFloatingMenuButton();
       enhanceHorizontalScrollStrips(document);
     });
@@ -2084,72 +2116,52 @@ window.MatInteractiva = window.MatInteractiva || {};
     });
 
     if (searchInp && dropdown) {
-      let globalSearchTimer = null;
+      let globalSearchTimer = null, activeIdx = -1;
+      const syncHighlight = (idx) => {
+        const items = [...dropdown.querySelectorAll('.search-result-item')];
+        if (!items.length) { activeIdx = -1; return; }
+        activeIdx = ((idx % items.length) + items.length) % items.length;
+        items.forEach((el, i) => { el.classList.toggle('is-highlighted', i === activeIdx); el.setAttribute('aria-selected', i === activeIdx ? 'true' : 'false'); });
+      };
+      const activateItem = (item) => {
+        if (!item) return;
+        if (item.hasAttribute('data-search-ai')) { closeSearchDropdown(); ns.AIAssistantUI?.open?.({}); return; }
+        const sId = item.getAttribute('data-search-subj'), tId = item.getAttribute('data-search-topic'), toolId = item.getAttribute('data-search-tool');
+        closeSearchDropdown();
+        if (toolId) guardNavigation({ view: 'tool', toolId }, () => { searchInp.value = ''; openTool(toolId); }, searchInp);
+        else if (sId) guardNavigation({ view: 'subject', subjectId: sId, topicId: tId, tab: 'teoria' }, () => { searchInp.value = ''; openSubject(sId, tId); }, searchInp);
+      };
       const runGlobalSearch = () => {
-        const q = searchInp.value.trim().toLowerCase();
-        if (!q) {
-          closeSearchDropdown();
-          return;
-        }
-
-        const results = [];
-        for (const subj of (ns.Curriculum || [])) {
-          for (const topic of subj.topics) {
-            if (
-              topic.title.toLowerCase().includes(q) ||
-              topic.summary.toLowerCase().includes(q) ||
-              subj.name.toLowerCase().includes(q)
-            ) {
-              results.push({ subjId: subj.id, subjName: subj.name, topicId: topic.id, topicTitle: topic.title });
-            }
-          }
-        }
-
-        if (!results.length) {
-          dropdown.innerHTML = `<div class="search-result-item" role="option" aria-selected="false"><span class="search-result-title">Sin resultados para "${searchInp.value}"</span></div>`;
-        } else {
-          dropdown.innerHTML = results.slice(0, 8).map(r => `
-            <div class="search-result-item" role="option" aria-selected="false" data-search-subj="${r.subjId}" data-search-topic="${r.topicId}">
-              <span class="search-result-title">${r.topicTitle}</span>
-              <span class="search-result-meta">Módulo: ${r.subjName}</span>
-            </div>
-          `).join('');
-
-          makeKeyboardClickable(dropdown, '[data-search-subj]');
-          dropdown.querySelectorAll('[data-search-subj]').forEach(item => {
-            item.addEventListener('click', () => {
-              const sId = item.getAttribute('data-search-subj');
-              const tId = item.getAttribute('data-search-topic');
-              closeSearchDropdown();
-              guardNavigation(
-                { view: 'subject', subjectId: sId, topicId: tId, tab: 'teoria' },
-                () => {
-                  searchInp.value = '';
-                  openSubject(sId, tId);
-                },
-                searchInp
-              );
-            });
-          });
-        }
+        const rawQ = searchInp.value.trim();
+        if (!rawQ) { closeSearchDropdown(); return; }
+        const results = ns.SmartSearch ? ns.SmartSearch.search(rawQ, { limit: 8 }) : [];
+        dropdown.innerHTML = results.length
+          ? results.slice(0, 8).map(r => `<div class="search-result-item" role="option" aria-selected="false" ${r.kind === 'tool' ? `data-search-tool="${r.toolId}"` : `data-search-subj="${r.subjId}" data-search-topic="${r.topicId}"`}><span class="search-result-title">${r.title}</span><span class="search-result-meta">${r.meta}</span>${r.matchReason ? `<span class="search-result-reason">${r.matchReason}</span>` : ''}</div>`).join('')
+          : `<div class="search-result-item" role="option" aria-selected="false" data-search-ai="true"><span class="search-result-title">Sin coincidencia exacta para "${rawQ.replace(/</g, '&lt;')}"</span><span class="search-result-meta">✨ Toca aquí para preguntarle a MateTic AI</span></div>`;
+        makeKeyboardClickable(dropdown, '.search-result-item');
+        dropdown.querySelectorAll('.search-result-item').forEach(item => {
+          item.addEventListener('mousedown', (ev) => ev.preventDefault());
+          item.addEventListener('click', () => activateItem(item));
+        });
+        activeIdx = -1;
         dropdown.classList.add('open');
         searchInp.setAttribute('aria-expanded', 'true');
       };
-
       searchInp.addEventListener('input', () => {
         if (globalSearchTimer) clearTimeout(globalSearchTimer);
-        if (!searchInp.value.trim()) {
-          closeSearchDropdown();
-          return;
-        }
-        globalSearchTimer = setTimeout(runGlobalSearch, 140);
+        if (!searchInp.value.trim()) { closeSearchDropdown(); return; }
+        globalSearchTimer = setTimeout(runGlobalSearch, 60);
       });
-
-      document.addEventListener('click', (e) => {
-        if (!searchInp.contains(e.target) && !dropdown.contains(e.target)) {
-          closeSearchDropdown();
-        }
+      searchInp.addEventListener('focus', () => { if (searchInp.value.trim()) runGlobalSearch(); });
+      searchInp.addEventListener('search', () => { if (!searchInp.value.trim()) closeSearchDropdown(); else runGlobalSearch(); });
+      searchInp.addEventListener('keydown', (ev) => {
+        if (!dropdown.classList.contains('open')) { if (ev.key === 'Enter' && searchInp.value.trim()) { ev.preventDefault(); runGlobalSearch(); } return; }
+        if (ev.key === 'ArrowDown') { ev.preventDefault(); syncHighlight(activeIdx + 1); }
+        else if (ev.key === 'ArrowUp') { ev.preventDefault(); syncHighlight(activeIdx - 1); }
+        else if (ev.key === 'Enter') { ev.preventDefault(); const items = dropdown.querySelectorAll('.search-result-item'); activateItem(items[activeIdx >= 0 ? activeIdx : 0]); }
+        else if (ev.key === 'Escape') { closeSearchDropdown(); }
       });
+      document.addEventListener('click', (e) => { if (!searchInp.contains(e.target) && !dropdown.contains(e.target)) closeSearchDropdown(); });
     }
 
     function handleOpenQuickCalc(ev) {
@@ -2161,6 +2173,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     document.getElementById('btn-open-quick-calc')?.addEventListener('click', handleOpenQuickCalc);
     document.getElementById('btn-floating-open-quick-calc')?.addEventListener('click', handleOpenQuickCalc);
+    ns.AIAssistantUI?.bindTriggers?.();
 
     document.getElementById('btn-close-quick-modal')?.addEventListener('click', () => {
       haptic('confirm');
@@ -2210,6 +2223,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (ns.Views && ns.Views.Dashboard && typeof ns.Views.Dashboard.renderDashboardView === 'function') {
       ns.Views.Dashboard.renderDashboardView(getViewContext());
     }
+    syncFloatingAiFab();
   }
 
   /* ------------------------------------------------------------------------
@@ -2257,6 +2271,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (ns.Views && ns.Views.Subject && typeof ns.Views.Subject.renderSubjectWorkspace === 'function') {
       ns.Views.Subject.renderSubjectWorkspace(getViewContext(), subj, topic);
     }
+    syncFloatingAiFab();
     scrollPageToTop();
   }
 
@@ -2275,6 +2290,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     const toolNames = {
       'practica-diaria': 'Modo Práctica Diaria',
+      diagnostico: 'Mi Ruta y Diagnóstico Inicial',
       prepmat: 'PrepMat · Exámenes',
       cuaderno: 'Cuaderno Imprimible (Ejercicios · Solucionario · Milimétricas · Procedimiento · Hojas para Imprimir)',
       formularios: 'Formularios Matemáticos de Estudio e Impresión',
@@ -2282,6 +2298,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       calculadora: 'Calculadora Científica',
       editor: 'Editor de Expresiones Matemáticas',
       solucionador: 'Resolución Guiada por Métodos',
+      'matetic-ai': 'MateTic AI · Tutor Matemático Local',
       legal: 'Aviso y Responsabilidades Legales'
     };
 
@@ -2299,27 +2316,20 @@ window.MatInteractiva = window.MatInteractiva || {};
     const main = document.getElementById('main-view-container');
     if (!main) return;
 
-    if (toolId === 'practica-diaria' && ns.DailyPracticeTool) {
-      ns.DailyPracticeTool.renderDailyPracticeView(main, presetExpr);
-    } else if (toolId === 'legal' && ns.Views && ns.Views.Legal) {
-      ns.Views.Legal.renderLegalView(main);
-    } else if (toolId === 'prepmat' && ns.PrepMatTool) {
-      ns.PrepMatTool.renderPrepMatView(main, presetExpr);
-    } else if (toolId === 'cuaderno' && ns.PrintableWorksheetsTool) {
-      ns.PrintableWorksheetsTool.renderPrintableWorksheetsView(main, presetExpr);
-    } else if (toolId === 'formularios') {
-      ns.FormulaSheetsTool.renderFormulaSheetsView(main, presetExpr);
-    } else if (toolId === 'graficador') {
-      ns.GrapherTool.renderGrapherView(main, presetExpr);
-    } else if (toolId === 'calculadora') {
-      ns.CalculatorTool.renderCalculatorView(main);
-    } else if (toolId === 'editor') {
-      ns.ExpressionEditorTool.renderExpressionEditorView(main, presetExpr);
-    } else if (toolId === 'solucionador') {
-      ns.GuidedSolverTool.renderGuidedSolverView(main, presetExpr);
-    }
+    if (toolId === 'practica-diaria' && ns.DailyPracticeTool) ns.DailyPracticeTool.renderDailyPracticeView(main, presetExpr);
+    else if (toolId === 'diagnostico' && ns.DiagnosticRoute) ns.DiagnosticRoute.renderDiagnosticView(main, presetExpr);
+    else if (toolId === 'legal' && ns.Views?.Legal) ns.Views.Legal.renderLegalView(main);
+    else if (toolId === 'prepmat' && ns.PrepMatTool) ns.PrepMatTool.renderPrepMatView(main, presetExpr);
+    else if (toolId === 'cuaderno' && ns.PrintableWorksheetsTool) ns.PrintableWorksheetsTool.renderPrintableWorksheetsView(main, presetExpr);
+    else if (toolId === 'formularios') ns.FormulaSheetsTool.renderFormulaSheetsView(main, presetExpr);
+    else if (toolId === 'graficador') ns.GrapherTool.renderGrapherView(main, presetExpr);
+    else if (toolId === 'calculadora') ns.CalculatorTool.renderCalculatorView(main);
+    else if (toolId === 'editor') ns.ExpressionEditorTool.renderExpressionEditorView(main, presetExpr);
+    else if (toolId === 'solucionador') ns.GuidedSolverTool.renderGuidedSolverView(main, presetExpr);
+    else if (toolId === 'matetic-ai' && ns.AIAssistantUI?.renderAiStudioView) ns.AIAssistantUI.renderAiStudioView(main, presetExpr);
 
     enhanceHorizontalScrollStrips(main);
+    syncFloatingAiFab();
     scrollPageToTop();
   }
 
@@ -2329,7 +2339,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (!modal || !modalBody || !ns.CalculatorTool) return;
     haptic('confirm');
     openAccessibleDialog(modal, { returnFocusEl: returnFocusEl || document.activeElement });
-    ns.CalculatorTool.renderCalculatorView(modalBody);
+    ns.CalculatorTool.renderCalculatorView(modalBody, { examLockdown: document.body.classList.contains('exam-lockdown-active') });
   }
 
   function handleNativeBack() {
@@ -2350,11 +2360,13 @@ window.MatInteractiva = window.MatInteractiva || {};
     return false;
   }
 
+  ns.openTool = openTool;
   ns.App = {
     init,
     navigateToDashboard,
     openSubject,
     openTool,
+    getState: () => appState,
     openQuickCalculator,
     openMobileSidebar,
     closeMobileSidebar,
@@ -2366,7 +2378,9 @@ window.MatInteractiva = window.MatInteractiva || {};
     confirmAction: openAppConfirmDialog,
     refreshScrollStrips: enhanceHorizontalScrollStrips,
     guardNavigation,
-    handleNativeBack
+    handleNativeBack,
+    isInstalledAppContext,
+    syncFloatingAiFab
   };
 
   document.addEventListener('DOMContentLoaded', init);

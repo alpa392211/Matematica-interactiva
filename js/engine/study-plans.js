@@ -429,9 +429,13 @@ window.MatInteractiva = window.MatInteractiva || {};
       }
     });
 
-    const firstBtn = modal.querySelector('.study-plan-card.is-selected .study-plan-select-btn') || modal.querySelector('.study-plan-select-btn');
-    if (firstBtn && typeof firstBtn.focus === 'function') {
-      try { firstBtn.focus(); } catch (_) {}
+    const winEl = modal.querySelector('.study-plan-window');
+    const cardsEl = modal.querySelector('.study-plan-cards');
+    if (winEl) winEl.scrollTop = 0;
+    if (cardsEl) cardsEl.scrollTop = 0;
+    const closeTopBtn = modal.querySelector('#btn-close-study-plan-modal');
+    if (closeTopBtn && typeof closeTopBtn.focus === 'function') {
+      try { closeTopBtn.focus({ preventScroll: true }); } catch (_) { try { closeTopBtn.focus(); } catch (__) {} }
     }
     return true;
   }

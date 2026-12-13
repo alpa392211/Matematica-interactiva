@@ -634,7 +634,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         <section class="subject-header-card no-print">
           <div class="subject-header-top">
             <div class="subject-header-title-wrap">
-              <div class="subject-header-symbol" style="background: linear-gradient(135deg, #0369A1, #1D4ED8);">🖨️</div>
+              <div class="subject-header-symbol" style="background: linear-gradient(135deg, #0369A1, #1D4ED8);">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('cuaderno', 48) : '🖨️'}</div>
               <div>
                 <h1 class="subject-header-title">Cuaderno y Hojas Imprimibles</h1>
                 <p class="subject-header-desc">

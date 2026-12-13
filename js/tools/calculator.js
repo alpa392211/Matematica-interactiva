@@ -220,24 +220,31 @@ window.MatInteractiva = window.MatInteractiva || {};
     document.getElementById('calc-fn-mobile-sheet-backdrop')?.remove();
   }
 
-  function renderCalculatorView(container) {
+  function renderCalculatorView(container, options = {}) {
     removeFloatingSheet();
     calcState.fnPanelOpen = false;
+    const isExamLockdown = Boolean(
+      (options && options.examLockdown) ||
+      (typeof document !== 'undefined' && document.body && document.body.classList.contains('exam-lockdown-active'))
+    );
     const history = (ns.Storage && ns.Storage.getState().calcHistory) || [];
 
     container.innerHTML = `
       <div class="subject-header-card">
         <div class="subject-header-top">
           <div class="subject-title-group">
-            <div class="subject-big-icon">🧮</div>
+            <div class="subject-big-icon">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('calculadora', 48) : '🧮'}</div>
             <div class="subject-title-text">
-              <h1>Calculadora Científica</h1>
-              <p>Trigonometría en grados (DEG / °) o radianes (RAD), logaritmos, factoriales, potencias, catálogo de funciones e historial editable.</p>
+              <h1>${isExamLockdown ? 'Calculadora de Examen Oficial' : 'Calculadora Científica'}</h1>
+              <p>${isExamLockdown
+                ? 'Modo seguro durante Simulacro Oficial · Solo operaciones matemáticas permitidas.'
+                : 'Trigonometría en grados (DEG / °) o radianes (RAD), logaritmos, factoriales, potencias, catálogo de funciones e historial editable.'}</p>
             </div>
           </div>
           <div class="calc-mode-switch">
             <button type="button" class="btn ${calcState.angleMode === 'DEG' ? 'btn-primary' : 'btn-outline'} btn-sm" id="btn-mode-deg">Modo DEG (Grados)</button>
             <button type="button" class="btn ${calcState.angleMode === 'RAD' ? 'btn-primary' : 'btn-outline'} btn-sm" id="btn-mode-rad">Modo RAD (Radianes)</button>
+            ${isExamLockdown ? '' : '<button type="button" class="btn btn-outline btn-sm ai-trigger-btn" data-open-matetic-ai="true" data-ai-view="calculadora">✨ MateTic AI</button>'}
           </div>
         </div>
       </div>

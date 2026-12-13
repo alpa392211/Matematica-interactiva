@@ -132,3 +132,43 @@ test('CSS y App garantizan transparencia reducida, menú inicial colapsable, fle
   assert.match(compCss, /\.dash-prepmat-spotlight/);
   assert.match(respCss, /@media \(min-width: 768px\) and \(max-width: 1180px\)/);
 });
+
+test('Zero Floating Text, 4 apartados claros, Práctica Diaria rediseñada y pulido de modales/textos', () => {
+  const compCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'components.css'), 'utf8');
+  const layoutCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'layout.css'), 'utf8');
+  const toolsCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'tools.css'), 'utf8');
+  const subjectCode = fs.readFileSync(path.join(__dirname, '..', 'js', 'views', 'subject.js'), 'utf8');
+  const studyPlansCode = fs.readFileSync(path.join(__dirname, '..', 'js', 'engine', 'study-plans.js'), 'utf8');
+  const appCode = fs.readFileSync(path.join(__dirname, '..', 'js', 'app.js'), 'utf8');
+
+  // Micro-superficies en cabeceras, filtros, pie y encabezados de herramientas
+  assert.match(compCss, /\.section-header\s*\{[^}]*background:\s*var\(--text-surface-bg\)/);
+  assert.match(compCss, /\.difficulty-filter-bar\s*\{[^}]*background:\s*var\(--bg-surface\)/);
+  assert.match(compCss, /\.lesson-nav-footer\s*\{[^}]*background:\s*var\(--text-surface-bg\)/);
+  assert.match(toolsCss, /\.prepmat-section-heading\s*\{[^}]*background:\s*var\(--text-surface-bg\)/);
+
+  // Vidas grandes y enunciado protagonista en Práctica Diaria
+  assert.match(compCss, /\.dp-hearts-pill\s*\{[^}]*background:/);
+  assert.match(compCss, /\.dp-heart-icon\s*\{[^}]*font-size:\s*1\.55rem/);
+  assert.match(compCss, /\.dp-question-statement\s*\{[^}]*border-left:\s*4px solid/);
+
+  // Botones flotantes ocultos en <= 1024px (header sticky)
+  assert.match(layoutCss, /@media \(max-width: 1024px\)[\s\S]*?\.floating-mobile-menu-btn,\s*\.floating-mobile-calc-btn\s*\{\s*display:\s*none\s*!important;/);
+
+  // 4 apartados claros por tema
+  assert.match(subjectCode, /<span class="tab-label">Teoría<\/span>\s*<span class="tab-count">/);
+  assert.match(subjectCode, /<span class="tab-label">Ejemplos<\/span>\s*<span class="tab-count">/);
+  assert.match(subjectCode, /<span class="tab-label">Problemas<\/span>\s*<span class="tab-count">/);
+  assert.match(subjectCode, /<span class="tab-label">Exámenes<\/span>\s*<span class="tab-count">/);
+
+  // Modal de Plan de Estudio abre arriba y app.js usa contracción "al Panel Principal"
+  assert.match(studyPlansCode, /winEl\.scrollTop\s*=\s*0/);
+  assert.doesNotMatch(appCode, /cambiar a el Panel Principal/);
+
+  // Pestaña comprimible y extraíble en lección + fix de botones en Práctica Diaria
+  assert.match(subjectCode, /id="learning-tabs-dock"/);
+  assert.match(subjectCode, /id="btn-learning-tabs-toggle"/);
+  assert.match(compCss, /\.learning-tabs-dock\.is-dock-collapsed \.learning-tabs-pull-tab/);
+  assert.match(compCss, /\.dp-lobby-main \.dp-mode-grid/);
+  assert.match(toolsCss, /\.dp-mode-badge\s*\{[^}]*margin-left:\s*0;/);
+});

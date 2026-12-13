@@ -5,7 +5,15 @@ const path = require('node:path');
 
 function loadPrepMatContext() {
   const root = path.resolve(__dirname, '..');
-  const ctx = { MatInteractiva: {} };
+  const memStore = {};
+  const ctx = {
+    MatInteractiva: {},
+    localStorage: {
+      getItem(k) { return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null; },
+      setItem(k, v) { memStore[k] = String(v); },
+      removeItem(k) { delete memStore[k]; }
+    }
+  };
   const { getCurriculumRelativeFiles } = require('./helpers/load-curriculum.js');
   const files = [
     'vendor/katex/katex.min.js',
@@ -260,4 +268,65 @@ test('PrepMat incluye >= 6 generadores de enunciado por rama y filtro styleFilte
     const directQ = G.generate(topic.id, 'bachillerato', 'media', 'direct');
     assert.equal(directQ.isWordProblem, false, `El filtro "direct" en ${topic.id} debe generar cálculo directo`);
   }
+});
+
+test('PrepMat Pro: perfiles oficiales, modo contrarreloj, diagnóstico adaptativo y banco de errores', () => {
+  const { ns } = loadPrepMatContext();
+  const PM = ns.PrepMatTool;
+  const E = PM.ExamEngine;
+  const S = PM.Storage;
+
+  // 1) >= 6 simulacros temáticos sin nombres de instituciones y con selector 25 / 30 / 40
+  assert.ok(Array.isArray(PM.EXAM_PROFILES) && PM.EXAM_PROFILES.length >= 6, 'Debe definir >= 6 simulacros temáticos');
+  for (const prof of PM.EXAM_PROFILES) {
+    assert.doesNotMatch(`${prof.name} ${prof.badge} ${prof.description}`, /\b(UNAM|IPN|EXANI|SAT|PAA)\b/i, 'No debe mencionar instituciones');
+    assert.deepEqual(prof.availableCounts, [25, 30, 40]);
+    for (const cnt of [25, 30, 40]) {
+      const profExam = E.createExam({ profileId: prof.id, count: cnt });
+      assert.equal(profExam.profileId, prof.id);
+      assert.equal(profExam.questions.length, cnt);
+      assert.equal(profExam.timedMode, 'exam');
+      assert.equal(profExam.timeLimitSeconds, cnt * (prof.secondsPerQuestion || 90));
+    }
+  }
+
+  // Examen general de 45 reactivos sin duplicados
+  const exam45 = E.createExam({ topic: 'general', count: 45 });
+  assert.equal(exam45.questions.length, 45);
+  assert.equal(new Set(exam45.questions.map((q) => E.normalizeStatement(q.question))).size, 45);
+
+  // 2) Diagnóstico adaptativo inicial (12 reactivos)
+  const adap = E.createExam({ adaptive: true, count: 12 });
+  assert.equal(adap.adaptive, true);
+  assert.equal(adap.questions.length, 12);
+  assert.equal(adap.adaptiveCurrentDiff, 'media');
+  const q0 = E.getCurrentQuestion();
+  E.submitAnswer(q0.correctIndex, 10);
+  assert.equal(adap.adaptiveCurrentDiff, 'alta', 'Acertar en media debe subir dificultad adaptativa a alta');
+  E.nextQuestion();
+  const q1 = E.getCurrentQuestion();
+  E.submitAnswer((q1.correctIndex + 1) % 4, 25);
+  assert.equal(adap.adaptiveCurrentDiff, 'media', 'Fallar en alta debe bajar dificultad adaptativa a media');
+  const summaryAdap = E.computeSummary();
+  assert.ok(Array.isArray(summaryAdap.recommendedTopics) && summaryAdap.recommendedTopics.length > 0);
+  assert.ok(['rapido', 'en_ritmo', 'lento'].includes(summaryAdap.paceStatus));
+
+  // 3) Banco de errores y graduación al acertar en Repaso de Errores
+  S.clearErrorBank();
+  const missExam = E.createExam({ topic: 'algebra', count: 10, timedMode: 'per_question' });
+  assert.equal(missExam.timedMode, 'per_question');
+  assert.equal(missExam.questionTimeLimitSeconds, 90);
+  const firstQ = E.getCurrentQuestion();
+  E.submitAnswer((firstQ.correctIndex + 1) % 4, 15);
+  const errUpd = S.recordErrorBankUpdate(missExam.questions, false);
+  assert.equal(errUpd.totalPending, 1);
+
+  const reviewExam = E.createExam({ errorReview: true });
+  assert.equal(reviewExam.errorReview, true);
+  assert.equal(reviewExam.questions.length, 1);
+  const revQ = E.getCurrentQuestion();
+  E.submitAnswer(revQ.correctIndex, 12);
+  const gradUpd = S.recordErrorBankUpdate(reviewExam.questions, true);
+  assert.equal(gradUpd.graduated, 1);
+  assert.equal(gradUpd.totalPending, 0);
 });

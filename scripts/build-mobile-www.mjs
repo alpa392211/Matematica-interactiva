@@ -54,25 +54,64 @@ let after = 0;
 const files = walk(OUT);
 files.forEach((f) => { before += statSync(f).size; });
 
+function minifyCssFallback(css) {
+  return String(css || '')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s*([{}:;,>~+])\s*/g, '$1')
+    .replace(/\s+/g, ' ')
+    .replace(/;}/g, '}')
+    .trim();
+}
+
 if (MINIFY) {
-  if (!hasEsbuild()) {
-    console.warn('⚠️  esbuild no está instalado: se copió sin minificar. Instala con "npm i -D esbuild" y repite con --minify.');
-  } else {
-    const targets = files.filter((f) => {
-      const rel = relative(OUT, f).replace(/\\/g, '/');
-      return !rel.startsWith('vendor/') && ['.js', '.css'].includes(extname(f));
-    });
-    for (const f of targets) {
-      try {
-        const loader = extname(f) === '.css' ? 'css' : 'js';
-        const code = readFileSync(f, 'utf8');
+  const useEsbuild = hasEsbuild();
+  if (!useEsbuild) {
+    console.warn('⚠️  esbuild no está instalado: se aplica minificación CSS integrada y se conservan los JS originales.');
+  }
+  const targets = files.filter((f) => {
+    const rel = relative(OUT, f).replace(/\\/g, '/');
+    return !rel.startsWith('vendor/') && ['.js', '.css'].includes(extname(f));
+  });
+  for (const f of targets) {
+    try {
+      const ext = extname(f);
+      const code = readFileSync(f, 'utf8');
+      if (useEsbuild) {
+        const loader = ext === '.css' ? 'css' : 'js';
         const min = execFileSync('npx', ['--no-install', 'esbuild', `--loader=${loader}`, '--minify', '--target=es2019,chrome80'], { input: code, maxBuffer: 64 * 1024 * 1024 });
         writeFileSync(f, min);
-      } catch (err) {
-        console.warn(`⚠️  No se pudo minificar ${relative(OUT, f)}; se conserva el original.`);
+      } else if (ext === '.css') {
+        writeFileSync(f, minifyCssFallback(code), 'utf8');
       }
+    } catch (err) {
+      console.warn(`⚠️  No se pudo minificar ${relative(OUT, f)}; se conserva el original.`);
     }
   }
+}
+
+/* --apk: la app nativa no es una página web instalable → sin referencias a PWA/manifest/Service Worker/navegador. */
+if (args.includes('--apk')) {
+  const htmlPath = join(OUT, 'index.html');
+  let html = readFileSync(htmlPath, 'utf8');
+  html = html
+    .replace(/\s*<link rel="manifest"[^>]*>/g, '')
+    .replace(/\s*<meta name="apple-mobile-web-app-capable"[^>]*>/g, '')
+    .replace(/\s*<div class="settings-control-row" id="settings-install-row"[\s\S]*?<\/button>\s*<\/div>/, '')
+    .replace(/(id="settings-offline-badge">)PWA(<)/, '$1App$2')
+    .replace(/tamaño de pantalla y navegador\)/g, 'tamaño de pantalla y dispositivo)');
+  writeFileSync(htmlPath, html, 'utf8');
+
+  const legalPath = join(OUT, 'js', 'views', 'legal.js');
+  if (existsSync(legalPath)) {
+    const legalCode = readFileSync(legalPath, 'utf8')
+      .replace(/de tu propio navegador/g, 'de tu dispositivo')
+      .replace(/en tu navegador/g, 'en tu dispositivo')
+      .replace(/tamaño de pantalla y navegador\)/g, 'tamaño de pantalla y dispositivo)');
+    writeFileSync(legalPath, legalCode, 'utf8');
+  }
+
+  for (const f of ['sw.js', 'manifest.webmanifest']) rmSync(join(OUT, f), { force: true });
+  console.log('📱 Modo APK: sin manifest, sin Service Worker, sin fila "Instalar", sin etiqueta PWA ni referencias a navegador.');
 }
 
 walk(OUT).forEach((f) => { after += statSync(f).size; });

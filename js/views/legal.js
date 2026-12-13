@@ -52,9 +52,9 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
             <h2>1. Naturaleza Educativa y Alcance</h2>
             <p class="theory-paragraph">
               <strong>${appName}</strong> es una aplicación web educativa interactiva desarrollada por <strong>${studioName}</strong>
-              con fines estrictamente formativos, de autoestudio y apoyo docente en matemáticas. Su contenido, ejercicios,
+              con fines estrictamente formativos, personales y de apoyo docente en matemáticas. Su contenido, ejercicios,
               simuladores, formularios y cuadernos imprimibles complementan el estudio, pero <strong>no sustituyen</strong>
-              la enseñanza formal, la evaluación institucional ni certificaciones académicas oficiales.
+              la enseñanza formal, la evaluación institucional ni certificaciones académicas oficiales, ni crean relación contractual docente alguna.
             </p>
           </article>
 
@@ -62,20 +62,20 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
             <h2>2. Exención de Responsabilidad en Cálculos Críticos</h2>
             <p class="theory-paragraph">
               Aunque las fórmulas, ejercicios, solucionarios paso a paso y motores simbólicos/numéricos de ${appName} se someten
-              a pruebas automatizadas de rigor matemático, el software se proporciona <strong>«tal cual» (<em>as is</em>)</strong>,
-              sin garantías explícitas ni implícitas de ausencia total de errores tipográficos, de redondeo numérico o de interpretación.
+              a pruebas automatizadas, el software se proporciona estrictamente <strong>«TAL CUAL» (<em>AS IS</em>) y «SEGÚN DISPONIBILIDAD»</strong>,
+              con renuncia expresa a toda garantía implícita de exactitud absoluta, comerciabilidad o idoneidad para un fin particular.
             </p>
             <p class="theory-paragraph">
-              El usuario asume la responsabilidad íntegra de verificar de forma independiente cualquier resultado antes de aplicarlo
-              en ingeniería, arquitectura, medicina, finanzas, seguridad industrial o toma de decisiones profesionales críticas.
-              ${studioName} no será responsable por daños directos, indirectos o consecuentes derivados del uso o imposibilidad de uso de la aplicación.
+              El usuario asume la responsabilidad exclusiva de verificar de forma independiente cualquier resultado antes de aplicarlo
+              en ingeniería, arquitectura, medicina, finanzas, aviación, seguridad industrial o decisiones legales y profesionales críticas.
+              En ningún caso ${studioName} será responsable por daños directos, indirectos, incidentales, punitivos o lucro cesante derivados del uso o imposibilidad de uso de la aplicación.
             </p>
           </article>
 
           <article class="content-card legal-card">
             <h2>3. Privacidad y Almacenamiento 100 % Local</h2>
             <p class="theory-paragraph">
-              <strong>${appName} respeta íntegramente tu privacidad:</strong> funciona de forma estática y sin conexión (PWA),
+              <strong>${appName} respeta íntegramente tu privacidad:</strong> funciona de forma estática y sin conexión,
               <strong>no recopila datos personales</strong>, no utiliza cookies de rastreo, no incluye publicidad ni envía telemetría
               a servidores externos.
             </p>
@@ -101,6 +101,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
               Los textos didácticos, ejercicios, plantillas de impresión, motores propios e interfaz de ${appName} son obra original
               de <strong>${studioName}</strong>. El uso personal y educativo en aula (incluyendo la impresión de formularios,
               cuadernos de ejercicios, hojas milimétricas y hojas de procedimiento) está permitido conservando la atribución de la aplicación.
+              Queda estrictamente prohibida la redistribución comercial, el reempaquetado con fines de lucro o la supresión de avisos de autoría.
             </p>
             <div class="legal-licenses-box">
               <strong>Bibliotecas de código abierto integradas localmente en <code>vendor/</code>:</strong>
@@ -122,6 +123,32 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
             </p>
             <p class="theory-paragraph legal-meta-footnote">
               Responsable del proyecto educativo: <strong>${studioName}</strong> · Aplicación: <strong>${appName} ${versionLabel}</strong>.
+            </p>
+          </article>
+
+          <article class="content-card legal-card">
+            <h2>7. Uso de MateTic AI y Sistemas Automatizados (Solo Matemáticas)</h2>
+            <p class="theory-paragraph">
+              Las respuestas generadas por <strong>MateTic AI</strong> —tanto mediante el motor tutor determinista integrado como mediante
+              eventuales modelos neuronales locales descargados opcionalmente por el usuario en su dispositivo— tienen carácter
+              exclusivamente auxiliar y orientativo dentro del dominio matemático.
+            </p>
+            <p class="theory-paragraph">
+              Todo resultado automatizado puede contener omisiones o errores de interpretación y exige verificación humana independiente.
+              En caso de optar por descargas opcionales de modelos locales en futuras compilaciones móviles, el usuario asume el consumo
+              de almacenamiento, memoria y batería de su propio equipo.
+            </p>
+          </article>
+
+          <article class="content-card legal-card">
+            <h2>8. Integridad Académica, Uso Prohibido y Aceptación Vinculante</h2>
+            <p class="theory-paragraph">
+              Queda terminantemente prohibido utilizar ${appName} o MateTic AI para cometer fraude académico, plagio o suplantación en
+              exámenes supervisados o evaluaciones donde las herramientas auxiliares no estén autorizadas por la institución correspondiente.
+            </p>
+            <p class="theory-paragraph">
+              El acceso y uso continuo de la aplicación implica la lectura, comprensión y aceptación plena y vinculante de todas las
+              disposiciones y limitaciones de responsabilidad aquí establecidas.
             </p>
           </article>
         </div>

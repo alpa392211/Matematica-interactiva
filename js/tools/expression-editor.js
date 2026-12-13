@@ -675,13 +675,13 @@ window.MatInteractiva = window.MatInteractiva || {};
       <div class="subject-header-card">
         <div class="subject-header-top">
           <div class="subject-title-group">
-            <div class="subject-big-icon">∑</div>
+            <div class="subject-big-icon">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('editor', 48) : '∑'}</div>
             <div class="subject-title-text">
               <h1>Editor Interactivo de Expresiones Matemáticas</h1>
               <p>Construye operaciones, expresiones algebraicas, fracciones, raíces, funciones y ecuaciones paso a paso con botones visuales y vista previa instantánea.</p>
             </div>
           </div>
-          <div class="editor-header-actions">
+          <div class="editor-header-actions" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
             <button
               type="button"
               id="btn-toggle-editor-guide"
@@ -689,6 +689,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               aria-expanded="${editorState.guideOpen ? 'true' : 'false'}">
               ❓ ¿Cómo usar el editor? ${editorState.guideOpen ? '(Ocultar guía)' : '(Ver guía rápida)'}
             </button>
+            <button type="button" class="btn btn-outline btn-sm ai-trigger-btn" data-open-matetic-ai="true" data-ai-view="editor">✨ Preguntar a MateTic AI</button>
           </div>
         </div>
       </div>

@@ -1843,13 +1843,32 @@ math-field::part(menu-toggle) {
 
 /* Barra de 6 Pestañas del Teclado */
 .mvk-tabs-bar {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.35rem;
   margin-bottom: 0.5rem;
 }
 
+.mvk-tab-glider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--radius-md);
+  background: var(--primary-600);
+  box-shadow: var(--shadow-blue);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: transform 240ms var(--ease-apple-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+              width 240ms var(--ease-apple-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+              height 240ms var(--ease-apple-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+              opacity 160ms ease;
+}
+
 .mvk-tab-btn {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1872,10 +1891,10 @@ math-field::part(menu-toggle) {
 }
 
 .mvk-tab-btn.active {
-  background: var(--primary-600);
-  border-color: var(--primary-600);
+  background: transparent;
+  border-color: transparent;
   color: #ffffff;
-  box-shadow: var(--shadow-blue);
+  box-shadow: none;
 }
 
 .mvk-tab-icon {
@@ -2618,6 +2637,12 @@ math-field::part(menu-toggle) {
   font-weight: 800;
   color: var(--text-main);
   margin: 0.25rem 0 1rem;
+  background: var(--text-surface-bg);
+  border: 1px solid var(--text-surface-border);
+  border-left: 4px solid var(--primary-600);
+  border-radius: var(--radius-lg);
+  padding: 0.72rem 1rem;
+  box-shadow: var(--shadow-xs);
 }
 
 .prepmat-topics-grid {
@@ -2629,7 +2654,7 @@ math-field::part(menu-toggle) {
 
 .prepmat-topic-card {
   background: var(--bg-surface-solid);
-  border: 1px solid var(--border-light);
+  border: 1.5px solid var(--interactive-border);
   border-radius: var(--radius-lg);
   padding: 1.1rem;
   display: flex;
@@ -3337,6 +3362,8 @@ math-field::part(menu-toggle) {
   flex-wrap: wrap;
   gap: 0.4rem 0.5rem;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .dp-mode-icon {
@@ -3350,7 +3377,8 @@ math-field::part(menu-toggle) {
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
-  margin-left: auto;
+  margin-left: 0;
+  max-width: 100%;
   padding: 0.16rem 0.52rem;
   border-radius: var(--radius-full);
   background: var(--bg-surface-alt);
@@ -3358,8 +3386,10 @@ math-field::part(menu-toggle) {
   color: var(--text-muted);
   font-size: 0.72rem;
   font-weight: 700;
-  white-space: nowrap;
-  flex-shrink: 0;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+  flex-shrink: 1;
 }
 
 .dp-mode-card.active .dp-mode-badge {
@@ -3569,12 +3599,23 @@ details.dp-advanced > div {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  gap: 0.58rem;
-  padding: 0.72rem 0.8rem;
+  gap: 0.52rem;
+  padding: 0.72rem 0.76rem;
   border-radius: var(--radius-md);
   border: 1.5px solid var(--border-light);
   background: var(--bg-surface-alt);
   min-width: 0;
+  overflow: hidden;
+}
+
+.dp-badges-card.is-full-width {
+  margin-top: 1.15rem;
+}
+
+.dp-badges-card.is-full-width .dp-badges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.75rem;
 }
 
 .dp-badge-icon {
@@ -3601,6 +3642,7 @@ details.dp-advanced > div {
   font-size: 0.74rem;
   font-weight: 800;
   flex-shrink: 0;
+  margin-left: auto;
   background: var(--bg-surface-solid);
   border: 1px solid var(--border-light);
   color: var(--text-muted);
@@ -3626,17 +3668,21 @@ details.dp-advanced > div {
 }
 
 .dp-badge-card strong {
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 800;
   color: var(--text-main);
   line-height: 1.25;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .dp-badge-card span,
 .dp-badge-card small {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   line-height: 1.38;
   color: var(--text-secondary);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 html[data-theme="dark"] .dp-mode-card {
@@ -3761,6 +3807,528 @@ html.compact-buttons .dp-badges-details > summary {
   max-width: 100%;
   box-sizing: border-box;
 }
+
+/* ==========================================================================
+   PrepMat PRO: Modos Especiales, Perfiles Oficiales, Contrarreloj y Ruta
+   ========================================================================== */
+.prepmat-control-span2 {
+  grid-column: 1 / -1;
+}
+
+.prepmat-special-modes-card {
+  margin-bottom: 1.35rem;
+}
+
+.prepmat-special-sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.prepmat-smart-modes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 0.9rem;
+}
+
+.prepmat-smart-card,
+.prepmat-profile-card {
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 0.95rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.prepmat-smart-card.is-adaptive {
+  border-color: rgba(79, 70, 229, 0.32);
+}
+
+.prepmat-smart-card.is-errors {
+  border-color: rgba(245, 158, 11, 0.34);
+}
+
+.prepmat-smart-top,
+.prepmat-profile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.prepmat-smart-badge,
+.prepmat-profile-badge {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--primary-700);
+}
+
+.prepmat-smart-card h3,
+.prepmat-profile-card h4 {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--text-main);
+}
+
+.prepmat-smart-card p,
+.prepmat-profile-card p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  flex: 1 1 auto;
+}
+
+.prepmat-smart-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.prepmat-profiles-heading {
+  margin: 1.15rem 0 0.65rem;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.prepmat-profiles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+}
+
+.prepmat-timer-pill.is-countdown {
+  border-color: rgba(79, 70, 229, 0.38);
+}
+
+.prepmat-timer-pill.is-warn {
+  border-color: rgba(245, 158, 11, 0.65);
+  background: var(--warning-50);
+  color: var(--warning-700);
+}
+
+.prepmat-timer-pill.is-crit {
+  border-color: rgba(239, 68, 68, 0.75);
+  background: var(--danger-50, #fef2f2);
+  color: var(--danger-700, #b91c1c);
+}
+
+.prepmat-graduated-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-full);
+  background: var(--success-50, #ecfdf5);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: var(--success-700, #047857);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.prepmat-study-route-card {
+  margin-bottom: 1.25rem;
+}
+
+.prepmat-route-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+
+.prepmat-route-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-light);
+}
+
+.prepmat-route-score {
+  margin-left: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.prepmat-route-btns,
+.prepmat-review-chip-row,
+.prepmat-post-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+
+.prepmat-route-btns {
+  margin-top: 0;
+}
+
+@media (max-width: 760px) {
+  .prepmat-smart-modes-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Mi Ruta de Estudio y Diagnóstico Inicial (js/tools/diagnostic-route.js)
+   ========================================================================== */
+.diag-welcome-window {
+  max-width: 520px;
+}
+
+.diag-welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.diag-hero-card,
+.diag-saved-route-card,
+.diag-setup-card,
+.diag-exam-card {
+  margin-bottom: 1.15rem;
+}
+
+.diag-hero-top,
+.diag-saved-head,
+.diag-exam-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.diag-route-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+}
+
+.diag-route-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.72rem 0.9rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-light);
+}
+
+.diag-route-row.is-high { border-left: 4px solid var(--danger-500, #ef4444); }
+.diag-route-row.is-mid { border-left: 4px solid var(--warning-500, #f59e0b); }
+.diag-route-row.is-ok { border-left: 4px solid var(--success-500, #10b981); }
+
+.diag-route-title-line {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.diag-priority-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.14rem 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface-solid);
+  border: 1px solid var(--border-light);
+}
+
+.diag-route-score {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.diag-route-actions,
+.diag-exam-badges,
+.diag-start-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.diag-level-row,
+.diag-topics-select-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+}
+
+.diag-topics-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.diag-topic-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.65rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface-alt);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.diag-topic-check.is-checked {
+  border-color: var(--primary-400);
+  background: var(--primary-50);
+  color: var(--primary-700);
+}
+
+.diag-start-actions,
+.diag-exam-footer {
+  margin-top: 1rem;
+}
+
+.diag-mindmap-scroll {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 0.85rem;
+  padding: 0.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-light);
+}
+
+.diag-mindmap-svg {
+  width: 100%;
+  min-width: 680px;
+  height: auto;
+  display: block;
+  color: var(--text-main);
+}
+
+.diag-route-guidance {
+  margin: 0.35rem 0 0.5rem;
+  font-size: 0.83rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+}
+
+.prepmat-count-modal-window,
+.diag-welcome-window {
+  max-width: 500px;
+  padding: 1.25rem 1.2rem;
+}
+
+.study-plan-head {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.study-plan-head > div {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+#btn-pm-close-count-modal {
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+
+/* Modo Bloqueo en Exámenes Oficiales (PrepMat simulacro) */
+body.exam-lockdown-active #app-sidebar,
+body.exam-lockdown-active .sidebar-backdrop,
+body.exam-lockdown-active #btn-open-sidebar,
+body.exam-lockdown-active .header-search,
+body.exam-lockdown-active #btn-header-back,
+body.exam-lockdown-active #btn-open-quick-calc,
+body.exam-lockdown-active #btn-floating-open-quick-calc,
+body.exam-lockdown-active #btn-floating-open-sidebar,
+body.exam-lockdown-active #header-streak-pill,
+body.exam-lockdown-active #header-xp-pill,
+body.exam-lockdown-active #btn-floating-matetic-ai,
+body.exam-lockdown-active [data-open-matetic-ai] {
+  display: none !important;
+}
+
+body.exam-lockdown-active .main-wrapper {
+  margin-left: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+body.exam-lockdown-active .top-header {
+  justify-content: space-between;
+}
+
+.prepmat-lockdown-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.22rem 0.62rem;
+  border-radius: var(--radius-full);
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.38);
+  color: #dc2626;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+html[data-theme="dark"] .prepmat-lockdown-badge {
+  color: #fca5a5;
+}
+
+/* Mapa Mental Interactivo en Mi Ruta y Diagnóstico */
+.diag-map-node {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 150ms ease, filter 150ms ease;
+}
+
+.diag-map-node:hover,
+.diag-map-node:focus-visible {
+  filter: brightness(1.06);
+}
+
+.diag-map-node.is-selected rect {
+  filter: drop-shadow(0 4px 10px rgba(79, 70, 229, 0.25));
+}
+
+.diag-mindmap-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+}
+
+.diag-map-chip {
+  padding: 0.36rem 0.72rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-medium);
+  background: var(--bg-surface-alt);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.diag-map-chip.is-selected {
+  border-color: var(--primary-600);
+  background: var(--primary-50);
+  color: var(--primary-700);
+}
+
+.diag-mindmap-detail {
+  margin-top: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-alt);
+  border: 1.5px solid var(--primary-200);
+}
+
+.diag-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.diag-detail-stage {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.18rem 0.58rem;
+  border-radius: var(--radius-full);
+  background: var(--primary-50);
+  color: var(--primary-700);
+}
+
+.diag-detail-stage.is-base {
+  background: rgba(239, 68, 68, 0.14);
+  color: #dc2626;
+}
+
+.diag-detail-stage.is-focus {
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+}
+
+.diag-detail-stage.is-ok {
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+
+html[data-theme="dark"] .diag-detail-stage.is-base { color: #fca5a5; }
+html[data-theme="dark"] .diag-detail-stage.is-focus { color: #fcd34d; }
+html[data-theme="dark"] .diag-detail-stage.is-ok { color: #6ee7b7; }
+
+.diag-detail-title {
+  font-size: 0.98rem;
+  color: var(--text-main);
+}
+
+.diag-detail-desc {
+  margin: 0 0 0.65rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.prepmat-count-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.prepmat-count-choice-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.9rem 0.6rem;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border-medium);
+  background: var(--bg-surface-alt);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+}
+
+.prepmat-count-choice-btn:hover {
+  border-color: var(--primary-500);
+  background: var(--primary-50);
+  transform: translateY(-1px);
+}
+
+.prepmat-count-choice-btn strong {
+  font-size: 0.98rem;
+  color: var(--primary-700);
+}
+
+.prepmat-count-choice-btn span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
 
 
 

@@ -136,6 +136,82 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
   ];
 
+  const EXAM_PROFILES = [
+    {
+      id: 'ciencias_ingenieria',
+      name: 'Simulacro de Ciencias e Ingeniería',
+      badge: '⚙️ Ingeniería',
+      defaultCount: 25,
+      availableCounts: [25, 30, 40],
+      secondsPerQuestion: 90,
+      level: 'all',
+      styleFilter: 'mixed',
+      description: 'Énfasis en Álgebra, Geometría Euclidiana y Analítica, Trigonometría, Cálculo Diferencial/Integral y Probabilidad.',
+      topics: ['algebra', 'algebra', 'geometria_euclidiana', 'trigonometria', 'geometria_analitica', 'calculo_diferencial', 'calculo_integral', 'probabilidad_estadistica']
+    },
+    {
+      id: 'pensamiento_matematico',
+      name: 'Simulacro de Pensamiento Matemático',
+      badge: '🧠 Pensamiento',
+      defaultCount: 25,
+      availableCounts: [25, 30, 40],
+      secondsPerQuestion: 90,
+      level: 'bachillerato',
+      styleFilter: 'mixed',
+      description: 'Razonamiento aritmético y algebraico, geometría, funciones, trigonometría esencial y análisis de datos.',
+      topics: ['aritmetica', 'aritmetica', 'algebra', 'algebra', 'geometria_euclidiana', 'trigonometria', 'funciones', 'probabilidad_estadistica']
+    },
+    {
+      id: 'problemas_enunciado',
+      name: 'Simulacro de Problemas de Enunciado',
+      badge: '📖 Enunciado',
+      defaultCount: 25,
+      availableCounts: [25, 30, 40],
+      secondsPerQuestion: 90,
+      level: 'all',
+      styleFilter: 'word',
+      description: 'Modelado matemático aplicado a partir de situaciones reales, interpretación geométrica, tasas de cambio y probabilidad.',
+      topics: ['aritmetica', 'algebra', 'geometria_euclidiana', 'geometria_analitica', 'funciones', 'calculo_diferencial', 'probabilidad_estadistica']
+    },
+    {
+      id: 'calculo_analisis',
+      name: 'Simulacro de Cálculo y Análisis',
+      badge: '∫ Cálculo',
+      defaultCount: 25,
+      availableCounts: [25, 30, 40],
+      secondsPerQuestion: 90,
+      level: 'all',
+      styleFilter: 'mixed',
+      description: 'Recorrido integral por Funciones, Límites, Derivadas, Integrales y Cálculo Multivariable.',
+      topics: ['funciones', 'limites', 'limites', 'calculo_diferencial', 'calculo_diferencial', 'calculo_integral', 'calculo_integral', 'calculo_avanzado']
+    },
+    {
+      id: 'geometria_trigonometria',
+      name: 'Simulacro de Geometría y Trigonometría',
+      badge: '📐 Geometría',
+      defaultCount: 25,
+      availableCounts: [25, 30, 40],
+      secondsPerQuestion: 90,
+      level: 'bachillerato',
+      styleFilter: 'mixed',
+      description: 'Triángulos, identidades trigonométricas, cónicas, rectas en el plano y relaciones métricas.',
+      topics: ['geometria_euclidiana', 'geometria_euclidiana', 'geometria_analitica', 'geometria_analitica', 'trigonometria', 'trigonometria']
+    },
+    {
+      id: 'desafio_universitario',
+      name: 'Simulacro de Desafío Universitario',
+      badge: '🏅 Desafío',
+      defaultCount: 25,
+      availableCounts: [25, 30, 40],
+      secondsPerQuestion: 105,
+      level: 'licenciatura',
+      styleFilter: 'mixed',
+      forceHardBias: true,
+      description: 'Reactivos analíticos de alta exigencia en Lógica Formal, Álgebra Superior, Cálculo Avanzado, Lineal y EDO.',
+      topics: ['notacion_matematica', 'aritmetica', 'algebra', 'geometria_euclidiana', 'calculo_avanzado', 'algebra_lineal_edo', 'probabilidad_estadistica']
+    }
+  ];
+
   /* ------------------------------------------------------------------------
      2. Persistencia Local Segura (clave dedicada matetic_prepmat_v1)
      ------------------------------------------------------------------------ */
@@ -167,7 +243,8 @@ window.MatInteractiva = window.MatInteractiva || {};
         bestPercentage: 0,
         topicStats: {},
         recentExams: [],
-        seenHashes: []
+        seenHashes: [],
+        errorBank: []
       };
     },
 
@@ -216,6 +293,56 @@ window.MatInteractiva = window.MatInteractiva || {};
       const data = this.getData();
       data.seenHashes = [];
       this.saveData(data);
+    },
+
+    getErrorBank() {
+      const data = this.getData();
+      return Array.isArray(data.errorBank) ? data.errorBank : [];
+    },
+
+    clearErrorBank() {
+      const data = this.getData();
+      data.errorBank = [];
+      this.saveData(data);
+    },
+
+    recordErrorBankUpdate(questions, isErrorReview = false) {
+      const data = this.getData();
+      const bank = Array.isArray(data.errorBank) ? data.errorBank.slice() : [];
+      const byId = new Map(bank.map((item) => [item.id, item]));
+      let graduated = 0;
+
+      (questions || []).forEach((q) => {
+        if (!q || !q.isAnswered) return;
+        const entryId = q.errorBankId || `${q.topic}|${q.level}|${q.difficulty}|${ExamEngine.hashStatement(q.question)}`;
+        if (q.isCorrect) {
+          if (isErrorReview && byId.has(entryId)) {
+            byId.delete(entryId);
+            graduated += 1;
+          }
+        } else {
+          const existing = byId.get(entryId);
+          const preview = String(q.question || '').replace(/\$\$[\s\S]*?\$\$/g, '[fórmula]').replace(/\$[^$]+\$/g, '[expr]').replace(/\s+/g, ' ').trim().slice(0, 110);
+          byId.set(entryId, {
+            id: entryId,
+            topic: q.topic,
+            topicName: q.topicName || QuestionGenerator.getTopicName(q.topic),
+            level: q.level || 'bachillerato',
+            difficulty: q.difficulty || 'media',
+            isWordProblem: Boolean(q.isWordProblem),
+            preview,
+            misses: existing ? (existing.misses || 1) + 1 : 1,
+            lastMissedAt: new Date().toISOString()
+          });
+        }
+      });
+
+      const nextBank = Array.from(byId.values())
+        .sort((a, b) => (b.misses || 1) - (a.misses || 1))
+        .slice(0, 60);
+      data.errorBank = nextBank;
+      this.saveData(data);
+      return { totalPending: nextBank.length, graduated };
     },
 
     recordExamCompletion(summary) {
@@ -6438,104 +6565,184 @@ window.MatInteractiva = window.MatInteractiva || {};
     },
 
     createExam(options = {}) {
-      const topic = options.topic || 'general';
-      const level = options.level || 'all';
-      const mode = options.mode || 'training';
-      const styleFilter = options.styleFilter || 'mixed';
-      const requestedCount = Number(options.count) || 15;
+      const profile = options.profileId
+        ? EXAM_PROFILES.find((p) => p.id === options.profileId) || null
+        : null;
+      const adaptive = Boolean(options.adaptive);
+      const errorReview = Boolean(options.errorReview);
+      const topic = options.topic || (profile ? 'profile' : 'general');
+      const level = options.level || (profile ? profile.level : 'all');
+      const mode = options.mode || (profile ? 'simulacro' : 'training');
+      const styleFilter = options.styleFilter || (profile ? profile.styleFilter : 'mixed');
+      const timedMode = ['none', 'per_question', 'exam'].includes(options.timedMode)
+        ? options.timedMode
+        : (profile ? 'exam' : 'none');
 
-      let pool = [...STATIC_BANK];
-      if (topic !== 'general') {
-        pool = pool.filter((q) => q.topic === topic);
-      }
-      if (level !== 'all') {
-        pool = pool.filter((q) => q.level === level);
-      }
-      if (styleFilter === 'word') {
-        pool = pool.filter((q) => q.isWordProblem === true);
-      } else if (styleFilter === 'direct') {
-        pool = pool.filter((q) => q.isWordProblem !== true);
-      }
-
-      let numHard = 0;
-      let numEasy = 0;
-      let numMedium = 0;
-      if (requestedCount >= 30) {
-        numHard = Math.min(15, Math.max(10, Math.floor(requestedCount * 0.34)));
-        const rem = requestedCount - numHard;
-        numEasy = Math.floor(rem * 0.44);
-        numMedium = rem - numEasy;
-      } else {
-        numHard = Math.floor(requestedCount / 3);
-        numEasy = Math.floor(requestedCount / 3);
-        numMedium = requestedCount - numHard - numEasy;
-      }
-
-      const usedStatements = new Set();
       const seenSet = PrepMatStorage.loadSeenSet();
+      const usedStatements = new Set();
       const newHashes = [];
 
-      const topicIds = topic === 'general' ? TOPICS.map((t) => t.id) : [topic];
+      let finalQuestions = [];
+      let examTitle = 'Simulacro General Integrado';
+      let adaptiveCurrentDiff = 'media';
 
-      const buildTier = (difficulty, neededCount) => {
-        const tierQuestions = [];
-        const candidates = this.fisherYates(pool.filter((q) => q.difficulty === difficulty));
-
-        for (const allowSeen of [false, true]) {
-          for (const cand of candidates) {
-            if (tierQuestions.length >= neededCount) break;
+      if (errorReview) {
+        const bankItems = PrepMatStorage.getErrorBank().slice(0, Math.min(15, Number(options.count) || 15));
+        finalQuestions = bankItems.map((item) => {
+          let generated = null;
+          for (let attempt = 0; attempt < 25; attempt++) {
+            const cand = QuestionGenerator.generate(
+              item.topic,
+              item.level || 'all',
+              item.difficulty || 'media',
+              item.isWordProblem ? 'word' : 'mixed'
+            );
             const norm = this.normalizeStatement(cand.question);
-            const hash = this.hashStatement(cand.question);
-            if (!usedStatements.has(norm) && (allowSeen || !seenSet.has(hash))) {
+            if (!usedStatements.has(norm)) {
               usedStatements.add(norm);
-              seenSet.add(hash);
-              newHashes.push(hash);
-              tierQuestions.push(cand);
+              generated = cand;
+              break;
             }
           }
-        }
-
-        let attempts = 0;
-        const maxAttempts = neededCount * 90 + 400;
-        let offset = Math.floor(Math.random() * topicIds.length);
-
-        for (const allowSeen of [false, true]) {
-          while (tierQuestions.length < neededCount && attempts < maxAttempts) {
-            const chosenTopic = topicIds[(offset + attempts) % topicIds.length];
-            const generated = QuestionGenerator.generate(chosenTopic, level, difficulty, styleFilter);
-            const norm = this.normalizeStatement(generated.question);
-            const hash = this.hashStatement(generated.question);
-            if (!usedStatements.has(norm) && (allowSeen || !seenSet.has(hash))) {
-              usedStatements.add(norm);
-              seenSet.add(hash);
-              newHashes.push(hash);
-              tierQuestions.push(generated);
-            }
-            attempts++;
+          if (!generated) {
+            generated = QuestionGenerator.generate(item.topic, item.level || 'all', item.difficulty || 'media', 'mixed');
           }
+          const prepped = this.prepareQuestion(generated);
+          prepped.errorBankId = item.id;
+          return prepped;
+        });
+        examTitle = 'Repaso Inteligente de Errores';
+      } else if (adaptive) {
+        const adaptiveCount = Math.max(8, Math.min(15, Number(options.count) || 12));
+        const baseTopics = this.fisherYates(TOPICS.map((t) => t.id));
+        for (let i = 0; i < adaptiveCount; i++) {
+          const tId = baseTopics[i % baseTopics.length];
+          const gen = QuestionGenerator.generate(tId, level, adaptiveCurrentDiff, styleFilter);
+          usedStatements.add(this.normalizeStatement(gen.question));
+          newHashes.push(this.hashStatement(gen.question));
+          finalQuestions.push(this.prepareQuestion(gen));
+        }
+        examTitle = 'Diagnóstico Adaptativo Inicial';
+      } else {
+        const requestedCount = profile
+          ? (Number(options.count) || profile.defaultCount || 25)
+          : (Number(options.count) || 15);
+
+        let pool = [...STATIC_BANK];
+        if (topic !== 'general' && topic !== 'profile' && !profile) {
+          pool = pool.filter((q) => q.topic === topic);
+        } else if (profile && Array.isArray(profile.topics)) {
+          const pSet = new Set(profile.topics);
+          pool = pool.filter((q) => pSet.has(q.topic));
+        }
+        if (level !== 'all') {
+          pool = pool.filter((q) => q.level === level);
+        }
+        if (styleFilter === 'word') {
+          pool = pool.filter((q) => q.isWordProblem === true);
+        } else if (styleFilter === 'direct') {
+          pool = pool.filter((q) => q.isWordProblem !== true);
         }
 
-        return this.fisherYates(tierQuestions);
-      };
+        let numHard = 0;
+        let numEasy = 0;
+        let numMedium = 0;
+        if (profile && profile.forceHardBias) {
+          numHard = Math.max(6, Math.round(requestedCount * 0.55));
+          numMedium = Math.max(3, Math.round(requestedCount * 0.30));
+          numEasy = Math.max(0, requestedCount - numHard - numMedium);
+        } else if (requestedCount >= 30) {
+          numHard = Math.min(15, Math.max(10, Math.floor(requestedCount * 0.34)));
+          const rem = requestedCount - numHard;
+          numEasy = Math.floor(rem * 0.44);
+          numMedium = rem - numEasy;
+        } else {
+          numHard = Math.floor(requestedCount / 3);
+          numEasy = Math.floor(requestedCount / 3);
+          numMedium = requestedCount - numHard - numEasy;
+        }
 
-      const selectedEasy = buildTier('sencilla', numEasy);
-      const selectedMedium = buildTier('media', numMedium);
-      const selectedHard = buildTier('alta', numHard);
+        const topicIds = profile
+          ? profile.topics
+          : (topic === 'general' ? TOPICS.map((t) => t.id) : [topic]);
 
-      const finalQuestions = [...selectedEasy, ...selectedMedium, ...selectedHard]
-        .slice(0, requestedCount)
-        .map((q) => this.prepareQuestion(q));
+        const buildTier = (difficulty, neededCount) => {
+          const tierQuestions = [];
+          const candidates = this.fisherYates(pool.filter((q) => q.difficulty === difficulty));
+
+          for (const allowSeen of [false, true]) {
+            for (const cand of candidates) {
+              if (tierQuestions.length >= neededCount) break;
+              const norm = this.normalizeStatement(cand.question);
+              const hash = this.hashStatement(cand.question);
+              if (!usedStatements.has(norm) && (allowSeen || !seenSet.has(hash))) {
+                usedStatements.add(norm);
+                seenSet.add(hash);
+                newHashes.push(hash);
+                tierQuestions.push(cand);
+              }
+            }
+          }
+
+          let attempts = 0;
+          const maxAttempts = neededCount * 90 + 400;
+          const offset = Math.floor(Math.random() * topicIds.length);
+
+          for (const allowSeen of [false, true]) {
+            while (tierQuestions.length < neededCount && attempts < maxAttempts) {
+              const chosenTopic = topicIds[(offset + attempts) % topicIds.length];
+              const generated = QuestionGenerator.generate(chosenTopic, level, difficulty, styleFilter);
+              const norm = this.normalizeStatement(generated.question);
+              const hash = this.hashStatement(generated.question);
+              if (!usedStatements.has(norm) && (allowSeen || !seenSet.has(hash))) {
+                usedStatements.add(norm);
+                seenSet.add(hash);
+                newHashes.push(hash);
+                tierQuestions.push(generated);
+              }
+              attempts++;
+            }
+          }
+
+          return this.fisherYates(tierQuestions);
+        };
+
+        const selectedEasy = buildTier('sencilla', numEasy);
+        const selectedMedium = buildTier('media', numMedium);
+        const selectedHard = buildTier('alta', numHard);
+
+        finalQuestions = [...selectedEasy, ...selectedMedium, ...selectedHard]
+          .slice(0, requestedCount)
+          .map((q) => this.prepareQuestion(q));
+
+        const topicMeta = TOPICS.find((t) => t.id === topic);
+        examTitle = profile
+          ? profile.name
+          : (topic === 'general'
+            ? 'Simulacro General Integrado'
+            : (topicMeta ? topicMeta.name : 'Examen Temático'));
+      }
 
       PrepMatStorage.markSeenHashes(newHashes);
 
-      const topicMeta = TOPICS.find((t) => t.id === topic);
+      const qLimit = Number(options.questionTimeLimitSeconds) || 90;
+      const totalLimit = profile
+        ? (finalQuestions.length * (profile.secondsPerQuestion || 90))
+        : (Number(options.timeLimitSeconds) || finalQuestions.length * 90);
+
       this.currentExam = {
-        title: topic === 'general'
-          ? 'Simulacro General Integrado'
-          : (topicMeta ? topicMeta.name : 'Examen Temático'),
+        title: examTitle,
         topic,
+        profileId: profile ? profile.id : null,
         level,
         mode,
+        styleFilter,
+        timedMode,
+        timeLimitSeconds: timedMode === 'exam' ? totalLimit : 0,
+        questionTimeLimitSeconds: timedMode === 'per_question' ? qLimit : 0,
+        adaptive,
+        adaptiveCurrentDiff,
+        errorReview,
         targetCount: finalQuestions.length,
         questions: finalQuestions,
         currentIndex: 0,
@@ -6566,11 +6773,51 @@ window.MatInteractiva = window.MatInteractiva || {};
         this.currentExam.score += 1;
       }
 
+      if (this.currentExam.adaptive && this.hasNextQuestion()) {
+        const order = ['sencilla', 'media', 'alta'];
+        const curIdx = Math.max(0, order.indexOf(this.currentExam.adaptiveCurrentDiff || q.difficulty || 'media'));
+        const nextIdx = q.isCorrect ? Math.min(2, curIdx + 1) : Math.max(0, curIdx - 1);
+        const nextDiff = order[nextIdx];
+        this.currentExam.adaptiveCurrentDiff = nextDiff;
+        const nextSlot = this.currentExam.questions[this.currentExam.currentIndex + 1];
+        if (nextSlot && !nextSlot.isAnswered) {
+          const existingSet = new Set(this.currentExam.questions.map((item) => this.normalizeStatement(item.question)));
+          let regen = QuestionGenerator.generate(
+            nextSlot.topic,
+            this.currentExam.level || 'all',
+            nextDiff,
+            this.currentExam.styleFilter || 'mixed'
+          );
+          for (let attempt = 0; attempt < 20 && existingSet.has(this.normalizeStatement(regen.question)); attempt++) {
+            regen = QuestionGenerator.generate(
+              nextSlot.topic,
+              this.currentExam.level || 'all',
+              nextDiff,
+              this.currentExam.styleFilter || 'mixed'
+            );
+          }
+          this.currentExam.questions[this.currentExam.currentIndex + 1] = this.prepareQuestion(regen);
+        }
+      }
+
       return {
         isCorrect: q.isCorrect,
         correctIndex: q.correctIndex,
-        explanation: q.explanation
+        explanation: q.explanation,
+        timedOut: Boolean(q.timedOut)
       };
+    },
+
+    forceTimeoutCurrentQuestion(elapsedTotal = 0) {
+      const q = this.getCurrentQuestion();
+      if (!q || q.isAnswered) return null;
+      q.userSelectedIndex = null;
+      q.isAnswered = true;
+      q.isCorrect = false;
+      q.timedOut = true;
+      q.timeSpentSeconds = Math.max(1, elapsedTotal - (this.currentExam.questionStartElapsed || 0));
+      this.currentExam.questionStartElapsed = elapsedTotal;
+      return q;
     },
 
     hasNextQuestion() {
@@ -6614,19 +6861,48 @@ window.MatInteractiva = window.MatInteractiva || {};
 
       const elapsedSeconds = this.currentExam.elapsedTotalSeconds || 0;
       const avgSecondsPerQ = total > 0 ? Math.round(elapsedSeconds / total) : 0;
+      const targetSecondsPerQ = this.currentExam.timedMode === 'exam' && this.currentExam.timeLimitSeconds > 0 && total > 0
+        ? Math.round(this.currentExam.timeLimitSeconds / total)
+        : (this.currentExam.timedMode === 'per_question' ? (this.currentExam.questionTimeLimitSeconds || 90) : 90);
+      const paceStatus = avgSecondsPerQ <= Math.round(targetSecondsPerQ * 0.75)
+        ? 'rapido'
+        : (avgSecondsPerQ <= targetSecondsPerQ ? 'en_ritmo' : 'lento');
+
+      const recommendedTopics = Object.keys(byTopic)
+        .map((tId) => {
+          const st = byTopic[tId];
+          const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
+          const tMeta = TOPICS.find((t) => t.id === tId);
+          return {
+            topicId: tId,
+            topicName: st.topicName,
+            pct,
+            correct: st.correct,
+            total: st.total,
+            curriculum: tMeta ? tMeta.curriculum : null
+          };
+        })
+        .sort((a, b) => a.pct - b.pct || b.total - a.total);
 
       return {
         title: this.currentExam.title,
         topic: this.currentExam.topic,
+        profileId: this.currentExam.profileId || null,
         level: this.currentExam.level,
         mode: this.currentExam.mode,
+        timedMode: this.currentExam.timedMode || 'none',
+        adaptive: Boolean(this.currentExam.adaptive),
+        errorReview: Boolean(this.currentExam.errorReview),
         total,
         correct,
         percentage,
         elapsedSeconds,
         avgSecondsPerQ,
+        targetSecondsPerQ,
+        paceStatus,
         byDifficulty,
-        byTopic
+        byTopic,
+        recommendedTopics
       };
     }
   };
@@ -6640,13 +6916,17 @@ window.MatInteractiva = window.MatInteractiva || {};
     selectedMode: 'training', // 'training' | 'simulacro'
     selectedCount: 15,
     selectedStyleFilter: 'mixed', // 'mixed' | 'word' | 'direct'
+    selectedTimedMode: 'none', // 'none' | 'per_question' | 'exam'
     selectedTopic: 'general',
     selectedOptionIndex: null,
     timerInterval: null,
     totalSeconds: 0,
     questionSeconds: 0,
+    examRemainingSeconds: 0,
+    questionRemainingSeconds: 0,
     lastSummary: null,
-    lastXpEarned: 0
+    lastXpEarned: 0,
+    lastGraduatedErrors: 0
   };
 
   let activeKeyHandler = null;
@@ -6822,9 +7102,22 @@ window.MatInteractiva = window.MatInteractiva || {};
     return '✍️ Resolución analítica sin calculadora';
   }
 
+  function syncExamLockdown(active) {
+    if (typeof document === 'undefined' || !document.body) return;
+    const on = Boolean(active);
+    document.body.classList.toggle('exam-lockdown-active', on);
+    if (on) {
+      try { ns.AIAssistantUI?.close?.(); } catch (_) {}
+      try { ns.App?.closeMobileSidebar?.(); } catch (_) {}
+    }
+    try { ns.App?.syncFloatingAiFab?.(); } catch (_) {}
+  }
+
   function renderConfigView(container) {
     clearTimerAndKeys();
+    syncExamLockdown(false);
     const stats = PrepMatStorage.getData();
+    const errorBank = PrepMatStorage.getErrorBank();
     const globalAcc = stats.totalAnswered > 0
       ? Math.round((stats.totalCorrect / stats.totalAnswered) * 100)
       : 0;
@@ -6833,7 +7126,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       <header class="prepmat-hero-header">
         <div class="prepmat-hero-top">
           <div class="prepmat-brand-lockup">
-            <div class="prepmat-brand-emblem" aria-hidden="true">🎓</div>
+            <div class="prepmat-brand-emblem" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('prepmat', 48) : '🎓'}</div>
             <div class="prepmat-brand-text">
               <span class="prepmat-brand-eyebrow">MATETIC · EVALUACIÓN ADAPTATIVA</span>
               <div class="prepmat-wordmark-row">
@@ -6842,7 +7135,10 @@ window.MatInteractiva = window.MatInteractiva || {};
               </div>
             </div>
           </div>
-          <span class="prepmat-level-badge">Bachillerato &amp; Licenciatura</span>
+          <div class="prepmat-hero-actions" style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <span class="prepmat-level-badge">Bachillerato &amp; Licenciatura</span>
+            <button type="button" class="btn btn-outline btn-sm ai-trigger-btn" data-open-matetic-ai="true" data-ai-view="prepmat">✨ Preguntar a MateTic AI</button>
+          </div>
         </div>
 
         <h1 class="prepmat-hero-title">Simulador Analítico de Exámenes</h1>
@@ -6915,7 +7211,7 @@ window.MatInteractiva = window.MatInteractiva || {};
             <span class="prepmat-control-title">3. Longitud de Evaluación</span>
             <div class="prepmat-segmented" role="group" aria-label="Cantidad de reactivos">
               <span class="prepmat-seg-glider" aria-hidden="true"></span>
-              ${[10, 15, 30].map((cnt) => `
+              ${[10, 15, 30, 45].map((cnt) => `
                 <button type="button" class="prepmat-mode-tab ${uiState.selectedCount === cnt ? 'active' : ''}" data-pm-count="${cnt}" aria-pressed="${uiState.selectedCount === cnt ? 'true' : 'false'}">
                   ${cnt} reactivos
                 </button>
@@ -6938,6 +7234,22 @@ window.MatInteractiva = window.MatInteractiva || {};
               `).join('')}
             </div>
           </div>
+
+          <div class="prepmat-control-group prepmat-control-span2">
+            <span class="prepmat-control-title">5. Cronómetro y Contrarreloj</span>
+            <div class="prepmat-segmented" role="group" aria-label="Modo de cronómetro">
+              <span class="prepmat-seg-glider" aria-hidden="true"></span>
+              ${[
+                { id: 'none', label: '⏱️ Libre (sin límite)' },
+                { id: 'per_question', label: '⏳ Contrarreloj por reactivo (90s)' },
+                { id: 'exam', label: '🚨 Contrarreloj total' }
+              ].map((opt) => `
+                <button type="button" class="prepmat-mode-tab ${uiState.selectedTimedMode === opt.id ? 'active' : ''}" data-pm-timed="${opt.id}" aria-pressed="${uiState.selectedTimedMode === opt.id ? 'true' : 'false'}">
+                  ${opt.label}
+                </button>
+              `).join('')}
+            </div>
+          </div>
         </div>
 
         <div class="prepmat-general-cta">
@@ -6950,6 +7262,49 @@ window.MatInteractiva = window.MatInteractiva || {};
           </button>
         </div>
       </div>
+
+      <section class="content-card prepmat-special-modes-card" aria-label="Simulacros temáticos y banco de errores">
+        <div class="prepmat-special-head">
+          <div>
+            <h2 class="prepmat-section-heading no-margin">🎯 Simulacros Temáticos y Banco de Errores</h2>
+            <p class="prepmat-special-sub">Refuerza los reactivos donde fallaste antes o entrena con simulacros especializados por enfoque y ritmo.</p>
+          </div>
+        </div>
+
+        <article class="prepmat-smart-card is-errors" style="margin-top:0.85rem;">
+          <div class="prepmat-smart-top">
+            <span class="prepmat-smart-badge">🧠 Banco de Errores de Examen</span>
+            <span class="prepmat-meta-pill" id="pm-error-bank-count">${errorBank.length} pendientes</span>
+          </div>
+          <h3>Repaso Espaciado de Errores</h3>
+          <p>${errorBank.length > 0
+            ? `Tienes ${errorBank.length} reactivos fallados listos para practicar con variantes numéricas nuevas hasta dominarlos.`
+            : 'Cuando falles algún reactivo en PrepMat se guardará aquí automáticamente para reforzarlo después.'}</p>
+          <div class="prepmat-smart-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-pm-start-error-review" ${errorBank.length === 0 ? 'disabled' : ''}>
+              ▶ Repasar errores (${Math.min(15, errorBank.length)})
+            </button>
+            ${errorBank.length > 0 ? '<button type="button" class="btn btn-outline btn-sm" id="btn-pm-clear-errors">Vaciar</button>' : ''}
+          </div>
+        </article>
+
+        <h3 class="prepmat-profiles-heading">📚 Simulacros por Especialidad (${EXAM_PROFILES.length} modalidades)</h3>
+        <div class="prepmat-profiles-grid">
+          ${EXAM_PROFILES.map((prof) => `
+            <article class="prepmat-profile-card">
+              <div class="prepmat-profile-top">
+                <span class="prepmat-profile-badge">${prof.badge}</span>
+                <span class="prepmat-meta-pill">${(prof.availableCounts || [25, 30, 40]).join(' · ')} reactivos</span>
+              </div>
+              <h4>${prof.name}</h4>
+              <p>${prof.description}</p>
+              <button type="button" class="btn btn-outline btn-sm" data-pm-start-profile="${prof.id}">
+                ⏱️ Elegir longitud e iniciar
+              </button>
+            </article>
+          `).join('')}
+        </div>
+      </section>
 
       <h2 class="prepmat-section-heading">📚 O elige una rama específica (${TOPICS.length} áreas)</h2>
 
@@ -7061,8 +7416,72 @@ window.MatInteractiva = window.MatInteractiva || {};
       uiState.selectedStyleFilter = btn.getAttribute('data-pm-style') || 'mixed';
     });
 
+    activateSegmentedTab('[data-pm-timed]', (btn) => {
+      uiState.selectedTimedMode = btn.getAttribute('data-pm-timed') || 'none';
+    });
+
     container.querySelector('#btn-pm-start-general')?.addEventListener('click', () => {
       startExam(container, 'general');
+    });
+
+    container.querySelector('#btn-pm-start-error-review')?.addEventListener('click', () => {
+      startExam(container, 'general', { errorReview: true, mode: 'training' });
+    });
+
+    container.querySelector('#btn-pm-clear-errors')?.addEventListener('click', () => {
+      haptic('confirm');
+      PrepMatStorage.clearErrorBank();
+      renderConfigView(container);
+    });
+
+    container.querySelectorAll('[data-pm-start-profile]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        const profId = btn.getAttribute('data-pm-start-profile');
+        const prof = EXAM_PROFILES.find((p) => p.id === profId);
+        if (!prof) return;
+        const counts = prof.availableCounts || [25, 30, 40];
+        document.getElementById('pm-profile-count-modal')?.remove();
+        const modal = document.createElement('div');
+        modal.id = 'pm-profile-count-modal';
+        modal.className = 'study-plan-modal no-print';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-labelledby', 'pm-count-modal-title');
+        modal.innerHTML = `
+          <div class="study-plan-window prepmat-count-modal-window">
+            <div class="study-plan-head">
+              <div>
+                <span class="study-plan-eyebrow">${prof.badge}</span>
+                <h2 id="pm-count-modal-title">${prof.name}</h2>
+                <p class="study-plan-sub">Elige cuántos reactivos deseas resolver en este simulacro contrarreloj:</p>
+              </div>
+              <button type="button" class="btn btn-glass btn-sm" id="btn-pm-close-count-modal" aria-label="Cerrar">✕</button>
+            </div>
+            <div class="prepmat-count-picker-grid">
+              ${counts.map((cnt) => {
+                const mins = Math.round((cnt * (prof.secondsPerQuestion || 90)) / 60);
+                return `
+                  <button type="button" class="prepmat-count-choice-btn" data-pm-choose-count="${cnt}">
+                    <strong>${cnt} reactivos</strong>
+                    <span>⏱ ${mins} minutos</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+        modal.querySelector('#btn-pm-close-count-modal')?.addEventListener('click', () => modal.remove());
+        modal.addEventListener('click', (ev) => { if (ev.target === modal) modal.remove(); });
+        modal.querySelectorAll('[data-pm-choose-count]').forEach((choiceBtn) => {
+          choiceBtn.addEventListener('click', () => {
+            const chosen = Number(choiceBtn.getAttribute('data-pm-choose-count')) || 25;
+            modal.remove();
+            startExam(container, 'profile', { profileId: prof.id, count: chosen });
+          });
+        });
+      });
     });
 
     container.querySelectorAll('[data-pm-start-topic]').forEach((btn) => {
@@ -7089,22 +7508,33 @@ window.MatInteractiva = window.MatInteractiva || {};
     });
   }
 
-  function startExam(container, topicId) {
+  function startExam(container, topicId, extraOpts = {}) {
     haptic('confirm');
     uiState.selectedTopic = topicId;
     uiState.selectedOptionIndex = null;
     uiState.totalSeconds = 0;
     uiState.questionSeconds = 0;
+    uiState.lastGraduatedErrors = 0;
     uiState.view = 'exam';
 
-    ExamEngine.createExam({
+    const exam = ExamEngine.createExam(Object.assign({
       topic: topicId,
       level: uiState.selectedLevel,
       mode: uiState.selectedMode,
       count: uiState.selectedCount,
-      styleFilter: uiState.selectedStyleFilter
-    });
+      styleFilter: uiState.selectedStyleFilter,
+      timedMode: uiState.selectedTimedMode
+    }, extraOpts));
 
+    if (!exam || !exam.questions || !exam.questions.length) {
+      renderConfigView(container);
+      return;
+    }
+
+    uiState.examRemainingSeconds = exam.timeLimitSeconds || 0;
+    uiState.questionRemainingSeconds = exam.questionTimeLimitSeconds || 0;
+
+    syncExamLockdown(exam.mode === 'simulacro');
     startTimerLoop(container);
     renderExamView(container);
   }
@@ -7116,15 +7546,57 @@ window.MatInteractiva = window.MatInteractiva || {};
         clearTimerAndKeys();
         return;
       }
+      const exam = ExamEngine.currentExam;
+      const curQ = ExamEngine.getCurrentQuestion();
       uiState.totalSeconds += 1;
       uiState.questionSeconds += 1;
-      if (ExamEngine.currentExam) {
-        ExamEngine.currentExam.elapsedTotalSeconds = uiState.totalSeconds;
+      if (exam) {
+        exam.elapsedTotalSeconds = uiState.totalSeconds;
       }
       const totEl = container.querySelector('#pm-timer-total');
       const qEl = container.querySelector('#pm-timer-question');
       if (totEl) totEl.textContent = formatTimer(uiState.totalSeconds);
       if (qEl) qEl.textContent = formatTimer(uiState.questionSeconds);
+
+      if (exam && exam.timedMode === 'exam' && uiState.examRemainingSeconds > 0) {
+        uiState.examRemainingSeconds = Math.max(0, uiState.examRemainingSeconds - 1);
+        const cdEl = container.querySelector('#pm-timer-countdown');
+        if (cdEl) {
+          cdEl.textContent = formatTimer(uiState.examRemainingSeconds);
+          const pill = cdEl.closest('.prepmat-timer-pill');
+          if (pill) {
+            pill.classList.toggle('is-warn', uiState.examRemainingSeconds <= 180 && uiState.examRemainingSeconds > 30);
+            pill.classList.toggle('is-crit', uiState.examRemainingSeconds <= 30);
+          }
+        }
+        if (uiState.examRemainingSeconds === 0) {
+          if (curQ && !curQ.isAnswered) {
+            ExamEngine.forceTimeoutCurrentQuestion(uiState.totalSeconds);
+          }
+          finishExam(container);
+          return;
+        }
+      } else if (exam && exam.timedMode === 'per_question' && curQ && !curQ.isAnswered && uiState.questionRemainingSeconds > 0) {
+        uiState.questionRemainingSeconds = Math.max(0, uiState.questionRemainingSeconds - 1);
+        const cdEl = container.querySelector('#pm-timer-countdown');
+        if (cdEl) {
+          cdEl.textContent = formatTimer(uiState.questionRemainingSeconds);
+          const pill = cdEl.closest('.prepmat-timer-pill');
+          if (pill) {
+            pill.classList.toggle('is-warn', uiState.questionRemainingSeconds <= 20 && uiState.questionRemainingSeconds > 10);
+            pill.classList.toggle('is-crit', uiState.questionRemainingSeconds <= 10);
+          }
+        }
+        if (uiState.questionRemainingSeconds === 0) {
+          ExamEngine.forceTimeoutCurrentQuestion(uiState.totalSeconds);
+          haptic('incorrect');
+          if (exam.mode === 'simulacro') {
+            advanceExam(container);
+          } else {
+            renderExamView(container);
+          }
+        }
+      }
     }, 1000);
   }
 
@@ -7143,19 +7615,29 @@ window.MatInteractiva = window.MatInteractiva || {};
     const letters = ['A', 'B', 'C', 'D'];
     const isTraining = exam.mode === 'training';
     const isDone = q.isAnswered;
+    syncExamLockdown(exam.mode === 'simulacro');
 
     container.innerHTML = `
       <div class="prepmat-exam-topbar">
         <div class="prepmat-exam-title-wrap">
           <span class="prepmat-exam-kicker">${exam.title} · ${isTraining ? 'Entrenamiento Guiado' : 'Simulacro Oficial'}</span>
           <div class="prepmat-exam-badges">
+            ${!isTraining ? '<span class="prepmat-lockdown-badge">🔒 Modo Examen Oficial</span>' : ''}
             <span class="badge-level ${dMeta.cls}">${dMeta.text}</span>
             <span class="prepmat-meta-pill">${q.topicName}</span>
             <span class="prepmat-meta-pill">${levelLabel(q.level)}</span>
+            ${exam.adaptive ? '<span class="prepmat-meta-pill is-adaptive">🧭 Adaptativo</span>' : ''}
+            ${exam.errorReview ? '<span class="prepmat-meta-pill is-errors">🧠 Repaso de Errores</span>' : ''}
             ${q.isWordProblem ? '<span class="prepmat-meta-pill prepmat-meta-pill-word">📖 Enunciado</span>' : ''}
           </div>
         </div>
         <div class="prepmat-exam-timers">
+          ${exam.timedMode && exam.timedMode !== 'none' ? `
+            <div class="prepmat-timer-pill is-countdown" title="${exam.timedMode === 'exam' ? 'Tiempo restante del simulacro' : 'Tiempo restante para este reactivo'}">
+              <span>${exam.timedMode === 'exam' ? '🚨 Restante' : '⏳ Límite'}</span>
+              <strong id="pm-timer-countdown">${formatTimer(exam.timedMode === 'exam' ? uiState.examRemainingSeconds : uiState.questionRemainingSeconds)}</strong>
+            </div>
+          ` : ''}
           <div class="prepmat-timer-pill" title="Tiempo total del examen">
             <span>⏱ Total</span>
             <strong id="pm-timer-total">${formatTimer(uiState.totalSeconds)}</strong>
@@ -7349,6 +7831,9 @@ window.MatInteractiva = window.MatInteractiva || {};
       ExamEngine.nextQuestion();
       uiState.selectedOptionIndex = null;
       uiState.questionSeconds = 0;
+      if (ExamEngine.currentExam && ExamEngine.currentExam.timedMode === 'per_question') {
+        uiState.questionRemainingSeconds = ExamEngine.currentExam.questionTimeLimitSeconds || 90;
+      }
       renderExamView(container);
     } else {
       finishExam(container);
@@ -7357,10 +7842,16 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   function finishExam(container) {
     clearTimerAndKeys();
+    syncExamLockdown(false);
     uiState.view = 'results';
+    const exam = ExamEngine.currentExam;
     const summary = ExamEngine.computeSummary();
     uiState.lastSummary = summary;
     PrepMatStorage.recordExamCompletion(summary);
+    const errRes = exam
+      ? PrepMatStorage.recordErrorBankUpdate(exam.questions, Boolean(exam.errorReview))
+      : { graduated: 0 };
+    uiState.lastGraduatedErrors = errRes.graduated || 0;
     uiState.lastXpEarned = grantMateticXP(summary);
     haptic(summary.percentage >= 60 ? 'achievement' : 'confirm');
     renderResultsView(container);
@@ -7368,6 +7859,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   function renderResultsView(container) {
     clearTimerAndKeys();
+    syncExamLockdown(false);
     const exam = ExamEngine.currentExam;
     const summary = uiState.lastSummary;
     if (!exam || !summary) {
@@ -7401,8 +7893,39 @@ window.MatInteractiva = window.MatInteractiva || {};
         <div class="prepmat-results-actions">
           <button type="button" class="btn btn-primary" id="btn-pm-retry-same">↻ Nuevo simulacro similar</button>
           <button type="button" class="btn btn-outline" id="btn-pm-back-config">← Volver al panel PrepMat</button>
+          ${uiState.lastGraduatedErrors > 0 ? `<span class="prepmat-graduated-pill">✓ ${uiState.lastGraduatedErrors} ${uiState.lastGraduatedErrors === 1 ? 'error dominado' : 'errores dominados'}</span>` : ''}
         </div>
       </div>
+
+      ${(summary.recommendedTopics && summary.recommendedTopics.length) ? `
+        <section class="content-card prepmat-study-route-card">
+          <div class="prepmat-route-head">
+            <div>
+              <h2>🗺️ ${summary.adaptive ? 'Ruta de Estudio Personalizada (Diagnóstico)' : 'Plan de Refuerzo y Ritmo'}</h2>
+              <p class="theory-paragraph no-margin">
+                Ritmo: <strong>${summary.avgSecondsPerQ}s/reactivo</strong> (${summary.paceStatus === 'rapido' ? '⚡ Rápido' : summary.paceStatus === 'en_ritmo' ? '✅ En ritmo ideal' : '⏳ Conviene practicar velocidad'}).
+                ${summary.recommendedTopics.some((r) => r.pct < 80) ? 'Prioriza los temas con menor dominio usando Teoría y Formularios:' : 'Excelente dominio general; mantén tu nivel con los formularios de referencia:'}
+              </p>
+            </div>
+          </div>
+          <div class="prepmat-route-list">
+            ${summary.recommendedTopics.slice(0, 4).map((rec) => `
+              <div class="prepmat-route-item">
+                <div>
+                  <strong>${rec.topicName}</strong>
+                  <span class="prepmat-route-score">${rec.correct}/${rec.total} (${rec.pct}%)</span>
+                </div>
+                ${rec.curriculum ? `
+                  <div class="prepmat-route-btns">
+                    <button type="button" class="btn btn-outline btn-sm" data-pm-res-subj="${rec.curriculum.subjectId}" data-pm-res-topic="${rec.curriculum.topicId}">📖 Teoría</button>
+                    <button type="button" class="btn btn-outline btn-sm" data-pm-open-formulas="${rec.curriculum.subjectId}">📄 Fórmulas</button>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      ` : ''}
 
       <div class="prepmat-diag-grid">
         <section class="content-card">
@@ -7447,9 +7970,14 @@ window.MatInteractiva = window.MatInteractiva || {};
                     <div class="progress-fill" data-fill-pct="${pct}"></div>
                   </div>
                   ${(pct < 80 && tMeta && tMeta.curriculum) ? `
-                    <button type="button" class="btn btn-outline btn-sm prepmat-review-chip" data-pm-res-subj="${tMeta.curriculum.subjectId}" data-pm-res-topic="${tMeta.curriculum.topicId}">
-                      📖 ${tMeta.curriculum.label}
-                    </button>
+                    <div class="prepmat-review-chip-row">
+                      <button type="button" class="btn btn-outline btn-sm prepmat-review-chip" data-pm-res-subj="${tMeta.curriculum.subjectId}" data-pm-res-topic="${tMeta.curriculum.topicId}">
+                        📖 ${tMeta.curriculum.label}
+                      </button>
+                      <button type="button" class="btn btn-outline btn-sm prepmat-review-chip" data-pm-open-formulas="${tMeta.curriculum.subjectId}">
+                        📄 Fórmulas
+                      </button>
+                    </div>
                   ` : ''}
                 </div>
               `;
@@ -7461,11 +7989,15 @@ window.MatInteractiva = window.MatInteractiva || {};
       <section class="content-card">
         <h2>🔍 Revisión Analítica Detallada (${exam.questions.length} reactivos)</h2>
         <div class="prepmat-review-list">
-          ${exam.questions.map((q, idx) => `
+          ${exam.questions.map((q, idx) => {
+            const tMeta = TOPICS.find((t) => t.id === q.topic);
+            const subjId = tMeta && tMeta.curriculum ? tMeta.curriculum.subjectId : '';
+            const topicId = tMeta && tMeta.curriculum ? tMeta.curriculum.topicId : '';
+            return `
             <article class="prepmat-review-item ${q.isCorrect ? 'is-ok' : 'is-bad'}">
               <div class="prepmat-review-head">
                 <strong>Reactivo ${idx + 1} · ${q.topicName}</strong>
-                <span class="badge-level ${q.isCorrect ? 'basico' : 'avanzado'}">${q.isCorrect ? '✓ Correcta' : '✕ Incorrecta'} · ${q.timeSpentSeconds}s</span>
+                <span class="badge-level ${q.isCorrect ? 'basico' : 'avanzado'}">${q.isCorrect ? '✓ Correcta' : (q.timedOut ? '⏱ Tiempo agotado' : '✕ Incorrecta')} · ${q.timeSpentSeconds}s</span>
               </div>
               <div class="prepmat-review-q">${renderRich(q.question)}</div>
               <div class="prepmat-review-answers">
@@ -7476,8 +8008,13 @@ window.MatInteractiva = window.MatInteractiva || {};
                 <div class="prepmat-explanation-head">📐 Explicación Analítica</div>
                 <div class="prepmat-explanation-body">${renderRich(q.explanation)}</div>
               </div>
+              <div class="prepmat-post-actions">
+                ${subjId ? `<button type="button" class="btn btn-outline btn-sm" data-pm-open-formulas="${subjId}">📄 Hoja de Fórmulas</button>` : ''}
+                <button type="button" class="btn btn-outline btn-sm" data-pm-open-solver="true">🧭 Solucionador</button>
+                <button type="button" class="btn btn-outline btn-sm ai-trigger-btn" data-pm-ask-ai="${idx}" data-pm-ai-subj="${subjId}" data-pm-ai-topic="${topicId}">✨ Explicar con MateTic AI</button>
+              </div>
             </article>
-          `).join('')}
+          `; }).join('')}
         </div>
       </section>
     `;
@@ -7485,7 +8022,12 @@ window.MatInteractiva = window.MatInteractiva || {};
     applyProgressWidths(container);
 
     container.querySelector('#btn-pm-retry-same')?.addEventListener('click', () => {
-      startExam(container, exam.topic);
+      startExam(container, exam.topic, {
+        profileId: exam.profileId || undefined,
+        adaptive: Boolean(exam.adaptive),
+        errorReview: Boolean(exam.errorReview),
+        timedMode: exam.timedMode || 'none'
+      });
     });
 
     container.querySelector('#btn-pm-back-config')?.addEventListener('click', () => {
@@ -7506,6 +8048,43 @@ window.MatInteractiva = window.MatInteractiva || {};
         }
       });
     });
+
+    container.querySelectorAll('[data-pm-open-formulas]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        const subjId = btn.getAttribute('data-pm-open-formulas') || null;
+        if (typeof ns.openTool === 'function') {
+          ns.openTool('formularios', subjId);
+        }
+      });
+    });
+
+    container.querySelectorAll('[data-pm-open-solver]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        if (typeof ns.openTool === 'function') {
+          ns.openTool('solucionador');
+        }
+      });
+    });
+
+    container.querySelectorAll('[data-pm-ask-ai]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('confirm');
+        const qIdx = Number(btn.getAttribute('data-pm-ask-ai'));
+        const qObj = exam.questions[qIdx];
+        const subjId = btn.getAttribute('data-pm-ai-subj') || undefined;
+        const topicId = btn.getAttribute('data-pm-ai-topic') || undefined;
+        const cleanStmt = qObj ? String(qObj.question || '').replace(/\$\$?/g, '').replace(/\s+/g, ' ').trim().slice(0, 180) : '';
+        ns.AIAssistantUI?.open?.({
+          view: 'prepmat',
+          subjectId: subjId,
+          topicId,
+          activeProblem: cleanStmt,
+          initialQuery: cleanStmt ? `Explícame paso a paso este reactivo de ${qObj.topicName}: ${cleanStmt}` : ''
+        });
+      });
+    });
   }
 
   function hasActiveExam() {
@@ -7514,6 +8093,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   function abandonActiveExam() {
     clearTimerAndKeys();
+    syncExamLockdown(false);
     uiState.view = 'config';
     uiState.selectedOptionIndex = null;
     ExamEngine.currentExam = null;
@@ -7536,6 +8116,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   ns.PrepMatTool = {
     TOPICS,
+    EXAM_PROFILES,
     STATIC_BANK,
     Storage: PrepMatStorage,
     QuestionGenerator,

@@ -189,12 +189,13 @@ window.MatInteractiva = window.MatInteractiva || {};
       <div class="subject-header-card">
         <div class="subject-header-top">
           <div class="subject-title-group">
-            <div class="subject-big-icon">🧭</div>
+            <div class="subject-big-icon">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('solucionador', 48) : '🧭'}</div>
             <div class="subject-title-text">
               <h1>Resolución Guiada por Métodos Paso a Paso</h1>
               <p>Elige el tipo de problema y el método simbólico o algebraico. Intenta tu respuesta y desbloquea cada paso con justificación en KaTeX.</p>
             </div>
           </div>
+          <button type="button" class="btn btn-outline btn-sm ai-trigger-btn" data-open-matetic-ai="true" data-ai-view="solucionador">✨ Preguntar a MateTic AI</button>
         </div>
 
         <div class="solver-category-pills" role="group" aria-label="Filtrar problemas por área">

@@ -96,4 +96,12 @@ test('Preparación móvil y WebView empaquetable: defer en scripts, viewport-fit
   const iconFiles = ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
   const totalIconBytes = iconFiles.reduce((sum, f) => sum + fs.statSync(path.join(ROOT_DIR, 'icons', f)).size, 0);
   assert.ok(totalIconBytes < 80 * 1024, `Los 4 íconos PNG deben pesar < 80 KB combinados (actual: ${(totalIconBytes / 1024).toFixed(1)} KB)`);
+
+  // 9) Diferenciación Celular vs Tablet y carga defer de MateTic AI
+  const respCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'responsive.css'), 'utf8');
+  assert.match(respCss, /@media \(max-width: 767px\)[\s\S]*?min-height:\s*50px/);
+  assert.match(respCss, /@media \(min-width: 768px\) and \(max-width: 1024px\)/);
+  assert.match(html, /<script defer src="js\/engine\/ai-domain-guard\.js"><\/script>/);
+  assert.match(html, /<script defer src="js\/engine\/ai-context-builder\.js"><\/script>/);
+  assert.match(html, /<script defer src="js\/engine\/ai-orchestrator\.js"><\/script>/);
 });

@@ -42,7 +42,9 @@ window.MatInteractiva = window.MatInteractiva || {};
   };
 
   function getTargetCount(width) {
-    return width <= 640 ? MOBILE_MAX : DESKTOP_MAX;
+    const lowMem = typeof navigator !== 'undefined' && typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 4;
+    if (width <= 640) return lowMem ? 10 : MOBILE_MAX;
+    return lowMem ? 16 : DESKTOP_MAX;
   }
 
   function getCurrentPreset(theme) {

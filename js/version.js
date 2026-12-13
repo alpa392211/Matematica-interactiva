@@ -10,12 +10,103 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.18.0';
-  const APP_RELEASE_DATE = '2026-12-10';
+  const APP_VERSION = '2.25.0';
+  const APP_RELEASE_DATE = '2026-12-13';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.25.0',
+      date: '2026-12-13',
+      items: [
+        'Primera versión empaquetada como aplicación Android (APK) que funciona sin conexión y sin referencias a páginas web instalables',
+        'MateTic AI ahora entiende texto natural: “derivada de x a la 5”, “x al cuadrado más 3x” o “seno de x” se interpretan correctamente',
+        'La derivada de x a la n (exponente simbólico) se resuelve con la regla de la potencia y una explicación clara',
+        'Si MateTic AI no logra leer una función, lo dice con claridad y te enseña cómo escribirla en lugar de responder con temas sin relación',
+        'Aviso en la versión web: la IA completa funciona instalando la app en el dispositivo, ya que una página web no puede ejecutar el modelo',
+        'Aviso específico para iPhone y iPad: todavía no existe versión de MateTic para iOS, por lo que solo está disponible el tutor básico',
+        'Textos de privacidad y ajustes más claros, sin menciones a instalación de páginas web dentro de la aplicación nativa'
+      ]
+    },
+    {
+      version: '2.24.0',
+      date: '2026-12-13',
+      items: [
+        'MateTic AI rediseñado: eliminados botones repetitivos, más espacio para leer mensajes y respuestas, y nuevo menú dedicado al abrirlo desde la barra lateral',
+        'Botón circular flotante de MateTic AI disponible abajo a la derecha en todos los tamaños de pantalla (y desactivable en Ajustes)',
+        'Eliminado el botón de IA de la barra superior para mantener una cabecera más limpia en celular y escritorio',
+        'Modo Examen Oficial en PrepMat: bloquea barra lateral, buscador y MateTic AI durante simulacros oficiales, dejando solo Salir y la Calculadora adaptada',
+        'Mapa Mental interactivo en Mi Ruta y Diagnóstico: toca cualquier bloque para ver la información completa y acceder directo a Teoría, Fórmulas o Práctica',
+        'Corrección de pestañas encimadas (Teoría, Ejemplos, Problemas, Exámenes) y del modal de selección de reactivos en pantallas pequeñas',
+        'Bloques más compactos en Práctica Diaria en celular y ajuste integral sin desbordamientos para iPhone 16 y teléfonos convencionales'
+      ]
+    },
+    {
+      version: '2.23.0',
+      date: '2026-12-13',
+      items: [
+        'Flechas y deslizable del teclado matemático centrados sin traslape sobre las pestañas activas',
+        'Animación suave de retorno al volver a subir hasta la barra de apartados de cada tema',
+        'MateTic AI con alcance y capacidades explícitas: responde honestamente cuando no puede resolver algo directamente y sugiere la herramienta ideal',
+        'Mi Ruta y Diagnóstico renovado como evaluación general con Mapa Mental visual de prerrequisitos y recomendaciones específicas',
+        'Logros de Práctica Diaria reubicados a ancho completo debajo del panel principal para equilibrar pantallas largas',
+        'PrepMat con evaluaciones de 10, 15, 30 y hasta 45 reactivos',
+        'Simulacros temáticos de PrepMat con selector interactivo de 25, 30 o 40 reactivos al iniciar'
+      ]
+    },
+    {
+      version: '2.22.0',
+      date: '2026-12-13',
+      items: [
+        'Evaluación diagnóstica inicial opcional al abrir MateTic y nueva sección Mi Ruta y Diagnóstico en el menú lateral y Panel Principal',
+        'PrepMat renovado con 7 simulacros temáticos (Ingeniería, Pensamiento Matemático, Enunciado, Cálculo, Geometría, Desafío Universitario y Relámpago) sin nombres de instituciones',
+        'Buscador global reparado y mejorado: respuesta inmediata al escribir, navegación con flechas y Enter, soporte para símbolos matemáticos y vista móvil estable',
+        'Chat de MateTic AI más limpio y claro, con teclado matemático simplificado (botón único Usar en chat y vista previa del texto convertido)',
+        'Animación fluida del deslizable de categorías en el teclado matemático visual al cambiar entre pestañas',
+        'Corrección de botones desbordados y títulos de logros en Práctica Diaria',
+        'Ícono limpio en el menú lateral reservando el emblema ilustrado para la vista de Práctica Diaria'
+      ]
+    },
+    {
+      version: '2.21.0',
+      date: '2026-12-13',
+      items: [
+        'PrepMat Pro: simulacros por examen (UNAM, IPN, EXANI-II, PAA/SAT y Olimpiada) con tiempo oficial',
+        'Modo contrarreloj por reactivo o por examen completo con indicador de ritmo promedio',
+        'Diagnóstico adaptativo inicial de 12 reactivos con ajuste dinámico de dificultad y ruta de estudio personalizada',
+        'Banco de errores de examen con repaso espaciado y acceso directo a Hojas de Fórmulas, Solucionador y MateTic AI',
+        'Notificaciones matutinas ampliadas a 90 frases célebres de científicos y humor matemático (sin micro-retos)',
+        'Chat de MateTic AI rediseñado con teclado matemático visual integrado, vista previa en vivo y conversión a texto',
+        'Botón flotante circular de MateTic AI en la parte inferior disponible al instalar la app y desactivable en Ajustes'
+      ]
+    },
+    {
+      version: '2.20.0',
+      date: '2026-12-13',
+      items: [
+        'Pestaña comprimible y extraíble al desplazarse en los 4 apartados de cada tema para mantener libre la lectura',
+        'Botón global y contextual de MateTic AI en toda la aplicación con panel interactivo y aviso claro de funcionamiento',
+        'Buscador inteligente capaz de inferir temas y herramientas desde frases naturales, fragmentos y errores tipográficos',
+        'Emblemas SVG ilustrados en Práctica Diaria (sin fuego), PrepMat, Editor, Graficador, Calculadora, Solucionador, Formularios y Cuaderno',
+        'Más diagramas visuales explicativos en la teoría de los 54 temas incluyendo mapa de métodos visible al estudiar',
+        'Aviso legal más estricto (secciones 7 y 8 para IA e integridad académica) y notificaciones matutinas con frases célebres de matemáticos y físicos',
+        'Corrección de botones desbordados en Práctica Diaria y optimización integral para empaquetado fluido en móvil y PWA'
+      ]
+    },
+    {
+      version: '2.19.0',
+      date: '2026-12-13',
+      items: [
+        'Nuevo sistema de micro-fondos de lectura ("Zero Floating Text") en el índice de materias, filtros de práctica, pie de lección, títulos del menú lateral, ajustes y encabezados de PrepMat',
+        'Separación visual clara de los 4 apartados de cada tema (Teoría, Ejemplos, Problemas y Exámenes) con barra fija al desplazarse, color propio por sección, 2×2 en celular y 4 columnas en tablet',
+        'Práctica Diaria renovada con corazones grandes y protagonistas, contador de vidas, tarjeta de problema destacada con borde de acento y vista en 2 columnas para tablet',
+        'Experiencia diferenciada entre celular y tablet: botones táctiles más grandes (50–52 px) en celular, y mayor información simultánea en tablet (2 columnas, Racha y XP visibles en cabecera y menú lateral deslizable hasta 1024 px)',
+        'Corrección de detalles de interfaz: el selector de Planes de Estudio siempre abre mostrando su cabecera arriba, aviso de Ko-fi más compacto en celular, pluralización exacta ("1 tema") y conteo dinámico en el recorrido de bienvenida',
+        'Arquitectura base de MateTic AI (100 % local y solo matemáticas) con filtro anti-jailbreak y fuera de dominio, constructor de contexto curricular, orquestador híbrido con motor determinista sin conexión y puente nativo opcional',
+        'Suite de pruebas automatizadas y verificación visual en claro y oscuro desde celular (360 px) hasta tablet y escritorio (1280 px) con 0 desbordes horizontales'
+      ]
+    },
     {
       version: '2.18.0',
       date: '2026-12-10',

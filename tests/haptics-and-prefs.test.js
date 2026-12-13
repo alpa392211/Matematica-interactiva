@@ -101,14 +101,17 @@ test('Fase 7 y 17: Preferencias nuevas usan una clave separada, toleran formatos
   assert.equal(loadedOld.hapticsEnabled, false);
   assert.equal(loadedOld.ambientBgEnabled, true);
   assert.equal(loadedOld.showThemeButton, true);
+  assert.equal(loadedOld.floatingAiButton, true);
   assert.equal(loadedOld.lastSeenVersion, '');
   assert.equal(loadedOld.graphGestureHintSeen, false);
 
   assert.equal(mobile.Haptics.canVibrate(), false);
   mobile.Preferences.setPreference('showThemeButton', false);
+  mobile.Preferences.setPreference('floatingAiButton', false);
   mobile.Preferences.setPreference('lastSeenVersion', '1.2.3');
   const updated = mobile.Preferences.getPreferences();
   assert.equal(updated.showThemeButton, false);
+  assert.equal(updated.floatingAiButton, false);
   assert.equal(updated.lastSeenVersion, '1.2.3');
 
   // Restablecer preferencias conserva lastSeenVersion (por defecto) y jamás toca el progreso
@@ -116,6 +119,7 @@ test('Fase 7 y 17: Preferencias nuevas usan una clave separada, toleran formatos
   assert.equal(reset.hapticsEnabled, true);
   assert.equal(reset.ambientBgEnabled, true);
   assert.equal(reset.showThemeButton, true);
+  assert.equal(reset.floatingAiButton, true);
   assert.equal(reset.graphGestureHintSeen, false);
   assert.equal(reset.lastSeenVersion, '1.2.3');
   assert.equal(

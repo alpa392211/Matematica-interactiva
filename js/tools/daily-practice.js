@@ -69,6 +69,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     lastSubmittedRaw: '',
     lastFeedback: null,    // { isCorrect, message, xpEarned, xpBreakdown, solutionSteps, answer, submitted }
     answeredCurrent: false,
+    lastLostHeart: false,
     newlyUnlockedBadges: [],
     sessionSubjectIds: [],
     badgesOpen: false
@@ -151,6 +152,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     dpState.lastSubmittedRaw = '';
     dpState.lastFeedback = null;
     dpState.answeredCurrent = false;
+    dpState.lastLostHeart = false;
     dpState.showCorrectSteps = false;
     dpState.newlyUnlockedBadges = [];
     dpState.sessionSubjectIds = [];
@@ -199,7 +201,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         <section class="subject-header-card dp-hero-card">
           <div class="subject-header-top">
             <div class="subject-header-title-wrap">
-              <div class="subject-header-symbol" style="background: linear-gradient(135deg, #059669, #10B981);">🔥</div>
+              <div class="subject-header-symbol" style="background: linear-gradient(135deg, #059669, #10B981);">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('practica-diaria', 48) : '⚡'}</div>
               <div>
                 <h1 class="subject-header-title">Modo Práctica Diaria</h1>
                 <p class="subject-header-desc">
@@ -225,7 +227,9 @@ window.MatInteractiva = window.MatInteractiva || {};
           </div>
         </section>
 
-        <section class="content-card dp-config-card">
+        <div class="dp-lobby-layout">
+          <div class="dp-lobby-main">
+            <section class="content-card dp-config-card">
           <div class="dp-config-section-head">
             <h2>1. Atajos rápidos de materia o tema</h2>
             <span class="dp-available-pill">${matchingCount} reactivos disponibles</span>
@@ -356,9 +360,14 @@ window.MatInteractiva = window.MatInteractiva || {};
             <button type="button" class="btn btn-primary dp-start-btn" id="btn-dp-start">
               🚀 Comenzar Práctica Diaria →
             </button>
+            <button type="button" class="btn btn-outline btn-sm ai-trigger-btn" data-open-matetic-ai="true" data-ai-view="practica-diaria">
+              ✨ Preguntar a MateTic AI
+            </button>
           </div>
-        </section>
+            </section>
+          </div>
 
+          <div class="dp-lobby-aside">
         ${missions.length ? `
           <section class="content-card dp-missions-card">
             <h3>🎯 Misiones Diarias de Hoy</h3>
@@ -376,9 +385,11 @@ window.MatInteractiva = window.MatInteractiva || {};
             </div>
           </section>
         ` : ''}
+          </div>
+        </div>
 
         ${allBadges.length ? `
-          <section class="content-card dp-badges-card" aria-label="Logros de Práctica Diaria">
+          <section class="content-card dp-badges-card is-full-width" aria-label="Logros de Práctica Diaria">
             <details class="dp-badges-details" id="dp-badges-details" ${dpState.badgesOpen ? 'open' : ''}>
               <summary class="dp-badges-summary">
                 <span class="dp-badges-summary-left">
@@ -475,9 +486,21 @@ window.MatInteractiva = window.MatInteractiva || {};
     const progressPct = Math.round(((dpState.currentIndex + (dpState.answeredCurrent ? 1 : 0)) / total) * 100);
     const mult = ns.Gamification ? ns.Gamification.getComboMultiplier(dpState.sessionCombo) : 1;
 
-    const heartsStr = dpState.heartMode
-      ? Array.from({ length: dpState.maxHearts }, (_, i) => (i < dpState.hearts ? '❤️' : '🤍')).join('')
-      : '∞ Modo Libre';
+    const heartsHtml = dpState.heartMode
+      ? `<span class="dp-hearts-icons">${Array.from({ length: dpState.maxHearts }, (_, i) => {
+          const alive = i < dpState.hearts;
+          const justLost = dpState.lastLostHeart && i === dpState.hearts;
+          return `<span class="dp-heart-icon ${alive ? 'is-alive' : 'is-lost'} ${justLost ? 'is-just-lost' : ''}" aria-hidden="true">${alive ? '❤️' : '🤍'}</span>`;
+        }).join('')}</span><span class="dp-hearts-count">${dpState.hearts}/${dpState.maxHearts}</span>`
+      : '<span class="dp-hearts-free">∞ Modo Libre</span>';
+    const heartsClasses = [
+      'dp-hearts-pill',
+      !dpState.heartMode ? 'is-free' : '',
+      dpState.heartMode && dpState.hearts <= 1 ? 'is-danger-low' : ''
+    ].filter(Boolean).join(' ');
+    const heartsAria = dpState.heartMode
+      ? `Vidas restantes: ${dpState.hearts} de ${dpState.maxHearts}`
+      : 'Modo Libre sin límite de vidas';
 
     const canAdvance = dpState.currentIndex + 1 < total && (!dpState.heartMode || dpState.hearts > 0);
     const showVkb = dpState.showKeyboard && !dpState.answeredCurrent;
@@ -494,7 +517,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           </div>
           <div class="dp-session-status-badges">
             ${dpState.sessionCombo >= 2 ? `<span class="dp-combo-pill">🔥 Combo ×${dpState.sessionCombo}${mult > 1 ? ` (${mult}x XP)` : ''}</span>` : ''}
-            <span class="dp-hearts-pill" aria-label="Vidas restantes">${heartsStr}</span>
+            <span class="${heartsClasses}" aria-label="${heartsAria}">${heartsHtml}</span>
           </div>
         </header>
 
@@ -864,6 +887,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       dpState.showCorrectSteps = false;
 
       if (check.isCorrect) {
+        dpState.lastLostHeart = false;
         dpState.sessionCombo += 1;
         dpState.sessionBestCombo = Math.max(dpState.sessionBestCombo, dpState.sessionCombo);
         dpState.correctCount += 1;
@@ -902,7 +926,12 @@ window.MatInteractiva = window.MatInteractiva || {};
         };
       } else {
         dpState.sessionCombo = 0;
-        if (dpState.heartMode) dpState.hearts = Math.max(0, dpState.hearts - 1);
+        if (dpState.heartMode) {
+          dpState.hearts = Math.max(0, dpState.hearts - 1);
+          dpState.lastLostHeart = true;
+        } else {
+          dpState.lastLostHeart = false;
+        }
         haptic('incorrect');
         if (ns.Storage && typeof ns.Storage.recordQuickPracticeAnswer === 'function') {
           ns.Storage.recordQuickPracticeAnswer({ exerciseId: ex.id, isCorrect: false });
@@ -969,6 +998,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       } else {
         dpState.currentIndex += 1;
         dpState.answeredCurrent = false;
+        dpState.lastLostHeart = false;
         dpState.lastSubmittedRaw = '';
         dpState.lastFeedback = null;
         dpState.showCorrectSteps = false;

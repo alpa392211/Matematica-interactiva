@@ -51,6 +51,18 @@
       aria-label="Abrir Calculadora Científica Rápida"
       aria-hidden="true"
       tabindex="-1">🧮</button>
+    <button
+      type="button"
+      class="floating-ai-fab no-print"
+      id="btn-floating-matetic-ai"
+      data-open-matetic-ai="true"
+      title="Abrir chat con MateTic AI"
+      aria-label="Abrir chat con MateTic AI"
+      hidden>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+        <path d="M12 2.8C12.9 8.2 15.8 11.1 21.2 12C15.8 12.9 12.9 15.8 12 21.2C11.1 15.8 8.2 12.9 2.8 12C8.2 11.1 11.1 8.2 12 2.8Z" fill="#ffffff" />
+      </svg>
+    </button>
 
     <!-- Barra Lateral de Navegación (Sidebar) -->
     <aside class="sidebar" id="app-sidebar" aria-label="Menú principal de materias y herramientas">
@@ -82,9 +94,7 @@
           type="button"
           class="sidebar-ia-promo-btn"
           id="btn-sidebar-matetic-ia"
-          aria-haspopup="dialog"
-          aria-controls="matetic-ia-modal"
-          aria-label="Conoce MateTic AI (Inteligencia Artificial local en tu dispositivo) y apoya su desarrollo">
+          aria-label="Abrir MateTic AI (espacio de chat matemático local en tu dispositivo)">
           <span class="sidebar-ia-promo-head">
             <span class="sidebar-ia-logo" aria-hidden="true">
               <svg class="matetic-ai-star-svg" viewBox="0 0 40 40" width="32" height="32" fill="none" aria-hidden="true">
@@ -116,12 +126,12 @@
             <span class="sidebar-ia-promo-copy">
               <span class="sidebar-ia-promo-title-row">
                 <span class="sidebar-ia-promo-title">MateTic AI</span>
-                <span class="sidebar-ia-promo-badge">Próximamente</span>
+                <span class="sidebar-ia-promo-badge is-live">Activo</span>
               </span>
               <span class="sidebar-ia-promo-tag">Inteligencia Artificial local</span>
             </span>
           </span>
-          <span class="sidebar-ia-promo-sub">IA en tu dispositivo, sin conexión</span>
+          <span class="sidebar-ia-promo-sub">Abrir espacio de chat matemático local →</span>
         </button>
 
         <div class="sidebar-footer-compact-row">
@@ -372,6 +382,22 @@
 
             <div class="settings-control-row">
               <div class="settings-control-text">
+                <span class="settings-control-label">Botón flotante de MateTic AI</span>
+                <span class="settings-control-note" id="settings-floating-ai-note">Círculo flotante inferior derecho para abrir MateTic AI en cualquier pantalla</span>
+              </div>
+              <button
+                type="button"
+                class="pref-switch-btn settings-switch-only is-on"
+                id="btn-toggle-floating-ai"
+                role="switch"
+                aria-checked="true"
+                aria-label="Mostrar u ocultar botón flotante circular de MateTic AI">
+                <span class="pref-switch-pill" aria-hidden="true"><span class="pref-switch-thumb"></span></span>
+              </button>
+            </div>
+
+            <div class="settings-control-row">
+              <div class="settings-control-text">
                 <span class="settings-control-label">Botones compactos</span>
                 <span class="settings-control-note" id="settings-compact-buttons-note">Desactivado · Tamaño normal y etiquetas completas (predeterminado)</span>
               </div>
@@ -521,9 +547,9 @@
               <div class="settings-morning-controls">
                 <input type="time" id="settings-morning-time" class="ws-input-control" value="08:00" min="05:00" max="11:30" aria-label="Hora matutina de notificación" />
                 <select id="settings-morning-style" class="ws-input-control" aria-label="Estilo de mensaje matutino">
-                  <option value="mixto">Mixto (Frase + Micro-reto)</option>
-                  <option value="motivacion">Solo motivación</option>
-                  <option value="reto">Solo micro-reto mental</option>
+                  <option value="mixto">Mixto (Citas célebres + Frases ingeniosas)</option>
+                  <option value="celebre">Solo frases célebres de científicos</option>
+                  <option value="ingeniosa">Solo frases ingeniosas y humor matemático</option>
                 </select>
                 <button type="button" class="btn btn-outline btn-sm" id="btn-test-morning-notif">🔔 Probar</button>
               </div>
@@ -895,7 +921,12 @@
   <script defer src="js/engine/notifications.js"></script>
   <script defer src="js/engine/storage.js"></script>
   <script defer src="js/engine/curriculum-index.js"></script>
+  <script defer src="js/engine/smart-search.js"></script>
   <script defer src="js/engine/worksheet-engine.js"></script>
+  <script defer src="js/engine/ai-domain-guard.js"></script>
+  <script defer src="js/engine/ai-context-builder.js"></script>
+  <script defer src="js/engine/ai-orchestrator.js"></script>
+  <script defer src="js/tools/ai-assistant-ui.js"></script>
 
   <!-- Base de Conocimiento Curricular Unificada (13 Materias, 54 Temas Autónomos) -->
   <script defer src="js/data/curriculum-registry.js"></script>
@@ -955,6 +986,7 @@
   <script defer src="js/data/topics/prob-3.js"></script>
 
   <!-- Herramientas Interactivas y Gráficas de Lección -->
+  <script defer src="js/tools/tool-artwork.js"></script>
   <script defer src="js/tools/lesson-graphs.js"></script>
   <script defer src="js/tools/demo-animations.js"></script>
   <script defer src="js/tools/grapher.js"></script>
@@ -965,6 +997,7 @@
   <script defer src="js/tools/printable-worksheets.js"></script>
   <script defer src="js/tools/daily-practice.js"></script>
   <script defer src="js/tools/prepmat.js"></script>
+  <script defer src="js/tools/diagnostic-route.js"></script>
   <script defer src="js/tools/welcome-tour.js"></script>
   <script defer src="js/tools/report-problem.js"></script>
 

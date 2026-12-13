@@ -24,10 +24,10 @@ window.MatInteractiva = window.MatInteractiva || {};
       title: '¡Hola! Bienvenido a MateTic',
       targetSelector: null,
       dialogues: [
-        'Aquí tienes <strong>9 materias</strong>, <strong>24 temas</strong> y herramientas matemáticas listas para usar incluso <strong>sin internet</strong>.',
+        'Aquí tienes <strong>13 materias</strong>, <strong>54 temas</strong> y herramientas matemáticas listas para usar incluso <strong>sin internet</strong>.',
         'Te mostraremos cada menú paso a paso en menos de un minuto.'
       ],
-      highlights: ['9 Materias', 'PrepMat PRO', '100% Sin conexión']
+      highlights: ['13 Materias', 'PrepMat PRO', '100% Sin conexión']
     },
     {
       id: 'header',
@@ -54,7 +54,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         'El botón <strong>Continuar</strong> abre directo tu último tema sin tener que buscarlo.',
         'Debajo tienes accesos rápidos, rutas sugeridas y el <strong>Mapa Curricular</strong> completo.'
       ],
-      highlights: ['Continuar estudio', 'Mapa de 24 temas']
+      highlights: ['Continuar estudio', 'Mapa de 54 temas']
     },
     {
       id: 'sidebar',
@@ -66,10 +66,10 @@ window.MatInteractiva = window.MatInteractiva || {};
       fixedTarget: true,
       openSidebarMobile: true,
       dialogues: [
-        'En el <strong>menú lateral</strong> encuentras las <strong>9 materias</strong> con tu porcentaje de avance en cada una.',
+        'En el <strong>menú lateral</strong> encuentras las <strong>13 materias</strong> con tu porcentaje de avance en cada una.',
         'Abajo se agrupan las herramientas interactivas, tu <strong>Dominio Global</strong> y el acceso a <strong>Ajustes ⚙️</strong>.'
       ],
-      highlights: ['9 Materias', 'Dominio Global', 'Ajustes ⚙️']
+      highlights: ['13 Materias', 'Dominio Global', 'Ajustes ⚙️']
     },
     {
       id: 'lesson',
@@ -203,6 +203,23 @@ window.MatInteractiva = window.MatInteractiva || {};
   let touchMoveBlockHandler = null;
   let onCompleteCallback = null;
   let openedSettingsForStep = false;
+
+  function getCurriculumCounts() {
+    const curr = Array.isArray(ns.Curriculum) && ns.Curriculum.length ? ns.Curriculum : null;
+    const subjects = curr ? curr.length : 13;
+    const topics = curr
+      ? curr.reduce((acc, s) => acc + (Array.isArray(s.topics) ? s.topics.length : 0), 0)
+      : 54;
+    return { subjects, topics };
+  }
+
+  function resolveStepCopy(text) {
+    const { subjects, topics } = getCurriculumCounts();
+    return String(text || '')
+      .replace(/\b13\s+materias\b/gi, `${subjects} ${subjects === 1 ? 'materia' : 'materias'}`)
+      .replace(/\b13\s+Materias\b/g, `${subjects} Materias`)
+      .replace(/\b54\s+temas\b/gi, `${topics} ${topics === 1 ? 'tema' : 'temas'}`);
+  }
 
   function prefersReducedMotion() {
     try {
@@ -827,14 +844,14 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (dialoguesEl) {
       dialoguesEl.innerHTML = (step.dialogues || []).map((htmlLine, lineIdx) => `
         <p class="wt-dialogue-line ${reduced || lineIdx === 0 ? 'is-visible' : ''}" data-beat="${lineIdx}">
-          ${htmlLine}
+          ${resolveStepCopy(htmlLine)}
         </p>
       `).join('');
     }
 
     if (highlightsEl) {
       highlightsEl.innerHTML = (step.highlights || []).map((chip) => `
-        <span class="wt-highlight-pill ${reduced ? 'is-visible' : ''}">${chip}</span>
+        <span class="wt-highlight-pill ${reduced ? 'is-visible' : ''}">${resolveStepCopy(chip)}</span>
       `).join('');
     }
 

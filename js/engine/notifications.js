@@ -13,70 +13,100 @@ window.MatInteractiva = window.MatInteractiva || {};
   'use strict';
 
   const MORNING_MESSAGES = [
-    { type: 'motivacion', title: '☀️ Buenos días · MateTic', body: '«Las matemáticas son la reina de las ciencias» (Gauss). 10 minutos hoy consolidan tu mente.' },
-    { type: 'reto',       title: '🧠 Micro-reto matutino',   body: '¿Cuánto vale $\\frac{d}{dx}(x^3 - 4x)$ en $x = 2$?', answer: '$f\'(x) = 3x^2 - 4 \\implies f\'(2) = 8$' },
-    { type: 'motivacion', title: '🔥 Cuida tu racha hoy',    body: 'Un ejercicio resuelto a primera hora mantiene encendida tu racha matemática.' },
-    { type: 'reto',       title: '🧠 Micro-reto de límites', body: '¿Cuánto vale $\\lim_{x \\to 0} \\frac{\\operatorname{sen}(5x)}{x}$?', answer: '$\\lim_{x\\to 0}\\frac{\\operatorname{sen}(5x)}{x} = 5$' },
-    { type: 'motivacion', title: '☀️ Energía matemática',    body: '«Nada es tan práctico como una buena teoría». Empieza el día con 1 sesión rápida de 3 min.' },
-    { type: 'reto',       title: '🧠 Micro-reto de integral', body: 'Evalúa mentalmente $\\int_0^2 3x^2\\,dx$.', answer: '$\\left[x^3\\right]_0^2 = 8 - 0 = 8$' },
-    { type: 'motivacion', title: '📐 Precisión desde temprano', body: 'Emmy Noether revolucionó el álgebra con abstracción y constancia. Hoy es un gran día para avanzar un tema.' },
-    { type: 'reto',       title: '🧠 Micro-reto de cónicas', body: '¿Cuál es el radio de la circunferencia $x^2 + y^2 = 49$?', answer: '$r^2 = 49 \\implies r = 7$' },
-    { type: 'motivacion', title: '☀️ Nuevo día, nueva meta', body: 'La fluidez algebraica se entrena como un instrumento musical: un poco cada mañana hace la diferencia.' },
-    { type: 'reto',       title: '🧠 Micro-reto de logaritmos', body: 'Calcula mentalmente $\\log_2(32)$.', answer: '$2^5 = 32 \\implies \\log_2(32) = 5$' },
-    { type: 'motivacion', title: '🚀 Tu meta diaria te espera', body: 'Completa hoy una ronda rápida en MateTic y suma XP con multiplicador de combo.' },
-    { type: 'reto',       title: '🧠 Micro-reto trigonométrico', body: '¿Cuánto vale $\\operatorname{sen}^2(37^\\circ) + \\cos^2(37^\\circ)$?', answer: 'Por identidad pitagórica: $\\therefore 1$' },
-    { type: 'motivacion', title: '☀️ Inspiración de Euler',  body: 'Leonhard Euler escribió cientos de memorias resolviendo un problema a la vez. ¿Cuál resuelves hoy?' },
-    { type: 'reto',       title: '🧠 Micro-reto de matrices', body: '¿Cuál es el determinante de $\\begin{pmatrix}4 & 2\\\\ 1 & 3\\end{pmatrix}$?', answer: '$4(3) - 2(1) = 10$' },
-    { type: 'motivacion', title: '∴ Piensa con rigor hoy',   body: 'Recuerda usar $\\implies$ para deducir y $\\therefore$ para concluir. Tu claridad al escribir multiplica tu comprensión.' },
-    { type: 'reto',       title: '🧠 Micro-reto algebraico', body: 'Factoriza mentalmente $x^2 - 25$.', answer: 'Diferencia de cuadrados: $(x - 5)(x + 5)$' },
-    { type: 'motivacion', title: '☀️ Maryam Mirzakhani',     body: '«La belleza de las matemáticas solo se muestra a los seguidores más pacientes». Dedica hoy 5 minutos.' },
-    { type: 'reto',       title: '🧠 Micro-reto de pendiente', body: '¿Cuál es la pendiente de la recta $y = -3x + 7$?', answer: 'Forma $y=mx+b \\implies m = -3$' },
-    { type: 'motivacion', title: '🎯 Misiones del día listas', body: 'Tienes 3 nuevas misiones diarias en MateTic. ¡Ve por ese bono extra de XP!' },
-    { type: 'reto',       title: '🧠 Micro-reto de derivadas', body: '¿Cuál es la derivada de $f(x) = e^{4x}$?', answer: 'Por regla de la cadena: $f\'(x) = 4e^{4x}$' },
-    { type: 'motivacion', title: '☀️ Hipatia de Alejandría', body: '«Conserva tu derecho a pensar». Un par de problemas cada mañana afilan tu razonamiento.' },
-    { type: 'reto',       title: '🧠 Micro-reto de series',  body: '¿Cuánto suma la serie geométrica $\\sum_{n=0}^{\\infty} (1/2)^n$?', answer: '$S = \\frac{1}{1 - 1/2} = 2$' },
-    { type: 'motivacion', title: '🌟 Pequeños pasos, gran nivel', body: 'Cada ejercicio sin pistas te acerca al siguiente nivel y desbloquea nuevas insignias.' },
-    { type: 'reto',       title: '🧠 Micro-reto de probabilidad', body: 'Al lanzar un dado justo, ¿cuál es la probabilidad de obtener un número par?', answer: '$P = \\frac{3}{6} = \\frac{1}{2}$' },
-    { type: 'motivacion', title: '☀️ Sofía Kovalévskaya',    body: '«Es imposible ser matemático sin ser poeta en el alma». Disfruta descubrir patrones hoy.' },
-    { type: 'reto',       title: '🧠 Micro-reto de vectores', body: 'Calcula el producto punto $\\langle 2, 3 \\rangle \\cdot \\langle 4, -1 \\rangle$.', answer: '$2(4) + 3(-1) = 8 - 3 = 5$' },
-    { type: 'motivacion', title: '📐 Entrena tu intuición',  body: 'Abre el graficador o la práctica diaria 5 minutos esta mañana y observa las funciones cobrar vida.' },
-    { type: 'reto',       title: '🧠 Micro-reto de radicales', body: '¿A qué equivale $\\sqrt{(-7)^2}$?', answer: '$\\sqrt{x^2} = |x| \\implies |-7| = 7$' },
-    { type: 'motivacion', title: '☀️ Constancia > Velocidad', body: 'Resolver 3 ejercicios comprendiendo cada paso vale más que memorizar 30 fórmulas sin entender.' },
-    { type: 'reto',       title: '🧠 Micro-reto de parábola', body: '¿Cuál es el vértice de $y = (x - 3)^2 + 5$?', answer: 'Forma canónica $\\implies V(3, 5)$' }
+    { type: 'celebre',   title: '☀️ Carl Friedrich Gauss',    body: '«Las matemáticas son la reina de las ciencias y la aritmética la reina de las matemáticas». 10 minutos hoy afilan tu mente.' },
+    { type: 'celebre',   title: '📐 Albert Einstein',        body: '«Las matemáticas puras son, a su manera, la poesía de las ideas lógicas». Disfruta descubrir un patrón hoy.' },
+    { type: 'ingeniosa', title: '💡 Humor Matemático',       body: 'No te olvides de la constante $+C$ al integrar: es como las llaves de casa, solo notas que falta cuando ya saliste del examen.' },
+    { type: 'celebre',   title: '☀️ Emmy Noether',            body: '«Mis métodos son métodos de trabajo y pensamiento; por eso han penetrado en todas partes». Hoy es gran día para pensar con estructura.' },
+    { type: 'celebre',   title: '🔭 Galileo Galilei',        body: '«El universo está escrito en lenguaje matemático, y sus caracteres son triángulos, círculos y figuras geométricas».' },
+    { type: 'ingeniosa', title: '💡 Frase Ingeniosa',        body: 'En $0/0$ no hay un callejón sin salida: suele haber un factor escondido esperando a que lo simplifiques con elegancia.' },
+    { type: 'celebre',   title: '☀️ Leonhard Euler',         body: '«Lee a Euler, lee a Euler, él es el maestro de todos nosotros» (Laplace). Un problema a la vez construye maestría.' },
+    { type: 'celebre',   title: '⚛️ Richard Feynman',        body: '«Si quieres aprender sobre la naturaleza, debes apreciar el lenguaje que habla: las matemáticas».' },
+    { type: 'celebre',   title: '☀️ Maryam Mirzakhani',      body: '«La belleza de las matemáticas solo se muestra a los seguidores más pacientes». Dedica hoy 5 minutos con calma.' },
+    { type: 'ingeniosa', title: '💡 Chiste de Vectores',     body: 'Un escalar entra a una clase buscando rumbo y un vector le dice: «Tranquilo, yo te doy dirección y sentido».' },
+    { type: 'celebre',   title: '☀️ Hipatia de Alejandría',  body: '«Conserva tu derecho a pensar, porque incluso pensar de manera errónea es mejor que no pensar».' },
+    { type: 'celebre',   title: '🍎 Isaac Newton',           body: '«Si he visto más lejos es porque estoy sentado sobre los hombros de gigantes». Hoy apoyas tu mente en siglos de ciencia.' },
+    { type: 'celebre',   title: '☀️ Sofía Kovalévskaya',     body: '«Es imposible ser matemático sin ser poeta en el alma». Disfruta descubrir patrones hoy.' },
+    { type: 'ingeniosa', title: '💡 Pi y el Infinito',       body: 'Sé como $\\pi$: irracional si hace falta, pero siempre constante y sin repetirte.' },
+    { type: 'celebre',   title: '🧪 Marie Curie',            body: '«Nada en la vida debe ser temido, solamente comprendido». Hoy es buen momento para dominar ese tema pendiente.' },
+    { type: 'celebre',   title: '☀️ Henri Poincaré',         body: '«Las matemáticas son el arte de dar el mismo nombre a cosas diferentes». Observa qué tienen en común tus ejercicios.' },
+    { type: 'ingeniosa', title: '💡 Cuidado con el Cero',     body: 'Dividir entre cero es el único truco capaz de hacer llorar tanto a una calculadora científica como a un profesor.' },
+    { type: 'celebre',   title: '☀️ Srinivasa Ramanujan',    body: '«Una ecuación no significa nada para mí a menos que exprese un pensamiento». Busca siempre el porqué de cada fórmula.' },
+    { type: 'celebre',   title: '⚡ James Clerk Maxwell',    body: '«La verdadera lógica de este mundo está en el cálculo de probabilidades». Afinar tu criterio hoy rinde frutos.' },
+    { type: 'celebre',   title: '☀️ Arquímedes',             body: '«Dadme un punto de apoyo y moveré el mundo». Tu punto de apoyo es comprender los fundamentos.' },
+    { type: 'ingeniosa', title: '💡 Identidad de Euler',     body: '$e^{i\\pi} + 1 = 0$ reúne a cinco celebridades matemáticas en una sola ecuación; ni en una alfombra roja hay tanta armonía.' },
+    { type: 'celebre',   title: '☀️ Ada Lovelace',           body: '«La ciencia matemática muestra lo que es; es el lenguaje de las relaciones invisibles entre las cosas».' },
+    { type: 'celebre',   title: '🌌 Stephen Hawking',        body: '«Mira hacia las estrellas y no hacia tus pies; intenta dar sentido a lo que ves». La curiosidad mueve al conocimiento.' },
+    { type: 'celebre',   title: '☀️ René Descartes',         body: '«Divide cada dificultad en tantas partes como sea posible para resolverla mejor». El secreto del álgebra paso a paso.' },
+    { type: 'ingeniosa', title: '💡 Regla de Oro',           body: 'En matemáticas, si algo parece demasiado fácil, revisa el signo menos que dejaste olvidado en el segundo renglón.' },
+    { type: 'celebre',   title: '☀️ Katherine Johnson',      body: '«Me encantaba la geometría y las cuentas exactas». La precisión matemática llevó naves humanas más allá de la atmósfera.' },
+    { type: 'celebre',   title: '📐 David Hilbert',          body: '«Debemos saber, sabremos». No hay problema complejo que resista a una mente ordenada y constante.' },
+    { type: 'celebre',   title: '⚡ Nikola Tesla',           body: '«Si quieres entender los secretos del universo, piensa en términos de energía, frecuencia y vibración».' },
+    { type: 'ingeniosa', title: '💡 Asíntota Paciencia',     body: 'Sé constante como una función exponencial positiva: al principio parece avanzar lento, luego el progreso se dispara.' },
+    { type: 'celebre',   title: '☀️ Sophie Germain',         body: '«El álgebra no es más que geometría escrita, y la geometría no es más que álgebra figurada».' },
+    { type: 'celebre',   title: '💻 Alan Turing',            body: '«A veces son las personas que nadie imagina las que hacen las cosas que nadie puede imaginar».' },
+    { type: 'celebre',   title: '🔭 Johannes Kepler',        body: '«La geometría tiene dos grandes tesoros: uno es el teorema de Pitágoras y el otro la división de un segmento en razón extrema y media».' },
+    { type: 'ingeniosa', title: '💡 Derivada Inmortal',      body: '¿Sabes por qué $e^x$ nunca se estresa cuando la derivan ni cuando la integran? Porque pase lo que pase, sigue siendo ella misma.' },
+    { type: 'celebre',   title: '⚛️ Niels Bohr',             body: '«Un experto es una persona que ha cometido todos los errores posibles en un campo muy reducido». No temas equivocarte al practicar.' },
+    { type: 'celebre',   title: '☀️ Blaise Pascal',          body: '«El corazón tiene razones que la razón no conoce», pero la probabilidad ayuda a tomar mejores decisiones cada día.' },
+    { type: 'celebre',   title: '📐 Euclides de Alejandría', body: '«No hay camino real hacia la geometría». Cada demostración que entiendes construye tu propio camino.' },
+    { type: 'ingeniosa', title: '💡 Épsilon y Delta',        body: 'Si alguien te dice que no puedes acercarte lo suficiente a tu meta, respóndele con un límite: «dame un $\\varepsilon > 0$ y encuentro tu $\\delta$».' },
+    { type: 'celebre',   title: '⚛️ Max Planck',             body: '«Cuando cambias la forma de ver las cosas, las cosas que ves cambian». Cada método nuevo amplía tu mirada.' },
+    { type: 'celebre',   title: '☀️ Évariste Galois',        body: '«Salté directamente al fondo de las cosas». Comprender la estructura importa más que memorizar pasos mecánicos.' },
+    { type: 'celebre',   title: '🔭 Carl Sagan',             body: '«En algún lugar, algo increíble está esperando ser descubierto». Hoy puede ser ese teorema que por fin hace clic.' },
+    { type: 'ingeniosa', title: '💡 Triángulo Rectángulo',   body: 'El teorema de Pitágoras lleva más de 2,500 años funcionando sin pedir actualizaciones ni reiniciar el sistema.' },
+    { type: 'celebre',   title: '☀️ Pierre-Simon Laplace',   body: '«Lo que sabemos es una gota de agua; lo que ignoramos es el océano». Cada ejercicio suma una gota valiosa.' },
+    { type: 'celebre',   title: '⚛️ Paul Dirac',             body: '«Es más importante tener belleza en las ecuaciones que hacerlas encajar en un experimento preliminar».' },
+    { type: 'celebre',   title: '☀️ Bernhard Riemann',       body: '«Si solo tuviera los teoremas, luego encontraría las demostraciones con facilidad». La intuición guía al rigor.' },
+    { type: 'ingeniosa', title: '💡 Paréntesis Traicioneros', body: 'Un par de paréntesis bien puestos pueden salvar un cálculo entero… o cambiar por completo el destino de tu ecuación.' }
   ];
 
-  // Extender a 60 mensajes combinando variantes de mañana y retos de cálculo/álgebra/geometría
+  // Extender a >= 90 mensajes con citas célebres y frases ingeniosas
   const EXTRA_MESSAGES = [
-    { type: 'motivacion', title: '☀️ Buenos días · MateTic', body: 'Cada error revisado hoy es un acierto asegurado en tu próximo examen.' },
-    { type: 'reto',       title: '🧠 Micro-reto de integrales', body: '¿Cuál es la antiderivada general de $\\frac{1}{x}$ para $x \\neq 0$?', answer: '$\\ln|x| + C$' },
-    { type: 'motivacion', title: '🔥 Mantén el impulso',     body: 'Tu cerebro aprende mejor en sesiones breves diarias. ¡Vamos por la meta de hoy!' },
-    { type: 'reto',       title: '🧠 Micro-reto de límites', body: 'Evalúa $\\lim_{x \\to \\infty} \\frac{6x^2 + 1}{2x^2 - 5}$.', answer: 'Cociente de líderes: $\\frac{6}{2} = 3$' },
-    { type: 'motivacion', title: '☀️ Srinivasa Ramanujan',   body: 'La curiosidad diaria abre caminos insospechados. Explora hoy un método alternativo en MateTic.' },
-    { type: 'reto',       title: '🧠 Micro-reto de ángulos', body: '¿Cuántos radianes equivalen a $180^\\circ$?', answer: '$180^\\circ = \\pi\\text{ rad}$' },
-    { type: 'motivacion', title: '🎯 Reto de 3 minutos',     body: 'Antes de empezar tus actividades, completa una sesión rápida de 5 preguntas.' },
-    { type: 'reto',       title: '🧠 Micro-reto de fracciones', body: 'Calcula mentalmente $\\frac{1}{2} + \\frac{1}{3}$.', answer: '$\\frac{3 + 2}{6} = \\frac{5}{6}$' },
-    { type: 'motivacion', title: '☀️ Arquímedes',            body: '«Dadme un punto de apoyo y moveré el mundo». Tu punto de apoyo es la práctica diaria.' },
-    { type: 'reto',       title: '🧠 Micro-reto de derivadas', body: '¿Cuánto vale $\\frac{d}{dx}(\\cos x)$?', answer: '$-\\operatorname{sen}(x)$' },
-    { type: 'motivacion', title: '🛡️ Protege tu racha',     body: 'Completa tus misiones diarias y acumula protectores de racha para días ocupados.' },
-    { type: 'reto',       title: '🧠 Micro-reto de elipse',  body: 'En $\\frac{x^2}{25} + \\frac{y^2}{9} = 1$, ¿cuánto vale la distancia focal $c$?', answer: '$c = \\sqrt{25 - 9} = \\sqrt{16} = 4$' },
-    { type: 'motivacion', title: '☀️ Claridad mental',       body: 'Una ecuación bien planteada ya está medio resuelta. ¡Excelente inicio de día!' },
-    { type: 'reto',       title: '🧠 Micro-reto de potencias', body: '¿Cuánto vale $8^{2/3}$?', answer: '$(\\sqrt[3]{8})^2 = 2^2 = 4$' },
-    { type: 'motivacion', title: '📚 Repaso inteligente',    body: '¿Tienes ejercicios pendientes en tu cola de repaso? Hoy es ideal para dominarlos.' },
-    { type: 'reto',       title: '🧠 Micro-reto de tangente', body: '¿Cuál es la pendiente de la tangente a $y = x^2$ en $x = 3$?', answer: '$y\' = 2x \\implies y\'(3) = 6$' },
-    { type: 'motivacion', title: '☀️ René Descartes',        body: 'Divide cada dificultad en tantas partes como sea posible y resuélvela paso a paso.' },
-    { type: 'reto',       title: '🧠 Micro-reto de complejos', body: '¿Cuánto vale $i^2$?', answer: 'Por definición de unidad imaginaria: $i^2 = -1$' },
-    { type: 'motivacion', title: '⚡ Busca el combo ×3',     body: 'Encadena 3 aciertos seguidos hoy para activar el multiplicador de XP.' },
-    { type: 'reto',       title: '🧠 Micro-reto de Pitágoras', body: 'Si los catetos miden $5$ y $12$, ¿cuánto mide la hipotenusa?', answer: '$\\sqrt{25 + 144} = \\sqrt{169} = 13$' },
-    { type: 'motivacion', title: '☀️ Katherine Johnson',     body: 'La precisión matemática llevó naves a la Luna. Cultiva tu rigor cada mañana.' },
-    { type: 'reto',       title: '🧠 Micro-reto de notación', body: '¿Qué significa el símbolo $\\therefore$?', answer: '«Por lo tanto» (introduce la conclusión formal).' },
-    { type: 'motivacion', title: '🏆 Sube de nivel hoy',     body: 'Estás a pocos ejercicios de avanzar en tu barra de nivel. ¡Tú puedes!' },
-    { type: 'reto',       title: '🧠 Micro-reto de desigualdad', body: 'Si $-2x > 6$, ¿cuál es el conjunto solución para $x$?', answer: 'Dividir entre $-2$ invierte el signo: $x < -3$' },
-    { type: 'motivacion', title: '☀️ Hábito ganador',        body: 'El secreto de quienes dominan el Cálculo es la práctica diaria sin presiones.' },
-    { type: 'reto',       title: '🧠 Micro-reto de área',    body: '¿Cuál es el área bajo $f(x) = 4$ en el intervalo $[1, 5]$?', answer: '$\\int_1^5 4\\,dx = 4(5 - 1) = 16$' },
-    { type: 'motivacion', title: '📐 Revisa tus fórmulas',   body: 'Prueba 2 minutos en el modo Flashcards de Formularios para refrescar tu memoria.' },
-    { type: 'reto',       title: '🧠 Micro-reto de combinatoria', body: '¿Cuánto vale $\\binom{5}{2}$?', answer: '$\\frac{5 \\cdot 4}{2} = 10$' },
-    { type: 'motivacion', title: '☀️ Paso a paso firme',     body: 'No te saltes pasos hoy: justifica cada transformación y verás cómo todo encaja.' },
-    { type: 'reto',       title: '🧠 Micro-reto de inversa', body: 'Si $f(x) = 2x + 1$, ¿cuál es $f^{-1}(7)$?', answer: '$2x + 1 = 7 \\iff x = 3 \\implies f^{-1}(7) = 3$' }
+    { type: 'celebre',   title: '☀️ Georg Cantor',           body: '«La esencia de las matemáticas reside en su libertad». Atrévete a probar más de un método para un mismo problema.' },
+    { type: 'ingeniosa', title: '💡 Logaritmos en Acción',   body: 'Los logaritmos fueron inventados para convertir multiplicaciones gigantes en sumas amables; úsalos como atajo mental.' },
+    { type: 'celebre',   title: '⚛️ Werner Heisenberg',      body: '«Lo que observamos no es la naturaleza en sí misma, sino la naturaleza expuesta a nuestro método de interrogación».' },
+    { type: 'celebre',   title: '☀️ Joseph-Louis Lagrange',  body: '«Mientras el álgebra y la geometría han caminado por separado, su progreso ha sido lento; juntas avanzan con fuerza».' },
+    { type: 'celebre',   title: '📐 Pitágoras de Samos',     body: '«Los números gobiernan el universo». Hoy descubre la armonía detrás de tus ecuaciones.' },
+    { type: 'ingeniosa', title: '💡 Signo Negativo',         body: 'El signo menos frente a un paréntesis es como un filtro mágico: cambia el ánimo de todos los términos que viven adentro.' },
+    { type: 'celebre',   title: '☀️ Al-Juarismi',            body: 'El padre del álgebra nos enseñó a equilibrar ecuaciones paso a paso: lo que haces de un lado, hazlo del otro.' },
+    { type: 'celebre',   title: '⚛️ Erwin Schrödinger',      body: '«La tarea no es tanto ver lo que nadie ha visto aún, sino pensar lo que nadie ha pensado sobre lo que todo el mundo ve».' },
+    { type: 'celebre',   title: '☀️ Gottfried W. Leibniz',   body: '«Es indigno de personas excelentes perder horas como esclavos en el cálculo cuando podría delegarse con método».' },
+    { type: 'ingeniosa', title: '💡 Pendiente Cero',         body: 'Si tu gráfica tiene pendiente cero hoy, no te preocupes: a veces descansar en un máximo local prepara el siguiente salto.' },
+    { type: 'celebre',   title: '☀️ Pierre de Fermat',       body: '«He descubierto una demostración verdaderamente maravillosa…» — por suerte, en MateTic sí tenemos espacio en el margen.' },
+    { type: 'celebre',   title: '🔭 Vera Rubin',             body: '«La ciencia avanza mejor cuando observamos con honestidad aquello que no encaja con lo esperado».' },
+    { type: 'ingeniosa', title: '💡 Factor Común',           body: 'Antes de aplicar fórmulas gigantes, mira si todos tus términos comparten un factor común; casi siempre está ahí saludando.' },
+    { type: 'celebre',   title: '☀️ Augustin-Louis Cauchy',  body: '«Los teoremas bien demostrados permanecen firmes como pilares de mármol». Un paso lógico a la vez.' },
+    { type: 'celebre',   title: '💻 Claude Shannon',         body: '«La información es la resolución de la incertidumbre». Cada tema comprendido reduce dudas futuras.' },
+    { type: 'ingeniosa', title: '💡 Valor Absoluto',         body: 'Sé como $|x|$: convierte cualquier tropiezo negativo en distancia positiva hacia tu objetivo.' },
+    { type: 'celebre',   title: '☀️ Paul Erdős',             body: '«Un matemático es una máquina para transformar café en teoremas». Hidrátate, respira y resuelve un reto hoy.' },
+    { type: 'celebre',   title: '⚛️ Lise Meitner',           body: '«La ciencia hace que las personas alcancen desinteresadamente la verdad y la objetividad; enseña a aceptar la realidad con asombro».' },
+    { type: 'celebre',   title: '☀️ Terence Tao',            body: '«No hace falta ser un genio para hacer matemáticas; hacen falta trabajo duro, paciencia y amor por entender».' },
+    { type: 'ingeniosa', title: '💡 Matrices en Orden',      body: 'Multiplicar matrices no es conmutativo: el orden de los factores sí altera el producto, igual que ponerse calcetines y zapatos.' },
+    { type: 'celebre',   title: '💻 Grace Hopper',           body: '«La frase más peligrosa del idioma es: siempre se ha hecho así». Explora nuevos caminos en tu aprendizaje.' },
+    { type: 'celebre',   title: '☀️ John von Neumann',       body: '«En matemáticas no entiendes las cosas, simplemente te acostumbras a ellas» — y practicar todos los días acelera ese momento.' },
+    { type: 'ingeniosa', title: '💡 Integrales Definidas',   body: 'Una integral definida es como sumar infinitas rebanadas finísimas de pan para medir exactamente el tamaño de tu progreso.' },
+    { type: 'celebre',   title: '📐 Benoît Mandelbrot',      body: '«Las nubes no son esferas, las montañas no son conos»: la geometría fractal revela orden incluso en lo complejo.' },
+    { type: 'celebre',   title: '☀️ Joseph Fourier',         body: '«El estudio profundo de la naturaleza es la fuente más fértil de descubrimientos matemáticos».' },
+    { type: 'ingeniosa', title: '💡 Regla de la Cadena',     body: 'Derivar con regla de la cadena es como abrir muñecas rusas: derivas primero la caja exterior y multiplicas por lo que hay dentro.' },
+    { type: 'celebre',   title: '🌌 Roger Penrose',          body: '«La comprensión matemática no es un truco mecánico; es el despertar de la intuición ante la verdad».' },
+    { type: 'celebre',   title: '☀️ Leonardo Fibonacci',     body: 'De $1, 1, 2, 3, 5, 8\\dots$ nace la espiral de las galaxias y las flores. Cada paso se apoya en los dos anteriores.' },
+    { type: 'ingeniosa', title: '💡 Inducción Matemática',   body: 'La inducción matemática es el arte del dominó: demuestra el primer paso y asegúrate de que cada ficha empuje a la siguiente.' },
+    { type: 'celebre',   title: '⚛️ Michael Faraday',        body: '«Nada es demasiado maravilloso para ser cierto si obedece a las leyes de la naturaleza».' },
+    { type: 'ingeniosa', title: '💡 Infinito Contable',      body: 'Hay infinitos más grandes que otros, pero ningún examen es infinito cuando lo divides en bloques de 10 minutos.' },
+    { type: 'celebre',   title: '☀️ Kurt Gödel',             body: 'Incluso en los sistemas más formales siempre habrá verdades nuevas por descubrir con curiosidad y rigor.' },
+    { type: 'ingeniosa', title: '💡 Graficar Funciones',     body: 'Cuando una ecuación parezca un acertijo imposible, dibuja su gráfica: ver la curva suele revelar la respuesta al instante.' },
+    { type: 'celebre',   title: '🔭 Henrietta Swan Leavitt', body: 'Con paciencia y cálculo de períodos estelares, midió la escala del universo. Tu constancia también mide grandes metas.' },
+    { type: 'ingeniosa', title: '💡 Dominio y Rango',        body: 'Recuerda revisar el denominador antes de celebrar una solución: dividir entre cero siempre te devuelve a la casilla de salida.' },
+    { type: 'celebre',   title: '☀️ Émilie du Châtelet',     body: '«Estudiar matemáticas fortalece el juicio y ordena el espíritu». Diez minutos hoy construyen claridad para todo el día.' },
+    { type: 'ingeniosa', title: '💡 Probabilidad Real',      body: 'La probabilidad de aprobar sin practicar es baja, pero cada ejercicio resuelto aumenta drásticamente tu esperanza matemática.' },
+    { type: 'celebre',   title: '⚛️ Richard Feynman',        body: '«Lo que no puedo crear, no lo entiendo». Resuelve un ejercicio con tus propias manos hoy para hacerlo tuyo.' },
+    { type: 'ingeniosa', title: '💡 Ecuación Cuadrática',    body: 'La fórmula general nunca falla, pero factorizar a ojo cuando se puede se siente como encontrar un atajo secreto.' },
+    { type: 'celebre',   title: '☀️ Carl Friedrich Gauss',   body: '«No es el conocimiento, sino el acto de aprender, el que brinda el mayor disfrute».' },
+    { type: 'ingeniosa', title: '💡 Límite Lateral',         body: 'Para que exista el límite, izquierda y derecha tienen que ponerse de acuerdo en el mismo punto. ¡Igual que un buen equipo!' },
+    { type: 'celebre',   title: '📐 Galileo Galilei',        body: '«Mide lo que se pueda medir, y haz medible lo que no lo sea». El espíritu científico empieza en tu cuaderno.' },
+    { type: 'ingeniosa', title: '💡 Trigonometría Viva',     body: 'No memorices 30 identidades sueltas: recuerda $\\operatorname{sen}^2 x + \\cos^2 x = 1$ y casi todas las demás nacen de ahí.' },
+    { type: 'celebre',   title: '☀️ Leonhard Euler',         body: '«Nada ocurre en el mundo sin que aparezca alguna propiedad de máximo o mínimo». El cálculo explica el equilibrio.' },
+    { type: 'ingeniosa', title: '💡 Constante de Estudio',   body: 'Quince minutos diarios vencen a cinco horas de madrugada antes del examen. La constancia es tu mejor multiplicador.' }
   ];
 
   const ALL_MORNING_MESSAGES = MORNING_MESSAGES.concat(EXTRA_MESSAGES);
@@ -116,10 +146,12 @@ window.MatInteractiva = window.MatInteractiva || {};
   function getDailyMessage(dateKey, style = 'mixto') {
     const key = dateKey || getTodayKey();
     let pool = ALL_MORNING_MESSAGES;
-    if (style === 'motivacion') {
-      pool = ALL_MORNING_MESSAGES.filter((m) => m.type === 'motivacion');
-    } else if (style === 'reto') {
-      pool = ALL_MORNING_MESSAGES.filter((m) => m.type === 'reto');
+    if (style === 'celebre' || style === 'motivacion') {
+      const filtered = ALL_MORNING_MESSAGES.filter((m) => m.type === 'celebre');
+      if (filtered.length) pool = filtered;
+    } else if (style === 'ingeniosa') {
+      const filtered = ALL_MORNING_MESSAGES.filter((m) => m.type === 'ingeniosa');
+      if (filtered.length) pool = filtered;
     }
     let hash = 0;
     for (let i = 0; i < key.length; i++) {
@@ -271,7 +303,8 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function setStyle(style) {
-    const valid = ['mixto', 'motivacion', 'reto'].includes(style) ? style : 'mixto';
+    const normalized = style === 'motivacion' ? 'celebre' : style;
+    const valid = ['mixto', 'celebre', 'ingeniosa'].includes(normalized) ? normalized : 'mixto';
     if (ns.Preferences && typeof ns.Preferences.setPreference === 'function') {
       ns.Preferences.setPreference('morningNotifStyle', valid);
     }
@@ -703,8 +736,8 @@ window.MatInteractiva = window.MatInteractiva || {};
         <p class="matetic-ia-lead">Estamos desarrollando <strong>MateTic AI</strong>, una <strong>Inteligencia Artificial</strong> educativa que se instalará y ejecutará <strong>100 % de manera local en tu propio dispositivo</strong>, sin depender de conexión a internet, para acompañarte en las 13 materias y 54 temas.</p>
         <ul class="matetic-ia-features">
           <li class="matetic-ia-feature-item">📱 Ejecución 100 % local y privada en tu dispositivo: funciona sin internet y tus datos nunca salen de tu equipo.</li>
-          <li class="matetic-ia-feature-item">🧠 Explicaciones claras y resolución guiada paso a paso adaptadas a tu ritmo en las 13 materias y 54 temas.</li>
-          <li class="matetic-ia-feature-item">🎯 Refuerzo personalizado según tus errores frecuentes y tu plan de estudio.</li>
+          <li class="matetic-ia-feature-item">🧠 Explicaciones claras y resolución guiada paso a paso adaptadas a tu ritmo en las 13 materias y 54 temas (solo matemáticas).</li>
+          <li class="matetic-ia-feature-item">⚙️ Cómo funciona: ya incluye el Motor Tutor Determinista local y, al empaquetar en dispositivo móvil, conectará un modelo neuronal local opcional bajo demanda.</li>
         </ul>
         <div class="matetic-ia-incentive">Diseñar, entrenar y optimizar una Inteligencia Artificial gratuita, ligera y sin anuncios que corra de forma local en teléfonos y computadoras requiere mucho trabajo de ingeniería y desarrollo continuo. Tu apoyo voluntario en Ko-fi financia directamente a <strong>MateTic AI</strong> para llevarla a todos los estudiantes.</div>
         <div class="matetic-ia-actions">

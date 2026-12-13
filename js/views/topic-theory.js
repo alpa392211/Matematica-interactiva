@@ -169,6 +169,10 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
               : 'Toca un chip para enfocar solo ese método (con sus ejemplos, pistas de ejercicios y errores), o despliega cualquiera de las tarjetas compactas abajo:'}
           </p>
 
+          ${ns.TheoryVisuals && typeof ns.TheoryVisuals.renderMethodsVisual === 'function'
+            ? ns.TheoryVisuals.renderMethodsVisual(topic, subj)
+            : ''}
+
           ${Comp.MethodChipsBar({
             topic,
             activeMethodId: activeMethodId || 'todos',
@@ -275,7 +279,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
             `).join('')}
 
             ${ns.TheoryVisuals && typeof ns.TheoryVisuals.renderDeepVisuals === 'function'
-              ? ns.TheoryVisuals.renderDeepVisuals(topic, subj)
+              ? ns.TheoryVisuals.renderDeepVisuals(topic, subj, { excludeMethodsMap: true })
               : ''}
 
             ${concepts.length ? `

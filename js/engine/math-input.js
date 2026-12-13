@@ -1145,100 +1145,134 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (foundIdx >= 0) activeCatIdx = foundIdx;
     }
 
-    function draw() {
-      const currentCat = SIX_KEYBOARD_CATEGORIES[activeCatIdx] || SIX_KEYBOARD_CATEGORIES[0];
-      containerEl.innerHTML = `
-        <div class="mvk-panel ${options.compact ? 'mvk-compact' : ''}" role="region" aria-label="Teclado Matemático Visual">
-          <div class="mvk-header-bar">
-            <div class="mvk-header-left">
-              <span class="mvk-header-title">${options.title || '⌨️ Teclado Matemático Visual (6 Categorías)'}</span>
-              <span class="mvk-header-hint">💡 Haz clic en cualquier estructura: el cursor se ubica automáticamente en <code>□</code></span>
-            </div>
-            ${options.collapsible ? `
-              <button type="button" class="mvk-close-btn" data-mvk-hide="true" title="Ocultar teclado visual">
-                ✕ Ocultar teclado
-              </button>
-            ` : ''}
+    containerEl.innerHTML = `
+      <div class="mvk-panel ${options.compact ? 'mvk-compact' : ''}" role="region" aria-label="Teclado Matemático Visual">
+        <div class="mvk-header-bar">
+          <div class="mvk-header-left">
+            <span class="mvk-header-title">${options.title || '⌨️ Teclado Matemático Visual (6 Categorías)'}</span>
+            <span class="mvk-header-hint">💡 Haz clic en cualquier estructura: el cursor se ubica automáticamente en <code>□</code></span>
           </div>
-
-          <div class="mvk-tabs-bar" role="tablist">
-            ${SIX_KEYBOARD_CATEGORIES.map((cat, idx) => `
-              <button
-                type="button"
-                role="tab"
-                aria-selected="${idx === activeCatIdx ? 'true' : 'false'}"
-                class="mvk-tab-btn ${idx === activeCatIdx ? 'active' : ''}"
-                data-mvk-tab="${idx}"
-                data-mvk-cat-id="${cat.id}"
-                title="${cat.fullTitle}">
-                <span class="mvk-tab-label">${cat.shortLabel}</span>
-              </button>
-            `).join('')}
-          </div>
-
-          <div class="mvk-cat-desc">
-            <strong>${currentCat.fullTitle}</strong>
-          </div>
-
-          <div class="mvk-keys-grid" data-cat-id="${currentCat.id}">
-            ${currentCat.keys.map((k, kIdx) => `
-              <button
-                type="button"
-                class="mvk-key-btn ${k.cls || ''}"
-                data-mvk-key="${kIdx}"
-                title="${k.title || ''}">
-                <span class="mvk-key-math">${ns.MathRenderer ? ns.MathRenderer.renderMath(k.label, false) : k.label}</span>
-                ${k.subtitle ? `<span class="mvk-key-sub">${k.subtitle}</span>` : ''}
-              </button>
-            `).join('')}
-          </div>
+          ${options.collapsible ? `
+            <button type="button" class="mvk-close-btn" data-mvk-hide="true" title="Ocultar teclado visual">
+              ✕ Ocultar teclado
+            </button>
+          ` : ''}
         </div>
-      `;
 
-      // Cambiar de pestaña con mousedown preventDefault para no robar el foco del <math-field>
-      containerEl.querySelectorAll('[data-mvk-tab]').forEach(tabBtn => {
-        tabBtn.addEventListener('mousedown', (ev) => {
-          ev.preventDefault();
-        });
-        tabBtn.addEventListener('click', () => {
-          activeCatIdx = Number(tabBtn.getAttribute('data-mvk-tab')) || 0;
-          draw();
-          const ctrl = typeof getControllerFn === 'function' ? getControllerFn() : getControllerFn;
-          ctrl?.focus();
-        });
-      });
+        <div class="mvk-tabs-bar" role="tablist">
+          <span class="mvk-tab-glider" aria-hidden="true"></span>
+          ${SIX_KEYBOARD_CATEGORIES.map((cat, idx) => `
+            <button
+              type="button"
+              role="tab"
+              aria-selected="${idx === activeCatIdx ? 'true' : 'false'}"
+              class="mvk-tab-btn ${idx === activeCatIdx ? 'active' : ''}"
+              data-mvk-tab="${idx}"
+              data-mvk-cat-id="${cat.id}"
+              title="${cat.fullTitle}">
+              <span class="mvk-tab-label">${cat.shortLabel}</span>
+            </button>
+          `).join('')}
+        </div>
 
-      // Ocultar teclado si es colapsable
-      containerEl.querySelector('[data-mvk-hide]')?.addEventListener('click', () => {
-        const closeCb = options.onClose || options.onRequestClose;
-        if (typeof closeCb === 'function') {
-          closeCb();
-        } else {
-          containerEl.classList.remove('open', 'is-open');
-          containerEl.classList.add('is-collapsed');
-        }
-      });
+        <div class="mvk-cat-desc"></div>
+        <div class="mvk-keys-grid"></div>
+      </div>
+    `;
 
-      // Botones de inserción matemática: mousedown preventDefault garantiza que el foco
-      // y el cursor dentro del <math-field> (numerador, denominador, exponente o raíz) no se pierdan jamás
-      containerEl.querySelectorAll('[data-mvk-key]').forEach(keyBtn => {
-        keyBtn.addEventListener('mousedown', (ev) => {
-          ev.preventDefault();
-        });
-        keyBtn.addEventListener('click', () => {
-          const kIdx = Number(keyBtn.getAttribute('data-mvk-key'));
-          const keyDef = currentCat.keys[kIdx];
-          const ctrl = typeof getControllerFn === 'function' ? getControllerFn() : getControllerFn;
-          executeKeyOnController(ctrl, keyDef);
-        });
-      });
+    const tabsBar = containerEl.querySelector('.mvk-tabs-bar');
+    const tabGlider = containerEl.querySelector('.mvk-tab-glider');
+    const descEl = containerEl.querySelector('.mvk-cat-desc');
+    const gridEl = containerEl.querySelector('.mvk-keys-grid');
 
-      if (ns.App && typeof ns.App.refreshScrollStrips === 'function') {
-        ns.App.refreshScrollStrips(containerEl);
+    function syncTabGlider(animate = true) {
+      if (!tabsBar || !tabGlider) return;
+      const activeTab = tabsBar.querySelector('.mvk-tab-btn.active');
+      if (!activeTab || !activeTab.offsetWidth) {
+        tabGlider.style.opacity = '0';
+        return;
+      }
+      if (!animate) tabGlider.style.transition = 'none';
+      tabGlider.style.opacity = '1';
+      tabGlider.style.width = `${activeTab.offsetWidth}px`;
+      tabGlider.style.height = `${activeTab.offsetHeight}px`;
+      tabGlider.style.transform = `translate3d(${activeTab.offsetLeft}px, ${activeTab.offsetTop}px, 0)`;
+      if (!animate) {
+        void tabGlider.offsetWidth;
+        tabGlider.style.transition = '';
       }
     }
 
-    draw();
+    function renderKeys() {
+      const currentCat = SIX_KEYBOARD_CATEGORIES[activeCatIdx] || SIX_KEYBOARD_CATEGORIES[0];
+      if (descEl) descEl.innerHTML = `<strong>${currentCat.fullTitle}</strong>`;
+      if (gridEl) {
+        gridEl.setAttribute('data-cat-id', currentCat.id);
+        gridEl.innerHTML = currentCat.keys.map((k, kIdx) => `
+          <button
+            type="button"
+            class="mvk-key-btn ${k.cls || ''}"
+            data-mvk-key="${kIdx}"
+            title="${k.title || ''}">
+            <span class="mvk-key-math">${ns.MathRenderer ? ns.MathRenderer.renderMath(k.label, false) : k.label}</span>
+            ${k.subtitle ? `<span class="mvk-key-sub">${k.subtitle}</span>` : ''}
+          </button>
+        `).join('');
+
+        gridEl.querySelectorAll('[data-mvk-key]').forEach(keyBtn => {
+          keyBtn.addEventListener('mousedown', (ev) => ev.preventDefault());
+          keyBtn.addEventListener('click', () => {
+            const kIdx = Number(keyBtn.getAttribute('data-mvk-key'));
+            const keyDef = currentCat.keys[kIdx];
+            const ctrl = typeof getControllerFn === 'function' ? getControllerFn() : getControllerFn;
+            executeKeyOnController(ctrl, keyDef);
+          });
+        });
+      }
+    }
+
+    containerEl.querySelectorAll('[data-mvk-tab]').forEach(tabBtn => {
+      tabBtn.addEventListener('mousedown', (ev) => ev.preventDefault());
+      tabBtn.addEventListener('click', () => {
+        activeCatIdx = Number(tabBtn.getAttribute('data-mvk-tab')) || 0;
+        containerEl.querySelectorAll('[data-mvk-tab]').forEach((b, i) => {
+          const isAct = i === activeCatIdx;
+          b.classList.toggle('active', isAct);
+          b.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        });
+        syncTabGlider(true);
+        try { tabBtn.scrollIntoView?.({ behavior: 'smooth', inline: 'nearest', block: 'nearest' }); } catch (_) {}
+        renderKeys();
+        const ctrl = typeof getControllerFn === 'function' ? getControllerFn() : getControllerFn;
+        ctrl?.focus();
+      });
+    });
+
+    containerEl.querySelector('[data-mvk-hide]')?.addEventListener('click', () => {
+      const closeCb = options.onClose || options.onRequestClose;
+      if (typeof closeCb === 'function') {
+        closeCb();
+      } else {
+        containerEl.classList.remove('open', 'is-open');
+        containerEl.classList.add('is-collapsed');
+      }
+    });
+
+    renderKeys();
+    if (ns.App && typeof ns.App.refreshScrollStrips === 'function') {
+      ns.App.refreshScrollStrips(containerEl);
+    }
+    syncTabGlider(false);
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => syncTabGlider(false));
+    }
+    if (typeof ResizeObserver === 'function' && tabsBar) {
+      const ro = new ResizeObserver(() => {
+        if (!document.body.contains(tabsBar)) { ro.disconnect(); return; }
+        syncTabGlider(false);
+      });
+      ro.observe(tabsBar);
+    }
   }
 
   /**

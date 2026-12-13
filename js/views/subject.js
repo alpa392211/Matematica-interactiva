@@ -146,6 +146,9 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
               <button class="btn btn-outline btn-sm" id="btn-topic-editor">
                 ∑ Editor Matemático
               </button>
+              <button type="button" class="btn btn-outline btn-sm ai-trigger-btn" data-open-matetic-ai="true" data-ai-view="subject" data-ai-subject="${subj.id}" data-ai-topic="${topic.id}">
+                ✨ Preguntar a MateTic AI
+              </button>
             </div>
           </details>
         </div>
@@ -213,20 +216,35 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         </div>
       </details>
 
-      <!-- Pestañas Pedagógicas del Tema -->
-      <div class="learning-tabs" role="tablist" aria-label="Secciones de la lección">
-        <button type="button" class="learning-tab-btn ${appState.activeTab === 'teoria' ? 'active' : ''}" data-tab="teoria" role="tab" aria-selected="${appState.activeTab === 'teoria' ? 'true' : 'false'}">
-          📖 Teoría y Métodos (${methods.length})
+      <!-- Pestañas Pedagógicas del Tema (Comprimibles al desplazarse) -->
+      <div class="learning-tabs-sentinel" id="learning-tabs-sentinel" aria-hidden="true"></div>
+      <div class="learning-tabs-dock" id="learning-tabs-dock">
+        <button type="button" class="learning-tabs-pull-tab" id="btn-learning-tabs-toggle" aria-expanded="true" aria-controls="learning-tabs-list" data-active-tab="${appState.activeTab}">
+          <span class="learning-tabs-pull-current" id="learning-tabs-pull-current"></span>
+          <span class="learning-tabs-pull-action" id="learning-tabs-pull-action">Cambiar apartado ▾</span>
         </button>
-        <button type="button" class="learning-tab-btn ${appState.activeTab === 'ejemplos' ? 'active' : ''}" data-tab="ejemplos" role="tab" aria-selected="${appState.activeTab === 'ejemplos' ? 'true' : 'false'}">
-          🔍 Ejemplos y Errores (${topic.examples.length})
-        </button>
-        <button type="button" class="learning-tab-btn ${appState.activeTab === 'ejercicios' ? 'active' : ''}" data-tab="ejercicios" role="tab" aria-selected="${appState.activeTab === 'ejercicios' ? 'true' : 'false'}">
-          ✏️ Práctica (${topic.exercises.length})
-        </button>
-        <button type="button" class="learning-tab-btn ${appState.activeTab === 'evaluacion' ? 'active' : ''}" data-tab="evaluacion" role="tab" aria-selected="${appState.activeTab === 'evaluacion' ? 'true' : 'false'}">
-          🏆 Evaluación (${topic.quiz.length})
-        </button>
+        <div class="learning-tabs" id="learning-tabs-list" role="tablist" aria-label="Secciones de la lección">
+          <button type="button" class="learning-tab-btn is-tab-teoria ${appState.activeTab === 'teoria' ? 'active' : ''}" data-tab="teoria" role="tab" aria-selected="${appState.activeTab === 'teoria' ? 'true' : 'false'}">
+            <span class="tab-icon" aria-hidden="true">📖</span>
+            <span class="tab-label">Teoría</span>
+            <span class="tab-count">${methods.length}</span>
+          </button>
+          <button type="button" class="learning-tab-btn is-tab-ejemplos ${appState.activeTab === 'ejemplos' ? 'active' : ''}" data-tab="ejemplos" role="tab" aria-selected="${appState.activeTab === 'ejemplos' ? 'true' : 'false'}">
+            <span class="tab-icon" aria-hidden="true">🔍</span>
+            <span class="tab-label">Ejemplos</span>
+            <span class="tab-count">${topic.examples.length}</span>
+          </button>
+          <button type="button" class="learning-tab-btn is-tab-ejercicios ${appState.activeTab === 'ejercicios' ? 'active' : ''}" data-tab="ejercicios" role="tab" aria-selected="${appState.activeTab === 'ejercicios' ? 'true' : 'false'}">
+            <span class="tab-icon" aria-hidden="true">✏️</span>
+            <span class="tab-label">Problemas</span>
+            <span class="tab-count">${topic.exercises.length}</span>
+          </button>
+          <button type="button" class="learning-tab-btn is-tab-evaluacion ${appState.activeTab === 'evaluacion' ? 'active' : ''}" data-tab="evaluacion" role="tab" aria-selected="${appState.activeTab === 'evaluacion' ? 'true' : 'false'}">
+            <span class="tab-icon" aria-hidden="true">🏆</span>
+            <span class="tab-label">Exámenes</span>
+            <span class="tab-count">${topic.quiz.length}</span>
+          </button>
+        </div>
       </div>
 
       <!-- Contenedor Dinámico de la Pestaña Activa -->
@@ -346,7 +364,97 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       }
     });
 
-    // Pestañas principales
+    // Pestañas principales y comportamiento comprimible/extraíble al desplazarse
+    const tabsDock = main.querySelector('#learning-tabs-dock');
+    const tabsSentinel = main.querySelector('#learning-tabs-sentinel');
+    const pullBtn = main.querySelector('#btn-learning-tabs-toggle');
+    const pullCurrentEl = main.querySelector('#learning-tabs-pull-current');
+    const pullActionEl = main.querySelector('#learning-tabs-pull-action');
+
+    const tabMetaMap = {
+      teoria: { icon: '📖', label: 'Teoría', count: methods.length },
+      ejemplos: { icon: '🔍', label: 'Ejemplos', count: topic.examples.length },
+      ejercicios: { icon: '✏️', label: 'Problemas', count: topic.exercises.length },
+      evaluacion: { icon: '🏆', label: 'Exámenes', count: topic.quiz.length }
+    };
+
+    function syncTabsPullSummary() {
+      const info = tabMetaMap[appState.activeTab] || tabMetaMap.teoria;
+      if (pullCurrentEl) {
+        pullCurrentEl.textContent = `${info.icon} ${info.label} · ${info.count}`;
+      }
+      if (pullBtn) {
+        pullBtn.setAttribute('data-active-tab', appState.activeTab || 'teoria');
+      }
+    }
+
+    function setDockExpanded(expanded) {
+      if (!tabsDock) return;
+      tabsDock.classList.toggle('is-dock-expanded', Boolean(expanded));
+      if (pullBtn) {
+        pullBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      }
+      if (pullActionEl) {
+        pullActionEl.textContent = expanded ? '▴ Comprimir' : 'Cambiar apartado ▾';
+      }
+    }
+
+    syncTabsPullSummary();
+
+    if (main._learningTabsObserver) {
+      try { main._learningTabsObserver.disconnect(); } catch (_) {}
+      main._learningTabsObserver = null;
+    }
+    if (main._learningTabsScrollCleanup) {
+      try { main._learningTabsScrollCleanup(); } catch (_) {}
+      main._learningTabsScrollCleanup = null;
+    }
+
+    if (tabsDock && tabsSentinel) {
+      if (typeof IntersectionObserver === 'function') {
+        const obs = new IntersectionObserver((entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          const passedTop = !entry.isIntersecting && entry.boundingClientRect.top < 95;
+          if (passedTop) {
+            if (!tabsDock.classList.contains('is-dock-collapsed')) {
+              tabsDock.classList.add('is-dock-collapsed');
+              setDockExpanded(false);
+            }
+          } else {
+            const wasCollapsed = tabsDock.classList.contains('is-dock-collapsed');
+            tabsDock.classList.remove('is-dock-collapsed');
+            setDockExpanded(false);
+            if (wasCollapsed) {
+              tabsDock.classList.remove('is-dock-returning');
+              void tabsDock.offsetWidth;
+              tabsDock.classList.add('is-dock-returning');
+              if (tabsDock._returnTimer) clearTimeout(tabsDock._returnTimer);
+              tabsDock._returnTimer = setTimeout(() => { tabsDock.classList.remove('is-dock-returning'); }, 360);
+            }
+            if (pullBtn) pullBtn.setAttribute('aria-expanded', 'true');
+          }
+        }, { threshold: 0, rootMargin: '-88px 0px 0px 0px' });
+        obs.observe(tabsSentinel);
+        main._learningTabsObserver = obs;
+      } else {
+        const onScroll = () => {
+          const rect = tabsSentinel.getBoundingClientRect();
+          const passedTop = rect.top < 88;
+          tabsDock.classList.toggle('is-dock-collapsed', passedTop);
+          if (!passedTop) setDockExpanded(false);
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        main._learningTabsScrollCleanup = () => window.removeEventListener('scroll', onScroll);
+      }
+    }
+
+    pullBtn?.addEventListener('click', () => {
+      haptic('light');
+      const isExpanded = Boolean(tabsDock && tabsDock.classList.contains('is-dock-expanded'));
+      setDockExpanded(!isExpanded);
+    });
+
     main.querySelectorAll('[data-tab]').forEach((btn) => {
       btn.addEventListener('click', (ev) => {
         const nextTab = btn.getAttribute('data-tab');
@@ -361,6 +469,10 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
             });
             btn.classList.add('active');
             btn.setAttribute('aria-selected', 'true');
+            syncTabsPullSummary();
+            if (tabsDock && tabsDock.classList.contains('is-dock-collapsed')) {
+              setDockExpanded(false);
+            }
             renderActiveTab();
           },
           ev.currentTarget

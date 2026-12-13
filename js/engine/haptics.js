@@ -36,6 +36,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     kofiReminderEnabled: true,
     kofiReminderLastDate: '',
     compactButtons: false,
+    floatingAiButton: true,
+    diagnosticPromptSeen: false,
     studyPlan: 'avanzado',
     studyPlanChosen: false,
     indexMode: 'path'
@@ -45,7 +47,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   const VALID_DARK_BGS = new Set(['cosmos', 'abismo', 'nebulosa']);
   const VALID_FONTS = new Set(['moderna', 'academica', 'tecnica', 'lectura']);
   const VALID_LEVELS = new Set(['todos', 'basico', 'intermedio', 'avanzado']);
-  const VALID_NOTIF_STYLES = new Set(['mixto', 'motivacion', 'reto']);
+  const VALID_NOTIF_STYLES = new Set(['mixto', 'celebre', 'ingeniosa', 'motivacion']);
   const VALID_STUDY_PLANS = new Set(['basico', 'medio', 'avanzado']);
   const VALID_INDEX_MODES = new Set(['path', 'modules', 'tree', 'compact']);
 
@@ -128,6 +130,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       kofiReminderEnabled: raw.kofiReminderEnabled !== false,
       kofiReminderLastDate: typeof raw.kofiReminderLastDate === 'string' ? raw.kofiReminderLastDate.trim() : '',
       compactButtons: Boolean(raw.compactButtons),
+      floatingAiButton: raw.floatingAiButton !== false,
+      diagnosticPromptSeen: Boolean(raw.diagnosticPromptSeen),
       studyPlan: VALID_STUDY_PLANS.has(raw.studyPlan) ? raw.studyPlan : 'avanzado',
       studyPlanChosen: Boolean(raw.studyPlanChosen),
       indexMode: VALID_INDEX_MODES.has(raw.indexMode) ? raw.indexMode : 'path'
@@ -191,6 +195,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       key === 'muteUpdateNotices' ||
       key === 'kofiReminderEnabled' ||
       key === 'compactButtons' ||
+      key === 'floatingAiButton' ||
+      key === 'diagnosticPromptSeen' ||
       key === 'studyPlanChosen'
     ) {
       current[key] = Boolean(value);

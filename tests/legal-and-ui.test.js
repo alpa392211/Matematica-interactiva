@@ -34,6 +34,8 @@ test('Legal View: renderiza las 6 secciones de responsabilidades legales, privac
   assert.match(container.innerHTML, /4\. Notificaciones Locales de Motivación/);
   assert.match(container.innerHTML, /5\. Propiedad Intelectual y Licencias de Terceros/);
   assert.match(container.innerHTML, /6\. Enlaces Externos y Apoyo Voluntario/);
+  assert.match(container.innerHTML, /7\. Uso de MateTic AI y Sistemas Automatizados/);
+  assert.match(container.innerHTML, /8\. Integridad Académica, Uso Prohibido y Aceptación Vinculante/);
   assert.match(container.innerHTML, /KaTeX/);
   assert.match(container.innerHTML, /MathLive/);
   assert.match(container.innerHTML, /Licencia MIT/);

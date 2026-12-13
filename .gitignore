@@ -1,1 +1,11 @@
 www/
+node_modules/
+android/build/
+android/app/build/
+android/.gradle/
+android/local.properties
+android/capacitor-cordova-android-plugins/
+dist/
+.idea/
+
+tmp/
