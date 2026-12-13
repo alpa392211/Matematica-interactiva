@@ -115,8 +115,8 @@ test('AIOrchestrator: teoría de números, geometría, estadística, determinant
   assert.match(O.solveDeterministically('media, mediana y moda de 4, 8, 6, 8, 10', {}).answerText, /Media \$= 7\.2\$/);
   assert.match(O.solveDeterministically('determinante de [[2, 3], [1, 4]]', {}).answerText, /\$5\$/);
 
-  // Perfiles de esfuerzo y catálogo Qwen
-  assert.ok(Array.isArray(O.MODEL_CATALOG) && O.MODEL_CATALOG.length === 3);
+  // Perfiles de esfuerzo y catálogo especializado (5 modelos)
+  assert.ok(Array.isArray(O.MODEL_CATALOG) && O.MODEL_CATALOG.length === 5);
   assert.ok(O.EFFORT_PROFILES.rapido.maxTokens < O.EFFORT_PROFILES.equilibrado.maxTokens);
   assert.ok(O.EFFORT_PROFILES.equilibrado.maxTokens < O.EFFORT_PROFILES.profundo.maxTokens);
 
@@ -239,4 +239,16 @@ test('MateTic AI v2.28.0: chat limpio sin contexto residual, teorías matemátic
   assert.doesNotMatch(capturedPayload.userMessage, /Números Reales/i);
   assert.match(capturedPayload.systemPrompt, /PROFUNDO/);
   assert.match(res.structured.tema_relacionado, /Riemann/i);
+
+  // 4) Sanitización v2.29.0: $$ multilínea, bloques latex/matlab y etiquetas <think>
+  const multi = Orch.sanitizeLlmAnswer('Definición:\n$$\n\\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^s}\n$$\nListo.');
+  assert.match(multi, /\$\$\\zeta\(s\) = \\sum_\{n=1\}\^\{\\infty\} \\frac\{1\}\{n\^s\}\$\$/);
+
+  const fenced = Orch.sanitizeLlmAnswer('```latex\n\\frac{d}{dx}x^2 = 2x\n```\n```matlab\nx = 2;\n```');
+  assert.doesNotMatch(fenced, /```/);
+  assert.match(fenced, /\$\$\\frac\{d\}\{dx\}x\^2 = 2x\$\$/);
+
+  const thinkCleaned = Orch.sanitizeLlmAnswer('<think>razonamiento interno largo</think>\nLa respuesta es $42$.');
+  assert.doesNotMatch(thinkCleaned, /<think>|razonamiento interno/i);
+  assert.match(thinkCleaned, /La respuesta es \$42\$\./);
 });

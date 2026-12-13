@@ -38,33 +38,63 @@ window.MatInteractiva = window.MatInteractiva || {};
   const MODEL_CATALOG = [
     {
       id: 'qwen2.5-0.5b-instruct-q4_k_m',
-      name: 'Qwen2.5 0.5B (Bajo rendimiento)',
+      name: 'Qwen2.5 0.5B Instruct',
       tier: 'bajo',
-      tierLabel: 'Bajo rendimiento · Ultra ligero',
+      tierLabel: 'Ultra ligero · Respuestas rápidas',
+      specialty: 'Velocidad y bajo consumo',
+      bestFor: 'Celulares de 2–3 GB RAM o dudas rápidas y conceptos breves.',
       approxSizeLabel: '~469 MB',
       expectedBytes: 491400032,
       minRamGb: 2,
-      description: 'Ideal para celulares con 2–3 GB de RAM o respuestas rápidas con menor consumo.'
+      description: 'Ultra ligero para teléfonos con poca memoria o respuestas inmediatas.'
     },
     {
       id: 'qwen2.5-1.5b-instruct-q4_k_m',
-      name: 'Qwen2.5 1.5B (Equilibrado)',
+      name: 'Qwen2.5 1.5B Instruct',
       tier: 'equilibrado',
-      tierLabel: 'Equilibrado · Recomendado',
+      tierLabel: 'Equilibrado · Español claro y teoría',
+      specialty: 'Uso general en español',
+      bestFor: 'Teoría, definiciones claras y ejercicios cotidianos (4–6 GB RAM).',
       approxSizeLabel: '~1.04 GB',
       expectedBytes: 1117320736,
       minRamGb: 4,
-      description: 'Mejor balance entre velocidad, precisión matemática y memoria (4–6 GB RAM).'
+      description: 'Mejor balance entre español natural, velocidad y consumo de RAM.'
+    },
+    {
+      id: 'qwen2.5-math-1.5b-instruct-q4_k_m',
+      name: 'Qwen2.5-Math 1.5B',
+      tier: 'especialista',
+      tierLabel: 'Especialista · Álgebra y Cálculo',
+      specialty: 'Cálculo simbólico',
+      bestFor: 'Derivadas, integrales, álgebra y ecuaciones complejas.',
+      approxSizeLabel: '~1.04 GB',
+      expectedBytes: 1117320736,
+      minRamGb: 4,
+      description: 'Entrenado específicamente en matemáticas: álgebra, cálculo y ecuaciones.'
+    },
+    {
+      id: 'deepseek-r1-distill-qwen-1.5b-q4_k_m',
+      name: 'DeepSeek-R1-Distill 1.5B',
+      tier: 'razonamiento',
+      tierLabel: 'Razonamiento profundo · Lógica paso a paso',
+      specialty: 'Razonamiento y demostraciones',
+      bestFor: 'Problemas de lógica, demostraciones y análisis paso a paso.',
+      approxSizeLabel: '~1.12 GB',
+      expectedBytes: 1117320736,
+      minRamGb: 4,
+      description: 'Destilado de DeepSeek-R1 para razonamiento deductivo paso a paso.'
     },
     {
       id: 'qwen2.5-3b-instruct-q4_k_m',
-      name: 'Qwen2.5 3B (Alto rendimiento)',
+      name: 'Qwen2.5 3B Instruct',
       tier: 'alto',
-      tierLabel: 'Alto rendimiento · Máxima calidad',
+      tierLabel: 'Alto rendimiento · Máxima calidad en español',
+      specialty: 'Máxima precisión y detalle',
+      bestFor: 'Explicaciones profundas, teoremas avanzados y redacción en español (7–8 GB+ RAM).',
       approxSizeLabel: '~1.96 GB',
       expectedBytes: 2104932768,
       minRamGb: 7,
-      description: 'Mayor razonamiento algebraico y explicaciones ricas para equipos de 8 GB+ RAM.'
+      description: 'Mayor capacidad algebraica y explicaciones ricas para equipos con 8 GB+ RAM.'
     }
   ];
 
@@ -675,6 +705,26 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (!text) return '';
     text = text.replace(/<\/?\s*consulta_estudiante\s*>/gi, '').trim();
 
+    // Limpiar bloques <think>...</think> de modelos de razonamiento (ej. DeepSeek-R1)
+    if (/<think>/i.test(text)) {
+      if (/<\/think>/i.test(text)) {
+        const stripped = text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+        text = stripped || text.replace(/<\/?think>/gi, '').trim();
+      } else {
+        // Durante streaming antes de cerrar </think>: ocultar razonamiento crudo si hay poco texto
+        text = text.replace(/<think>[\s\S]*/i, '').trim() || 'Razonando paso a paso…';
+      }
+    }
+
+    // Convertir bloques ```latex / ```tex / ```math en $$...$$ y quitar vallas de MATLAB/código
+    text = text.replace(/```(?:latex|tex|math)\s*([\s\S]*?)```/gi, (_, inner) => {
+      const oneLine = String(inner || '').replace(/\s*\n\s*/g, ' ').trim();
+      return oneLine ? `\n\n$$${oneLine}$$\n\n` : '';
+    });
+    text = text.replace(/```(?:matlab|octave|python|js|javascript|json|text|plaintext)?\s*([\s\S]*?)```/gi, (_, inner) => {
+      return '\n' + String(inner || '').trim() + '\n';
+    });
+
     // Si el modelo respondió con un bloque JSON (p. ej. {"respuesta":"...","explicacion":"..."}), convertirlo a texto claro
     const unwrapped = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
     if (/^\{[\s\S]*\}$/.test(unwrapped)) {
@@ -708,6 +758,10 @@ window.MatInteractiva = window.MatInteractiva || {};
       .replace(/\\\]/g, () => '$$')
       .replace(/\\\(/g, '$')
       .replace(/\\\)/g, '$')
+      .replace(/\$\$\s*([\s\S]*?)\s*\$\$/g, (_, inner) => {
+        const oneLine = String(inner || '').replace(/\s*\n\s*/g, ' ').trim();
+        return oneLine ? `$$${oneLine}$$` : '';
+      })
       .replace(/\\sqrt(\d+|[a-zA-Z])\b/g, '\\sqrt{$1}')
       .replace(/\n{3,}/g, '\n\n')
       .trim();

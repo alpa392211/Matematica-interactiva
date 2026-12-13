@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "com.alpastudio.matetic"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 22600
-        versionName "2.26.0"
+        versionCode 22900
+        versionName "2.29.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -42,6 +42,7 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     implementation "net.ladenthin:llama-android:6.0.0"
+    implementation "com.google.mlkit:text-recognition:16.0.1"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

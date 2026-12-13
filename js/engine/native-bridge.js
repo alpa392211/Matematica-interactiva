@@ -377,6 +377,18 @@ window.MatInteractiva = window.MatInteractiva || {};
       } catch (_) {
         return { ok: false, reason: 'delete-failed' };
       }
+    },
+
+    async analyzeImage(base64DataUrl) {
+      const plugin = getLLMPlugin();
+      if (!isNative() || !plugin || typeof plugin.analyzeImage !== 'function') {
+        return { ok: false, reason: 'native-only', extractedText: '' };
+      }
+      try {
+        return await plugin.analyzeImage({ base64: String(base64DataUrl || '') });
+      } catch (err) {
+        return { ok: false, reason: String(err && err.message ? err.message : 'ocr-failed'), extractedText: '' };
+      }
     }
   };
 

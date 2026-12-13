@@ -2018,6 +2018,14 @@
   .ai-math-compose-btns {
     justify-content: flex-end;
   }
+  .ai-how-it-works-box.ai-popover-sheet,
+  .ai-models-panel.ai-popover-sheet {
+    top: 46px;
+    max-height: min(64dvh, 420px);
+  }
+  .ai-math-sheet {
+    max-height: min(52dvh, 360px);
+  }
   .hero-banner {
     padding: 1.25rem 1.05rem;
     gap: 0.95rem;

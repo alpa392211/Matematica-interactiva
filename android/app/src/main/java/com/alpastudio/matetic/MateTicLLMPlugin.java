@@ -5,9 +5,12 @@ import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.StatFs;
 import android.provider.OpenableColumns;
+import android.util.Base64;
 
 import androidx.activity.result.ActivityResult;
 
@@ -18,6 +21,11 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.TextRecognizer;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 
 import net.ladenthin.llama.LlamaIterable;
 import net.ladenthin.llama.LlamaModel;
@@ -83,16 +91,34 @@ public class MateTicLLMPlugin extends Plugin {
                 "qwen2.5-1.5b-instruct-q4_k_m",
                 "Qwen2.5 1.5B Instruct (Q4_K_M)",
                 "equilibrado",
-                "Equilibrado · Recomendado",
+                "Equilibrado · Español claro y teoría",
                 4.0,
                 1117320736L,
                 "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+        ));
+        m.put("qwen2.5-math-1.5b-instruct-q4_k_m", new ModelSpec(
+                "qwen2.5-math-1.5b-instruct-q4_k_m",
+                "Qwen2.5-Math 1.5B (Q4_K_M)",
+                "especialista",
+                "Especialista · Álgebra y Cálculo",
+                4.0,
+                1117320736L,
+                "https://huggingface.co/bartowski/Qwen2.5-Math-1.5B-Instruct-GGUF/resolve/main/Qwen2.5-Math-1.5B-Instruct-Q4_K_M.gguf"
+        ));
+        m.put("deepseek-r1-distill-qwen-1.5b-q4_k_m", new ModelSpec(
+                "deepseek-r1-distill-qwen-1.5b-q4_k_m",
+                "DeepSeek-R1-Distill 1.5B (Q4_K_M)",
+                "razonamiento",
+                "Razonamiento profundo · Lógica paso a paso",
+                4.0,
+                1117320736L,
+                "https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF/resolve/main/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf"
         ));
         m.put("qwen2.5-3b-instruct-q4_k_m", new ModelSpec(
                 "qwen2.5-3b-instruct-q4_k_m",
                 "Qwen2.5 3B Instruct (Q4_K_M)",
                 "alto",
-                "Alto rendimiento · Máxima calidad",
+                "Alto rendimiento · Máxima calidad en español",
                 7.0,
                 2104932768L,
                 "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf"
@@ -227,6 +253,7 @@ public class MateTicLLMPlugin extends Plugin {
         out.put("loadedModelId", loadedModelId);
         out.put("downloadingModelId", downloadingModelId);
         out.put("recommendedModelId", recommendedId);
+        out.put("visionOcrAvailable", true);
         out.put("models", modelsArr);
         return out;
     }
@@ -234,6 +261,108 @@ public class MateTicLLMPlugin extends Plugin {
     @PluginMethod
     public void getCapabilities(PluginCall call) {
         call.resolve(buildCapabilitiesObject());
+    }
+
+    @PluginMethod
+    public void analyzeImage(PluginCall call) {
+        String rawBase64 = call.getString("base64", "");
+        if (rawBase64 == null || rawBase64.trim().isEmpty()) {
+            JSObject err = new JSObject();
+            err.put("ok", false);
+            err.put("reason", "empty-image");
+            call.resolve(err);
+            return;
+        }
+        String cleanBase64 = rawBase64.trim();
+        int commaIdx = cleanBase64.indexOf(',');
+        if (commaIdx >= 0 && cleanBase64.substring(0, commaIdx).contains("base64")) {
+            cleanBase64 = cleanBase64.substring(commaIdx + 1);
+        }
+
+        final byte[] decoded;
+        try {
+            decoded = Base64.decode(cleanBase64, Base64.DEFAULT);
+        } catch (Throwable t) {
+            JSObject err = new JSObject();
+            err.put("ok", false);
+            err.put("reason", "invalid-base64");
+            call.resolve(err);
+            return;
+        }
+
+        Bitmap decodedBitmap = null;
+        try {
+            BitmapFactory.Options boundsOpts = new BitmapFactory.Options();
+            boundsOpts.inJustDecodeBounds = true;
+            BitmapFactory.decodeByteArray(decoded, 0, decoded.length, boundsOpts);
+            int maxDim = Math.max(boundsOpts.outWidth, boundsOpts.outHeight);
+            int sampleSize = 1;
+            while (maxDim / sampleSize > 1600) {
+                sampleSize *= 2;
+            }
+            BitmapFactory.Options decodeOpts = new BitmapFactory.Options();
+            decodeOpts.inSampleSize = sampleSize;
+            decodedBitmap = BitmapFactory.decodeByteArray(decoded, 0, decoded.length, decodeOpts);
+        } catch (Throwable t) {
+            JSObject err = new JSObject();
+            err.put("ok", false);
+            err.put("reason", "bitmap-decode-failed");
+            call.resolve(err);
+            return;
+        }
+
+        if (decodedBitmap == null) {
+            JSObject err = new JSObject();
+            err.put("ok", false);
+            err.put("reason", "unsupported-image");
+            call.resolve(err);
+            return;
+        }
+
+        final Bitmap bitmapRef = decodedBitmap;
+        final int imgW = bitmapRef.getWidth();
+        final int imgH = bitmapRef.getHeight();
+        final InputImage inputImage = InputImage.fromBitmap(bitmapRef, 0);
+        final TextRecognizer recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
+
+        recognizer.process(inputImage)
+                .addOnSuccessListener(visionText -> {
+                    String rawText = visionText != null && visionText.getText() != null
+                            ? visionText.getText().trim()
+                            : "";
+                    String normalized = rawText
+                            .replace("×", "*")
+                            .replace("÷", "/")
+                            .replace("−", "-")
+                            .replace("–", "-")
+                            .replace("²", "^2")
+                            .replace("³", "^3")
+                            .replace("√", "sqrt")
+                            .replace("≤", "<=")
+                            .replace("≥", ">=")
+                            .replace("≠", "!=")
+                            .trim();
+                    int lineCount = rawText.isEmpty() ? 0 : rawText.split("\\r?\\n").length;
+                    JSObject ok = new JSObject();
+                    ok.put("ok", true);
+                    ok.put("extractedText", normalized);
+                    ok.put("rawText", rawText);
+                    ok.put("lineCount", lineCount);
+                    ok.put("width", imgW);
+                    ok.put("height", imgH);
+                    ok.put("engine", "mlkit-ocr-offline");
+                    call.resolve(ok);
+                    try { bitmapRef.recycle(); } catch (Throwable ignored) {}
+                    try { recognizer.close(); } catch (Throwable ignored) {}
+                })
+                .addOnFailureListener(e -> {
+                    JSObject err = new JSObject();
+                    err.put("ok", false);
+                    err.put("reason", String.valueOf(e.getMessage()));
+                    call.resolve(err);
+                    try { bitmapRef.recycle(); } catch (Throwable ignored) {}
+                    try { recognizer.close(); } catch (Throwable ignored) {}
+                });
     }
 
     @PluginMethod

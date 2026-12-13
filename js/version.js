@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.28.0';
+  const APP_VERSION = '2.29.0';
   const APP_RELEASE_DATE = '2026-12-13';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.29.0',
+      date: '2026-12-13',
+      items: [
+        'Análisis offline de imágenes y fotos en MateTic AI mediante ML Kit OCR (botón 📷) para extraer ecuaciones de cuadernos, libros o capturas y resolverlas sin internet',
+        'Renderizado visual KaTeX corregido en respuestas de IA: colapsa bloques $$...$$ multilínea y limpia código crudo de LaTeX/MATLAB o etiquetas <think>',
+        'Interfaz minimalista estilo ChatGPT/Gemini/Claude: barra superior limpia, tarjeta única de escritura abajo con ∑, 📷 y un solo botón compacto de opciones',
+        'Pestañas emergentes (popovers) para modelos, ayuda, opciones y teclado matemático: se cierran automáticamente al tocar fuera y nunca se superponen entre sí',
+        'Nuevo catálogo de 5 modelos locales especializados (Qwen2.5 0.5B/1.5B/3B, Qwen2.5-Math 1.5B y DeepSeek-R1-Distill 1.5B) + aviso rápido para activar un modelo ya descargado',
+        'Acciones en las preguntas del usuario dentro del chat: copiar, repetir o editar cualquier consulta enviada (incluyendo imágenes)',
+        'Teclado matemático desplazable sin desbordes ni botones estirados, y menú lateral optimizado sin lag de difuminado'
+      ]
+    },
     {
       version: '2.28.0',
       date: '2026-12-13',

@@ -988,11 +988,11 @@ body.has-welcome-tour {
   display: block;
   position: fixed;
   inset: 0;
-  background: var(--lg-backdrop-bg);
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
+  background: rgba(11, 17, 32, 0.58);
   z-index: 90;
   opacity: 0;
+  will-change: opacity;
+  transition: opacity 200ms ease;
   visibility: hidden;
   pointer-events: none;
   transition: opacity 280ms var(--ease-out-expo), visibility 280ms linear;
@@ -1071,10 +1071,15 @@ body.has-welcome-tour {
 @media (max-width: 1024px) {
   .sidebar {
     width: min(86vw, 330px);
-    transform: translateX(-105%);
+    transform: translate3d(-105%, 0, 0);
+    will-change: transform;
+    contain: layout style paint;
+    background: var(--bg-surface-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .sidebar.open {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
     box-shadow: var(--shadow-glass-lg);
   }
   .sidebar-close-btn {
