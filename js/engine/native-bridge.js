@@ -201,10 +201,20 @@ window.MatInteractiva = window.MatInteractiva || {};
     return getPlugin('MateTicLLM');
   }
 
+  let activeModelId = null;
+
   const LLM = {
     isAvailable() {
       const plugin = getLLMPlugin();
       return Boolean(isNative() && plugin);
+    },
+
+    isModelLoaded() {
+      return Boolean(this.isAvailable() && activeModelId);
+    },
+
+    getLoadedModelId() {
+      return activeModelId;
     },
 
     async getCapabilities() {
@@ -214,7 +224,11 @@ window.MatInteractiva = window.MatInteractiva || {};
         : null;
       if (isNative() && plugin && typeof plugin.getCapabilities === 'function') {
         try {
-          return await plugin.getCapabilities();
+          const caps = await plugin.getCapabilities();
+          if (caps && caps.loadedModelId !== undefined) {
+            activeModelId = caps.loadedModelId || null;
+          }
+          return caps;
         } catch (_) {}
       }
       return {
@@ -222,7 +236,28 @@ window.MatInteractiva = window.MatInteractiva || {};
         backend: 'deterministic-fallback',
         platform: getPlatform(),
         ramGb,
-        gpu: 'none'
+        gpu: 'none',
+        loadedModelId: null,
+        models: []
+      };
+    },
+
+    onDownloadProgress(callback) {
+      const plugin = getLLMPlugin();
+      if (!isNative() || !plugin || typeof plugin.addListener !== 'function' || typeof callback !== 'function') {
+        return () => {};
+      }
+      let handle = null;
+      try {
+        const res = plugin.addListener('downloadProgress', callback);
+        if (res && typeof res.then === 'function') {
+          res.then((h) => { handle = h; }).catch(() => {});
+        } else {
+          handle = res;
+        }
+      } catch (_) {}
+      return () => {
+        try { handle?.remove?.(); } catch (_) {}
       };
     },
 
@@ -231,10 +266,25 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (!isNative() || !plugin || typeof plugin.downloadModel !== 'function') {
         return { ok: false, reason: 'native-plugin-unavailable' };
       }
+      const unsub = typeof onProgress === 'function' ? this.onDownloadProgress(onProgress) : () => {};
       try {
-        return await plugin.downloadModel({ modelId, hasProgressCallback: typeof onProgress === 'function' });
+        return await plugin.downloadModel({ modelId });
       } catch (err) {
         return { ok: false, reason: String(err && err.message ? err.message : 'download-failed') };
+      } finally {
+        unsub();
+      }
+    },
+
+    async cancelDownload() {
+      const plugin = getLLMPlugin();
+      if (!isNative() || !plugin || typeof plugin.cancelDownload !== 'function') {
+        return { ok: false, reason: 'native-plugin-unavailable' };
+      }
+      try {
+        return await plugin.cancelDownload();
+      } catch (_) {
+        return { ok: false, reason: 'cancel-failed' };
       }
     },
 
@@ -244,36 +294,42 @@ window.MatInteractiva = window.MatInteractiva || {};
         return { ok: false, reason: 'native-plugin-unavailable' };
       }
       try {
-        return await plugin.loadModel(Object.assign({ modelId }, options));
+        const res = await plugin.loadModel(Object.assign({ modelId }, options));
+        if (res && res.ok) activeModelId = res.modelId || modelId;
+        return res;
       } catch (err) {
         return { ok: false, reason: String(err && err.message ? err.message : 'load-failed') };
       }
     },
 
-    async generateStructured(payload) {
+    async generateStructured(payload, options = {}) {
       const plugin = getLLMPlugin();
       if (!isNative() || !plugin || typeof plugin.generateStructured !== 'function') {
         return { ok: false, reason: 'native-plugin-unavailable' };
       }
-      return plugin.generateStructured(payload);
+      return plugin.generateStructured(Object.assign({}, payload, options));
     },
 
-    async generateConceptual(payload) {
+    async generateConceptual(payload, options = {}) {
       const plugin = getLLMPlugin();
       if (!isNative() || !plugin || typeof plugin.generateConceptual !== 'function') {
         return { ok: false, reason: 'native-plugin-unavailable' };
       }
-      return plugin.generateConceptual(payload);
+      return plugin.generateConceptual(Object.assign({}, payload, options));
     },
 
     async unloadModel() {
       const plugin = getLLMPlugin();
       if (!isNative() || !plugin || typeof plugin.unloadModel !== 'function') {
+        activeModelId = null;
         return { ok: false, reason: 'native-plugin-unavailable' };
       }
       try {
-        return await plugin.unloadModel();
+        const res = await plugin.unloadModel();
+        activeModelId = null;
+        return res;
       } catch (_) {
+        activeModelId = null;
         return { ok: false, reason: 'unload-failed' };
       }
     },
@@ -284,7 +340,9 @@ window.MatInteractiva = window.MatInteractiva || {};
         return { ok: false, reason: 'native-plugin-unavailable' };
       }
       try {
-        return await plugin.deleteModel({ modelId });
+        const res = await plugin.deleteModel({ modelId });
+        if (res && res.ok && activeModelId === modelId) activeModelId = null;
+        return res;
       } catch (_) {
         return { ok: false, reason: 'delete-failed' };
       }

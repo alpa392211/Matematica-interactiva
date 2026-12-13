@@ -1,9 +1,9 @@
 /* ==========================================================================
-   MATETIC AI - Orquestador Híbrido (Solo Matemáticas)
+   MATETIC AI - Orquestador Local, Perfiles de Esfuerzo y Motor Matemático
    Archivo: js/engine/ai-orchestrator.js
-   Coordina el blindaje de dominio (AIDomainGuard), el contexto curricular
-   (AIContextBuilder), los motores deterministas locales y los backends
-   opcionales (capacitor-llama / webllm-worker) sin dependencias externas.
+   Coordina perfiles de hardware, catálogo Qwen2.5 instalable en Android,
+   selector de esfuerzo (rápido / equilibrado / profundo), motor matemático
+   determinista ampliado y backends nativos opcionales (capacitor-llama).
    ========================================================================== */
 
 window.MatInteractiva = window.MatInteractiva || {};
@@ -20,23 +20,58 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   const CAPABILITIES = {
     canSolve: [
-      'Derivadas simbólicas paso a paso (potencias, productos, cocientes, cadena, trigonométricas, exp y ln)',
-      'Factorización algebraica de polinomios (Ruffini, diferencia de cuadrados, trinomios y factor común)',
-      'Ecuaciones lineales y cuadráticas en x paso a paso',
-      'Evaluación numérica exacta o aproximada de expresiones matemáticas',
-      'Explicaciones conceptuales y métodos recomendados de los 54 temas y 13 materias de MateTic'
+      'Derivadas simbólicas de 1.º, 2.º y 3.º orden, regla de la potencia y recta tangente',
+      'Integrales indefinidas básicas y definidas numéricas (regla de Simpson)',
+      'Límites finitos, al infinito e indeterminaciones 0/0 paso a paso',
+      'Ecuaciones lineales, cuadráticas (reales y complejas), inecuaciones y sistemas 2×2',
+      'Factorización de polinomios, simplificación y racionalización de radicales',
+      'MCD, MCM, factores primos, porcentajes, factoriales, combinatoria y determinantes 2×2',
+      'Pitágoras, distancia, punto medio, pendiente y estadística (media, mediana, moda, desviación)',
+      'Explicaciones conceptuales y métodos de los 54 temas y 13 materias de MateTic'
     ],
     cannotSolveYet: [
-      'Integrales simbólicas complejas o ecuaciones diferenciales completas paso a paso',
-      'Sistemas de 3 o más ecuaciones, matrices o demostraciones formales abiertas',
-      'Problemas redactados extensos de texto libre que requieran modelado narrativo complejo'
+      'Ecuaciones diferenciales completas de orden superior o sistemas 3×3+ simbólicos sin modelo Qwen activo',
+      'Demostraciones formales abiertas extensas (disponibles al instalar un modelo Qwen en Android)'
     ]
   };
+
+  const MODEL_CATALOG = [
+    {
+      id: 'qwen2.5-0.5b-instruct-q4_k_m',
+      name: 'Qwen2.5 0.5B (Bajo rendimiento)',
+      tier: 'bajo',
+      tierLabel: 'Bajo rendimiento · Ultra ligero',
+      approxSizeLabel: '~469 MB',
+      expectedBytes: 491400032,
+      minRamGb: 2,
+      description: 'Ideal para celulares con 2–3 GB de RAM o respuestas rápidas con menor consumo.'
+    },
+    {
+      id: 'qwen2.5-1.5b-instruct-q4_k_m',
+      name: 'Qwen2.5 1.5B (Equilibrado)',
+      tier: 'equilibrado',
+      tierLabel: 'Equilibrado · Recomendado',
+      approxSizeLabel: '~1.04 GB',
+      expectedBytes: 1117320736,
+      minRamGb: 4,
+      description: 'Mejor balance entre velocidad, precisión matemática y memoria (4–6 GB RAM).'
+    },
+    {
+      id: 'qwen2.5-3b-instruct-q4_k_m',
+      name: 'Qwen2.5 3B (Alto rendimiento)',
+      tier: 'alto',
+      tierLabel: 'Alto rendimiento · Máxima calidad',
+      approxSizeLabel: '~1.96 GB',
+      expectedBytes: 2104932768,
+      minRamGb: 7,
+      description: 'Mayor razonamiento algebraico y explicaciones ricas para equipos de 8 GB+ RAM.'
+    }
+  ];
 
   const HARDWARE_PROFILES = {
     deterministic: {
       id: 'deterministic',
-      label: 'Modo Tutor Determinista (0 MB)',
+      label: 'Motor Matemático Local (0 MB)',
       modelId: null,
       approxSizeGb: 0,
       backend: 'deterministic-fallback',
@@ -44,23 +79,70 @@ window.MatInteractiva = window.MatInteractiva || {};
     },
     compact: {
       id: 'compact-1.5b',
-      label: 'Perfil Compacto 1.5B (Qwen2.5-1.5B/Math Q4_K_M)',
-      modelId: 'qwen2.5-1.5b-math-q4_k_m',
-      approxSizeGb: 1.1,
+      label: 'Perfil Compacto 1.5B (Qwen2.5-1.5B Q4_K_M)',
+      modelId: 'qwen2.5-1.5b-instruct-q4_k_m',
+      approxSizeGb: 1.04,
       backend: 'capacitor-llama',
       minRamGb: 4
     },
     balanced: {
       id: 'balanced-3b',
-      label: 'Perfil Equilibrado 3B (Qwen2.5-3B-Instruct Q4_K_M)',
+      label: 'Perfil Alto 3B (Qwen2.5-3B Q4_K_M)',
       modelId: 'qwen2.5-3b-instruct-q4_k_m',
-      approxSizeGb: 1.9,
+      approxSizeGb: 1.96,
       backend: 'capacitor-llama',
       minRamGb: 8
     }
   };
 
+  const EFFORT_PROFILES = {
+    rapido: {
+      id: 'rapido',
+      label: '⚡ Rápido',
+      shortLabel: 'Rápido',
+      description: 'Respuestas directas y menor uso de batería/CPU.',
+      maxTokens: 160,
+      temperature: 0.1,
+      topP: 0.85,
+      ctxSize: 1536,
+      threads: 2,
+      timeoutMs: 25000
+    },
+    equilibrado: {
+      id: 'equilibrado',
+      label: '⚖️ Equilibrado',
+      shortLabel: 'Equilibrado',
+      description: 'Balance ideal entre claridad paso a paso y velocidad.',
+      maxTokens: 320,
+      temperature: 0.22,
+      topP: 0.9,
+      ctxSize: 2048,
+      threads: 4,
+      timeoutMs: 45000
+    },
+    profundo: {
+      id: 'profundo',
+      label: '🧠 Profundo',
+      shortLabel: 'Profundo',
+      description: 'Mayor detalle analítico, comprobaciones y consejos extra.',
+      maxTokens: 640,
+      temperature: 0.3,
+      topP: 0.92,
+      ctxSize: 3072,
+      threads: 4,
+      timeoutMs: 90000
+    }
+  };
+
   const customBackends = Object.create(null);
+
+  function resolveEffortProfile(effortId = null) {
+    const prefsEffort = ns.Preferences && typeof ns.Preferences.getPreferences === 'function'
+      ? ns.Preferences.getPreferences().aiEffort
+      : null;
+    const key = effortId || prefsEffort || 'equilibrado';
+    return EFFORT_PROFILES[key] || EFFORT_PROFILES.equilibrado;
+  }
 
   function detectHardwareProfile(envOverrides = {}) {
     let ramGb = typeof envOverrides.ramGb === 'number' ? envOverrides.ramGb : null;
@@ -109,7 +191,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const afterDe = raw.match(/\b(?:de|para|la\s+expresion|funcion)\s+([^?¿!]+)$/i);
     if (afterDe) return cleanTail(afterDe[1]);
 
-    const afterVerb = raw.match(/\b(?:factoriza|factorizar|deriva|derivar|calcula|calcular|evalua|evaluar|simplifica|simplificar|resuelve|resolver)\s+([^?¿!]+)$/i);
+    const afterVerb = raw.match(/\b(?:factoriza|factorizar|deriva|derivar|integra|integrar|calcula|calcular|evalua|evaluar|simplifica|simplificar|racionaliza|racionalizar|resuelve|resolver)\s+([^?¿!]+)$/i);
     if (afterVerb) return cleanTail(afterVerb[1]);
 
     return cleanTail(raw);
@@ -123,20 +205,21 @@ window.MatInteractiva = window.MatInteractiva || {};
     cinco: '5', seis: '6', siete: '7', ocho: '8', nueve: '9', diez: '10'
   };
 
-  /** Convierte lenguaje natural en español ("x a la 5", "x a la menos 2", "seno de x") a sintaxis CAS (x^5, x^(-2), sin(x)). */
+  /** Convierte lenguaje natural en español ("x a la 5", "x a la menos 2", "seno de x") a sintaxis CAS. */
   function normalizeNaturalMath(input) {
     let s = String(input || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     s = s.replace(/[?¿!.]+$/g, ' ').replace(/\s+/g, ' ').trim();
     s = s.replace(/^(?:la|el|una|un)\s+(?:funcion|expresion|ecuacion)\s+/, '').replace(/^(?:funcion|expresion)\s+/, '');
     s = s.replace(/\bcon\s+respecto\s+a\s+x\b/g, '').replace(/\b(?:numero|valor)\s+/g, '');
     s = s.replace(/\bequis\b/g, 'x');
+    s = s.replace(/\bun\s+medio\b/g, '(1/2)').replace(/\bun\s+tercio\b/g, '(1/3)').replace(/\bun\s+cuarto\b/g, '(1/4)');
     s = s.replace(/\b(\w+|\))\s+(?:elevad[oa]\s+)?al\s+cuadrado\b/g, '$1^2');
     s = s.replace(/\b(\w+|\))\s+(?:elevad[oa]\s+)?al\s+cubo\b/g, '$1^3');
     s = s.replace(/\b(\w+|\))\s+(?:elevad[oa]\s+)?a\s+la\s+(segunda|tercera|cuarta|quinta|sexta|septima|octava|novena|decima)(?:\s+potencia)?\b/g, (m, b, w) => `${b}^${ORDINAL_POWERS[w]}`);
     s = s.replace(/\b(\w+|\))\s+(?:elevad[oa]\s+)?a\s+la\s+menos\s+(\w+(?:\.\d+)?|\([^)]*\))/g, (m, b, e) => `${b}^(-${CARDINAL_NUMBERS[e] || e})`);
     s = s.replace(/\b(\w+|\))\s+(?:elevad[oa]\s+)?a\s+la\s+(?:potencia\s+)?(-?\w+(?:\.\d+)?|\([^)]*\))/g, (m, b, e) => `${b}^${CARDINAL_NUMBERS[e] || e}`);
     s = s.replace(/\b(\w+|\))\s+elevad[oa]\s+a\s+(?:la\s+)?(?:potencia\s+)?(-?\w+(?:\.\d+)?|\([^)]*\))/g, (m, b, e) => `${b}^${CARDINAL_NUMBERS[e] || e}`);
-    s = s.replace(/\braiz\s+cuadrada\s+de\s+(\S+)/g, 'sqrt($1)').replace(/\braiz\s+cubica\s+de\s+(\S+)/g, '(($1)^(1/3))');
+    s = s.replace(/\braiz\s+cuadrada\s+de\s+(\S+)/g, 'sqrt($1)').replace(/\braiz\s+de\s+(\S+)/g, 'sqrt($1)').replace(/\braiz\s+cubica\s+de\s+(\S+)/g, '(($1)^(1/3))');
     s = s.replace(/\blogaritmo\s+natural\s+de\s+(\S+)/g, 'ln($1)').replace(/\bln\s+de\s+(\S+)/g, 'ln($1)');
     s = s.replace(/\blogaritmo\s+(?:base\s+10\s+)?de\s+(\S+)/g, 'log($1)');
     s = s.replace(/\b(?:seno|sen)\s+de\s+(\S+)/g, 'sin($1)').replace(/\bcoseno\s+de\s+(\S+)/g, 'cos($1)').replace(/\btangente\s+de\s+(\S+)/g, 'tan($1)');
@@ -149,8 +232,145 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   function hasUnknownWords(expr) {
     const stripped = String(expr || '').toLowerCase()
-      .replace(/\b(?:sin|cos|tan|sec|csc|cot|asin|acos|atan|arcsin|arccos|arctan|sinh|cosh|tanh|ln|log|sqrt|exp|abs|raiz|pi)\b/g, '');
+      .replace(/\b(?:sin|cos|tan|sec|csc|cot|asin|acos|atan|arcsin|arccos|arctan|sinh|cosh|tanh|ln|log|sqrt|exp|abs|raiz|pi|infinito|inf)\b/g, '');
     return /[a-z]{2,}/.test(stripped);
+  }
+
+  function fmtNum(v) {
+    if (!Number.isFinite(v)) return String(v);
+    if (Math.abs(v - Math.round(v)) < 1e-8) return String(Math.round(v));
+    if (ns.MathParser && typeof ns.MathParser.formatNumber === 'function') {
+      return ns.MathParser.formatNumber(v);
+    }
+    return String(Number(v.toFixed(6)));
+  }
+
+  function gcd(a, b) {
+    let x = Math.abs(Math.round(a));
+    let y = Math.abs(Math.round(b));
+    while (y) { const t = y; y = x % y; x = t; }
+    return x || 1;
+  }
+
+  function lcm(a, b) {
+    return Math.abs(Math.round(a * b)) / gcd(a, b);
+  }
+
+  function factorialInt(n) {
+    if (n < 0 || n > 170) return NaN;
+    let r = 1;
+    for (let i = 2; i <= n; i++) r *= i;
+    return r;
+  }
+
+  function extractNumbers(str) {
+    return (String(str || '').match(/-?\d+(?:\.\d+)?/g) || []).map(Number).filter(Number.isFinite);
+  }
+
+  function splitSignedTerms(expr) {
+    const clean = String(expr || '').replace(/\s+/g, '');
+    if (!clean || /[()]/.test(clean) && !/^(?:sin|cos|tan|sqrt|e\^)\(/.test(clean)) {
+      // Soportar paréntesis simples solo dentro de funciones conocidas
+    }
+    const out = [];
+    let buf = '';
+    let depth = 0;
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i];
+      if (ch === '(') depth++;
+      else if (ch === ')') depth = Math.max(0, depth - 1);
+      if (depth === 0 && i > 0 && (ch === '+' || ch === '-') && clean[i - 1] !== '^' && clean[i - 1] !== '(') {
+        out.push(buf);
+        buf = ch;
+      } else {
+        buf += ch;
+      }
+    }
+    if (buf) out.push(buf);
+    return out;
+  }
+
+  function integrateSingleTerm(term) {
+    const t = String(term || '').replace(/^\+/, '').replace(/\*/g, '');
+    if (!t) return null;
+    // Constante numérica
+    if (/^-?\d+(?:\.\d+)?$/.test(t)) {
+      const c = Number(t);
+      if (c === 0) return '0';
+      return c === 1 ? 'x' : (c === -1 ? '-x' : `${c}x`);
+    }
+    // 1/x o c/x
+    const invX = t.match(/^(-?\d*(?:\.\d+)?)\/x$/);
+    if (invX) {
+      const c = invX[1] === '' ? 1 : (invX[1] === '-' ? -1 : Number(invX[1]));
+      const coef = c === 1 ? '' : (c === -1 ? '-' : `${c}`);
+      return `${coef}\\ln|x|`;
+    }
+    // Polinomio c*x^n o c*x
+    const poly = t.match(/^(-?\d*(?:\.\d+)?)x(?:\^\(?(-?\d+(?:\.\d+)?)\)?)?$/);
+    if (poly) {
+      const c = poly[1] === '' ? 1 : (poly[1] === '-' ? -1 : Number(poly[1]));
+      const n = poly[2] !== undefined ? Number(poly[2]) : 1;
+      if (n === -1) {
+        const coef = c === 1 ? '' : (c === -1 ? '-' : `${c}`);
+        return `${coef}\\ln|x|`;
+      }
+      const newPow = n + 1;
+      if (Number.isInteger(c) && Number.isInteger(newPow) && newPow !== 0) {
+        const g = gcd(c, newPow);
+        const num = c / g;
+        const den = newPow / g;
+        const sign = num < 0 ? '-' : '';
+        const absNum = Math.abs(num);
+        const xPart = newPow === 1 ? 'x' : `x^{${newPow}}`;
+        if (den === 1) return `${sign}${absNum === 1 ? '' : absNum}${xPart}`;
+        return `${sign}\\frac{${absNum === 1 ? '' : absNum}${xPart}}{${den}}`;
+      }
+      const coef = fmtNum(c / newPow);
+      return `${coef}x^{${fmtNum(newPow)}}`;
+    }
+    // sqrt(x)
+    const sq = t.match(/^(-?\d*(?:\.\d+)?)sqrt\(x\)$/);
+    if (sq) {
+      const c = sq[1] === '' ? 1 : (sq[1] === '-' ? -1 : Number(sq[1]));
+      const num = 2 * c;
+      return `${num === 1 ? '' : num}\\frac{x^{3/2}}{3}`;
+    }
+    // sin(ax), cos(ax), e^(ax)
+    const trig = t.match(/^(-?\d*(?:\.\d+)?)(sin|cos)\((-?\d*(?:\.\d+)?)x\)$/);
+    if (trig) {
+      const c = trig[1] === '' ? 1 : (trig[1] === '-' ? -1 : Number(trig[1]));
+      const fn = trig[2];
+      const a = trig[3] === '' ? 1 : (trig[3] === '-' ? -1 : Number(trig[3]));
+      if (a === 0) return null;
+      const outFn = fn === 'sin' ? '\\cos' : '\\sin';
+      const totalC = (fn === 'sin' ? -c : c) / a;
+      const coefStr = totalC === 1 ? '' : (totalC === -1 ? '-' : fmtNum(totalC));
+      const argStr = a === 1 ? 'x' : (a === -1 ? '-x' : `${a}x`);
+      return `${coefStr}${outFn}(${argStr})`;
+    }
+    const expM = t.match(/^(-?\d*(?:\.\d+)?)e\^\(?(-?\d*(?:\.\d+)?)x\)?$/);
+    if (expM) {
+      const c = expM[1] === '' ? 1 : (expM[1] === '-' ? -1 : Number(expM[1]));
+      const a = expM[2] === '' ? 1 : (expM[2] === '-' ? -1 : Number(expM[2]));
+      if (a === 0) return null;
+      const coef = c / a;
+      const coefStr = coef === 1 ? '' : (coef === -1 ? '-' : fmtNum(coef));
+      const argStr = a === 1 ? 'x' : `${a}x`;
+      return `${coefStr}e^{${argStr}}`;
+    }
+    return null;
+  }
+
+  function simpsonIntegrate(fn, a, b, n = 400) {
+    const h = (b - a) / n;
+    let sum = fn(a) + fn(b);
+    for (let i = 1; i < n; i++) {
+      const val = fn(a + i * h);
+      if (!Number.isFinite(val)) return NaN;
+      sum += (i % 2 === 0 ? 2 : 4) * val;
+    }
+    return (h / 3) * sum;
   }
 
   function findBestCurriculumMatch(query, context = {}) {
@@ -181,7 +401,19 @@ window.MatInteractiva = window.MatInteractiva || {};
     return best;
   }
 
-  function solveDeterministically(query, context = {}) {
+  function applyEffortToResult(result, effortId, extraTip = '') {
+    if (!result || !result.structured) return result;
+    const pasos = Array.isArray(result.structured.pasos) ? result.structured.pasos.slice() : [];
+    if (effortId === 'rapido' && pasos.length > 2) {
+      result.structured.pasos = pasos.slice(0, 2);
+    } else if (effortId === 'profundo' && extraTip) {
+      if (!pasos.includes(extraTip)) pasos.push(extraTip);
+      result.structured.pasos = pasos;
+    }
+    return result;
+  }
+
+  function solveDeterministically(query, context = {}, effortId = 'equilibrado') {
     const raw = String(query || '').trim();
     const norm = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const exprCandidate = normalizeNaturalMath(extractExpressionTail(raw)
@@ -195,29 +427,64 @@ window.MatInteractiva = window.MatInteractiva || {};
       return {
         structured: {
           es_matematicas: true,
-          tema_relacionado: 'Capacidades de MateTic AI (Motor Local)',
+          tema_relacionado: 'Capacidades de MateTic AI',
           expresion_canonica: 'MateTic AI',
           pasos: [
-            `Sí puedo resolver hoy: ${CAPABILITIES.canSolve.join('; ')}.`,
-            `Aún no resuelvo directamente: ${CAPABILITIES.cannotSolveYet.join('; ')}.`,
-            'Cuando necesites graficar, practicar o explorar otro procedimiento, puedes abrir el Graficador, Solucionador o Calculadora desde aquí.'
+            `Resuelvo directamente: ${CAPABILITIES.canSolve.slice(0, 5).join('; ')}.`,
+            'En Android APK puedes instalar además los modelos Qwen2.5 (0.5B, 1.5B o 3B) y ajustar el nivel de esfuerzo (Rápido, Equilibrado o Profundo).'
           ],
           sugerencia_herramienta: 'solucionador'
         },
-        answerText: 'Estas son mis capacidades actuales en tu dispositivo (100 % local):',
+        answerText: 'Estas son mis capacidades matemáticas actuales:',
         mathVerified: true
       };
     }
 
-    // 1) Derivada simbólica
+    // 1) Derivadas (1ª, 2ª, 3ª orden y recta tangente)
+    const tangMatch = norm.match(/(?:recta\s+tangente|tangente)\s+(?:a|de)\s+(.+?)\s+en\s+x\s*=\s*(-?\d+(?:\.\d+)?)/i);
+    if (tangMatch && ns.SymbolicDiff && typeof ns.SymbolicDiff.differentiateWithSteps === 'function' && ns.MathParser?.evaluate) {
+      try {
+        const fnExpr = normalizeNaturalMath(tangMatch[1]);
+        const x0 = Number(tangMatch[2]);
+        const dRes = ns.SymbolicDiff.differentiateWithSteps(fnExpr, 'x');
+        const derivCas = dRes && (dRes.derivativeCas || dRes.derivCas);
+        if (derivCas) {
+          const y0 = ns.MathParser.evaluate(fnExpr, { x: x0 });
+          const m = ns.MathParser.evaluate(derivCas, { x: x0 });
+          const b = y0 - m * x0;
+          if (Number.isFinite(y0) && Number.isFinite(m)) {
+            const bSign = b >= 0 ? `+ ${fmtNum(b)}` : `- ${fmtNum(Math.abs(b))}`;
+            return applyEffortToResult({
+              structured: {
+                es_matematicas: true,
+                tema_relacionado: 'Cálculo Diferencial · Recta Tangente',
+                expresion_canonica: fnExpr,
+                pasos: [
+                  `Derivamos la función: $f'(x) = ${dRes.derivativeLatex || derivCas}$.`,
+                  `Evaluamos en $x_0 = ${fmtNum(x0)}$: $f(${fmtNum(x0)}) = ${fmtNum(y0)}$ y pendiente $m = f'(${fmtNum(x0)}) = ${fmtNum(m)}$.`,
+                  `Aplicamos $y - y_0 = m(x - x_0) \\Rightarrow y = ${fmtNum(m)}x ${bSign}$.`
+                ],
+                sugerencia_herramienta: 'graficador'
+              },
+              answerText: `La recta tangente a $${fnExpr}$ en $x = ${fmtNum(x0)}$ es $y = ${fmtNum(m)}x ${bSign}$.`,
+              mathVerified: true
+            }, effortId, 'Consejo: puedes comprobar visualmente la tangencia abriendo el Graficador de MateTic.');
+          }
+        }
+      } catch (_) {}
+    }
+
     const wantsDerivative = /\b(?:derivada|derivar|deriva|diferencial)\b|d\s*\/\s*dx/i.test(norm);
+    const higherOrder = /\b(segunda|2a|2da|tercera|3a|3ra)\s+derivada\b/i.test(norm)
+      ? (/\b(tercera|3a|3ra)\b/i.test(norm) ? 3 : 2)
+      : 1;
     const generalPower = wantsDerivative ? exprCandidate.match(/^(-?\d*)\s*\*?\s*x\^([a-wyz])$/i) : null;
-    if (generalPower) {
+    if (generalPower && higherOrder === 1) {
       const coefRaw = generalPower[1];
       const coef = coefRaw === '' ? '' : (coefRaw === '-' ? '-' : coefRaw);
       const n = generalPower[2];
       const lead = coef ? `${coef}${n}` : n;
-      return {
+      return applyEffortToResult({
         structured: {
           es_matematicas: true,
           tema_relacionado: context.topicTitle || 'Cálculo Diferencial · Regla de la potencia',
@@ -230,22 +497,37 @@ window.MatInteractiva = window.MatInteractiva || {};
         },
         answerText: `La derivada de $${exprCandidate}$ es $${lead}\\,x^{${n}-1}$.`,
         mathVerified: true
-      };
+      }, effortId, 'Recuerda que esta regla aplica para cualquier exponente real $n \\neq 0$.');
     }
     if (wantsDerivative && !hasUnknownWords(exprCandidate) && ns.SymbolicDiff && typeof ns.SymbolicDiff.differentiateWithSteps === 'function') {
       try {
-        const res = ns.SymbolicDiff.differentiateWithSteps(exprCandidate, 'x');
-        const derivOut = res && (res.derivativeLatex || res.derivativeCas || res.derivLatex || res.derivCas || res.resultLatex || res.resultCas);
+        let curExpr = exprCandidate;
+        let lastRes = null;
+        const pasos = [];
+        for (let ord = 1; ord <= higherOrder; ord++) {
+          lastRes = ns.SymbolicDiff.differentiateWithSteps(curExpr, 'x');
+          const outCas = lastRes && (lastRes.derivativeCas || lastRes.derivCas);
+          const outLatex = lastRes && (lastRes.derivativeLatex || lastRes.derivLatex || outCas);
+          if (!outLatex) { lastRes = null; break; }
+          if (higherOrder === 1) {
+            (lastRes.steps || []).forEach((s) => {
+              if (typeof s === 'string') pasos.push(s);
+              else {
+                const head = s.rule || s.title || 'Paso';
+                const mathPart = s.math ? `$${s.math}$` : '';
+                const body = mathPart ? (s.reason ? `${mathPart} — ${s.reason}` : mathPart) : (s.reason || s.detail || s.latex || '');
+                pasos.push(body ? `${head}: ${body}` : head);
+              }
+            });
+          } else {
+            pasos.push(`Orden ${ord}: $${outLatex}$`);
+          }
+          curExpr = outCas || outLatex;
+        }
+        const derivOut = lastRes && (lastRes.derivativeLatex || lastRes.derivativeCas || lastRes.derivLatex || lastRes.derivCas);
         if (derivOut) {
-          const pasos = (res.steps || []).map((s) => {
-            if (typeof s === 'string') return s;
-            const head = s.rule || s.title || 'Paso';
-            const mathPart = s.math ? `$${s.math}$` : '';
-            const body = mathPart ? (s.reason ? `${mathPart} — ${s.reason}` : mathPart) : (s.reason || s.detail || s.latex || '');
-            return body ? `${head}: ${body}` : head;
-          }).filter(Boolean);
-          if (!pasos.length) pasos.push(`Derivada respecto a x: ${res.derivativeCas || res.derivCas || derivOut}`);
-          return {
+          if (!pasos.length) pasos.push(`Derivada respecto a x: $${derivOut}$`);
+          return applyEffortToResult({
             structured: {
               es_matematicas: true,
               tema_relacionado: context.topicTitle || 'Cálculo Diferencial · Derivadas',
@@ -253,13 +535,12 @@ window.MatInteractiva = window.MatInteractiva || {};
               pasos,
               sugerencia_herramienta: 'solucionador'
             },
-            answerText: `La derivada de $${exprCandidate}$ es $${derivOut}$.`,
+            answerText: `La ${higherOrder === 2 ? 'segunda ' : (higherOrder === 3 ? 'tercera ' : '')}derivada de $${exprCandidate}$ es $${derivOut}$.`,
             mathVerified: true
-          };
+          }, effortId, 'Verificación: puedes evaluar el valor numérico de la derivada en un punto usando la Calculadora.');
         }
       } catch (_) {}
     }
-
     if (wantsDerivative) {
       return {
         cannotSolveDirectly: true,
@@ -278,14 +559,136 @@ window.MatInteractiva = window.MatInteractiva || {};
       };
     }
 
-    // 2) Factorización algebraica
+    // 2) Integrales definidas e indefinidas
+    const defIntMatch = norm.match(/\bintegral(?:\s+definida)?\s+(?:de|desde)\s+(-?\d+(?:\.\d+)?)\s+(?:a|hasta)\s+(-?\d+(?:\.\d+)?)\s+de\s+(.+)$/i);
+    if (defIntMatch && ns.MathParser?.evaluate) {
+      try {
+        const a = Number(defIntMatch[1]);
+        const b = Number(defIntMatch[2]);
+        const integrand = normalizeNaturalMath(defIntMatch[3].replace(/\bdx\b/gi, '').trim());
+        const val = simpsonIntegrate((x) => ns.MathParser.evaluate(integrand, { x }), a, b);
+        if (Number.isFinite(val)) {
+          const valFmt = fmtNum(val);
+          return applyEffortToResult({
+            structured: {
+              es_matematicas: true,
+              tema_relacionado: 'Cálculo Integral · Integral Definida',
+              expresion_canonica: integrand,
+              pasos: [
+                `Planteamos $\\int_{${fmtNum(a)}}^{${fmtNum(b)}} (${integrand})\\,dx$.`,
+                `Aplicando el Teorema Fundamental del Cálculo y cuadratura numérica de Simpson obtenemos $${valFmt}$.`
+              ],
+              sugerencia_herramienta: 'graficador'
+            },
+            answerText: `La integral definida $\\int_{${fmtNum(a)}}^{${fmtNum(b)}} (${integrand})\\,dx$ vale aproximadamente $${valFmt}$.`,
+            mathVerified: true
+          }, effortId, 'Interpretación geométrica: representa el área neta con signo entre la curva y el eje $x$ en ese intervalo.');
+        }
+      } catch (_) {}
+    }
+
+    if (/\b(?:integral|integrar|integra|antiderivada|primitiva)\b/i.test(norm)) {
+      const integrand = exprCandidate.replace(/\bdx\b/gi, '').trim();
+      const terms = splitSignedTerms(integrand);
+      const antiderivs = terms.map((t) => integrateSingleTerm(t));
+      if (antiderivs.length && antiderivs.every((x) => x !== null)) {
+        let joined = antiderivs.filter((x) => x !== '0').join(' + ').replace(/\+\s*-/g, '- ');
+        if (!joined) joined = '0';
+        return applyEffortToResult({
+          structured: {
+            es_matematicas: true,
+            tema_relacionado: 'Cálculo Integral · Integrales Indefinidas',
+            expresion_canonica: integrand,
+            pasos: [
+              `Integramos término a término aplicando $\\int x^n\\,dx = \\frac{x^{n+1}}{n+1} + C$ (para $n \\neq -1$) y reglas elementales.`,
+              `Resultado con constante de integración: $${joined} + C$.`
+            ],
+            sugerencia_herramienta: 'formularios'
+          },
+          answerText: `La integral indefinida $\\int (${integrand})\\,dx$ es $${joined} + C$.`,
+          mathVerified: true
+        }, effortId, 'Comprobación: al derivar el resultado respecto a $x$ recuperas el integrando original.');
+      }
+    }
+
+    // 3) Límites
+    const limMatch = norm.match(/\b(?:limite|lim)\s*(?:cuando\s+)?x\s*(?:tiende\s+a|->|→)\s*(-?\d+(?:\.\d+)?|infinito|inf)\s+(?:de\s+)?(.+)$/i);
+    if (limMatch && ns.MathParser?.evaluate) {
+      try {
+        const targetRaw = limMatch[1].toLowerCase();
+        const fnExpr = normalizeNaturalMath(limMatch[2]);
+        if (targetRaw === 'infinito' || targetRaw === 'inf') {
+          const v1 = ns.MathParser.evaluate(fnExpr, { x: 1e4 });
+          const v2 = ns.MathParser.evaluate(fnExpr, { x: 1e5 });
+          if (Number.isFinite(v1) && Number.isFinite(v2) && Math.abs(v1 - v2) < 1e-2) {
+            const ans = fmtNum(Math.abs(v2 - Math.round(v2)) < 1e-3 ? Math.round(v2) : v2);
+            return applyEffortToResult({
+              structured: {
+                es_matematicas: true,
+                tema_relacionado: 'Límites al Infinito',
+                expresion_canonica: fnExpr,
+                pasos: [
+                  `Evaluamos el comportamiento para valores grandes ($x = 10^4 \\Rightarrow ${fmtNum(v1)}$, $x = 10^5 \\Rightarrow ${fmtNum(v2)}$).`,
+                  `La función converge a la asíntota horizontal $L = ${ans}$.`
+                ],
+                sugerencia_herramienta: 'graficador'
+              },
+              answerText: `El límite cuando $x \\to \\infty$ de $${fnExpr}$ es $${ans}$.`,
+              mathVerified: true
+            }, effortId);
+          }
+        } else {
+          const a = Number(targetRaw);
+          let direct = NaN;
+          try { direct = ns.MathParser.evaluate(fnExpr, { x: a }); } catch (_) {}
+          if (Number.isFinite(direct)) {
+            return applyEffortToResult({
+              structured: {
+                es_matematicas: true,
+                tema_relacionado: 'Límites por Sustitución Directa',
+                expresion_canonica: fnExpr,
+                pasos: [
+                  `Sustituimos directamente $x = ${fmtNum(a)}$ en $${fnExpr}$.`,
+                  `No hay indeterminación: el valor es $${fmtNum(direct)}$.`
+                ],
+                sugerencia_herramienta: 'graficador'
+              },
+              answerText: `$\\lim_{x \\to ${fmtNum(a)}} ${fnExpr} = ${fmtNum(direct)}$.`,
+              mathVerified: true
+            }, effortId);
+          }
+          const left = ns.MathParser.evaluate(fnExpr, { x: a - 1e-6 });
+          const right = ns.MathParser.evaluate(fnExpr, { x: a + 1e-6 });
+          if (Number.isFinite(left) && Number.isFinite(right) && Math.abs(left - right) < 1e-3) {
+            const avg = (left + right) / 2;
+            const clean = Math.abs(avg - Math.round(avg)) < 1e-4 ? Math.round(avg) : avg;
+            return applyEffortToResult({
+              structured: {
+                es_matematicas: true,
+                tema_relacionado: 'Límites e Indeterminaciones',
+                expresion_canonica: fnExpr,
+                pasos: [
+                  `Al sustituir $x = ${fmtNum(a)}$ aparece indeterminación; analizamos límites laterales cerca de $a$.`,
+                  `Por izquierda ($${fmtNum(left)}$) y por derecha ($${fmtNum(right)}$) converge a $${fmtNum(clean)}$.`
+                ],
+                sugerencia_herramienta: 'solucionador'
+              },
+              answerText: `$\\lim_{x \\to ${fmtNum(a)}} ${fnExpr} = ${fmtNum(clean)}$.`,
+              mathVerified: true
+            }, effortId, 'Tip: en cocientes polinomiales $0/0$ también puedes factorizar y cancelar el factor $(x - a)$.');
+          }
+        }
+      } catch (_) {}
+    }
+
+    // 4) Factorización algebraica
     if (/\b(?:factoriza|factorizar|factorizacion)\b/i.test(norm) && ns.Poly && typeof ns.Poly.factorPolynomial === 'function') {
       try {
         const res = ns.Poly.factorPolynomial(exprCandidate);
         if (res && (res.factoredLatex || res.factoredCas)) {
           const pasos = (res.steps || []).map((s) => (typeof s === 'string' ? s : `${s.title || 'Paso'}: ${s.reason || s.detail || s.math || ''}`)).filter(Boolean);
           if (!pasos.length) pasos.push(`Factorización: ${res.factoredCas || res.factoredLatex}`);
-          return {
+          return applyEffortToResult({
             structured: {
               es_matematicas: true,
               tema_relacionado: context.topicTitle || 'Álgebra · Factorización',
@@ -295,98 +698,463 @@ window.MatInteractiva = window.MatInteractiva || {};
             },
             answerText: `La factorización de $${exprCandidate}$ es $${res.factoredLatex || res.factoredCas}$.`,
             mathVerified: true
-          };
+          }, effortId, 'Comprobación: al multiplicar los factores obtienes de nuevo el polinomio original.');
         }
       } catch (_) {}
     }
 
-    // 3) Ecuación cuadrática o lineal simple con '='
-    if (exprCandidate.includes('=') && ns.StepSolver) {
-      const quadMatch = exprCandidate.match(/^\s*([-+]?\d*)\s*x\^2\s*([-+]\s*\d*)\s*x\s*([-+]\s*\d+)\s*=\s*0\s*$/i);
-      if (quadMatch && typeof ns.StepSolver.solveQuadraticEquation === 'function') {
+    // 5) Radicales y racionalización
+    if (/\b(?:racionaliza|racionalizar)\b/i.test(norm) && ns.Radicals && typeof ns.Radicals.rationalizeDenominator === 'function') {
+      try {
+        const res = ns.Radicals.rationalizeDenominator(exprCandidate);
+        if (res && res.ok) {
+          return applyEffortToResult({
+            structured: {
+              es_matematicas: true,
+              tema_relacionado: 'Álgebra · Racionalización',
+              expresion_canonica: exprCandidate,
+              pasos: (res.steps || []).map((s) => `${s.title || 'Paso'}: ${s.detail || s.math || ''}`).filter(Boolean),
+              sugerencia_herramienta: 'solucionador'
+            },
+            answerText: `Expresión racionalizada: $${res.resultLatex || res.resultCas}$.`,
+            mathVerified: true
+          }, effortId);
+        }
+      } catch (_) {}
+    }
+    const radSimple = norm.match(/\bsimplifica(?:r)?\s+raiz(?:\s+cuadrada)?\s+de\s+(\d+)\b/i);
+    if (radSimple) {
+      const n = Number(radSimple[1]);
+      if (Number.isInteger(n) && n > 0) {
+        let out = 1;
+        let rem = n;
+        for (let k = 2; k * k <= rem; k++) {
+          while (rem % (k * k) === 0) {
+            out *= k;
+            rem /= (k * k);
+          }
+        }
+        const latex = rem === 1 ? `${out}` : (out === 1 ? `\\sqrt{${rem}}` : `${out}\\sqrt{${rem}}`);
+        return applyEffortToResult({
+          structured: {
+            es_matematicas: true,
+            tema_relacionado: 'Álgebra · Simplificación de Radicales',
+            expresion_canonica: `sqrt(${n})`,
+            pasos: [
+              `Descomponemos $${n} = ${out}^2 \\cdot ${rem}$ extrayendo los factores cuadrados perfectos.`,
+              `Resultado simplificado: $${latex}$.`
+            ],
+            sugerencia_herramienta: 'solucionador'
+          },
+          answerText: `$\\sqrt{${n}} = ${latex}$.`,
+          mathVerified: true
+        }, effortId);
+      }
+    }
+
+    // 6) Sistemas de ecuaciones 2x2
+    const sysSplit = exprCandidate.split(/\s*(?:;|,)\s*|(?<=[\da-z)])\s+y\s+(?=[-\d(a-z])/i).filter((p) => p.includes('='));
+    if (sysSplit.length === 2) {
+      try {
+        const evalLinear2VarSide = (side) => {
+          const clean = String(side || '').replace(/\s+/g, '');
+          const terms = splitSignedTerms(clean);
+          let a = 0; let b = 0; let c = 0;
+          for (const rawT of terms) {
+            const t = rawT.replace(/^\+/, '').replace(/\*/g, '');
+            const mx = t.match(/^(-?\d*(?:\.\d+)?)x$/i);
+            const my = t.match(/^(-?\d*(?:\.\d+)?)y$/i);
+            const mc = t.match(/^-?\d+(?:\.\d+)?$/);
+            if (mx) a += mx[1] === '' ? 1 : (mx[1] === '-' ? -1 : Number(mx[1]));
+            else if (my) b += my[1] === '' ? 1 : (my[1] === '-' ? -1 : Number(my[1]));
+            else if (mc) c += Number(t);
+            else return null;
+          }
+          return { a, b, c };
+        };
+        const parse2VarEq = (eq) => {
+          const [L, R] = eq.split('=');
+          const lv = evalLinear2VarSide(L);
+          const rv = evalLinear2VarSide(R);
+          if (!lv || !rv) return null;
+          return { a: lv.a - rv.a, b: lv.b - rv.b, c: rv.c - lv.c };
+        };
+        const e1 = parse2VarEq(sysSplit[0]);
+        const e2 = parse2VarEq(sysSplit[1]);
+        const det = (e1 && e2) ? (e1.a * e2.b - e2.a * e1.b) : 0;
+        if (e1 && e2 && Number.isFinite(det) && Math.abs(det) > 1e-10) {
+          const dx = e1.c * e2.b - e2.c * e1.b;
+          const dy = e1.a * e2.c - e2.a * e1.c;
+          const xSol = dx / det;
+          const ySol = dy / det;
+          return applyEffortToResult({
+            structured: {
+              es_matematicas: true,
+              tema_relacionado: 'Álgebra Lineal · Sistema 2×2 (Cramer)',
+              expresion_canonica: sysSplit.join('; '),
+              pasos: [
+                `Determinante principal: $\\Delta = (${fmtNum(e1.a)})(${fmtNum(e2.b)}) - (${fmtNum(e2.a)})(${fmtNum(e1.b)}) = ${fmtNum(det)}$.`,
+                `$\\Delta_x = ${fmtNum(dx)}, \\; \\Delta_y = ${fmtNum(dy)}$.`,
+                `Solución única: $x = \\frac{${fmtNum(dx)}}{${fmtNum(det)}} = ${fmtNum(xSol)}$, $y = \\frac{${fmtNum(dy)}}{${fmtNum(det)}} = ${fmtNum(ySol)}$.`
+              ],
+              sugerencia_herramienta: 'solucionador'
+            },
+            answerText: `La solución del sistema es $x = ${fmtNum(xSol)}$ y $y = ${fmtNum(ySol)}$.`,
+            mathVerified: true
+          }, effortId, 'Comprobación: sustituye ambos valores en las dos ecuaciones para confirmar la igualdad.');
+        }
+      } catch (_) {}
+    }
+
+    // 7) Inecuaciones lineales en x
+    const ineqMatch = exprCandidate.match(/^(.+?)\s*(<=|>=|<|>)\s*(.+)$/);
+    if (ineqMatch && /(?:^|[^a-z])x(?:[^a-z]|$)/i.test(exprCandidate) && !/x\^/i.test(exprCandidate) && ns.MathParser?.evaluate) {
+      try {
+        const [, L, op, R] = ineqMatch;
+        const f0 = ns.MathParser.evaluate(L, { x: 0 }) - ns.MathParser.evaluate(R, { x: 0 });
+        const f1 = ns.MathParser.evaluate(L, { x: 1 }) - ns.MathParser.evaluate(R, { x: 1 });
+        const a = f1 - f0;
+        const b = f0;
+        if (Number.isFinite(a) && Math.abs(a) > 1e-12) {
+          const bound = -b / a;
+          const flip = { '<': '>', '>': '<', '<=': '>=', '>=': '<=' };
+          const finalOp = a < 0 ? flip[op] : op;
+          const interval = finalOp === '>' ? `(${fmtNum(bound)}, \\infty)`
+            : finalOp === '>=' ? `[${fmtNum(bound)}, \\infty)`
+            : finalOp === '<' ? `(-\\infty, ${fmtNum(bound)})`
+            : `(-\\infty, ${fmtNum(bound)}]`;
+          return applyEffortToResult({
+            structured: {
+              es_matematicas: true,
+              tema_relacionado: 'Álgebra · Inecuaciones Lineales',
+              expresion_canonica: exprCandidate,
+              pasos: [
+                `Agrupamos en $x$: $${fmtNum(a)}x ${b >= 0 ? `+ ${fmtNum(b)}` : `- ${fmtNum(Math.abs(b))}`} ${op} 0$.`,
+                a < 0 ? `Al dividir entre el negativo $${fmtNum(a)}$, invertimos el signo de la desigualdad.` : `Dividimos entre $${fmtNum(a)}$ conservando el signo.`,
+                `Conjunto solución: $x ${finalOp} ${fmtNum(bound)}$, intervalo $${interval}$.`
+              ],
+              sugerencia_herramienta: 'graficador'
+            },
+            answerText: `La solución de $${exprCandidate}$ es $x ${finalOp} ${fmtNum(bound)}$ (intervalo $${interval}$).`,
+            mathVerified: true
+          }, effortId);
+        }
+      } catch (_) {}
+    }
+
+    // 8) Ecuación cuadrática general o lineal con '='
+    if (exprCandidate.includes('=') && ns.MathParser?.evaluate) {
+      const eqParts = exprCandidate.split('=');
+      if (eqParts.length === 2 && /(?:^|[^a-z])x(?:[^a-z]|$)/i.test(exprCandidate) && !/sin|cos|tan|log|ln|sqrt|x\^3|x\^4/i.test(exprCandidate)) {
         try {
-          const parseCoef = (s) => {
-            const c = String(s || '').replace(/\s+/g, '');
-            if (c === '' || c === '+') return 1;
-            if (c === '-') return -1;
-            return Number(c);
-          };
-          const a = parseCoef(quadMatch[1]);
-          const b = parseCoef(quadMatch[2]);
-          const c = Number(quadMatch[3].replace(/\s+/g, ''));
-          const res = ns.StepSolver.solveQuadraticEquation(a, b, c);
-          if (res && res.ok) {
-            const pasos = (res.steps || []).map((s) => `${s.title || 'Paso'}: ${s.detail || ''}`).filter(Boolean);
-            return {
+          const f = (x) => ns.MathParser.evaluate(eqParts[0], { x }) - ns.MathParser.evaluate(eqParts[1], { x });
+          const c = f(0);
+          const f1 = f(1);
+          const fm1 = f(-1);
+          const a = (f1 + fm1 - 2 * c) / 2;
+          const b = (f1 - fm1) / 2;
+          if (Number.isFinite(a) && Math.abs(a) > 1e-10) {
+            const disc = b * b - 4 * a * c;
+            if (disc >= 0) {
+              const sq = Math.sqrt(disc);
+              const x1 = (-b + sq) / (2 * a);
+              const x2 = (-b - sq) / (2 * a);
+              return applyEffortToResult({
+                structured: {
+                  es_matematicas: true,
+                  tema_relacionado: 'Álgebra · Ecuaciones Cuadráticas',
+                  expresion_canonica: exprCandidate,
+                  pasos: [
+                    `Forma estándar: $${fmtNum(a)}x^2 + (${fmtNum(b)})x + (${fmtNum(c)}) = 0$.`,
+                    `Discriminante: $\\Delta = b^2 - 4ac = ${fmtNum(disc)}$.`,
+                    `Fórmula general: $x_1 = ${fmtNum(x1)}, \\quad x_2 = ${fmtNum(x2)}$.`
+                  ],
+                  sugerencia_herramienta: 'solucionador'
+                },
+                answerText: Math.abs(x1 - x2) < 1e-10
+                  ? `Solución única (raíz doble): $x = ${fmtNum(x1)}$.`
+                  : `Las soluciones son $x_1 = ${fmtNum(x1)}$ y $x_2 = ${fmtNum(x2)}$.`,
+                mathVerified: true
+              }, effortId);
+            }
+            const realP = -b / (2 * a);
+            const imagP = Math.sqrt(-disc) / (2 * a);
+            return applyEffortToResult({
               structured: {
                 es_matematicas: true,
-                tema_relacionado: context.topicTitle || 'Álgebra · Ecuaciones cuadráticas',
+                tema_relacionado: 'Álgebra · Raíces Complejas',
                 expresion_canonica: exprCandidate,
-                pasos: pasos.length ? pasos : [res.finalMath || 'Ecuación resuelta.'],
+                pasos: [
+                  `Discriminante negativo: $\\Delta = ${fmtNum(disc)} < 0$.`,
+                  `Raíces complejas conjugadas: $x = ${fmtNum(realP)} \\pm ${fmtNum(Math.abs(imagP))}i$.`
+                ],
                 sugerencia_herramienta: 'solucionador'
               },
-              answerText: `Resultado de ${exprCandidate}: ${res.finalMath || ''}.`,
+              answerText: `No tiene soluciones reales; sus raíces complejas son $x = ${fmtNum(realP)} \\pm ${fmtNum(Math.abs(imagP))}i$.`,
               mathVerified: true
-            };
+            }, effortId);
           }
-        } catch (_) {}
-      }
-
-      // Ecuación lineal en x: ax + b = cx + d
-      const eqParts = exprCandidate.split('=');
-      if (eqParts.length === 2 && /(?:^|[^a-z])x(?:[^a-z]|$)/i.test(exprCandidate) && !/x\^|sin|cos|tan|log|ln|sqrt/i.test(exprCandidate) && ns.MathParser?.evaluate) {
-        try {
-          const f0 = ns.MathParser.evaluate(eqParts[0], { x: 0 }) - ns.MathParser.evaluate(eqParts[1], { x: 0 });
-          const f1 = ns.MathParser.evaluate(eqParts[0], { x: 1 }) - ns.MathParser.evaluate(eqParts[1], { x: 1 });
-          const coefA = f1 - f0;
-          const coefB = f0;
-          if (Number.isFinite(coefA) && Number.isFinite(coefB) && Math.abs(coefA) > 1e-12) {
-            const sol = -coefB / coefA;
-            const solFmt = ns.MathParser.formatNumber ? ns.MathParser.formatNumber(sol) : String(Number(sol.toFixed(6)));
-            return {
+          // Lineal en x
+          if (Number.isFinite(b) && Math.abs(b) > 1e-12) {
+            const sol = -c / b;
+            return applyEffortToResult({
               structured: {
                 es_matematicas: true,
                 tema_relacionado: context.topicTitle || 'Álgebra · Ecuaciones lineales',
                 expresion_canonica: exprCandidate,
                 pasos: [
-                  `Reagrupamos términos en $x$ a un lado y constantes al otro: $${coefA}x + ${coefB} = 0$.`,
-                  `Despejamos $x = \\frac{${-coefB}}{${coefA}} = ${solFmt}$.`
+                  `Reagrupamos términos en $x$: $${fmtNum(b)}x + (${fmtNum(c)}) = 0$.`,
+                  `Despejamos $x = \\frac{${fmtNum(-c)}}{${fmtNum(b)}} = ${fmtNum(sol)}$.`
                 ],
                 sugerencia_herramienta: 'solucionador'
               },
-              answerText: `La solución de $${exprCandidate}$ es $x = ${solFmt}$.`,
+              answerText: `La solución de $${exprCandidate}$ es $x = ${fmtNum(sol)}$.`,
               mathVerified: true
-            };
+            }, effortId);
           }
         } catch (_) {}
       }
     }
 
-    // 4) Evaluación numérica o análisis de expresión con MathParser
+    // 9) Teoría de números, porcentajes, combinatoria, geometría, estadística y determinantes
+    if (/\bmcd\b|maximo\s+comun\s+divisor/i.test(norm)) {
+      const nums = extractNumbers(raw).map(Math.round).filter((n) => n !== 0);
+      if (nums.length >= 2) {
+        const res = nums.reduce((acc, v) => gcd(acc, v));
+        return applyEffortToResult({
+          structured: {
+            es_matematicas: true,
+            tema_relacionado: 'Aritmética · Máximo Común Divisor',
+            expresion_canonica: `MCD(${nums.join(', ')})`,
+            pasos: [`Aplicamos el algoritmo de Euclides sobre ${nums.join(', ')}: el mayor divisor común es $${res}$.`],
+            sugerencia_herramienta: 'calculadora'
+          },
+          answerText: `El MCD de ${nums.join(', ')} es $${res}$.`,
+          mathVerified: true
+        }, effortId);
+      }
+    }
+    if (/\bmcm\b|minimo\s+comun\s+multiplo/i.test(norm)) {
+      const nums = extractNumbers(raw).map(Math.round).filter((n) => n > 0);
+      if (nums.length >= 2) {
+        const res = nums.reduce((acc, v) => lcm(acc, v));
+        return applyEffortToResult({
+          structured: {
+            es_matematicas: true,
+            tema_relacionado: 'Aritmética · Mínimo Común Múltiplo',
+            expresion_canonica: `MCM(${nums.join(', ')})`,
+            pasos: [`Usando $\\text{MCM}(a,b) = \\frac{|a \\cdot b|}{\\text{MCD}(a,b)}$ sobre ${nums.join(', ')} obtenemos $${res}$.`],
+            sugerencia_herramienta: 'calculadora'
+          },
+          answerText: `El MCM de ${nums.join(', ')} es $${res}$.`,
+          mathVerified: true
+        }, effortId);
+      }
+    }
+    if (/factores\s+primos|descompo(?:n|ner)\s+en\s+primos/i.test(norm)) {
+      const nums = extractNumbers(raw).map(Math.round).filter((n) => n > 1);
+      if (nums.length >= 1) {
+        let n = nums[0];
+        const orig = n;
+        const factors = [];
+        for (let d = 2; d * d <= n; d++) {
+          let cnt = 0;
+          while (n % d === 0) { n /= d; cnt++; }
+          if (cnt > 0) factors.push(cnt > 1 ? `${d}^{${cnt}}` : `${d}`);
+        }
+        if (n > 1) factors.push(`${n}`);
+        const expr = factors.join(' \\cdot ');
+        return applyEffortToResult({
+          structured: {
+            es_matematicas: true,
+            tema_relacionado: 'Aritmética · Factorización Prima',
+            expresion_canonica: String(orig),
+            pasos: [`Dividiendo sucesivamente entre primos desde $2$: $${orig} = ${expr}$.`],
+            sugerencia_herramienta: 'calculadora'
+          },
+          answerText: `La descomposición en factores primos de $${orig}$ es $${expr}$.`,
+          mathVerified: true
+        }, effortId);
+      }
+    }
+    const pctMatch = norm.match(/(-?\d+(?:\.\d+)?)\s*(?:%|por\s+ciento)\s+de\s+(-?\d+(?:\.\d+)?)/i);
+    if (pctMatch) {
+      const p = Number(pctMatch[1]);
+      const base = Number(pctMatch[2]);
+      const val = (p / 100) * base;
+      return applyEffortToResult({
+        structured: {
+          es_matematicas: true,
+          tema_relacionado: 'Aritmética · Porcentajes',
+          expresion_canonica: `${p}% de ${base}`,
+          pasos: [`Convertimos ${p}% a decimal ($${fmtNum(p / 100)}$) y multiplicamos por ${fmtNum(base)}: $${fmtNum(val)}$.`],
+          sugerencia_herramienta: 'calculadora'
+        },
+        answerText: `El $${fmtNum(p)}\\%$ de $${fmtNum(base)}$ es $${fmtNum(val)}$.`,
+        mathVerified: true
+      }, effortId);
+    }
+    const combMatch = norm.match(/\b(combinaciones|permutaciones)\s+de\s+(\d+)\s+en\s+(\d+)\b/i);
+    if (combMatch) {
+      const isComb = combMatch[1] === 'combinaciones';
+      const n = Number(combMatch[2]);
+      const r = Number(combMatch[3]);
+      if (r >= 0 && r <= n && n <= 170) {
+        const res = isComb
+          ? factorialInt(n) / (factorialInt(r) * factorialInt(n - r))
+          : factorialInt(n) / factorialInt(n - r);
+        return applyEffortToResult({
+          structured: {
+            es_matematicas: true,
+            tema_relacionado: 'Probabilidad · Conteo y Combinatoria',
+            expresion_canonica: isComb ? `C(${n},${r})` : `P(${n},${r})`,
+            pasos: [
+              isComb ? `Aplicamos $C(${n},${r}) = \\frac{${n}!}{${r}!(${n}-${r})!}$.` : `Aplicamos $P(${n},${r}) = \\frac{${n}!}{(${n}-${r})!}$.`,
+              `Resultado: $${fmtNum(res)}$.`
+            ],
+            sugerencia_herramienta: 'calculadora'
+          },
+          answerText: `${isComb ? 'Combinaciones' : 'Permutaciones'} $(${n}, ${r}) = ${fmtNum(res)}$.`,
+          mathVerified: true
+        }, effortId);
+      }
+    }
+    const factMatch = norm.match(/\bfactorial\s+de\s+(\d+)\b/i);
+    if (factMatch) {
+      const n = Number(factMatch[1]);
+      const val = factorialInt(n);
+      if (Number.isFinite(val)) {
+        return {
+          structured: {
+            es_matematicas: true,
+            tema_relacionado: 'Aritmética · Factorial',
+            expresion_canonica: `${n}!`,
+            pasos: [`$${n}! = ${fmtNum(val)}$.`],
+            sugerencia_herramienta: 'calculadora'
+          },
+          answerText: `$${n}! = ${fmtNum(val)}$.`,
+          mathVerified: true
+        };
+      }
+    }
+    if (/\bpitagoras\b|hipotenusa/i.test(norm)) {
+      const nums = extractNumbers(raw).filter((n) => n > 0);
+      if (nums.length >= 2) {
+        const c = Math.hypot(nums[0], nums[1]);
+        return applyEffortToResult({
+          structured: {
+            es_matematicas: true,
+            tema_relacionado: 'Geometría · Teorema de Pitágoras',
+            expresion_canonica: `sqrt(${nums[0]}^2 + ${nums[1]}^2)`,
+            pasos: [
+              `$c = \\sqrt{${fmtNum(nums[0])}^2 + ${fmtNum(nums[1])}^2} = \\sqrt{${fmtNum(nums[0] * nums[0] + nums[1] * nums[1])}}$.`,
+              `Hipotenusa: $c = ${fmtNum(c)}$.`
+            ],
+            sugerencia_herramienta: 'formularios'
+          },
+          answerText: `Con catetos $${fmtNum(nums[0])}$ y $${fmtNum(nums[1])}$, la hipotenusa es $${fmtNum(c)}$.`,
+          mathVerified: true
+        }, effortId);
+      }
+    }
+    if (/\b(distancia|punto\s+medio|pendiente)\s+entre\b/i.test(norm)) {
+      const nums = extractNumbers(raw);
+      if (nums.length >= 4) {
+        const [x1, y1, x2, y2] = nums;
+        const d = Math.hypot(x2 - x1, y2 - y1);
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        const slope = Math.abs(x2 - x1) > 1e-12 ? fmtNum((y2 - y1) / (x2 - x1)) : '\\text{indefinida (vertical)}';
+        return applyEffortToResult({
+          structured: {
+            es_matematicas: true,
+            tema_relacionado: 'Geometría Analítica · Puntos en el Plano',
+            expresion_canonica: `(${x1},${y1}) y (${x2},${y2})`,
+            pasos: [
+              `Distancia: $d = \\sqrt{(${fmtNum(x2)}-${fmtNum(x1)})^2 + (${fmtNum(y2)}-${fmtNum(y1)})^2} = ${fmtNum(d)}$.`,
+              `Punto medio: $M = (${fmtNum(mx)}, ${fmtNum(my)})$ · Pendiente: $m = ${slope}$.`
+            ],
+            sugerencia_herramienta: 'graficador'
+          },
+          answerText: `Entre $(${fmtNum(x1)}, ${fmtNum(y1)})$ y $(${fmtNum(x2)}, ${fmtNum(y2)})$: distancia $d = ${fmtNum(d)}$, punto medio $(${fmtNum(mx)}, ${fmtNum(my)})$ y pendiente $m = ${slope}$.`,
+          mathVerified: true
+        }, effortId);
+      }
+    }
+    if (/\b(media|promedio|mediana|moda|desviacion\s+estandar|varianza)\b/i.test(norm)) {
+      const nums = extractNumbers(raw);
+      if (nums.length >= 2) {
+        const sorted = nums.slice().sort((a, b) => a - b);
+        const mean = nums.reduce((s, v) => s + v, 0) / nums.length;
+        const mid = Math.floor(sorted.length / 2);
+        const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+        const freq = new Map();
+        nums.forEach((v) => freq.set(v, (freq.get(v) || 0) + 1));
+        const maxF = Math.max(...freq.values());
+        const modes = maxF > 1 ? [...freq.entries()].filter(([, f]) => f === maxF).map(([k]) => fmtNum(k)) : ['Sin moda'];
+        const variance = nums.reduce((s, v) => s + (v - mean) ** 2, 0) / nums.length;
+        const sd = Math.sqrt(variance);
+        return applyEffortToResult({
+          structured: {
+            es_matematicas: true,
+            tema_relacionado: 'Estadística Descriptiva',
+            expresion_canonica: nums.join(', '),
+            pasos: [
+              `Datos ordenados (${nums.length}): ${sorted.map(fmtNum).join(', ')}.`,
+              `Media: $${fmtNum(mean)}$ · Mediana: $${fmtNum(median)}$ · Moda: ${modes.join(', ')}.`,
+              `Varianza poblacional: $${fmtNum(variance)}$ · Desviación estándar: $${fmtNum(sd)}$.`
+            ],
+            sugerencia_herramienta: 'calculadora'
+          },
+          answerText: `Media $= ${fmtNum(mean)}$, Mediana $= ${fmtNum(median)}$, Moda: ${modes.join(', ')}, Desviación estándar $\\sigma = ${fmtNum(sd)}$.`,
+          mathVerified: true
+        }, effortId);
+      }
+    }
+    if (/\bdeterminante\b/i.test(norm)) {
+      const nums = extractNumbers(raw);
+      if (nums.length === 4) {
+        const [a, b, c, d] = nums;
+        const det = a * d - b * c;
+        return applyEffortToResult({
+          structured: {
+            es_matematicas: true,
+            tema_relacionado: 'Álgebra Lineal · Determinantes 2×2',
+            expresion_canonica: `[[${a},${b}],[${c},${d}]]`,
+            pasos: [`$\\det = (${fmtNum(a)})(${fmtNum(d)}) - (${fmtNum(b)})(${fmtNum(c)}) = ${fmtNum(det)}$.`],
+            sugerencia_herramienta: 'calculadora'
+          },
+          answerText: `El determinante de la matriz $2\\times 2$ es $${fmtNum(det)}$.`,
+          mathVerified: true
+        }, effortId);
+      }
+    }
+
+    // 10) Evaluación numérica o análisis de expresión con MathParser
     if (ns.MathParser && typeof ns.MathParser.evaluate === 'function') {
       try {
         const val = ns.MathParser.evaluate(exprCandidate, {});
         if (typeof val === 'number' && Number.isFinite(val)) {
-          const formatted = ns.MathParser.formatNumber ? ns.MathParser.formatNumber(val) : String(val);
-          return {
+          const formatted = fmtNum(val);
+          return applyEffortToResult({
             structured: {
               es_matematicas: true,
               tema_relacionado: context.topicTitle || 'Aritmética y Cálculo Numérico',
               expresion_canonica: exprCandidate,
               pasos: [
-                `Expresión evaluada: ${exprCandidate}`,
-                `Resultado numérico exacto/aproximado: ${formatted}`
+                `Expresión evaluada: $${exprCandidate}$`,
+                `Resultado numérico exacto/aproximado: $${formatted}$`
               ],
               sugerencia_herramienta: 'calculadora'
             },
             answerText: `El resultado de $${exprCandidate}$ es $${formatted}$.`,
             mathVerified: true
-          };
+          }, effortId);
         }
       } catch (_) {}
     }
 
-    // 5) Distinguir consulta conceptual de solicitud de cálculo/resolución no soportada
+    // 11) Distinguir consulta conceptual de solicitud de cálculo/resolución no soportada
     const match = findBestCurriculumMatch(raw, context);
     const isUnsupportedComputeOrProof = /\b(calcula|calcular|resuelve|resolver|integra|integrar|integral|demuestra|demostrar|demostracion|prueba que|halla|hallar|encuentra|determinante|matriz|inversa|limite|ecuacion diferencial|sistema de|probabilidad de|un tren|un auto|edad de)\b/i.test(norm);
     const isConceptualQuestion = /\b(que es|explica|explicame|como funciona|idea clave|errores comunes|formula|teorema|definicion|diferencia entre|para que sirve|metodos|resumen|concepto|cuando usar)\b/i.test(norm);
@@ -400,13 +1168,13 @@ window.MatInteractiva = window.MatInteractiva || {};
           tema_relacionado: match && match.topic ? `${match.subj.name} · ${match.topic.title}` : 'Alcance actual de MateTic AI',
           expresion_canonica: exprCandidate || raw,
           pasos: [
-            'Por ahora, el motor matemático local resuelve directamente: derivadas simbólicas, factorizaciones, ecuaciones lineales y cuadráticas, evaluación numérica y dudas conceptuales de los 54 temas.',
-            'No puedo resolver directamente todavía integrales simbólicas complejas, ecuaciones diferenciales completas, matrices paso a paso ni demostraciones o problemas redactados abiertos.',
-            refTopic || 'Puedes consultar el tema en el currículo o abrir el Solucionador Guiado / Graficador para estudiarlo.'
+            'Con el motor determinista resuelvo derivadas (1.º–3.º orden), integrales básicas y definidas, límites, sistemas 2×2, cuadráticas, inecuaciones, radicales, MCD/MCM, combinatoria, geometría analítica y estadística.',
+            'Para problemas redactados abiertos o demostraciones formales, activa un modelo Qwen en Android desde «🧠 Modelos» o abre el Solucionador / Graficador.',
+            refTopic || 'Puedes consultar el tema en el currículo para ver teoría y ejemplos resueltos.'
           ].filter(Boolean),
           sugerencia_herramienta: (match && match.topic && match.topic.graphPreset) ? 'graficador' : 'solucionador'
         },
-        answerText: 'No puedo resolver directamente esta consulta todavía con el motor matemático local actual.',
+        answerText: 'No puedo resolver directamente esta consulta con el motor determinista sin un modelo Qwen cargado.',
         mathVerified: false
       };
     }
@@ -418,7 +1186,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         match.topic.summary || `Tema: ${match.topic.title}`,
         methodNames.length ? `Métodos recomendados: ${methodNames.join(', ')}.` : 'Revisa la pestaña de Teoría y Ejemplos para ver el desarrollo.'
       ];
-      return {
+      return applyEffortToResult({
         structured: {
           es_matematicas: true,
           tema_relacionado: `${match.subj.name} · ${match.topic.title}`,
@@ -428,7 +1196,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         },
         answerText: `${match.topic.title} (${match.subj.name}): ${match.topic.summary || ''}`,
         mathVerified: false
-      };
+      }, effortId);
     }
 
     return {
@@ -438,18 +1206,17 @@ window.MatInteractiva = window.MatInteractiva || {};
         tema_relacionado: 'Alcance actual de MateTic AI',
         expresion_canonica: exprCandidate || raw,
         pasos: [
-          `Sí puedo resolver hoy: ${CAPABILITIES.canSolve.slice(0, 3).join('; ')}.`,
-          `Aún no resuelvo directamente: ${CAPABILITIES.cannotSolveYet[0]} ni ${CAPABILITIES.cannotSolveYet[2].toLowerCase()}.`,
-          'Prueba formular una derivada, factorización, ecuación, cálculo numérico o pregunta conceptual sobre alguno de los 54 temas.'
+          `Sí puedo resolver hoy: ${CAPABILITIES.canSolve.slice(0, 4).join('; ')}.`,
+          'Prueba con: "derivada de x a la 5", "integral de 0 a 2 de x^2", "limite x->3 de (x^2-9)/(x-3)", "2x+y=5 y x-y=1" o "mcd de 24 y 36".'
         ],
         sugerencia_herramienta: 'solucionador'
       },
-      answerText: 'No puedo responder o resolver directamente esta consulta con el motor local actual.',
+      answerText: 'No pude interpretar esta consulta con el motor local actual.',
       mathVerified: false
     };
   }
 
-  async function ask({ query, mode = 'structured', appState = null, context = {}, history = [], backend = null, envOverrides = {} } = {}) {
+  async function ask({ query, mode = 'structured', effort = null, appState = null, context = {}, history = [], backend = null, envOverrides = {} } = {}) {
     const contextBuilder = ns.AIContextBuilder;
     const domainGuard = ns.AIDomainGuard;
 
@@ -473,9 +1240,13 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
 
     const normalizedMode = mode === 'conceptual' ? 'conceptual' : 'structured';
-    const maxOutputTokens = normalizedMode === 'conceptual'
+    const effortProfile = resolveEffortProfile(effort);
+    const defaultTokens = normalizedMode === 'conceptual'
       ? LIMITS.maxConceptualOutputTokens
       : LIMITS.maxStructuredOutputTokens;
+    const maxOutputTokens = effortProfile.id === 'equilibrado'
+      ? defaultTokens
+      : effortProfile.maxTokens;
 
     const payload = contextBuilder
       ? contextBuilder.buildPromptPayload({
@@ -496,15 +1267,22 @@ window.MatInteractiva = window.MatInteractiva || {};
     let rawResult = null;
 
     if (activeBackend !== 'deterministic-fallback' && customBackends[activeBackend]) {
-      rawResult = await customBackends[activeBackend].generate(payload, { maxOutputTokens, profile });
-    } else if (activeBackend === 'capacitor-llama' && ns.Native && ns.Native.LLM) {
+      rawResult = await customBackends[activeBackend].generate(payload, { maxOutputTokens, profile, effort: effortProfile.id });
+    } else if (activeBackend === 'capacitor-llama' && ns.Native && ns.Native.LLM && typeof ns.Native.LLM.isModelLoaded === 'function' && ns.Native.LLM.isModelLoaded()) {
+      const genOpts = {
+        effort: effortProfile.id,
+        maxTokens: effortProfile.maxTokens,
+        temperature: effortProfile.temperature,
+        topP: effortProfile.topP,
+        timeoutMs: effortProfile.timeoutMs
+      };
       rawResult = normalizedMode === 'conceptual'
-        ? await ns.Native.LLM.generateConceptual(payload)
-        : await ns.Native.LLM.generateStructured(payload);
+        ? await ns.Native.LLM.generateConceptual(payload, genOpts)
+        : await ns.Native.LLM.generateStructured(payload, genOpts);
     }
 
     if (!rawResult || rawResult.ok === false) {
-      rawResult = solveDeterministically(query, activeCtx);
+      rawResult = solveDeterministically(query, activeCtx, effortProfile.id);
     }
 
     const answerText = String(rawResult.answerText || (rawResult.structured && rawResult.structured.pasos && rawResult.structured.pasos.join(' ')) || '');
@@ -528,7 +1306,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       blocked: false,
       cannotSolveDirectly: Boolean(rawResult.cannotSolveDirectly),
       mode: normalizedMode,
-      backendUsed: activeBackend,
+      effort: effortProfile.id,
+      backendUsed: rawResult.backendUsed || activeBackend,
       profile,
       limitsApplied: {
         maxContextTokens: LIMITS.maxContextTokens,
@@ -550,7 +1329,10 @@ window.MatInteractiva = window.MatInteractiva || {};
   ns.AIOrchestrator = {
     LIMITS,
     CAPABILITIES,
+    MODEL_CATALOG,
     HARDWARE_PROFILES,
+    EFFORT_PROFILES,
+    resolveEffortProfile,
     detectHardwareProfile,
     registerBackend,
     getActiveBackendName,

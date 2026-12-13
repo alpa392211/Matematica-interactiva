@@ -1,0 +1,566 @@
+package com.alpastudio.matetic;
+
+import android.app.ActivityManager;
+import android.content.Context;
+import android.os.StatFs;
+
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+import net.ladenthin.llama.LlamaModel;
+import net.ladenthin.llama.parameters.ChatRequest;
+import net.ladenthin.llama.parameters.ModelParameters;
+import net.ladenthin.llama.value.ChatResponse;
+
+import java.io.BufferedInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+@CapacitorPlugin(name = "MateTicLLM")
+public class MateTicLLMPlugin extends Plugin {
+
+    private static final class ModelSpec {
+        final String id;
+        final String name;
+        final String tier;
+        final String tierLabel;
+        final double minRamGb;
+        final long expectedBytes;
+        final String url;
+
+        ModelSpec(String id, String name, String tier, String tierLabel, double minRamGb, long expectedBytes, String url) {
+            this.id = id;
+            this.name = name;
+            this.tier = tier;
+            this.tierLabel = tierLabel;
+            this.minRamGb = minRamGb;
+            this.expectedBytes = expectedBytes;
+            this.url = url;
+        }
+    }
+
+    private static final Map<String, ModelSpec> CATALOG;
+    static {
+        Map<String, ModelSpec> m = new LinkedHashMap<>();
+        m.put("qwen2.5-0.5b-instruct-q4_k_m", new ModelSpec(
+                "qwen2.5-0.5b-instruct-q4_k_m",
+                "Qwen2.5 0.5B Instruct (Q4_K_M)",
+                "bajo",
+                "Bajo rendimiento · Ultra ligero",
+                2.0,
+                491400032L,
+                "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf"
+        ));
+        m.put("qwen2.5-1.5b-instruct-q4_k_m", new ModelSpec(
+                "qwen2.5-1.5b-instruct-q4_k_m",
+                "Qwen2.5 1.5B Instruct (Q4_K_M)",
+                "equilibrado",
+                "Equilibrado · Recomendado",
+                4.0,
+                1117320736L,
+                "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+        ));
+        m.put("qwen2.5-3b-instruct-q4_k_m", new ModelSpec(
+                "qwen2.5-3b-instruct-q4_k_m",
+                "Qwen2.5 3B Instruct (Q4_K_M)",
+                "alto",
+                "Alto rendimiento · Máxima calidad",
+                7.0,
+                2104932768L,
+                "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf"
+        ));
+        CATALOG = Collections.unmodifiableMap(m);
+    }
+
+    private final ExecutorService inferenceExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService downloadExecutor = Executors.newSingleThreadExecutor();
+    private final Object modelLock = new Object();
+    private final AtomicBoolean downloadCancelRequested = new AtomicBoolean(false);
+
+    private volatile LlamaModel loadedModel = null;
+    private volatile String loadedModelId = null;
+    private volatile String downloadingModelId = null;
+
+    private File getModelsDir() {
+        File dir = new File(getContext().getFilesDir(), "matetic_models");
+        if (!dir.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            dir.mkdirs();
+        }
+        return dir;
+    }
+
+    private File getModelFile(String modelId) {
+        return new File(getModelsDir(), modelId + ".gguf");
+    }
+
+    private File getPartFile(String modelId) {
+        return new File(getModelsDir(), modelId + ".gguf.part");
+    }
+
+    private double getDeviceRamGb() {
+        try {
+            ActivityManager am = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
+            if (am != null) {
+                ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+                am.getMemoryInfo(mi);
+                return Math.round((mi.totalMem / (1024.0 * 1024.0 * 1024.0)) * 10.0) / 10.0;
+            }
+        } catch (Throwable ignored) {}
+        return 4.0;
+    }
+
+    private long getFreeStorageBytes() {
+        try {
+            StatFs stat = new StatFs(getModelsDir().getAbsolutePath());
+            return stat.getAvailableBytes();
+        } catch (Throwable ignored) {
+            return 0L;
+        }
+    }
+
+    private String getRecommendedModelId(double ramGb) {
+        if (ramGb >= 7.5) return "qwen2.5-3b-instruct-q4_k_m";
+        if (ramGb >= 3.8) return "qwen2.5-1.5b-instruct-q4_k_m";
+        return "qwen2.5-0.5b-instruct-q4_k_m";
+    }
+
+    private boolean isValidGgufFile(File file) {
+        if (file == null || !file.exists() || file.length() < 10_000_000L) return false;
+        try (FileInputStream fis = new FileInputStream(file)) {
+            byte[] magic = new byte[4];
+            if (fis.read(magic) != 4) return false;
+            return magic[0] == 'G' && magic[1] == 'G' && magic[2] == 'U' && magic[3] == 'F';
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private JSObject buildCapabilitiesObject() {
+        double ramGb = getDeviceRamGb();
+        int cores = Math.max(1, Runtime.getRuntime().availableProcessors());
+        String recommendedId = getRecommendedModelId(ramGb);
+
+        JSArray modelsArr = new JSArray();
+        for (ModelSpec spec : CATALOG.values()) {
+            File f = getModelFile(spec.id);
+            File part = getPartFile(spec.id);
+            boolean installed = isValidGgufFile(f);
+            JSObject item = new JSObject();
+            item.put("id", spec.id);
+            item.put("name", spec.name);
+            item.put("tier", spec.tier);
+            item.put("tierLabel", spec.tierLabel);
+            item.put("minRamGb", spec.minRamGb);
+            item.put("expectedBytes", spec.expectedBytes);
+            item.put("installed", installed);
+            item.put("loaded", installed && spec.id.equals(loadedModelId));
+            item.put("downloading", spec.id.equals(downloadingModelId));
+            item.put("sizeBytes", installed ? f.length() : 0L);
+            item.put("partialBytes", (!installed && part.exists()) ? part.length() : 0L);
+            item.put("recommended", spec.id.equals(recommendedId));
+            modelsArr.put(item);
+        }
+
+        JSObject out = new JSObject();
+        out.put("available", true);
+        out.put("engine", "llama.cpp");
+        out.put("backend", "capacitor-llama");
+        out.put("platform", "android");
+        out.put("ramGb", ramGb);
+        out.put("cpuCores", cores);
+        out.put("freeStorageBytes", getFreeStorageBytes());
+        out.put("loadedModelId", loadedModelId);
+        out.put("downloadingModelId", downloadingModelId);
+        out.put("recommendedModelId", recommendedId);
+        out.put("models", modelsArr);
+        return out;
+    }
+
+    @PluginMethod
+    public void getCapabilities(PluginCall call) {
+        call.resolve(buildCapabilitiesObject());
+    }
+
+    @PluginMethod
+    public void cancelDownload(PluginCall call) {
+        downloadCancelRequested.set(true);
+        JSObject res = new JSObject();
+        res.put("ok", true);
+        call.resolve(res);
+    }
+
+    @PluginMethod
+    public void downloadModel(PluginCall call) {
+        final String requestedId = call.getString("modelId", "qwen2.5-1.5b-instruct-q4_k_m");
+        final ModelSpec spec = CATALOG.get(requestedId);
+        if (spec == null) {
+            JSObject err = new JSObject();
+            err.put("ok", false);
+            err.put("reason", "unknown-model-id");
+            call.resolve(err);
+            return;
+        }
+        if (downloadingModelId != null) {
+            JSObject err = new JSObject();
+            err.put("ok", false);
+            err.put("reason", "download-in-progress");
+            err.put("downloadingModelId", downloadingModelId);
+            call.resolve(err);
+            return;
+        }
+
+        final File finalFile = getModelFile(spec.id);
+        if (isValidGgufFile(finalFile)) {
+            JSObject ok = new JSObject();
+            ok.put("ok", true);
+            ok.put("modelId", spec.id);
+            ok.put("alreadyInstalled", true);
+            ok.put("sizeBytes", finalFile.length());
+            call.resolve(ok);
+            return;
+        }
+
+        downloadCancelRequested.set(false);
+        downloadingModelId = spec.id;
+
+        downloadExecutor.execute(() -> {
+            HttpURLConnection conn = null;
+            File partFile = getPartFile(spec.id);
+            try {
+                long existingBytes = partFile.exists() ? partFile.length() : 0L;
+                URL url = new URL(spec.url);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setInstanceFollowRedirects(true);
+                conn.setConnectTimeout(20000);
+                conn.setReadTimeout(30000);
+                conn.setRequestProperty("User-Agent", "MateTic-Android/2.26.0");
+                if (existingBytes > 0L) {
+                    conn.setRequestProperty("Range", "bytes=" + existingBytes + "-");
+                }
+
+                int code = conn.getResponseCode();
+                boolean append = (code == HttpURLConnection.HTTP_PARTIAL && existingBytes > 0L);
+                if (!append && existingBytes > 0L && code == HttpURLConnection.HTTP_OK) {
+                    existingBytes = 0L;
+                }
+                if (code < 200 || code >= 400) {
+                    throw new IllegalStateException("HTTP " + code);
+                }
+
+                long contentLen = conn.getContentLengthLong();
+                long totalBytes = (contentLen > 0L) ? (existingBytes + contentLen) : spec.expectedBytes;
+                long downloaded = existingBytes;
+                long lastNotifyTime = 0L;
+                int lastPct = -1;
+
+                byte[] buffer = new byte[65536];
+                try (InputStream in = new BufferedInputStream(conn.getInputStream(), 65536);
+                     FileOutputStream out = new FileOutputStream(partFile, append)) {
+                    int read;
+                    while ((read = in.read(buffer)) != -1) {
+                        if (downloadCancelRequested.get()) {
+                            throw new InterruptedException("cancelled");
+                        }
+                        out.write(buffer, 0, read);
+                        downloaded += read;
+
+                        int pct = totalBytes > 0L ? (int) Math.min(99, (downloaded * 100L) / totalBytes) : 0;
+                        long now = System.currentTimeMillis();
+                        if (pct != lastPct || now - lastNotifyTime >= 350L) {
+                            lastPct = pct;
+                            lastNotifyTime = now;
+                            JSObject ev = new JSObject();
+                            ev.put("modelId", spec.id);
+                            ev.put("downloadedBytes", downloaded);
+                            ev.put("totalBytes", totalBytes);
+                            ev.put("percent", pct);
+                            ev.put("status", "downloading");
+                            notifyListeners("downloadProgress", ev);
+                        }
+                    }
+                    out.flush();
+                }
+
+                if (!isValidGgufFile(partFile)) {
+                    //noinspection ResultOfMethodCallIgnored
+                    partFile.delete();
+                    throw new IllegalStateException("invalid-gguf-header");
+                }
+
+                if (finalFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    finalFile.delete();
+                }
+                if (!partFile.renameTo(finalFile)) {
+                    throw new IllegalStateException("rename-failed");
+                }
+
+                JSObject doneEv = new JSObject();
+                doneEv.put("modelId", spec.id);
+                doneEv.put("downloadedBytes", finalFile.length());
+                doneEv.put("totalBytes", finalFile.length());
+                doneEv.put("percent", 100);
+                doneEv.put("status", "completed");
+                notifyListeners("downloadProgress", doneEv);
+
+                JSObject res = new JSObject();
+                res.put("ok", true);
+                res.put("modelId", spec.id);
+                res.put("sizeBytes", finalFile.length());
+                call.resolve(res);
+            } catch (InterruptedException cancelled) {
+                JSObject ev = new JSObject();
+                ev.put("modelId", spec.id);
+                ev.put("status", "cancelled");
+                notifyListeners("downloadProgress", ev);
+
+                JSObject res = new JSObject();
+                res.put("ok", false);
+                res.put("reason", "cancelled");
+                call.resolve(res);
+            } catch (Throwable t) {
+                JSObject ev = new JSObject();
+                ev.put("modelId", spec.id);
+                ev.put("status", "error");
+                ev.put("reason", String.valueOf(t.getMessage()));
+                notifyListeners("downloadProgress", ev);
+
+                JSObject res = new JSObject();
+                res.put("ok", false);
+                res.put("reason", String.valueOf(t.getMessage()));
+                call.resolve(res);
+            } finally {
+                downloadingModelId = null;
+                if (conn != null) conn.disconnect();
+            }
+        });
+    }
+
+    @PluginMethod
+    public void loadModel(PluginCall call) {
+        final String modelId = call.getString("modelId", "qwen2.5-1.5b-instruct-q4_k_m");
+        final int requestedCtx = call.getInt("ctxSize", 2048);
+        final int requestedThreads = call.getInt("threads", 4);
+
+        final ModelSpec spec = CATALOG.get(modelId);
+        final File modelFile = getModelFile(modelId);
+        if (spec == null || !isValidGgufFile(modelFile)) {
+            JSObject err = new JSObject();
+            err.put("ok", false);
+            err.put("reason", "model-not-installed");
+            call.resolve(err);
+            return;
+        }
+
+        inferenceExecutor.execute(() -> {
+            synchronized (modelLock) {
+                try {
+                    if (loadedModel != null) {
+                        if (modelId.equals(loadedModelId)) {
+                            JSObject ok = new JSObject();
+                            ok.put("ok", true);
+                            ok.put("modelId", loadedModelId);
+                            ok.put("alreadyLoaded", true);
+                            call.resolve(ok);
+                            return;
+                        }
+                        try { loadedModel.close(); } catch (Throwable ignored) {}
+                        loadedModel = null;
+                        loadedModelId = null;
+                    }
+
+                    int cores = Math.max(2, Runtime.getRuntime().availableProcessors());
+                    int threads = Math.max(2, Math.min(4, Math.min(cores, requestedThreads)));
+                    int ctxSize = Math.max(1024, Math.min(4096, requestedCtx));
+
+                    ModelParameters params = new ModelParameters()
+                            .setModel(modelFile.getAbsolutePath())
+                            .setCtxSize(ctxSize)
+                            .setThreads(threads)
+                            .setThreadsBatch(threads);
+
+                    loadedModel = new LlamaModel(params);
+                    loadedModelId = modelId;
+
+                    JSObject ok = new JSObject();
+                    ok.put("ok", true);
+                    ok.put("modelId", loadedModelId);
+                    ok.put("ctxSize", ctxSize);
+                    ok.put("threads", threads);
+                    call.resolve(ok);
+                } catch (Throwable t) {
+                    loadedModel = null;
+                    loadedModelId = null;
+                    JSObject err = new JSObject();
+                    err.put("ok", false);
+                    err.put("reason", String.valueOf(t.getMessage()));
+                    call.resolve(err);
+                }
+            }
+        });
+    }
+
+    @PluginMethod
+    public void generateStructured(PluginCall call) {
+        runChat(call, false);
+    }
+
+    @PluginMethod
+    public void generateConceptual(PluginCall call) {
+        runChat(call, true);
+    }
+
+    private void runChat(PluginCall call, boolean conceptual) {
+        final String systemPrompt = call.getString("systemPrompt",
+                "Eres MateTic AI, tutor matemático en español. Explica paso a paso con claridad y rigor.");
+        final String userMessage = call.getString("userMessage", "");
+        final JSArray historyArr = call.getArray("history");
+        final int maxTokens = Math.max(80, Math.min(900, call.getInt("maxTokens", conceptual ? 420 : 300)));
+        final float temp = call.getFloat("temperature", conceptual ? 0.28f : 0.18f);
+        final float topP = call.getFloat("topP", 0.9f);
+        final int timeoutMs = Math.max(10000, Math.min(120000, call.getInt("timeoutMs", 45000)));
+        final String effort = call.getString("effort", "equilibrado");
+
+        if (userMessage == null || userMessage.trim().isEmpty()) {
+            JSObject err = new JSObject();
+            err.put("ok", false);
+            err.put("reason", "empty-prompt");
+            call.resolve(err);
+            return;
+        }
+
+        inferenceExecutor.execute(() -> {
+            synchronized (modelLock) {
+                if (loadedModel == null) {
+                    JSObject err = new JSObject();
+                    err.put("ok", false);
+                    err.put("reason", "model-not-loaded");
+                    call.resolve(err);
+                    return;
+                }
+                try {
+                    ChatRequest req = ChatRequest.empty()
+                            .appendMessage("system", systemPrompt);
+
+                    if (historyArr != null) {
+                        for (int i = 0; i < historyArr.length(); i++) {
+                            try {
+                                org.json.JSONObject turn = historyArr.getJSONObject(i);
+                                String role = turn.optString("role", "user");
+                                String content = turn.optString("content", "");
+                                if (!content.trim().isEmpty()) {
+                                    req = req.appendMessage(role, content);
+                                }
+                            } catch (Throwable ignored) {}
+                        }
+                    }
+
+                    req = req.appendMessage("user", userMessage)
+                            .withInferenceCustomizer(inf -> inf
+                                    .withNPredict(maxTokens)
+                                    .withTemperature(temp)
+                                    .withTopP(topP)
+                                    .withRepeatPenalty(1.1f)
+                                    .withTMaxPredictMs(timeoutMs));
+
+                    ChatResponse response = loadedModel.chat(req);
+                    String content = response != null ? response.getFirstContent() : "";
+                    if (content == null || content.trim().isEmpty()) {
+                        JSObject err = new JSObject();
+                        err.put("ok", false);
+                        err.put("reason", "empty-response");
+                        call.resolve(err);
+                        return;
+                    }
+
+                    JSObject ok = new JSObject();
+                    ok.put("ok", true);
+                    ok.put("answerText", content.trim());
+                    ok.put("modelId", loadedModelId);
+                    ok.put("effort", effort);
+                    ok.put("backendUsed", "capacitor-llama");
+                    call.resolve(ok);
+                } catch (Throwable t) {
+                    JSObject err = new JSObject();
+                    err.put("ok", false);
+                    err.put("reason", String.valueOf(t.getMessage()));
+                    call.resolve(err);
+                }
+            }
+        });
+    }
+
+    @PluginMethod
+    public void unloadModel(PluginCall call) {
+        inferenceExecutor.execute(() -> {
+            synchronized (modelLock) {
+                if (loadedModel != null) {
+                    try { loadedModel.close(); } catch (Throwable ignored) {}
+                    loadedModel = null;
+                }
+                loadedModelId = null;
+                JSObject ok = new JSObject();
+                ok.put("ok", true);
+                call.resolve(ok);
+            }
+        });
+    }
+
+    @PluginMethod
+    public void deleteModel(PluginCall call) {
+        final String modelId = call.getString("modelId", "");
+        if (modelId == null || !CATALOG.containsKey(modelId)) {
+            JSObject err = new JSObject();
+            err.put("ok", false);
+            err.put("reason", "unknown-model-id");
+            call.resolve(err);
+            return;
+        }
+        inferenceExecutor.execute(() -> {
+            synchronized (modelLock) {
+                if (modelId.equals(loadedModelId) && loadedModel != null) {
+                    try { loadedModel.close(); } catch (Throwable ignored) {}
+                    loadedModel = null;
+                    loadedModelId = null;
+                }
+                File f = getModelFile(modelId);
+                File p = getPartFile(modelId);
+                boolean deleted = (!f.exists() || f.delete()) && (!p.exists() || p.delete());
+                JSObject res = new JSObject();
+                res.put("ok", deleted);
+                res.put("modelId", modelId);
+                call.resolve(res);
+            }
+        });
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        downloadCancelRequested.set(true);
+        synchronized (modelLock) {
+            if (loadedModel != null) {
+                try { loadedModel.close(); } catch (Throwable ignored) {}
+                loadedModel = null;
+                loadedModelId = null;
+            }
+        }
+        inferenceExecutor.shutdownNow();
+        downloadExecutor.shutdownNow();
+        super.handleOnDestroy();
+    }
+}

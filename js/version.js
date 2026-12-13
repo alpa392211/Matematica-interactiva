@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.25.0';
+  const APP_VERSION = '2.26.0';
   const APP_RELEASE_DATE = '2026-12-13';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.26.0',
+      date: '2026-12-13',
+      items: [
+        'Motor nativo llama.cpp integrado en el APK de Android: ya puedes descargar, instalar y activar modelos Qwen2.5 (0.5B, 1.5B o 3B) sin internet desde «🧠 Modelos»',
+        'Nuevo selector de esfuerzo en MateTic AI (⚡ Rápido, ⚖️ Equilibrado, 🧠 Profundo) para elegir entre respuestas veloces o máximo detalle según tu equipo',
+        'Motor matemático local ampliado: derivadas de 1.º a 3.º orden y recta tangente, integrales indefinidas y definidas, y límites con indeterminaciones 0/0',
+        'Resolución paso a paso de sistemas de ecuaciones 2×2, inecuaciones lineales con intervalo y ecuaciones cuadráticas con raíces reales y complejas',
+        'Soporte para simplificación de radicales, MCD, MCM, factores primos, porcentajes, factoriales, combinatoria y determinantes 2×2',
+        'Cálculos de geometría y estadística en el chat: Teorema de Pitágoras, distancia, punto medio, pendiente, media, mediana, moda y desviación estándar',
+        'Compatibilidad ampliada con lenguaje natural en español (números cardinales, exponentes negativos y fracciones verbales)'
+      ]
+    },
     {
       version: '2.25.0',
       date: '2026-12-13',

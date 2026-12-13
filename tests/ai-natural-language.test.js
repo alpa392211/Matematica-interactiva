@@ -69,3 +69,63 @@ test('AIOrchestrator: regla de la potencia con exponente simbólico y consulta i
   assert.equal(bad.cannotSolveDirectly, true);
   assert.doesNotMatch(JSON.stringify(bad), /sumator/i);
 });
+
+test('AIOrchestrator: integrales, límites, sistemas 2x2, inecuaciones, cuadráticas y radicales', () => {
+  const O = loadEnv().AIOrchestrator;
+
+  const integIndef = O.solveDeterministically('integral de 3x^2 + 2x', {});
+  assert.ok(!integIndef.cannotSolveDirectly);
+  assert.match(integIndef.answerText, /x\^\{3\}.*x\^\{2\}.*\+ C/);
+
+  const integDef = O.solveDeterministically('integral de 0 a 2 de x^2', {});
+  assert.ok(!integDef.cannotSolveDirectly);
+  assert.match(integDef.answerText, /2\.666|2\.67/);
+
+  const lim = O.solveDeterministically('limite cuando x tiende a 3 de (x^2 - 9)/(x - 3)', {});
+  assert.ok(!lim.cannotSolveDirectly);
+  assert.match(lim.answerText, /= 6\$/);
+
+  const sys = O.solveDeterministically('2x + y = 5 y x - y = 1', {});
+  assert.ok(!sys.cannotSolveDirectly);
+  assert.match(sys.answerText, /x = \$2\$.*y = \$1\$|x = 2.*y = 1/);
+
+  const ineq = O.solveDeterministically('-2x + 6 <= 10', {});
+  assert.ok(!ineq.cannotSolveDirectly);
+  assert.match(ineq.answerText, /x >= -2/);
+
+  const quadComplex = O.solveDeterministically('x^2 + 1 = 0', {});
+  assert.ok(!quadComplex.cannotSolveDirectly);
+  assert.match(quadComplex.answerText, /\\pm 1i|complejas/);
+
+  const rad = O.solveDeterministically('simplifica raiz de 72', {});
+  assert.ok(!rad.cannotSolveDirectly);
+  assert.match(rad.answerText, /6\\sqrt\{2\}/);
+});
+
+test('AIOrchestrator: teoría de números, geometría, estadística, determinantes y esfuerzo', () => {
+  const O = loadEnv().AIOrchestrator;
+
+  assert.match(O.solveDeterministically('mcd de 24 y 36', {}).answerText, /\$12\$/);
+  assert.match(O.solveDeterministically('mcm de 12 y 18', {}).answerText, /\$36\$/);
+  assert.match(O.solveDeterministically('factores primos de 360', {}).answerText, /2\^\{3\}.*3\^\{2\}.*5/);
+  assert.match(O.solveDeterministically('25% de 480', {}).answerText, /\$120\$/);
+  assert.match(O.solveDeterministically('combinaciones de 10 en 3', {}).answerText, /= 120\$/);
+  assert.match(O.solveDeterministically('pitagoras catetos 3 y 4', {}).answerText, /\$5\$/);
+  assert.match(O.solveDeterministically('distancia entre (1, 2) y (4, 6)', {}).answerText, /d = 5/);
+  assert.match(O.solveDeterministically('media, mediana y moda de 4, 8, 6, 8, 10', {}).answerText, /Media \$= 7\.2\$/);
+  assert.match(O.solveDeterministically('determinante de [[2, 3], [1, 4]]', {}).answerText, /\$5\$/);
+
+  // Perfiles de esfuerzo y catálogo Qwen
+  assert.ok(Array.isArray(O.MODEL_CATALOG) && O.MODEL_CATALOG.length === 3);
+  assert.ok(O.EFFORT_PROFILES.rapido.maxTokens < O.EFFORT_PROFILES.equilibrado.maxTokens);
+  assert.ok(O.EFFORT_PROFILES.equilibrado.maxTokens < O.EFFORT_PROFILES.profundo.maxTokens);
+
+  const fastRes = O.solveDeterministically('2x + y = 5 y x - y = 1', {}, 'rapido');
+  const deepRes = O.solveDeterministically('2x + y = 5 y x - y = 1', {}, 'profundo');
+  assert.ok(fastRes.structured.pasos.length <= 2);
+  assert.ok(deepRes.structured.pasos.length > fastRes.structured.pasos.length);
+
+  // Plugin nativo Android presente
+  const pluginJava = path.join(ROOT_DIR, 'android/app/src/main/java/com/alpastudio/matetic/MateTicLLMPlugin.java');
+  assert.ok(fs.existsSync(pluginJava), 'MateTicLLMPlugin.java debe existir en android/');
+});

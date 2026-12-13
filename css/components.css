@@ -9903,6 +9903,106 @@ html[data-theme="dark"] .sidebar-ia-promo-badge.is-live {
   padding: 0.5rem 0.7rem;
 }
 
+.ai-effort-switch {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.22rem;
+  padding: 0.22rem;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-full);
+}
+
+.ai-models-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-alt);
+  border: 1.5px solid var(--primary-200);
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.ai-models-panel[hidden] {
+  display: none !important;
+}
+
+.ai-models-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.ai-models-hw-line {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
+.ai-models-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.55rem;
+}
+
+.ai-model-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.68rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-solid);
+  border: 1px solid var(--border-light);
+}
+
+.ai-model-card.is-loaded {
+  border-color: #10b981;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.28);
+}
+
+.ai-model-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.84rem;
+}
+
+.ai-model-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+  margin-top: 0.28rem;
+}
+
+.ai-model-desc {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.ai-model-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.73rem;
+  color: var(--primary-700);
+  font-weight: 700;
+}
+
+.ai-model-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: auto;
+}
+
 /* Aislamiento de layout para listas largas */
 .module-map-card,
 .prepmat-topic-card,

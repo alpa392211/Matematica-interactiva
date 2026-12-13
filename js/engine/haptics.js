@@ -40,7 +40,9 @@ window.MatInteractiva = window.MatInteractiva || {};
     diagnosticPromptSeen: false,
     studyPlan: 'avanzado',
     studyPlanChosen: false,
-    indexMode: 'path'
+    indexMode: 'path',
+    aiEffort: 'equilibrado',
+    aiPreferredModelId: ''
   };
 
   const VALID_LIGHT_BGS = new Set(['cristal', 'esmeralda', 'aurora']);
@@ -50,6 +52,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   const VALID_NOTIF_STYLES = new Set(['mixto', 'celebre', 'ingeniosa', 'motivacion']);
   const VALID_STUDY_PLANS = new Set(['basico', 'medio', 'avanzado']);
   const VALID_INDEX_MODES = new Set(['path', 'modules', 'tree', 'compact']);
+  const VALID_AI_EFFORTS = new Set(['rapido', 'equilibrado', 'profundo']);
 
   /**
    * Patrones hápticos diferenciados (en milisegundos).
@@ -134,7 +137,9 @@ window.MatInteractiva = window.MatInteractiva || {};
       diagnosticPromptSeen: Boolean(raw.diagnosticPromptSeen),
       studyPlan: VALID_STUDY_PLANS.has(raw.studyPlan) ? raw.studyPlan : 'avanzado',
       studyPlanChosen: Boolean(raw.studyPlanChosen),
-      indexMode: VALID_INDEX_MODES.has(raw.indexMode) ? raw.indexMode : 'path'
+      indexMode: VALID_INDEX_MODES.has(raw.indexMode) ? raw.indexMode : 'path',
+      aiEffort: VALID_AI_EFFORTS.has(raw.aiEffort) ? raw.aiEffort : 'equilibrado',
+      aiPreferredModelId: typeof raw.aiPreferredModelId === 'string' ? raw.aiPreferredModelId.trim() : ''
     };
   }
 

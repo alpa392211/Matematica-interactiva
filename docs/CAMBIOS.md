@@ -996,3 +996,14 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 - **APK (`scripts/build-mobile-www.mjs --apk`, `capacitor.config.json`, `android/`)**:
   - Proyecto Capacitor Android; el modo `--apk` elimina manifest, Service Worker, fila «Instalar» y etiqueta PWA de la carpeta `www/`.
 - `js/views/legal.js`: privacidad sin mención a PWA.
+
+## v2.26.0 — Motor Nativo llama.cpp + Instalador Qwen en APK + Selector de Esfuerzo + Motor Matemático Ampliado
+- **Motor Nativo Android (ndroid/app/build.gradle, ndroid/variables.gradle, ndroid/app/src/main/java/com/alpastudio/matetic/MateTicLLMPlugin.java, MainActivity.java)**:
+  - Integrado 
+et.ladenthin:llama-android:6.0.0 (llama.cpp precompilado para rm64-v8a y x86_64, minSdk 28).
+  - Plugin Capacitor MateTicLLM con descarga reanudable desde Hugging Face, verificación GGUF, carga/descarga de memoria, inferencia chat y borrado para Qwen2.5-0.5B, Qwen2.5-1.5B y Qwen2.5-3B (Q4_K_M).
+- **Selector de Esfuerzo y Panel de Modelos (js/engine/haptics.js, js/engine/native-bridge.js, js/tools/ai-assistant-ui.js, css/components.css)**:
+  - Preferencias iEffort (apido, equilibrado, profundo) y iPreferredModelId.
+  - Barra de esfuerzo y panel #ai-models-panel con progreso en vivo, activación y liberación de RAM.
+- **Motor Matemático Local Ampliado (js/engine/ai-orchestrator.js, 	ests/ai-natural-language.test.js)**:
+  - Añadidas derivadas de orden 1–3, recta tangente, integrales indefinidas y definidas (Simpson), límites (directos, infinito, 0/0), sistemas 2×2, inecuaciones, cuadráticas con raíces complejas, radicales, MCD/MCM, factores primos, porcentajes, combinatoria, Pitágoras, geometría analítica, estadística y determinantes 2×2.
