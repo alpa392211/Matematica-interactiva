@@ -35,12 +35,22 @@ public class MainActivity extends BridgeActivity {
         if (rootView != null) {
             rootView.setBackgroundColor(Color.parseColor("#0B1120"));
             ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, windowInsets) -> {
-                Insets bars = windowInsets.getInsets(
-                        WindowInsetsCompat.Type.systemBars()
-                                | WindowInsetsCompat.Type.displayCutout()
-                                | WindowInsetsCompat.Type.ime()
+                Insets sysBars = windowInsets.getInsets(
+                        WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
                 );
-                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
+                boolean imeVisible = windowInsets.isVisible(WindowInsetsCompat.Type.ime());
+                int bottomInset = sysBars.bottom;
+                if (imeVisible && ime.bottom > 0) {
+                    int[] loc = new int[2];
+                    v.getLocationOnScreen(loc);
+                    int decorH = window != null && window.getDecorView() != null ? window.getDecorView().getHeight() : 0;
+                    int viewBottom = loc[1] + v.getHeight();
+                    int alreadyShrunk = (decorH > 0 && viewBottom > 0) ? Math.max(0, decorH - viewBottom) : 0;
+                    int remainingIme = Math.max(0, ime.bottom - alreadyShrunk);
+                    bottomInset = remainingIme > 0 ? Math.max(sysBars.bottom, remainingIme) : 0;
+                }
+                v.setPadding(sysBars.left, sysBars.top, sysBars.right, bottomInset);
                 return WindowInsetsCompat.CONSUMED;
             });
             ViewCompat.requestApplyInsets(rootView);

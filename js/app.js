@@ -1371,6 +1371,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (!fab) return;
     const prefs = ns.Preferences?.getPreferences ? ns.Preferences.getPreferences() : { floatingAiButton: true };
     const inAiStudio = appState.currentView === 'tool' && appState.activeToolId === 'matetic-ai';
+    document.body?.classList?.toggle('is-ai-studio-view', inAiStudio);
     const hasOverlay = activeDialogStack.length > 0 || Boolean(document.getElementById('app-sidebar')?.classList.contains('open')) || Boolean(document.body.classList.contains('has-expanded-graph')) || Boolean(document.body.classList.contains('exam-lockdown-active')) || Boolean(document.getElementById('matetic-ai-assistant-modal')) || isWelcomeTourActive() || hasActivePrepMatExam() || inAiStudio;
     const shouldShow = prefs.floatingAiButton !== false && !hasOverlay;
     fab.hidden = !shouldShow;

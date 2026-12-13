@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.27.0';
+  const APP_VERSION = '2.28.0';
   const APP_RELEASE_DATE = '2026-12-13';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.28.0',
+      date: '2026-12-13',
+      items: [
+        'Rediseño de MateTic AI estilo Google Gemini: barra superior fija con selector de modelo, hilo central limpio e inferior fijo con barra de escritura y botón ∑',
+        'Chat limpio al abrir MateTic AI: ya no arrastra contexto residual de temas anteriores como Números Reales',
+        'Corrección del bloque negro en Android al abrir el teclado virtual mediante adjustResize y cálculo exacto de insets',
+        'Grounding híbrido CAS + Enciclopedia + Qwen: el motor matemático entrega referencias verificadas al modelo local para evitar invenciones',
+        'Ampliación de la enciclopedia matemática con 14 nuevas teorías y teoremas célebres (Gödel, Fermat, Goldbach, Collatz, Fourier, Laplace, Grafos, Cantor, Caos/Fractales, P vs NP, Función Cuadrática y más)',
+        'Selector de modelos mejorado con opción directa de Motor Matemático Local (0 MB) y opciones avanzadas .gguf separadas de la vista principal',
+        'Física suave de apertura de burbujas, control de esfuerzo (Rápido / Equilibrado / Profundo) y apertura sin salto automático de teclado'
+      ]
+    },
     {
       version: '2.27.0',
       date: '2026-12-13',

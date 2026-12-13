@@ -126,7 +126,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       shortLabel: 'Profundo',
       description: 'Mayor detalle analítico, comprobaciones y consejos extra.',
       maxTokens: 640,
-      temperature: 0.3,
+      temperature: 0.25,
       topP: 0.92,
       ctxSize: 3072,
       threads: 4,
@@ -492,7 +492,139 @@ window.MatInteractiva = window.MatInteractiva || {};
       title: 'Teorema de Pitágoras',
       answer: 'En todo triángulo rectángulo, el cuadrado de la hipotenusa $c$ es igual a la suma de los cuadrados de los catetos $a$ y $b$: $$a^2 + b^2 = c^2$$',
       steps: [
-        'Para calcular la hipotenusa directa puedes escribir aquí: `pitagoras catetos 3 y 4`.'
+        'Para calcular la hipotenusa directa puedes escribir aquí: `pitagoras catetos 3 y 4`.',
+        'Equivale geométricamente a que el área del cuadrado construido sobre la hipotenusa iguala la suma de las áreas sobre ambos catetos.'
+      ],
+      tool: 'formularios'
+    },
+    {
+      re: /\bfuncion(?:es)?\s+cuadratica|\bparabola\b/i,
+      title: 'Función Cuadrática y Parábola',
+      answer: 'Una **función cuadrática** es un polinomio de segundo grado de la forma $$f(x) = ax^2 + bx + c \\quad (a \\neq 0)$$ cuya gráfica es una parábola.',
+      steps: [
+        'Vértice: $x_v = -\\frac{b}{2a}$ y $y_v = f(x_v)$. Si $a > 0$ abre hacia arriba (mínimo); si $a < 0$ abre hacia abajo (máximo).',
+        'Raíces reales o complejas con la fórmula general: $x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$. Ejemplo: $f(x) = x^2 + 3x - 4$ tiene raíces $x = 1$ y $x = -4$.'
+      ],
+      tool: 'graficador',
+      graphExpr: 'x^2 + 3*x - 4'
+    },
+    {
+      re: /\b(?:incompletitud|g[oö]del|godel)\b/i,
+      title: 'Teoremas de Incompletitud de Gödel',
+      answer: 'Los **teoremas de incompletitud de Gödel** (1931) demuestran que en cualquier sistema formal consistente capaz de expresar la aritmética básica existen proposiciones verdaderas que no pueden demostrarse dentro del propio sistema.',
+      steps: [
+        'Primer teorema: ningún sistema formal consistente y suficientemente expresivo puede ser a la vez completo (siempre habrá verdades indemostrables).',
+        'Segundo teorema: un sistema consistente de este tipo tampoco puede demostrar su propia consistencia usando únicamente sus propios axiomas.'
+      ],
+      tool: 'formularios'
+    },
+    {
+      re: /\b(?:ultimo\s+teorema\s+de\s+fermat|fermat)\b/i,
+      title: 'Último Teorema de Fermat',
+      answer: 'El **Último Teorema de Fermat** afirma que no existen números enteros positivos $x, y, z$ que satisfagan $$x^n + y^n = z^n$$ para ningún entero $n > 2$.',
+      steps: [
+        'Para $n = 2$ sí hay infinitas ternas pitagóricas, como $3^2 + 4^2 = 5^2$.',
+        'Enunciado por Pierre de Fermat en 1637 y demostrado en 1994–1995 por Andrew Wiles conectando curvas elípticas y formas modulares.'
+      ],
+      tool: 'formularios'
+    },
+    {
+      re: /\bgoldbach\b/i,
+      title: 'Conjetura de Goldbach',
+      answer: 'La **Conjetura de Goldbach** (1742) propone que todo número entero par mayor que $2$ puede escribirse como la suma de dos números primos (por ejemplo, $4=2+2$, $10=3+7$, $28=11+17$).',
+      steps: [
+        'Ha sido comprobada computacionalmente hasta más de $4 \\times 10^{18}$, pero sigue sin demostración general.',
+        'La conjetura débil de Goldbach (todo impar mayor que $5$ es suma de tres primos) sí fue demostrada por Harald Helfgott en 2013.'
+      ],
+      tool: 'formularios'
+    },
+    {
+      re: /\bcollatz\b/i,
+      title: 'Conjetura de Collatz (3n + 1)',
+      answer: 'La **Conjetura de Collatz** toma cualquier entero positivo $n$: si es par se divide entre $2$ ($n/2$), si es impar se calcula $3n + 1$. La conjetura afirma que siempre se termina llegando a $1$.',
+      steps: [
+        'Ejemplo con $n = 6$: $6 \\to 3 \\to 10 \\to 5 \\to 16 \\to 8 \\to 4 \\to 2 \\to 1$.',
+        'A pesar de su enunciado elemental, sigue siendo uno de los problemas abiertos más famosos de la teoría de números.'
+      ],
+      tool: 'formularios'
+    },
+    {
+      re: /\b(?:numeros\s+primos|teorema\s+fundamental\s+de\s+la\s+aritmetica)\b/i,
+      title: 'Números Primos y Teorema Fundamental de la Aritmética',
+      answer: 'El **Teorema Fundamental de la Aritmética** garantiza que todo entero mayor que $1$ es primo o se descompone de manera **única** (salvo orden) como producto de números primos.',
+      steps: [
+        'Euclides demostró que existen infinitos números primos.',
+        'Ejemplo: $360 = 2^3 \\cdot 3^2 \\cdot 5$. Esta unicidad es la base de la aritmética modular y la criptografía moderna (RSA).'
+      ],
+      tool: 'calculadora'
+    },
+    {
+      re: /\blimite\s+central\b/i,
+      title: 'Teorema del Límite Central',
+      answer: 'El **Teorema del Límite Central** establece que al promediar muchas variables aleatorias independientes con varianza finita, la distribución de su suma o promedio tiende a una **distribución normal (campana de Gauss)** sin importar la distribución original.',
+      steps: [
+        'Si $\\bar{X}_n$ es la media muestral de tamaño $n$ con media $\\mu$ y desviación $\\sigma$, entonces $\\frac{\\bar{X}_n - \\mu}{\\sigma / \\sqrt{n}} \\xrightarrow{d} \\mathcal{N}(0, 1)$.',
+        'Explica por qué la campana gaussiana aparece en mediciones físicas, encuestas y control de calidad.'
+      ],
+      tool: 'formularios'
+    },
+    {
+      re: /\bfourier\b/i,
+      title: 'Transformada y Series de Fourier',
+      answer: 'El **análisis de Fourier** descompone señales o funciones en sumas (o integrales) de ondas sinusoidales simples de distintas frecuencias: $$\\hat{f}(\\omega) = \\int_{-\\infty}^{\\infty} f(t)\\,e^{-i\\omega t}\\,dt$$',
+      steps: [
+        'Pasa del dominio del tiempo $t$ al dominio de la frecuencia $\\omega$.',
+        'Es fundamental en procesamiento de audio e imágenes, telecomunicaciones, mecánica cuántica y ecuaciones diferenciales parciales.'
+      ],
+      tool: 'formularios'
+    },
+    {
+      re: /\blaplace\b/i,
+      title: 'Transformada de Laplace',
+      answer: 'La **Transformada de Laplace** convierte ecuaciones diferenciales lineales en ecuaciones algebraicas más fáciles de resolver: $$\\mathcal{L}\\{f(t)\\}(s) = \\int_0^{\\infty} f(t)\\,e^{-st}\\,dt$$',
+      steps: [
+        'Propiedad clave: $\\mathcal{L}\\{f\'(t)\\} = sF(s) - f(0)$, convirtiendo derivadas en multiplicaciones por $s$.',
+        'Muy usada en ingeniería de control, circuitos eléctricos y vibraciones mecánicas.'
+      ],
+      tool: 'formularios'
+    },
+    {
+      re: /\b(?:teoria\s+de\s+grafos|grafos?)\b/i,
+      title: 'Teoría de Grafos',
+      answer: 'La **Teoría de Grafos** estudia estructuras $G = (V, E)$ formadas por vértices (nodos) $V$ conectados por aristas $E$ para modelar redes, rutas y relaciones.',
+      steps: [
+        'Identidad básica: la suma de los grados de todos los vértices es el doble del número de aristas ($\\sum \\deg(v) = 2|E|$).',
+        'Abarca problemas clásicos como los puentes de Königsberg (ciclos eulerianos), caminos mínimos (Dijkstra) y coloración de mapas.'
+      ],
+      tool: 'formularios'
+    },
+    {
+      re: /\b(?:teoria\s+de\s+conjuntos|cantor)\b/i,
+      title: 'Teoría de Conjuntos e Infinitos de Cantor',
+      answer: 'La **Teoría de Conjuntos** formaliza colecciones de objetos y relaciones de pertenencia ($\\in$), unión ($\\cup$) e intersección ($\\cap$). Georg Cantor demostró que existen distintos tamaños de infinito.',
+      steps: [
+        'Los naturales $\\mathbb{N}$ y racionales $\\mathbb{Q}$ son infinitos numerables ($\\aleph_0$).',
+        'Mediante su argumento diagonal, Cantor probó que los números reales $\\mathbb{R}$ tienen una cardinalidad estrictamente mayor ($|\\mathbb{R}| > |\\mathbb{N}|$).'
+      ],
+      tool: 'formularios'
+    },
+    {
+      re: /\b(?:teoria\s+del\s+caos|fractal(?:es)?|mandelbrot)\b/i,
+      title: 'Teoría del Caos y Geometría Fractal',
+      answer: 'La **Teoría del Caos** estudia sistemas deterministas con alta sensibilidad a las condiciones iniciales (efecto mariposa), mientras que los **fractales** exhiben autosemejanza y dimensión fraccionaria.',
+      steps: [
+        'Un ejemplo clásico es el conjunto de Mandelbrot definido por la iteración compleja $z_{n+1} = z_n^2 + c$ desde $z_0 = 0$.',
+        'Aunque las ecuaciones sean deterministas y simples, pequeñas diferencias iniciales crecen exponencialmente.'
+      ],
+      tool: 'formularios'
+    },
+    {
+      re: /\bp\s*(?:vs\.?|contra|=)\s*np\b/i,
+      title: 'Problema P vs NP',
+      answer: 'El problema **P vs NP** (uno de los Problemas del Milenio) pregunta si todo problema cuya solución puede **verificarse** rápidamente en tiempo polinomial ($\\text{NP}$) también puede **resolverse** rápidamente en tiempo polinomial ($\\text{P}$).',
+      steps: [
+        'La mayoría de los investigadores conjetura que $\\text{P} \\neq \\text{NP}$.',
+        'Si $\\text{P} = \\text{NP}$, gran parte de la criptografía moderna y problemas de optimización cambiarían radicalmente.'
       ],
       tool: 'formularios'
     }
@@ -1344,12 +1476,17 @@ window.MatInteractiva = window.MatInteractiva || {};
     const isConceptualQuestion = /\b(que es|explica|explicame|como funciona|idea clave|errores comunes|formula|teorema|definicion|diferencia entre|para que sirve|metodos|resumen|concepto|cuando usar|hipotesis)\b/i.test(norm);
 
     if (encyc && (!isUnsupportedComputeOrProof || isConceptualQuestion)) {
+      const steps = encyc.steps.slice();
+      if (effortId === 'profundo' && encyc.tool === 'graficador' && encyc.graphExpr) {
+        steps.push(`Puedes explorar la forma visual de esta curva en el Graficador usando \`${encyc.graphExpr}\`.`);
+      }
       return applyEffortToResult({
+        isEncyclopedia: true,
         structured: {
           es_matematicas: true,
           tema_relacionado: encyc.title,
           expresion_canonica: encyc.graphExpr || encyc.title,
-          pasos: encyc.steps.slice(),
+          pasos: steps,
           sugerencia_herramienta: encyc.tool || 'formularios'
         },
         answerText: encyc.answer,
@@ -1460,10 +1597,26 @@ window.MatInteractiva = window.MatInteractiva || {};
       : effortProfile.maxTokens;
     const nativeMaxTokens = effortProfile.id === 'profundo' ? 1100 : (effortProfile.id === 'rapido' ? 280 : 580);
 
+    const detCandidate = resolveConversationalFollowup(query, history, activeCtx, effortProfile.id)
+      || solveDeterministically(query, activeCtx, effortProfile.id);
+    const hasVerifiedHint = Boolean(
+      detCandidate &&
+      !detCandidate.cannotSolveDirectly &&
+      (detCandidate.mathVerified || detCandidate.isEncyclopedia)
+    );
+    const verifiedHint = hasVerifiedHint
+      ? [
+          detCandidate.answerText || '',
+          ...(Array.isArray(detCandidate.structured?.pasos) ? detCandidate.structured.pasos.slice(0, 2) : [])
+        ].filter(Boolean).join(' ')
+      : '';
+
     const payload = contextBuilder
       ? contextBuilder.buildPromptPayload({
           query,
           mode: normalizedMode,
+          effort: effortProfile.id,
+          verifiedHint,
           appState,
           extras: context,
           history
@@ -1481,6 +1634,18 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     if (activeBackend !== 'deterministic-fallback' && customBackends[activeBackend]) {
       rawResult = await customBackends[activeBackend].generate(payload, { maxOutputTokens, profile, effort: effortProfile.id });
+      if (rawResult && rawResult.ok !== false && !rawResult.structured) {
+        rawResult.structured = {
+          es_matematicas: true,
+          tema_relacionado: (hasVerifiedHint && detCandidate.structured?.tema_relacionado) || 'MateTic AI',
+          expresion_canonica: String(query || ''),
+          pasos: [],
+          sugerencia_herramienta: (hasVerifiedHint && detCandidate.structured?.sugerencia_herramienta) || 'ninguna'
+        };
+      }
+      if (rawResult && !rawResult.graphExpr && hasVerifiedHint && detCandidate.graphExpr) {
+        rawResult.graphExpr = detCandidate.graphExpr;
+      }
     } else if (activeBackend === 'capacitor-llama' && ns.Native && ns.Native.LLM && typeof ns.Native.LLM.isModelLoaded === 'function' && ns.Native.LLM.isModelLoaded()) {
       const requestId = `req-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       const unsub = (typeof onStreamChunk === 'function' && typeof ns.Native.LLM.onChatStreamChunk === 'function')
@@ -1504,12 +1669,13 @@ window.MatInteractiva = window.MatInteractiva || {};
         if (rawResult && rawResult.ok !== false && rawResult.answerText) {
           isNativeLlmResponse = true;
           rawResult.answerText = sanitizeLlmAnswer(rawResult.answerText);
+          rawResult.graphExpr = rawResult.graphExpr || (hasVerifiedHint ? detCandidate.graphExpr : null) || null;
           rawResult.structured = {
             es_matematicas: true,
-            tema_relacionado: activeCtx.topicTitle || 'MateTic AI · Qwen Local',
+            tema_relacionado: (hasVerifiedHint && detCandidate.structured?.tema_relacionado) || 'MateTic AI · Qwen Local',
             expresion_canonica: String(query || ''),
             pasos: [],
-            sugerencia_herramienta: 'ninguna'
+            sugerencia_herramienta: (hasVerifiedHint && detCandidate.structured?.sugerencia_herramienta) || 'ninguna'
           };
         }
       } finally {
@@ -1518,8 +1684,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
 
     if (!rawResult || rawResult.ok === false) {
-      rawResult = resolveConversationalFollowup(query, history, activeCtx, effortProfile.id)
-        || solveDeterministically(query, activeCtx, effortProfile.id);
+      rawResult = detCandidate;
     }
 
     const answerText = sanitizeLlmAnswer(String(rawResult.answerText || (rawResult.structured && rawResult.structured.pasos && rawResult.structured.pasos.join(' ')) || ''));

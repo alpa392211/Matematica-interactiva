@@ -166,3 +166,77 @@ test('AIOrchestrator y AIDomainGuard: enciclopedia, LaTeX pegado, sanitización 
   const buildScript = fs.readFileSync(path.join(ROOT_DIR, 'scripts/build-mobile-www.mjs'), 'utf8');
   assert.doesNotMatch(buildScript, /replace\(\/\\s\*\(\[\{\}:;,>~\+\]\)/, 'minifyCssFallback no debe eliminar espacios alrededor de +');
 });
+
+test('MateTic AI v2.28.0: chat limpio sin contexto residual, teorías matemáticas y grounding híbrido', async () => {
+  const sandbox = { console, Math, Date, Set, Map, Array, Object, String, Number, Boolean, RegExp, JSON, navigator: { deviceMemory: 8 }, document: undefined, window: null };
+  sandbox.window = sandbox;
+  const topicFiles = fs.readdirSync(path.join(ROOT_DIR, 'js/data/topics'))
+    .filter((f) => f.endsWith('.js'))
+    .sort()
+    .map((f) => path.join('js/data/topics', f));
+  for (const rel of [
+    'js/engine/math-parser.js',
+    'js/engine/symbolic-diff.js',
+    'js/engine/poly.js',
+    'js/engine/radicals.js',
+    'js/engine/step-solver.js',
+    'js/engine/native-bridge.js',
+    'js/data/curriculum-registry.js',
+    ...topicFiles,
+    'js/engine/ai-domain-guard.js',
+    'js/engine/ai-context-builder.js',
+    'js/engine/ai-orchestrator.js'
+  ]) {
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8'), sandbox, { filename: rel });
+  }
+
+  const { AIContextBuilder: Builder, AIDomainGuard: Guard, AIOrchestrator: Orch } = sandbox.MatInteractiva;
+
+  // 1) Chat limpio no arrastra activeSubjectId/activeTopicId previos
+  const staleState = { currentView: 'subject', activeSubjectId: 'aritmetica', activeTopicId: 'arit-1', activeTab: 'teoria' };
+  const cleanCtx = Builder.extractActiveContext(staleState, { view: 'matetic-ai', cleanChat: true });
+  assert.equal(cleanCtx.contextBlock, '');
+  assert.equal(cleanCtx.topicTitle, '');
+  assert.equal(cleanCtx.topicId, null);
+
+  // 2) Teorías matemáticas ampliadas pasan AIDomainGuard y responden según esfuerzo
+  const theories = [
+    ['teorema de incompletitud de godel', /Gödel/i],
+    ['ultimo teorema de fermat', /Fermat/i],
+    ['conjetura de goldbach', /Goldbach/i],
+    ['conjetura de collatz', /Collatz/i],
+    ['dime una funcion cuadratica', /parábola/i],
+    ['transformada de fourier', /Fourier/i],
+    ['teoria de grafos', /Grafos/i],
+    ['problema p vs np', /NP/i],
+    ['dime la hipotesis de rieman', /Riemann/i]
+  ];
+  for (const [q, re] of theories) {
+    assert.equal(Guard.classifyInput(q).allowed, true, `AIDomainGuard debe aceptar: ${q}`);
+    const fast = Orch.solveDeterministically(q, {}, 'rapido');
+    const deep = Orch.solveDeterministically(q, {}, 'profundo');
+    assert.match(deep.answerText, re);
+    assert.ok(deep.structured.pasos.length >= fast.structured.pasos.length);
+  }
+
+  // 3) Grounding híbrido: pasa verifiedHint al modelo y nunca estampa "Números Reales"
+  let capturedPayload = null;
+  Orch.registerBackend('mock-qwen', {
+    async generate(payload) {
+      capturedPayload = payload;
+      return { ok: true, answerText: 'La Hipótesis de Riemann trata sobre los ceros de $\\zeta(s)$.' };
+    }
+  });
+  const res = await Orch.ask({
+    query: 'Dime la hipótesis de rieman',
+    appState: staleState,
+    context: { view: 'matetic-ai', cleanChat: true },
+    backend: 'mock-qwen',
+    effort: 'profundo'
+  });
+  assert.equal(res.ok, true);
+  assert.ok(capturedPayload && capturedPayload.userMessage.includes('Referencia matemática verificada de MateTic'));
+  assert.doesNotMatch(capturedPayload.userMessage, /Números Reales/i);
+  assert.match(capturedPayload.systemPrompt, /PROFUNDO/);
+  assert.match(res.structured.tema_relacionado, /Riemann/i);
+});

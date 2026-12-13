@@ -148,6 +148,12 @@ test('AIAssistantUI y botones globales: presentes en index.html y herramientas c
   assert.match(diagCode, /data-diag-node-id/);
   assert.match(diagCode, /buildDiagnosticMindMapData/);
 
+  // Contratos Gemini UI: chat limpio al abrir, barra fija arriba, dock abajo y opciones avanzadas .gguf
+  assert.match(aiUiCode, /cleanChat:\s*true/);
+  assert.match(aiUiCode, /ai-gemini-topbar/);
+  assert.match(aiUiCode, /ai-gemini-dock/);
+  assert.match(aiUiCode, /ai-advanced-gguf/);
+
   // Deslizable del teclado matemático y Diagnóstico/Ruta
   const mathInputCode = fs.readFileSync(path.join(ROOT_DIR, 'js/engine/math-input.js'), 'utf8');
   assert.match(mathInputCode, /mvk-tab-glider/);

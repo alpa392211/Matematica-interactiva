@@ -64,7 +64,18 @@ window.MatInteractiva = window.MatInteractiva || {};
     'sumatoria', 'sigma', 'factorial', 'binomio', 'cuadratica', 'lineal', 'trinomio',
     'monomio', 'coeficiente', 'variable', 'incognita', 'constante', 'teoria',
     'riemann', 'rieman', 'hipotesis', 'conjetura', 'euler', 'fibonacci', 'zeta', 'laplace', 'fourier',
-    'vectorial', 'escalar', 'asintotico', 'primos', 'gaussiana'
+    'vectorial', 'escalar', 'asintotico', 'primos', 'gaussiana',
+    'godel', 'incompletitud', 'fermat', 'goldbach', 'collatz', 'topologia', 'grafos', 'grafo',
+    'grupos', 'grupo', 'conjuntos', 'conjunto', 'juegos', 'caos', 'fractal', 'fractales',
+    'mandelbrot', 'navier', 'stokes', 'poincare', 'euclides', 'euclidiana', 'arquimedes',
+    'newton', 'leibniz', 'cantor', 'hilbert', 'turing', 'noether', 'ramanujan', 'pascal',
+    'bernoulli', 'lagrange', 'cauchy', 'bolzano', 'weierstrass', 'boole', 'booleana',
+    'aureo', 'phi', 'pi', 'transformada', 'estocastico', 'markov', 'regresion', 'correlacion',
+    'entropia', 'axioma', 'axiomas', 'lema', 'corolario', 'postulado', 'induccion', 'biyeccion',
+    'isomorfismo', 'homomorfismo', 'anillo', 'metrica', 'norma', 'rotacional', 'divergencia',
+    'jacobiano', 'hessiano', 'ortogonal', 'subespacio', 'nucleo', 'kernel', 'milenio',
+    'parabolica', 'hiperbolica', 'eliptica', 'logaritmica', 'trigonometrica', 'polinomica',
+    'modular', 'congruencia', 'diofantica', 'criptografia', 'pitagorico', 'teorias'
   ];
 
   const FOLLOWUP_MATH_CUE_RE = /\b(?:paso|pasos|pista|explica|explicame|explicalo|por\s+que|como\s+se\s+despeja|metodo|resultado|respuesta|procedimiento|comprobacion|ejemplo|signo|formula|anterior|mensaje\s+anterior|ese\s+problema|no\s+entendi|otro\s+metodo|otro\s+ejemplo|simplifica|comprueba|verificalo|mas\s+detallado|resuelve\s+el|cual\s+es)\b/i;

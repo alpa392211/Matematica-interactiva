@@ -1999,11 +1999,11 @@
     gap: 0.5rem;
   }
   .ai-studio-workspace {
-    min-height: clamp(360px, 60dvh, 560px);
-    padding: 0.85rem;
+    min-height: 0;
+    padding: 0;
   }
   .ai-chat-thread {
-    min-height: 210px;
+    min-height: 0;
     padding: 0.68rem;
   }
   .ai-chat-bubble {

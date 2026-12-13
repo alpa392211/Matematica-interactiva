@@ -90,18 +90,12 @@ window.MatInteractiva = window.MatInteractiva || {};
     return Object.assign({ view: 'dashboard', subjectName: '', topicTitle: '' }, overrides);
   }
 
-  function getSuggestedPrompts(ctx) {
-    if (ctx && ctx.topicTitle) {
-      return [
-        `Explícame la idea clave de ${ctx.topicTitle}`,
-        'Derivada de x a la 5 paso a paso',
-        'Integral de 0 a 2 de x^2'
-      ];
-    }
+  function getSuggestedPrompts() {
     return [
-      'Derivada de x a la 5',
+      'Derivada de x^5',
+      'Hipótesis de Riemann',
       'Integral de 0 a 2 de x^2',
-      'Límite cuando x tiende a 3 de (x^2 - 9)/(x - 3)'
+      'Teorema de incompletitud de Gödel'
     ];
   }
 
@@ -132,17 +126,22 @@ window.MatInteractiva = window.MatInteractiva || {};
   function buildModelsPanelMarkup() {
     return `
       <section class="ai-models-panel" id="ai-models-panel" aria-label="Selector e instalador de modelos locales" hidden>
+        ${buildPlatformNoticeMarkup()}
         <div class="ai-models-panel-head">
           <div>
-            <strong>🧠 Modelos locales Qwen2.5 (llama.cpp)</strong>
+            <strong>🧠 Selecciona el motor o modelo local</strong>
             <span class="ai-models-hw-line" id="ai-models-hw-line">Detectando hardware del dispositivo…</span>
           </div>
           <div class="ai-models-head-actions">
-            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-import-gguf" hidden>📁 Importar .gguf</button>
             <button type="button" class="btn btn-glass btn-sm" id="btn-ai-models-close" aria-label="Cerrar panel de modelos">✕</button>
           </div>
         </div>
         <div class="ai-models-list" id="ai-models-list"></div>
+        <details class="ai-advanced-gguf">
+          <summary>⚙️ Opciones avanzadas (cargar modelo .gguf propio)</summary>
+          <p class="ai-advanced-gguf-note">Solo para usuarios avanzados: permite cargar un archivo de modelo IA (<code>.gguf</code>) que ya hayas descargado en tu teléfono.</p>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-ai-import-gguf" hidden>📁 Elegir archivo .gguf</button>
+        </details>
       </section>
     `;
   }
@@ -259,64 +258,66 @@ window.MatInteractiva = window.MatInteractiva || {};
   function buildChatBodyMarkup(suggestions, initialQuery = '') {
     currentEffort = getSavedEffort();
     return `
-      ${buildPlatformNoticeMarkup()}
       ${buildModelsPanelMarkup()}
-      <div class="ai-toolbar-row">
-        <div class="ai-mode-switch" role="group" aria-label="Modo de respuesta de MateTic AI">
-          <button type="button" class="settings-seg-btn ${currentMode === 'structured' ? 'is-active' : ''}" data-ai-mode="structured" aria-pressed="${currentMode === 'structured'}">📐 Paso a paso</button>
-          <button type="button" class="settings-seg-btn ${currentMode === 'conceptual' ? 'is-active' : ''}" data-ai-mode="conceptual" aria-pressed="${currentMode === 'conceptual'}">💡 Conceptual</button>
-        </div>
-        <div class="ai-effort-switch" role="group" aria-label="Nivel de pensamiento de MateTic AI">
-          <button type="button" class="settings-seg-btn ${currentEffort === 'rapido' ? 'is-active' : ''}" data-ai-effort="rapido" aria-pressed="${currentEffort === 'rapido'}" title="Respuestas directas y rápidas">⚡ Rápido</button>
-          <button type="button" class="settings-seg-btn ${currentEffort === 'equilibrado' ? 'is-active' : ''}" data-ai-effort="equilibrado" aria-pressed="${currentEffort === 'equilibrado'}" title="Balance entre detalle y velocidad">⚖️ Equilibrado</button>
-          <button type="button" class="settings-seg-btn ${currentEffort === 'profundo' ? 'is-active' : ''}" data-ai-effort="profundo" aria-pressed="${currentEffort === 'profundo'}" title="Máximo detalle y comprobación">🧠 Profundo</button>
-        </div>
-      </div>
 
       <div class="ai-chat-thread" id="ai-chat-thread" aria-live="polite">
         <div class="ai-chat-empty">
-          <div class="ai-empty-icon" aria-hidden="true">∫π</div>
-          <strong>¿Qué problema matemático resolvemos hoy?</strong>
-          <p>Escribe con lenguaje natural o toca <strong>∑</strong> para armar ecuaciones con vista previa.</p>
+          <div class="ai-empty-star" aria-hidden="true">${buildStarLogoSvg('empty')}</div>
+          <strong>¡Pregunta lo que quieras de matemáticas!</strong>
+          <p>Resuelve ecuaciones paso a paso, consulta teoremas o toca <strong>∑</strong> para armar fórmulas.</p>
           <div class="ai-suggestions-row" aria-label="Ejemplos de consulta rápida">
             ${suggestions.map((s) => `<button type="button" class="ai-suggestion-chip" data-ai-suggest="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join('')}
           </div>
         </div>
       </div>
 
-      <section class="ai-math-composer-panel" id="ai-math-composer-panel" aria-label="Teclado matemático para MateTic AI" hidden>
-        <div class="ai-math-kb-notice" id="ai-math-kb-notice">
-          <strong>Vista previa visual:</strong> al pulsar <em>Usar en chat</em>, tu ecuación se convierte al texto claro que entiende MateTic AI.
-        </div>
-        <div class="ai-math-compose-row">
-          <div class="ai-math-field-mount" id="ai-math-field-mount"></div>
-          <div class="ai-math-inline-preview">
-            <div class="ai-math-preview-visual" id="ai-math-preview-visual" hidden></div>
-            <span class="ai-math-preview-label">Texto para IA:</span>
-            <code class="ai-math-preview-text" id="ai-math-preview-text">—</code>
+      <div class="ai-gemini-dock">
+        <div class="ai-dock-controls">
+          <div class="ai-mode-switch" role="group" aria-label="Modo de respuesta de MateTic AI">
+            <button type="button" class="settings-seg-btn ${currentMode === 'structured' ? 'is-active' : ''}" data-ai-mode="structured" aria-pressed="${currentMode === 'structured'}">Paso a paso</button>
+            <button type="button" class="settings-seg-btn ${currentMode === 'conceptual' ? 'is-active' : ''}" data-ai-mode="conceptual" aria-pressed="${currentMode === 'conceptual'}">Conceptual</button>
           </div>
-          <div class="ai-math-compose-btns">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-ai-math-insert">Usar en chat</button>
-            <button type="button" class="btn btn-glass btn-sm" id="btn-ai-math-clear" title="Limpiar ecuación" aria-label="Limpiar ecuación">⌫</button>
+          <div class="ai-effort-switch" role="group" aria-label="Nivel de pensamiento de MateTic AI">
+            <button type="button" class="settings-seg-btn ${currentEffort === 'rapido' ? 'is-active' : ''}" data-ai-effort="rapido" aria-pressed="${currentEffort === 'rapido'}" title="Respuestas directas y rápidas">⚡ Rápido</button>
+            <button type="button" class="settings-seg-btn ${currentEffort === 'equilibrado' ? 'is-active' : ''}" data-ai-effort="equilibrado" aria-pressed="${currentEffort === 'equilibrado'}" title="Balance entre detalle y velocidad">⚖️ Equilibrado</button>
+            <button type="button" class="settings-seg-btn ${currentEffort === 'profundo' ? 'is-active' : ''}" data-ai-effort="profundo" aria-pressed="${currentEffort === 'profundo'}" title="Máximo detalle y comprobación">🧠 Profundo</button>
           </div>
         </div>
-        <div class="ai-math-visual-kb" id="ai-math-visual-kb"></div>
-      </section>
 
-      <form class="ai-input-form" id="ai-assistant-form">
-        <button type="button" class="btn btn-outline btn-sm ai-math-kb-toggle" id="btn-ai-toggle-math-kb" aria-expanded="false" aria-controls="ai-math-composer-panel" title="Abrir teclado matemático">
-          ∑
-        </button>
-        <input
-          type="text"
-          id="ai-assistant-input"
-          class="ws-input-control ai-assistant-input"
-          value="${escapeHtml(initialQuery)}"
-          placeholder="Pregunta algo de matemáticas o escribe una ecuación..."
-          autocomplete="off"
-          aria-label="Escribe tu consulta matemática para MateTic AI" />
-        <button type="submit" class="btn btn-primary ai-send-btn" id="btn-ai-send" title="Enviar consulta" aria-label="Enviar consulta">↑</button>
-      </form>
+        <section class="ai-math-composer-panel" id="ai-math-composer-panel" aria-label="Teclado matemático para MateTic AI" hidden>
+          <div class="ai-math-kb-notice" id="ai-math-kb-notice">
+            <strong>Vista previa visual:</strong> al pulsar <em>Usar en chat</em>, tu ecuación se convierte al texto claro que entiende MateTic AI.
+          </div>
+          <div class="ai-math-compose-row">
+            <div class="ai-math-field-mount" id="ai-math-field-mount"></div>
+            <div class="ai-math-inline-preview">
+              <div class="ai-math-preview-visual" id="ai-math-preview-visual" hidden></div>
+              <span class="ai-math-preview-label">Texto para IA:</span>
+              <code class="ai-math-preview-text" id="ai-math-preview-text">—</code>
+            </div>
+            <div class="ai-math-compose-btns">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-ai-math-insert">Usar en chat</button>
+              <button type="button" class="btn btn-glass btn-sm" id="btn-ai-math-clear" title="Limpiar ecuación" aria-label="Limpiar ecuación">⌫</button>
+            </div>
+          </div>
+          <div class="ai-math-visual-kb" id="ai-math-visual-kb"></div>
+        </section>
+
+        <form class="ai-input-form" id="ai-assistant-form">
+          <button type="button" class="btn btn-outline btn-sm ai-math-kb-toggle" id="btn-ai-toggle-math-kb" aria-expanded="false" aria-controls="ai-math-composer-panel" title="Abrir teclado matemático">
+            ∑
+          </button>
+          <input
+            type="text"
+            id="ai-assistant-input"
+            class="ws-input-control ai-assistant-input"
+            value="${escapeHtml(initialQuery)}"
+            placeholder="Pregunta a MateTic AI..."
+            autocomplete="off"
+            aria-label="Escribe tu consulta matemática para MateTic AI" />
+          <button type="submit" class="btn btn-primary ai-send-btn" id="btn-ai-send" title="Enviar consulta" aria-label="Enviar consulta">↑</button>
+        </form>
+      </div>
     `;
   }
 
@@ -361,10 +362,25 @@ window.MatInteractiva = window.MatInteractiva || {};
       const catalog = (orch && Array.isArray(orch.MODEL_CATALOG)) ? orch.MODEL_CATALOG : [];
 
       if (importGgufBtn) importGgufBtn.hidden = !isNativeAvailable;
+      const motorCardHtml = `
+        <article class="ai-model-card ${!(nativeLlm && nativeLlm.isModelLoaded?.()) ? 'is-loaded' : ''}">
+          <div class="ai-model-card-head">
+            <div>
+              <strong>Motor Matemático Local (0 MB)</strong>
+              <div class="ai-model-badges">
+                <span class="ai-meta-pill">Instantáneo · Offline</span>
+                ${!(nativeLlm && nativeLlm.isModelLoaded?.()) ? '<span class="ai-status-dot-pill"><span class="ai-live-dot"></span>Activo</span>' : ''}
+              </div>
+            </div>
+          </div>
+          <p class="ai-model-desc">Resuelve derivadas, integrales, límites, álgebra, geometría y teoremas al instante sin descargar archivos grandes.</p>
+          ${nativeLlm && nativeLlm.isModelLoaded?.() ? '<div class="ai-model-actions"><button type="button" class="btn btn-outline btn-sm" id="btn-ai-use-deterministic">▶ Usar solo Motor Local</button></div>' : ''}
+        </article>
+      `;
 
       if (!isNativeAvailable) {
         modelsHwEl.textContent = 'Disponible en el APK Android (llama.cpp integrado)';
-        modelsListEl.innerHTML = catalog.map((m) => `
+        modelsListEl.innerHTML = motorCardHtml + catalog.map((m) => `
           <article class="ai-model-card">
             <div class="ai-model-card-head">
               <strong>${escapeHtml(m.name)}</strong>
@@ -386,7 +402,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       refreshPlatformNotice();
 
       const models = Array.isArray(caps.models) && caps.models.length ? caps.models : catalog;
-      modelsListEl.innerHTML = models.map((m) => {
+      modelsListEl.innerHTML = motorCardHtml + models.map((m) => {
         const meta = catalog.find((c) => c.id === m.id) || m;
         const isDownloading = downloadState.modelId === m.id && downloadState.status === 'downloading';
         const isLoaded = Boolean(m.loaded || (caps.loadedModelId && caps.loadedModelId === m.id));
@@ -429,6 +445,12 @@ window.MatInteractiva = window.MatInteractiva || {};
           </article>
         `;
       }).join('');
+
+      modelsListEl.querySelector('#btn-ai-use-deterministic')?.addEventListener('click', async () => {
+        ns.Haptics?.light?.();
+        await nativeLlm.unloadModel();
+        renderModelsPanel();
+      });
 
       modelsListEl.querySelectorAll('[data-ai-model-install]').forEach((btn) => {
         btn.addEventListener('click', async () => {
@@ -514,7 +536,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       importGgufBtn.textContent = 'Importando…';
       const res = await nativeLlm.importLocalModel();
       importGgufBtn.disabled = false;
-      importGgufBtn.textContent = '📁 Importar .gguf';
+      importGgufBtn.textContent = '📁 Elegir archivo .gguf';
       if (res && res.ok && res.modelId) {
         const effProfile = orch?.resolveEffortProfile ? orch.resolveEffortProfile(currentEffort) : { ctxSize: 2048, threads: 4 };
         await nativeLlm.loadModel(res.modelId, { ctxSize: effProfile.ctxSize, threads: effProfile.threads });
@@ -872,8 +894,9 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (typeof document === 'undefined' || !document.body) return null;
     if (isExamLockdownActive()) return null;
     close();
+    chatHistory = [];
 
-    const ctx = resolveCurrentContext(contextOverrides);
+    const ctx = { view: 'matetic-ai', cleanChat: true };
     const orch = ns.AIOrchestrator;
     const backendName = orch && typeof orch.getActiveBackendName === 'function'
       ? orch.getActiveBackendName()
@@ -882,7 +905,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const previouslyFocused = document.activeElement || null;
     const savedScrollY = typeof window !== 'undefined' && typeof window.scrollY === 'number' ? window.scrollY : 0;
     const prevBodyTop = document.body.style ? document.body.style.top : '';
-    const suggestions = getSuggestedPrompts(ctx);
+    const suggestions = getSuggestedPrompts();
     const initialQuery = typeof contextOverrides.initialQuery === 'string' ? contextOverrides.initialQuery : '';
 
     const modal = document.createElement('div');
@@ -894,23 +917,20 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     modal.innerHTML = `
       <div class="matetic-ia-window matetic-ai-assistant-window">
-        <div class="ai-assistant-header">
+        <div class="ai-assistant-header ai-gemini-topbar">
           <div class="ai-assistant-title-wrap">
             <span class="ai-assistant-star-badge" aria-hidden="true">${buildStarLogoSvg('modal')}</span>
-            <div class="ai-assistant-title-block">
-              <div class="ai-title-status-row">
-                <h2 class="matetic-ia-title" id="matetic-ai-assistant-title">MateTic AI</h2>
-                <button type="button" class="ai-model-pill-btn" id="btn-ai-toggle-models" aria-expanded="false" aria-controls="ai-models-panel" title="Cambiar o instalar modelo Qwen">
-                  <span class="ai-live-dot" aria-hidden="true"></span>
-                  <span id="ai-model-pill-label">${escapeHtml(getModelShortLabel())}</span>
-                  <span aria-hidden="true">▾</span>
-                </button>
-              </div>
-            </div>
+            <button type="button" class="ai-model-pill-btn" id="btn-ai-toggle-models" aria-expanded="false" aria-controls="ai-models-panel" title="Cambiar o instalar modelo Qwen">
+              <span class="ai-live-dot" aria-hidden="true"></span>
+              <span class="ai-topbar-brand" id="matetic-ai-assistant-title">MateTic AI</span>
+              <span class="ai-topbar-sep" aria-hidden="true">·</span>
+              <span id="ai-model-pill-label">${escapeHtml(getModelShortLabel())}</span>
+              <span aria-hidden="true">▾</span>
+            </button>
           </div>
           <div class="ai-header-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-clear-chat" title="Nuevo chat limpio" aria-label="Nuevo chat limpio">✎</button>
             <button type="button" class="btn btn-outline btn-sm" id="btn-ai-toggle-info" aria-expanded="${!getPrefs().aiWelcomeSeen ? 'true' : 'false'}" aria-controls="ai-how-it-works-box" title="Cómo funciona MateTic AI">ℹ️</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-clear-chat" title="Nueva conversación">🧹</button>
             <button type="button" class="btn btn-glass btn-sm" id="btn-ai-assistant-close" aria-label="Cerrar MateTic AI">✕</button>
           </div>
         </div>
@@ -963,49 +983,42 @@ window.MatInteractiva = window.MatInteractiva || {};
     const winEl = modal.querySelector('.matetic-ai-assistant-window');
     if (winEl) winEl.scrollTop = 0;
     modal.scrollTop = 0;
-    try { surface.inputEl?.focus?.({ preventScroll: true }); } catch (_) {}
     return modal;
   }
 
   function renderAiStudioView(container, presetExpr = null) {
     if (!container) return;
     close();
-    const ctx = resolveCurrentContext({ view: 'matetic-ai' });
+    chatHistory = [];
+    const ctx = { view: 'matetic-ai', cleanChat: true };
     const orch = ns.AIOrchestrator;
     const backendName = orch && typeof orch.getActiveBackendName === 'function'
       ? orch.getActiveBackendName()
       : 'deterministic-fallback';
-    const suggestions = getSuggestedPrompts(ctx);
+    const suggestions = getSuggestedPrompts();
     const initialQuery = typeof presetExpr === 'string' ? presetExpr : '';
 
     container.innerHTML = `
       <section class="ai-studio-shell">
-        <header class="content-card ai-studio-hero">
-          <div class="ai-assistant-header">
-            <div class="ai-assistant-title-wrap">
-              <span class="ai-assistant-star-badge is-studio" aria-hidden="true">${buildStarLogoSvg('studio')}</span>
-              <div class="ai-assistant-title-block">
-                <div class="ai-title-status-row">
-                  <h1 class="ai-studio-title">MateTic AI</h1>
-                  <button type="button" class="ai-model-pill-btn" id="btn-ai-toggle-models" aria-expanded="false" aria-controls="ai-models-panel" title="Cambiar o instalar modelo Qwen">
-                    <span class="ai-live-dot" aria-hidden="true"></span>
-                    <span id="ai-model-pill-label">${escapeHtml(getModelShortLabel())}</span>
-                    <span aria-hidden="true">▾</span>
-                  </button>
-                </div>
-                <p class="ai-studio-subtitle">Asistente matemático local estilo chat con KaTeX, esfuerzo ajustable y modelos Qwen.</p>
-              </div>
-            </div>
-            <div class="ai-header-actions">
-              <button type="button" class="btn btn-outline btn-sm" id="btn-ai-toggle-info" aria-expanded="${!getPrefs().aiWelcomeSeen ? 'true' : 'false'}" aria-controls="ai-how-it-works-box" title="Cómo funciona MateTic AI">ℹ️</button>
-              <button type="button" class="btn btn-outline btn-sm" id="btn-ai-clear-chat" title="Nueva conversación">🧹</button>
-              <button type="button" class="btn btn-outline btn-sm" id="btn-ai-studio-promo" title="Apoyar desarrollo de MateTic AI">☕</button>
-            </div>
+        <header class="ai-assistant-header ai-gemini-topbar">
+          <div class="ai-assistant-title-wrap">
+            <span class="ai-assistant-star-badge is-studio" aria-hidden="true">${buildStarLogoSvg('studio')}</span>
+            <button type="button" class="ai-model-pill-btn" id="btn-ai-toggle-models" aria-expanded="false" aria-controls="ai-models-panel" title="Cambiar o instalar modelo Qwen">
+              <span class="ai-live-dot" aria-hidden="true"></span>
+              <span class="ai-topbar-brand">MateTic AI</span>
+              <span class="ai-topbar-sep" aria-hidden="true">·</span>
+              <span id="ai-model-pill-label">${escapeHtml(getModelShortLabel())}</span>
+              <span aria-hidden="true">▾</span>
+            </button>
           </div>
-          ${buildWelcomeGuideMarkup(backendName)}
+          <div class="ai-header-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-clear-chat" title="Nuevo chat limpio" aria-label="Nuevo chat limpio">✎</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-toggle-info" aria-expanded="${!getPrefs().aiWelcomeSeen ? 'true' : 'false'}" aria-controls="ai-how-it-works-box" title="Cómo funciona MateTic AI">ℹ️</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-studio-promo" title="Apoyar desarrollo de MateTic AI">☕</button>
+          </div>
         </header>
-
-        <section class="content-card ai-studio-workspace">
+        ${buildWelcomeGuideMarkup(backendName)}
+        <section class="ai-studio-workspace">
           ${buildChatBodyMarkup(suggestions, initialQuery)}
         </section>
       </section>
@@ -1016,8 +1029,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       ns.MateticIaPromo?.openModal?.({ haptic: (k) => ns.Haptics?.[k]?.() });
     });
 
-    const { inputEl } = mountAiChatSurface(container, { ctx });
-    try { inputEl?.focus?.({ preventScroll: true }); } catch (_) {}
+    mountAiChatSurface(container, { ctx });
   }
 
   function bindTriggers() {
