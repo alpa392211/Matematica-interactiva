@@ -47,6 +47,7 @@
       "js/engine/ai-domain-guard.js",
       "js/engine/ai-context-builder.js",
       "js/engine/ai-orchestrator.js",
+      "js/data/ai-prompts-bank.js",
       "js/tools/ai-assistant-ui.js",
       "js/data/curriculum-registry.js",
       "js/data/topics/not-1.js",

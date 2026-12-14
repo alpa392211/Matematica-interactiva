@@ -80,25 +80,25 @@ public class MateTicLLMPlugin extends Plugin {
         Map<String, ModelSpec> m = new LinkedHashMap<>();
         m.put("qwen2.5-0.5b-instruct-q4_k_m", new ModelSpec(
                 "qwen2.5-0.5b-instruct-q4_k_m",
-                "Qwen2.5 0.5B Instruct (Q4_K_M)",
+                "MateTic IA Ligera",
                 "bajo",
-                "Bajo rendimiento · Ultra ligero",
+                "Bajo rendimiento · Ultra rápida",
                 2.0,
                 491400032L,
                 "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf"
         ));
         m.put("qwen2.5-1.5b-instruct-q4_k_m", new ModelSpec(
                 "qwen2.5-1.5b-instruct-q4_k_m",
-                "Qwen2.5 1.5B Instruct (Q4_K_M)",
+                "MateTic IA Media",
                 "equilibrado",
-                "Equilibrado · Español claro y teoría",
+                "Equilibrada · Español claro y teoría",
                 4.0,
                 1117320736L,
                 "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf"
         ));
         m.put("qwen2.5-math-1.5b-instruct-q4_k_m", new ModelSpec(
                 "qwen2.5-math-1.5b-instruct-q4_k_m",
-                "Qwen2.5-Math 1.5B (Q4_K_M)",
+                "MateTic IA Cálculo y Álgebra",
                 "especialista",
                 "Especialista · Álgebra y Cálculo",
                 4.0,
@@ -107,7 +107,7 @@ public class MateTicLLMPlugin extends Plugin {
         ));
         m.put("deepseek-r1-distill-qwen-1.5b-q4_k_m", new ModelSpec(
                 "deepseek-r1-distill-qwen-1.5b-q4_k_m",
-                "DeepSeek-R1-Distill 1.5B (Q4_K_M)",
+                "MateTic IA Razonamiento",
                 "razonamiento",
                 "Razonamiento profundo · Lógica paso a paso",
                 4.0,
@@ -116,7 +116,7 @@ public class MateTicLLMPlugin extends Plugin {
         ));
         m.put("qwen2.5-3b-instruct-q4_k_m", new ModelSpec(
                 "qwen2.5-3b-instruct-q4_k_m",
-                "Qwen2.5 3B Instruct (Q4_K_M)",
+                "MateTic IA Avanzada",
                 "alto",
                 "Alto rendimiento · Máxima calidad en español",
                 7.0,
@@ -130,6 +130,7 @@ public class MateTicLLMPlugin extends Plugin {
     private final ExecutorService downloadExecutor = Executors.newSingleThreadExecutor();
     private final Object modelLock = new Object();
     private final AtomicBoolean downloadCancelRequested = new AtomicBoolean(false);
+    private final AtomicBoolean stopGenerationRequested = new AtomicBoolean(false);
 
     private volatile LlamaModel loadedModel = null;
     private volatile String loadedModelId = null;
@@ -666,7 +667,16 @@ public class MateTicLLMPlugin extends Plugin {
         runChat(call, true);
     }
 
+    @PluginMethod
+    public void stopGeneration(PluginCall call) {
+        stopGenerationRequested.set(true);
+        JSObject ok = new JSObject();
+        ok.put("ok", true);
+        call.resolve(ok);
+    }
+
     private void runChat(PluginCall call, boolean conceptual) {
+        stopGenerationRequested.set(false);
         final String requestId = call.getString("requestId", "");
         final String systemPrompt = call.getString("systemPrompt",
                 "Eres MateTic AI, tutor matemático en español. Explica paso a paso con claridad usando LaTeX ($...$).");
@@ -725,6 +735,9 @@ public class MateTicLLMPlugin extends Plugin {
                         long lastEmit = 0L;
                         try (LlamaIterable stream = loadedModel.generateChat(infParams)) {
                             for (LlamaOutput chunk : stream) {
+                                if (stopGenerationRequested.get()) {
+                                    break;
+                                }
                                 if (chunk != null && chunk.text != null && !chunk.text.isEmpty()) {
                                     fullText.append(chunk.text);
                                     long now = System.currentTimeMillis();
@@ -744,7 +757,8 @@ public class MateTicLLMPlugin extends Plugin {
                     }
 
                     String content = fullText.toString().trim();
-                    if (content.isEmpty()) {
+                    boolean wasStopped = stopGenerationRequested.get();
+                    if (content.isEmpty() && !wasStopped) {
                         ChatRequest req = ChatRequest.empty();
                         for (ChatMessage m : msgList) {
                             req = req.appendMessage(m);
@@ -761,7 +775,7 @@ public class MateTicLLMPlugin extends Plugin {
                                 : "";
                     }
 
-                    if (content.isEmpty()) {
+                    if (content.isEmpty() && !wasStopped) {
                         JSObject err = new JSObject();
                         err.put("ok", false);
                         err.put("reason", "empty-response");
@@ -775,11 +789,13 @@ public class MateTicLLMPlugin extends Plugin {
                         endEv.put("token", "");
                         endEv.put("fullText", content);
                         endEv.put("done", true);
+                        endEv.put("stopped", wasStopped);
                         notifyListeners("chatStreamChunk", endEv);
                     }
 
                     JSObject ok = new JSObject();
                     ok.put("ok", true);
+                    ok.put("stopped", wasStopped);
                     ok.put("answerText", content);
                     ok.put("modelId", loadedModelId);
                     ok.put("effort", effort);

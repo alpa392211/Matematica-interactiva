@@ -148,12 +148,12 @@ test('AIAssistantUI y botones globales: presentes en index.html y herramientas c
   assert.match(diagCode, /data-diag-node-id/);
   assert.match(diagCode, /buildDiagnosticMindMapData/);
 
-  // Contratos Gemini UI: chat limpio al abrir, barra fija arriba, dock abajo y opciones avanzadas .gguf
+  // Contratos Gemini UI: chat limpio al abrir, barra fija arriba, dock abajo y sin importar .gguf propio
   assert.match(aiUiCode, /cleanChat:\s*true/);
   assert.match(aiUiCode, /ai-gemini-topbar/);
   assert.match(aiUiCode, /ai-gemini-dock/);
-  assert.match(aiUiCode, /ai-advanced-gguf/);
-  // Contratos v2.29.0: análisis de imágenes OCR, popovers con cierre al tocar fuera, banner de activación y acciones de usuario
+  assert.doesNotMatch(aiUiCode, /ai-advanced-gguf|importLocalModel/);
+  // Contratos v2.29.0 + v2.30.0: análisis de imágenes, popovers, chats guardados, detener y atribución !
   assert.match(aiUiCode, /ai-image-file-input/);
   assert.match(aiUiCode, /btn-ai-attach-image/);
   assert.match(aiUiCode, /analyzeImage/);
@@ -161,8 +161,19 @@ test('AIAssistantUI y botones globales: presentes en index.html y herramientas c
   assert.match(aiUiCode, /data-ai-copy-user/);
   assert.match(aiUiCode, /closeAllPopovers/);
   assert.match(aiUiCode, /ai-activate-banner/);
+  assert.match(aiUiCode, /ai-chats-panel/);
+  assert.match(aiUiCode, /data-ai-model-origin/);
+  assert.match(aiUiCode, /stopGeneration/);
+  assert.match(aiUiCode, /is-stopping/);
+  assert.match(aiUiCode, /Visión de Imágenes/);
+  assert.match(html, /id="settings-sec-ai-guide"/);
+  assert.match(html, /js\/data\/ai-prompts-bank\.js/);
+  const tourCode = fs.readFileSync(path.join(ROOT_DIR, 'js/tools/welcome-tour.js'), 'utf8');
+  assert.match(tourCode, /previewAction:\s*'matetic-ai'/);
   const pluginJavaCode = fs.readFileSync(path.join(ROOT_DIR, 'android/app/src/main/java/com/alpastudio/matetic/MateTicLLMPlugin.java'), 'utf8');
   assert.match(pluginJavaCode, /public void analyzeImage/);
+  assert.match(pluginJavaCode, /public void stopGeneration/);
+  assert.match(pluginJavaCode, /MateTic IA Avanzada/);
   assert.match(pluginJavaCode, /qwen2\.5-math-1\.5b-instruct-q4_k_m/);
   assert.match(pluginJavaCode, /deepseek-r1-distill-qwen-1\.5b-q4_k_m/);
 

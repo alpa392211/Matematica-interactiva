@@ -156,19 +156,47 @@ window.MatInteractiva = window.MatInteractiva || {};
       highlights: ['Paso a paso', 'DEG / RAD']
     },
     {
+      id: 'matetic-ai',
+      kind: 'spotlight',
+      menuBadge: 'MateTic AI',
+      icon: '✨',
+      title: 'MateTic AI · Tu Tutor Local',
+      targetSelector: '.ai-gemini-topbar, .ai-composer-card',
+      previewAction: 'matetic-ai',
+      dialogues: [
+        'Resuelve dudas paso a paso con <strong>MateTic IA Instantánea</strong> o descarga modelos especializados en Android.',
+        'Adjunta fotos con <strong>📷 Visión de Imágenes</strong>, arma fórmulas con <strong>∑</strong> y retoma tus conversaciones en <strong>💬 Chats</strong>.'
+      ],
+      highlights: ['100% Privado', 'Visión 📷', 'Chats guardados']
+    },
+    {
+      id: 'daily-practice',
+      kind: 'spotlight',
+      menuBadge: 'Práctica y Ruta',
+      icon: '⚡',
+      title: 'Práctica Diaria y Ruta Diagnóstica',
+      targetSelector: '.subject-header-card, .dp-hero-card',
+      previewAction: 'practica-diaria',
+      dialogues: [
+        'Entrena cada día con retos mixtos o por materia para subir tu racha y desbloquear <strong>logros</strong>.',
+        'Usa la <strong>Evaluación Diagnóstica</strong> para generar tu mapa mental de estudio personalizado.'
+      ],
+      highlights: ['Racha diaria', 'Mapa diagnóstico']
+    },
+    {
       id: 'settings',
       kind: 'spotlight',
       menuBadge: 'Ajustes',
       icon: '⚙️',
-      title: 'Personaliza Tema, Fondos y Letras',
+      title: 'Personaliza Tema, Fondos y MateTic AI',
       targetSelector: '#settings-modal .sheet-modal-window',
       fixedTarget: true,
       previewAction: 'settings',
       dialogues: [
-        'Cambia entre modo <strong>Claro, Oscuro o Automático</strong>, <strong>6 fondos</strong> y <strong>4 tipos de letra</strong> distintos.',
-        'Desde aquí también puedes <strong>repetir este recorrido</strong> en cualquier momento.'
+        'Cambia entre modo <strong>Claro, Oscuro o Automático</strong>, fondos, letras, y activa o desactiva el botón flotante de IA.',
+        'Aquí también encuentras la guía <strong>Cómo funciona MateTic AI</strong> y la opción de repetir este recorrido.'
       ],
-      highlights: ['6 Fondos', '4 Tipos de letra', 'Repetible']
+      highlights: ['Guía MateTic AI', 'Botón flotante', 'Repetible']
     },
     {
       id: 'finish',
@@ -549,7 +577,9 @@ window.MatInteractiva = window.MatInteractiva || {};
       step.previewAction === 'graficador' ||
       step.previewAction === 'formularios' ||
       step.previewAction === 'editor' ||
-      step.previewAction === 'solucionador'
+      step.previewAction === 'solucionador' ||
+      step.previewAction === 'matetic-ai' ||
+      step.previewAction === 'practica-diaria'
     ) {
       if (typeof ns.App.openTool === 'function') {
         ns.App.openTool(step.previewAction);

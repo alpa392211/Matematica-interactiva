@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.29.0';
+  const APP_VERSION = '2.30.0';
   const APP_RELEASE_DATE = '2026-12-13';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '2.30.0',
+      date: '2026-12-13',
+      items: [
+        'Menú de Chats guardados en MateTic AI: cada conversación se guarda localmente en tu dispositivo con su tamaño y opción para borrar uno o todos los chats cuando necesites espacio',
+        'Botón Detener real (■) mientras la IA está escribiendo para interrumpir la respuesta al instante conservando lo ya generado',
+        'Nombres sencillos para los modelos (MateTic IA Ligera, Media, Cálculo y Álgebra, Razonamiento, Avanzada y Visión de Imágenes Activada) con botón ! para ver en qué modelo base se apoyan',
+        'El modelo activo ya no se desactiva al abrir el selector de fotos ni al cambiar brevemente de aplicación (permanece listo hasta 10 min en segundo plano)',
+        'Bienvenida de MateTic AI renovada con logo animado más grande, citas célebres de matemáticos y físicos (Descartes, Fermat, Gauss, Euler, Noether, Einstein…) y +1,000 preguntas aleatorias que no se repiten durante 7 días',
+        'Primer aviso de privacidad mostrado una sola vez (con explicación clara sobre almacenamiento local), guía de MateTic AI movida a Ajustes y recorrido guiado actualizado con las nuevas funciones',
+        'Botones circulares del chat sin estiramientos en móvil, teclado matemático fijo sin saltos de scroll al escribir y ajuste del aviso de novedades en pantalla completa'
+      ]
+    },
     {
       version: '2.29.0',
       date: '2026-12-13',

@@ -9713,12 +9713,13 @@ body.is-ai-studio-view .main-content {
 }
 
 .ai-icon-btn {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
   padding: 0 !important;
   border-radius: 50% !important;
+  aspect-ratio: 1 / 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -9762,7 +9763,8 @@ body.is-ai-studio-view .main-content {
 }
 
 .ai-how-it-works-box.ai-popover-sheet,
-.ai-models-panel.ai-popover-sheet {
+.ai-models-panel.ai-popover-sheet,
+.ai-chats-panel.ai-popover-sheet {
   position: absolute;
   left: 0;
   right: 0;
@@ -9771,6 +9773,202 @@ body.is-ai-studio-view .main-content {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   background: var(--bg-surface-solid);
+}
+
+.ai-chats-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--primary-200);
+}
+
+.ai-chats-panel[hidden] {
+  display: none !important;
+}
+
+.ai-chats-head-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.ai-chats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.ai-chats-empty {
+  margin: 0.35rem 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.ai-chat-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.45rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-light);
+}
+
+.ai-chat-item.is-current {
+  border-color: var(--primary-500);
+  background: var(--primary-50);
+}
+
+.ai-chat-item-open {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.12rem;
+  background: transparent;
+  border: none;
+  padding: 0.2rem 0.25rem;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text-main);
+}
+
+.ai-chat-item-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-chat-item-meta {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+}
+
+.ai-chats-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--border-light);
+}
+
+.ai-model-title-col {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ai-model-info-btn {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  padding: 0 !important;
+  border-radius: 7px !important;
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface-alt);
+  color: var(--primary-700);
+  font-size: 0.76rem;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ai-model-info-btn:hover {
+  border-color: var(--primary-500);
+  background: var(--primary-50);
+}
+
+.ai-model-origin-note {
+  margin: 0;
+  padding: 0.42rem 0.58rem;
+  border-radius: var(--radius-md);
+  background: var(--primary-50);
+  border: 1px solid var(--primary-200);
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.ai-model-origin-note[hidden] {
+  display: none !important;
+}
+
+.ai-math-sheet-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg-surface-solid);
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+@keyframes aiLogoOrbit {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.04); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+.ai-empty-star.is-animated svg {
+  animation: aiLogoOrbit 16s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-empty-star.is-animated svg {
+    animation: none !important;
+  }
+}
+
+.ai-welcome-quote {
+  margin: 0.35rem 0 0.25rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-solid);
+  border: 1px solid var(--border-light);
+  max-width: 440px;
+  font-size: 0.78rem;
+  line-height: 1.42;
+  color: var(--text-secondary);
+}
+
+.ai-welcome-quote footer {
+  margin-top: 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--primary-700);
+}
+
+.ai-send-btn.is-stopping {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #ffffff !important;
+}
+
+.settings-ai-guide-body {
+  padding: 0.78rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+}
+
+.settings-ai-guide-body p {
+  margin: 0;
 }
 
 .ai-how-it-works-links .btn,
@@ -9856,14 +10054,15 @@ body.is-ai-studio-view .main-content {
 }
 
 .ai-attach-img-btn {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
   padding: 0 !important;
   border-radius: 50% !important;
+  aspect-ratio: 1 / 1;
   font-size: 0.98rem;
-  flex-shrink: 0;
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -10227,15 +10426,16 @@ body.is-ai-studio-view .main-content {
 }
 
 .ai-math-kb-toggle {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
   padding: 0 !important;
   border-radius: 50% !important;
+  aspect-ratio: 1 / 1;
   font-size: 1rem;
   font-weight: 800;
-  flex-shrink: 0;
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -10316,12 +10516,13 @@ body.is-ai-studio-view .main-content {
 }
 
 .ai-send-btn {
-  width: 38px;
-  height: 38px;
-  min-width: 38px;
-  min-height: 38px;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
   padding: 0 !important;
   border-radius: 50% !important;
+  aspect-ratio: 1 / 1;
   font-size: 1.1rem;
   font-weight: 800;
   line-height: 1;

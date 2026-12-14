@@ -38,31 +38,37 @@ window.MatInteractiva = window.MatInteractiva || {};
   const MODEL_CATALOG = [
     {
       id: 'qwen2.5-0.5b-instruct-q4_k_m',
-      name: 'Qwen2.5 0.5B Instruct',
+      name: 'MateTic IA Ligera',
+      baseModel: 'Qwen2.5 0.5B Instruct',
+      baseInfo: 'Este modelo se basa en Qwen2.5 0.5B Instruct, adaptado por MateTic para el estudio de las matemáticas.',
       tier: 'bajo',
-      tierLabel: 'Ultra ligero · Respuestas rápidas',
-      specialty: 'Velocidad y bajo consumo',
-      bestFor: 'Celulares de 2–3 GB RAM o dudas rápidas y conceptos breves.',
+      tierLabel: 'Ultra rápida · Bajo consumo',
+      specialty: 'Velocidad y ahorro de RAM',
+      bestFor: 'Celulares de 2–3 GB RAM, dudas rápidas y conceptos breves.',
       approxSizeLabel: '~469 MB',
       expectedBytes: 491400032,
       minRamGb: 2,
-      description: 'Ultra ligero para teléfonos con poca memoria o respuestas inmediatas.'
+      description: 'Ligera y veloz para teléfonos con poca memoria o respuestas inmediatas.'
     },
     {
       id: 'qwen2.5-1.5b-instruct-q4_k_m',
-      name: 'Qwen2.5 1.5B Instruct',
+      name: 'MateTic IA Media',
+      baseModel: 'Qwen2.5 1.5B Instruct',
+      baseInfo: 'Este modelo se basa en Qwen2.5 1.5B Instruct, adaptado por MateTic para explicar conceptos y ejercicios en español.',
       tier: 'equilibrado',
-      tierLabel: 'Equilibrado · Español claro y teoría',
+      tierLabel: 'Equilibrada · Español claro y teoría',
       specialty: 'Uso general en español',
       bestFor: 'Teoría, definiciones claras y ejercicios cotidianos (4–6 GB RAM).',
       approxSizeLabel: '~1.04 GB',
       expectedBytes: 1117320736,
       minRamGb: 4,
-      description: 'Mejor balance entre español natural, velocidad y consumo de RAM.'
+      description: 'Mejor balance entre español natural, velocidad y consumo de memoria.'
     },
     {
       id: 'qwen2.5-math-1.5b-instruct-q4_k_m',
-      name: 'Qwen2.5-Math 1.5B',
+      name: 'MateTic IA Cálculo y Álgebra',
+      baseModel: 'Qwen2.5-Math 1.5B Instruct',
+      baseInfo: 'Este modelo se basa en Qwen2.5-Math 1.5B Instruct, adaptado por MateTic para procedimientos simbólicos avanzados.',
       tier: 'especialista',
       tierLabel: 'Especialista · Álgebra y Cálculo',
       specialty: 'Cálculo simbólico',
@@ -70,11 +76,13 @@ window.MatInteractiva = window.MatInteractiva || {};
       approxSizeLabel: '~1.04 GB',
       expectedBytes: 1117320736,
       minRamGb: 4,
-      description: 'Entrenado específicamente en matemáticas: álgebra, cálculo y ecuaciones.'
+      description: 'Especializada en matemáticas: álgebra, cálculo y ecuaciones.'
     },
     {
       id: 'deepseek-r1-distill-qwen-1.5b-q4_k_m',
-      name: 'DeepSeek-R1-Distill 1.5B',
+      name: 'MateTic IA Razonamiento',
+      baseModel: 'DeepSeek-R1-Distill-Qwen 1.5B',
+      baseInfo: 'Este modelo se basa en DeepSeek-R1-Distill-Qwen 1.5B, adaptado por MateTic para deducción y lógica paso a paso.',
       tier: 'razonamiento',
       tierLabel: 'Razonamiento profundo · Lógica paso a paso',
       specialty: 'Razonamiento y demostraciones',
@@ -82,13 +90,15 @@ window.MatInteractiva = window.MatInteractiva || {};
       approxSizeLabel: '~1.12 GB',
       expectedBytes: 1117320736,
       minRamGb: 4,
-      description: 'Destilado de DeepSeek-R1 para razonamiento deductivo paso a paso.'
+      description: 'Enfocada en razonamiento deductivo paso a paso.'
     },
     {
       id: 'qwen2.5-3b-instruct-q4_k_m',
-      name: 'Qwen2.5 3B Instruct',
+      name: 'MateTic IA Avanzada',
+      baseModel: 'Qwen2.5 3B Instruct',
+      baseInfo: 'Este modelo se basa en Qwen2.5 3B Instruct, adaptado por MateTic para tutoría matemática completa.',
       tier: 'alto',
-      tierLabel: 'Alto rendimiento · Máxima calidad en español',
+      tierLabel: 'Alto rendimiento · Máxima calidad',
       specialty: 'Máxima precisión y detalle',
       bestFor: 'Explicaciones profundas, teoremas avanzados y redacción en español (7–8 GB+ RAM).',
       approxSizeLabel: '~1.96 GB',

@@ -204,15 +204,19 @@ window.MatInteractiva = window.MatInteractiva || {};
       key === 'compactButtons' ||
       key === 'floatingAiButton' ||
       key === 'diagnosticPromptSeen' ||
-      key === 'studyPlanChosen'
+      key === 'studyPlanChosen' ||
+      key === 'aiWelcomeSeen'
     ) {
       current[key] = Boolean(value);
     } else if (
       key === 'lastSeenVersion' ||
       key === 'morningNotifLastDate' ||
-      key === 'kofiReminderLastDate'
+      key === 'kofiReminderLastDate' ||
+      key === 'aiPreferredModelId'
     ) {
       current[key] = typeof value === 'string' ? value.trim() : '';
+    } else if (key === 'aiEffort') {
+      current.aiEffort = VALID_AI_EFFORTS.has(value) ? value : 'equilibrado';
     } else if (key === 'morningNotifTime') {
       current.morningNotifTime = normalizeMorningTime(value);
     } else if (key === 'morningNotifStyle') {

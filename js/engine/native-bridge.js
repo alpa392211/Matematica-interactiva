@@ -176,6 +176,9 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   /* ---------------- Ciclo de vida (Atrás / segundo plano) ---------------- */
+  let idleUnloadTimerId = null;
+  const IDLE_UNLOAD_DELAY_MS = 10 * 60 * 1000;
+
   function bindAppLifecycle() {
     const app = getPlugin('App');
     if (!isNative() || !app || typeof app.addListener !== 'function') return false;
@@ -186,8 +189,18 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
       app.addListener('pause', () => {
         if (ns.Storage && typeof ns.Storage.flush === 'function') ns.Storage.flush();
-        if (LLM.isAvailable()) {
-          try { LLM.unloadModel(); } catch (_) {}
+        if (idleUnloadTimerId) clearTimeout(idleUnloadTimerId);
+        if (LLM.isAvailable() && LLM.isModelLoaded()) {
+          idleUnloadTimerId = setTimeout(() => {
+            idleUnloadTimerId = null;
+            try { LLM.unloadModel(); } catch (_) {}
+          }, IDLE_UNLOAD_DELAY_MS);
+        }
+      });
+      app.addListener('resume', () => {
+        if (idleUnloadTimerId) {
+          clearTimeout(idleUnloadTimerId);
+          idleUnloadTimerId = null;
         }
       });
       return true;
@@ -347,6 +360,18 @@ window.MatInteractiva = window.MatInteractiva || {};
         return { ok: false, reason: 'native-plugin-unavailable' };
       }
       return plugin.generateConceptual(Object.assign({}, payload, options));
+    },
+
+    async stopGeneration() {
+      const plugin = getLLMPlugin();
+      if (!isNative() || !plugin || typeof plugin.stopGeneration !== 'function') {
+        return { ok: false, reason: 'native-plugin-unavailable' };
+      }
+      try {
+        return await plugin.stopGeneration();
+      } catch (_) {
+        return { ok: false, reason: 'stop-failed' };
+      }
     },
 
     async unloadModel() {

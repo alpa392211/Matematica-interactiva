@@ -1344,6 +1344,14 @@
     padding: 0;
     align-items: flex-end;
   }
+  .quick-modal-window.sheet-modal-window.whats-new-modal-window {
+    max-height: 94dvh;
+    margin-bottom: 0;
+  }
+  .whats-new-footer {
+    padding: 0.85rem 1.15rem max(0.85rem, env(safe-area-inset-bottom, 0px));
+    flex-shrink: 0;
+  }
   .quick-modal-window.sheet-modal-window {
     max-width: 100%;
     height: auto;
@@ -2019,12 +2027,23 @@
     justify-content: flex-end;
   }
   .ai-how-it-works-box.ai-popover-sheet,
-  .ai-models-panel.ai-popover-sheet {
+  .ai-models-panel.ai-popover-sheet,
+  .ai-chats-panel.ai-popover-sheet {
     top: 46px;
     max-height: min(64dvh, 420px);
   }
   .ai-math-sheet {
-    max-height: min(52dvh, 360px);
+    max-height: min(56dvh, 380px);
+  }
+  .ai-math-kb-toggle,
+  .ai-attach-img-btn,
+  .ai-send-btn,
+  .ai-icon-btn {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    padding: 0 !important;
   }
   .hero-banner {
     padding: 1.25rem 1.05rem;

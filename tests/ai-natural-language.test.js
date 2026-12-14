@@ -252,3 +252,48 @@ test('MateTic AI v2.28.0: chat limpio sin contexto residual, teorías matemátic
   assert.doesNotMatch(thinkCleaned, /<think>|razonamiento interno/i);
   assert.match(thinkCleaned, /La respuesta es \$42\$\./);
 });
+
+test('MateTic AI v2.30.0: banco de +1000 prompts sin repetición semanal, citas y aiWelcomeSeen persistente', () => {
+  const store = {};
+  const sandbox = {
+    console,
+    Math,
+    Date,
+    Set,
+    Map,
+    Array,
+    Object,
+    String,
+    Number,
+    Boolean,
+    RegExp,
+    JSON,
+    localStorage: {
+      getItem: (k) => (k in store ? store[k] : null),
+      setItem: (k, v) => { store[k] = String(v); },
+      removeItem: (k) => { delete store[k]; }
+    },
+    window: null
+  };
+  sandbox.window = sandbox;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT_DIR, 'js/data/ai-prompts-bank.js'), 'utf8'), sandbox);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT_DIR, 'js/engine/haptics.js'), 'utf8'), sandbox);
+
+  const Bank = sandbox.MatInteractiva.AIPromptsBank;
+  assert.ok(Bank.CURATED_PROMPTS.length >= 200, 'Debe tener >= 200 prompts curados');
+  assert.ok(Bank.getTotalPoolSize() >= 1000, 'Debe superar 1,000 prompts totales');
+  assert.ok(Bank.QUOTES.length >= 50, 'Debe tener >= 50 citas de matemáticos y físicos');
+  assert.ok(Bank.QUOTES.some((q) => /Descartes/i.test(q.author)));
+  assert.ok(Bank.QUOTES.some((q) => /Fermat/i.test(q.author)));
+
+  const s1 = Bank.getSuggestions(4);
+  const s2 = Bank.getSuggestions(4);
+  assert.equal(s1.length, 4);
+  assert.equal(s2.length, 4);
+  const overlap = s1.filter((x) => s2.includes(x));
+  assert.equal(overlap.length, 0, 'No debe repetir sugerencias dentro de la ventana de 7 días');
+
+  const Prefs = sandbox.MatInteractiva.Preferences;
+  Prefs.setPreference('aiWelcomeSeen', true);
+  assert.equal(Prefs.getPreferences().aiWelcomeSeen, true);
+});

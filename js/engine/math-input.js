@@ -1091,12 +1091,17 @@ window.MatInteractiva = window.MatInteractiva || {};
   /**
    * Inserta texto en un `<input>` estándar de respaldo conservando el cursor.
    */
+  function safeFocus(el) {
+    if (!el || typeof el.focus !== 'function') return;
+    try { el.focus({ preventScroll: true }); } catch (_) { el.focus(); }
+  }
+
   function insertIntoFallbackInput(inputEl, snippet, cursorOffset) {
     if (!inputEl) return;
     const start = typeof inputEl.selectionStart === 'number' ? inputEl.selectionStart : inputEl.value.length;
     const end = typeof inputEl.selectionEnd === 'number' ? inputEl.selectionEnd : inputEl.value.length;
     inputEl.value = inputEl.value.slice(0, start) + snippet + inputEl.value.slice(end);
-    inputEl.focus();
+    safeFocus(inputEl);
     const pos = typeof cursorOffset === 'number' ? start + cursorOffset : start + snippet.length;
     inputEl.setSelectionRange(pos, pos);
     inputEl.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1560,7 +1565,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         }
 
         if (this.isVisualMode && mfEl) {
-          mfEl.focus();
+          safeFocus(mfEl);
           let tpl = String(latexTemplate || '').replace(/\\placeholder\{\}/g, '#?');
           // Si el usuario ya escribió una base (ej. x o X) y pulsa el botón de potencia x^2, x^3 o x^n,
           // anexar directamente el superíndice a esa base sin crear un recuadro vacío intermedio
@@ -1600,7 +1605,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
       backspace() {
         if (this.isVisualMode && mfEl) {
-          mfEl.focus();
+          safeFocus(mfEl);
           try {
             mfEl.executeCommand('deleteBackward');
           } catch (_) {}
@@ -1628,7 +1633,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
       moveCursor(dir) {
         if (this.isVisualMode && mfEl) {
-          mfEl.focus();
+          safeFocus(mfEl);
           try {
             mfEl.executeCommand(dir === 'left' ? 'moveToPreviousChar' : 'moveToNextChar');
           } catch (_) {}
@@ -1648,9 +1653,9 @@ window.MatInteractiva = window.MatInteractiva || {};
 
       focus() {
         if (this.isVisualMode && mfEl) {
-          mfEl.focus();
+          safeFocus(mfEl);
         } else if (fallbackInput) {
-          fallbackInput.focus();
+          safeFocus(fallbackInput);
         }
       }
     };
