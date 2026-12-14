@@ -5,6 +5,13 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 > **Nota de marca**: A partir de la Fase 15 el proyecto se llama **MateTic** (*Matemáticas Interactivas*, desarrollado por **ALPA Studio**). Las entradas históricas ya escritas en `docs/CAMBIOS.md` y `docs/CAMBIOS_CONTENIDO.md` conservan la denominación previa al cambio de nombre.
 
 ---
+## v3.0.3 — Descarga directa de MateTic.apk desde la página web sin redirigir a GitHub
+- **Qué cambió**:
+  - Se renombró el asset oficial del Release en GitHub a `MateTic.apk` y se actualizó el enlace en `index.html` a `https://github.com/alpa392211/Matematica-interactiva/releases/latest/download/MateTic.apk` con atributo `download="MateTic.apk"` y sin `target="_blank"`, iniciando la descarga directa del `.apk` sin abrir GitHub.
+  - Se actualizó `tests/no-external-requests.test.js` y `js/version.js` a `3.0.3`.
+- **Archivos**: `index.html`, `tests/no-external-requests.test.js`, `js/version.js`, `docs/CAMBIOS.md`.
+
+---
 ## v3.0.2 — Corrección de z-index/scroll, sonido máquina real, modelo libre Hugging Face, catálogo IA y actualizador in-app
 - **Qué cambió**:
   - Se subió el `z-index` de `.ai-confirm-overlay` (`10060`), `.ai-image-lightbox` (`10070`) y `.matetic-instant-notif-toast` (`10080`) por encima de `.matetic-ia-modal` (`10035`).

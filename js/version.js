@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '3.0.2';
+  const APP_VERSION = '3.0.3';
   const APP_RELEASE_DATE = '2026-12-13';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '3.0.3',
+      date: '2026-12-13',
+      items: [
+        'Descarga directa del archivo MateTic.apk directamente desde la página web sin redirigir ni abrir GitHub',
+        'Corregido el aviso de confirmación al borrar chats desde cualquier materia para que siempre aparezca al frente, y corregido el bloqueo de scroll al cerrar el menú lateral en celular',
+        'Reparado el sonido "⌨️ Máquina real" en Ajustes y durante las respuestas de la IA con recorte automático y precarga inmediata',
+        'Nuevo modelo sin restricciones desde Hugging Face ("MateTic IA Libre") habilitado exclusivamente con el código de desarrollador',
+        'MateTic AI conoce el catálogo de materias y herramientas de la app e incluye botones directos "📖 Ir a: <Tema>" para saltar al contenido relacionado',
+        'Nuevo buscador e instalador de actualizaciones directo en Ajustes para Android (conectado a GitHub Releases)',
+        'Aviso claro sobre compatibilidad en iPhone/iOS y apoyo voluntario en Ko-fi dentro del modal de descarga web'
+      ]
+    },
     {
       version: '3.0.2',
       date: '2026-12-13',
