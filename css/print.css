@@ -715,11 +715,17 @@
 @page {
   size: letter portrait;
   margin: 1cm;
+  background: #FFFFFF;
 }
 
 @media print {
   /* Ocultar absolutamente toda la interfaz de navegación, controles y atmósfera ambiental */
+  html::before,
+  html::after,
   body::before,
+  body::after,
+  #btn-floating-matetic-ai,
+  #web-apk-download-fab,
   .ambient-math-canvas,
   .sidebar,
   .sidebar-overlay,
@@ -779,6 +785,30 @@
     opacity: 1 !important;
   }
 
+  :root,
+  html,
+  html[data-theme="dark"],
+  html:not([data-theme="light"]),
+  body {
+    color-scheme: light !important;
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    background-image: none !important;
+    color: #000000 !important;
+    --bg-body: #FFFFFF !important;
+    --bg-surface: #FFFFFF !important;
+    --bg-surface-solid: #FFFFFF !important;
+    --bg-surface-alt: #F8FAFC !important;
+    --text-main: #0F172A !important;
+    --text-secondary: #1E293B !important;
+    --text-muted: #475569 !important;
+    --primary-900: #1E3A8A !important;
+    --primary-800: #1E40AF !important;
+    --primary-700: #1D4ED8 !important;
+    --primary-50: #EFF6FF !important;
+    --border-light: #CBD5E1 !important;
+  }
+
   html,
   body,
   .app-layout,
@@ -792,6 +822,8 @@
     margin: 0 !important;
     padding: 0 !important;
     background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    background-image: none !important;
     color: #000000 !important;
     overflow: visible !important;
     box-shadow: none !important;

@@ -2,6 +2,11 @@ package com.alpastudio.matetic;
 
 import android.app.Activity;
 import android.content.Context;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.os.ParcelFileDescriptor;
+import android.print.PageRange;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
@@ -63,8 +68,36 @@ public class MateTicPrintPlugin extends Plugin {
                         .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
                         .build();
 
-                PrintDocumentAdapter adapter = webView.createPrintDocumentAdapter(jobName);
-                printManager.print(jobName, adapter, attrs);
+                final PrintDocumentAdapter baseAdapter = webView.createPrintDocumentAdapter(jobName);
+                PrintDocumentAdapter lightAdapter = new PrintDocumentAdapter() {
+                    @Override
+                    public void onStart() {
+                        activity.runOnUiThread(() -> webView.setBackgroundColor(Color.WHITE));
+                        baseAdapter.onStart();
+                    }
+
+                    @Override
+                    public void onLayout(PrintAttributes oldAttributes, PrintAttributes newAttributes,
+                                         CancellationSignal cancellationSignal, LayoutResultCallback callback, Bundle extras) {
+                        baseAdapter.onLayout(oldAttributes, newAttributes, cancellationSignal, callback, extras);
+                    }
+
+                    @Override
+                    public void onWrite(PageRange[] pages, ParcelFileDescriptor destination,
+                                        CancellationSignal cancellationSignal, WriteResultCallback callback) {
+                        baseAdapter.onWrite(pages, destination, cancellationSignal, callback);
+                    }
+
+                    @Override
+                    public void onFinish() {
+                        try {
+                            baseAdapter.onFinish();
+                        } finally {
+                            activity.runOnUiThread(() -> webView.setBackgroundColor(Color.TRANSPARENT));
+                        }
+                    }
+                };
+                printManager.print(jobName, lightAdapter, attrs);
 
                 JSObject ok = new JSObject();
                 ok.put("ok", true);

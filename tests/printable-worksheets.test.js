@@ -240,6 +240,8 @@ test('UI e integración: menú lateral, índice multiperspectiva (3 vistas), fil
   assert.match(printCss, /\.ws-proc-block/);
   assert.match(printCss, /\.ws-size-oficio/);
   assert.match(printCss, /\.ws-paper-sheet\s+\.math-inline[\s\S]*color:\s*#0F172A\s*!important/);
+  assert.match(printCss, /@page\s*\{[^}]*background:\s*#FFFFFF/);
+  assert.match(printCss, /html\[data-theme="dark"\][\s\S]*color-scheme:\s*light\s*!important/);
   assert.doesNotMatch(wsCode, /id="btn-ws-toggle-ink-saver"/);
 });
 

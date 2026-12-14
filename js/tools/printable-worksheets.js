@@ -140,7 +140,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       styleEl.id = 'ws-dynamic-page-size';
     }
     const pageMargin = wsState.activeTab === 'hojas' ? '3.5mm' : '1cm';
-    styleEl.textContent = `@page { size: ${spec.cssPageSize}; margin: ${pageMargin}; }`;
+    styleEl.textContent = `@page { size: ${spec.cssPageSize}; margin: ${pageMargin}; background: #FFFFFF; }`;
     if (document.head) {
       document.head.appendChild(styleEl);
     }

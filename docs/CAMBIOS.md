@@ -5,6 +5,14 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 > **Nota de marca**: A partir de la Fase 15 el proyecto se llama **MateTic** (*Matemáticas Interactivas*, desarrollado por **ALPA Studio**). Las entradas históricas ya escritas en `docs/CAMBIOS.md` y `docs/CAMBIOS_CONTENIDO.md` conservan la denominación previa al cambio de nombre.
 
 ---
+## v3.0.6 — Corrección de borde negro al imprimir en modo oscuro
+- **Qué cambió**:
+  - En `css/print.css`: se agregó `background: #FFFFFF` en `@page`, se ocultaron elementos flotantes (`#btn-floating-matetic-ai`, `#web-apk-download-fab`, `html::before/after`, `body::after`) y se forzó `color-scheme: light !important` junto con fondo blanco puro y variables de tema claro en `:root`, `html[data-theme="dark"]` y `body` dentro de `@media print`.
+  - En `js/tools/printable-worksheets.js` y `js/tools/formula-sheets.js`: se añadió `background: #FFFFFF` en la regla dinámica `@page`.
+  - En `android/app/src/main/java/com/alpastudio/matetic/MateTicPrintPlugin.java`: se envolvió `PrintDocumentAdapter` para establecer `webView.setBackgroundColor(Color.WHITE)` en `onStart()` y restaurar `Color.TRANSPARENT` en `onFinish()`.
+- **Archivos**: `css/print.css`, `js/tools/printable-worksheets.js`, `js/tools/formula-sheets.js`, `android/app/src/main/java/com/alpastudio/matetic/MateTicPrintPlugin.java`, `android/app/build.gradle`, `android/app/src/main/java/com/alpastudio/matetic/MateTicUpdaterPlugin.java`, `tests/printable-worksheets.test.js`, `js/version.js`, `docs/CAMBIOS.md`.
+
+---
 ## v3.0.5 — IA sin censura sin matemáticas en Modo Libre, impresión nativa Android, modo oscuro en hojas y mejoras UI
 - **Qué cambió**:
   - Se añadió `dolphin3.0-llama3.2-3b-q4_k_m` (`MateTic IA Sin Censura · Dolphin 3.0`) y se actualizó `qwen2.5-3b-abliterated-q4_k_m` a `Josiefied-Qwen2.5-3B-Instruct-abliterated-v1.i1-Q4_K_M.gguf` (`MateTic IA Sin Censura · Español`), ambos con `devOnly: true`.

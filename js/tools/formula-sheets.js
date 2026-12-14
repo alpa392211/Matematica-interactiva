@@ -2536,7 +2536,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       styleEl = document.createElement('style');
       styleEl.id = 'ws-dynamic-page-size';
     }
-    styleEl.textContent = `@page { size: ${spec.cssPageSize}; margin: 1cm; }`;
+    styleEl.textContent = `@page { size: ${spec.cssPageSize}; margin: 1cm; background: #FFFFFF; }`;
     document.head.appendChild(styleEl);
   }
 

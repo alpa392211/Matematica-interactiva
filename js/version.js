@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '3.0.5';
+  const APP_VERSION = '3.0.6';
   const APP_RELEASE_DATE = '2026-12-13';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '3.0.6',
+      date: '2026-12-13',
+      items: [
+        'Corregido el borde negro en la vista previa e impresión de todos los imprimibles (formularios, ejercicios a lápiz, solucionario, hojas milimétricas, procedimiento y hojas) cuando está activado el modo oscuro',
+        'Forzado el esquema de impresión claro y fondo blanco puro en @page y @media print para que los márgenes de la hoja salgan siempre limpios',
+        'Adaptador nativo de impresión en Android actualizado para establecer fondo blanco temporal durante la generación del documento PDF/impresión',
+        'Conservados intactos los colores de contraste oscuro en fórmulas KaTeX sobre hojas blancas en cualquier tema',
+        'Sincronizadas las reglas dinámicas de tamaño de hoja (Carta, A4 y Oficio) con márgenes blancos limpios',
+        'Actualizado el precaché de la aplicación web y las pruebas automáticas de impresión',
+        'Disponible como actualización directa desde Ajustes en Android y descarga web'
+      ]
+    },
     {
       version: '3.0.5',
       date: '2026-12-13',
