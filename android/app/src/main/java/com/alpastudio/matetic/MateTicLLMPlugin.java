@@ -621,12 +621,24 @@ public class MateTicLLMPlugin extends Plugin {
                 conn.setInstanceFollowRedirects(true);
                 conn.setConnectTimeout(20000);
                 conn.setReadTimeout(30000);
-                conn.setRequestProperty("User-Agent", "MateTic-Android/2.27.0");
+                conn.setRequestProperty("User-Agent", "MateTic-Android");
                 if (existingBytes > 0L) {
                     conn.setRequestProperty("Range", "bytes=" + existingBytes + "-");
                 }
 
                 int code = conn.getResponseCode();
+                if (code == 416 && existingBytes > 0L) {
+                    conn.disconnect();
+                    //noinspection ResultOfMethodCallIgnored
+                    partFile.delete();
+                    existingBytes = 0L;
+                    conn = (HttpURLConnection) url.openConnection();
+                    conn.setInstanceFollowRedirects(true);
+                    conn.setConnectTimeout(20000);
+                    conn.setReadTimeout(30000);
+                    conn.setRequestProperty("User-Agent", "MateTic-Android");
+                    code = conn.getResponseCode();
+                }
                 boolean append = (code == HttpURLConnection.HTTP_PARTIAL && existingBytes > 0L);
                 if (!append && existingBytes > 0L && code == HttpURLConnection.HTTP_OK) {
                     existingBytes = 0L;
@@ -667,6 +679,10 @@ public class MateTicLLMPlugin extends Plugin {
                         }
                     }
                     out.flush();
+                }
+
+                if (contentLen > 0L && downloaded < totalBytes) {
+                    throw new IllegalStateException("Descarga incompleta (" + downloaded + "/" + totalBytes + ")");
                 }
 
                 if (!isValidGgufFile(partFile)) {

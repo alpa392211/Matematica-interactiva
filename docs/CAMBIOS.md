@@ -5,6 +5,15 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 > **Nota de marca**: A partir de la Fase 15 el proyecto se llama **MateTic** (*Matemáticas Interactivas*, desarrollado por **ALPA Studio**). Las entradas históricas ya escritas en `docs/CAMBIOS.md` y `docs/CAMBIOS_CONTENIDO.md` conservan la denominación previa al cambio de nombre.
 
 ---
+## v3.0.4 — Optimización de peso del APK y corrección de descargas colgadas al 100 %
+- **Qué cambió**:
+  - En `android/app/build.gradle`: se restringió `abiFilters "arm64-v8a"` y se activó `packagingOptions.jniLibs.useLegacyPackaging = true` para comprimir librerías `.so` y eliminar binarios `x86`/`x86_64`/`armeabi-v7a`, reduciendo drásticamente el peso del APK (~150 MB → ~35–45 MB).
+  - En `MateTicUpdaterPlugin.java` y `js/engine/app-updater.js`: se implementó seguimiento explícito de redirecciones HTTP, escritura en `.part` con verificación de tamaño y cabecera ZIP (`PK\x03\x04`), renombre atómico, lanzamiento en UI thread y estado explícito `"Verificando paquete y abriendo instalador…"` al llegar al 100 %.
+  - En `MateTicLLMPlugin.java` y `js/tools/ai-assistant-ui.js`: manejo limpio de `HTTP 416` en `.part`, verificación de descarga completa y transición visual `"Cargando modelo en memoria…"` al 100 %.
+  - En `index.html` y `css/components.css`: se añadió nota informativa en el modal web de descarga sobre la verificación de seguridad del navegador al 100 %.
+- **Archivos**: `android/app/build.gradle`, `android/app/src/main/java/com/alpastudio/matetic/MateTicUpdaterPlugin.java`, `android/app/src/main/java/com/alpastudio/matetic/MateTicLLMPlugin.java`, `js/engine/app-updater.js`, `js/tools/ai-assistant-ui.js`, `index.html`, `css/components.css`, `js/version.js`, `docs/CAMBIOS.md`.
+
+---
 ## v3.0.3 — Descarga directa de MateTic.apk desde la página web sin redirigir a GitHub
 - **Qué cambió**:
   - Se renombró el asset oficial del Release en GitHub a `MateTic.apk` y se actualizó el enlace en `index.html` a `https://github.com/alpa392211/Matematica-interactiva/releases/latest/download/MateTic.apk` con atributo `download="MateTic.apk"` y sin `target="_blank"`, iniciando la descarga directa del `.apk` sin abrir GitHub.

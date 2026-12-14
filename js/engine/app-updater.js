@@ -163,7 +163,11 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (!ev) return;
       const pct = Number(ev.percent || 0);
       if (progressFill) progressFill.style.width = `${pct}%`;
-      if (progressLabel) progressLabel.textContent = `Descargando actualización ${pct}%…`;
+      if (progressLabel) {
+        progressLabel.textContent = (ev.status === 'installing' || pct >= 100)
+          ? '📦 Verificando paquete y abriendo instalador…'
+          : `Descargando actualización ${pct}%…`;
+      }
     });
 
     const dlRes = await ns.Native.Updater.downloadAndInstallUpdate(latestUpdateInfo.apkUrl);

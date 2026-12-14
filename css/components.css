@@ -11108,6 +11108,14 @@ body.is-ai-studio-view .main-content {
   min-height: 46px;
 }
 
+.apk-modal-hint {
+  font-size: 0.82rem;
+  opacity: 0.82;
+  margin: -4px 0 8px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
 .apk-ios-notice {
   padding: 0.85rem 0.95rem;
   border-radius: var(--radius-lg);

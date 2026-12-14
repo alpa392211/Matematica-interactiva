@@ -1,5 +1,6 @@
 package com.alpastudio.matetic;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.net.Uri;
@@ -20,7 +21,9 @@ import org.json.JSONObject;
 import java.io.BufferedInputStream;
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -44,7 +47,7 @@ public class MateTicUpdaterPlugin extends Plugin {
                 return pi.versionName.trim();
             }
         } catch (Throwable ignored) {}
-        return "3.0.2";
+        return "3.0.4";
     }
 
     private static int compareSemVer(String a, String b) {
@@ -68,8 +71,48 @@ public class MateTicUpdaterPlugin extends Plugin {
         return new File(dir, "MateTic-update.apk");
     }
 
+    private static boolean isValidApkFile(File file) {
+        if (file == null || !file.exists() || file.length() < 100_000L) return false;
+        try (FileInputStream fis = new FileInputStream(file)) {
+            byte[] magic = new byte[4];
+            if (fis.read(magic) != 4) return false;
+            return magic[0] == 0x50 && magic[1] == 0x4B && magic[2] == 0x03 && magic[3] == 0x04;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static HttpURLConnection openFollowingRedirects(String urlStr, int maxRedirects) throws IOException {
+        String currentUrl = urlStr;
+        for (int i = 0; i <= maxRedirects; i++) {
+            URL url = new URL(currentUrl);
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(20000);
+            conn.setReadTimeout(30000);
+            conn.setRequestProperty("User-Agent", "MateTic-Android");
+            int code = conn.getResponseCode();
+            if (code == HttpURLConnection.HTTP_MOVED_PERM
+                    || code == HttpURLConnection.HTTP_MOVED_TEMP
+                    || code == HttpURLConnection.HTTP_SEE_OTHER
+                    || code == 307
+                    || code == 308) {
+                String location = conn.getHeaderField("Location");
+                conn.disconnect();
+                if (location == null || location.trim().isEmpty()) {
+                    throw new IOException("Redirección vacía (HTTP " + code + ")");
+                }
+                URL nextUrl = new URL(url, location);
+                currentUrl = nextUrl.toString();
+                continue;
+            }
+            return conn;
+        }
+        throw new IOException("Demasiadas redirecciones al descargar");
+    }
+
     private boolean launchInstaller(File apkFile) {
-        if (apkFile == null || !apkFile.exists() || apkFile.length() < 100_000L) return false;
+        if (!isValidApkFile(apkFile)) return false;
         Uri apkUri = FileProvider.getUriForFile(
                 getContext(),
                 getContext().getPackageName() + ".fileprovider",
@@ -78,8 +121,39 @@ public class MateTicUpdaterPlugin extends Plugin {
         Intent intent = new Intent(Intent.ACTION_VIEW);
         intent.setDataAndType(apkUri, "application/vnd.android.package-archive");
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-        getContext().startActivity(intent);
+        Activity act = getActivity();
+        if (act != null && !act.isFinishing()) {
+            act.runOnUiThread(() -> {
+                try {
+                    act.startActivity(intent);
+                } catch (Throwable t) {
+                    getContext().startActivity(intent);
+                }
+            });
+        } else {
+            getContext().startActivity(intent);
+        }
         return true;
+    }
+
+    private void openInstallPermissionSettings() {
+        Intent permIntent = new Intent(
+                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:" + getContext().getPackageName())
+        );
+        permIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Activity act = getActivity();
+        if (act != null && !act.isFinishing()) {
+            act.runOnUiThread(() -> {
+                try {
+                    act.startActivity(permIntent);
+                } catch (Throwable t) {
+                    getContext().startActivity(permIntent);
+                }
+            });
+        } else {
+            getContext().startActivity(permIntent);
+        }
     }
 
     @PluginMethod
@@ -178,16 +252,11 @@ public class MateTicUpdaterPlugin extends Plugin {
         executor.execute(() -> {
             HttpURLConnection conn = null;
             File outFile = getDownloadedApkFile();
+            File partFile = new File(outFile.getParentFile(), "MateTic-update.apk.part");
             try {
-                URL url = new URL(apkUrl);
-                conn = (HttpURLConnection) url.openConnection();
-                conn.setInstanceFollowRedirects(true);
-                conn.setConnectTimeout(20000);
-                conn.setReadTimeout(30000);
-                conn.setRequestProperty("User-Agent", "MateTic-Android");
-
+                conn = openFollowingRedirects(apkUrl, 6);
                 int code = conn.getResponseCode();
-                if (code < 200 || code >= 400) {
+                if (code < 200 || code >= 300) {
                     throw new IllegalStateException("HTTP " + code);
                 }
 
@@ -198,7 +267,7 @@ public class MateTicUpdaterPlugin extends Plugin {
                 byte[] buf = new byte[65536];
 
                 try (InputStream in = new BufferedInputStream(conn.getInputStream(), 65536);
-                     FileOutputStream out = new FileOutputStream(outFile, false)) {
+                     FileOutputStream out = new FileOutputStream(partFile, false)) {
                     int read;
                     while ((read = in.read(buf)) != -1) {
                         out.write(buf, 0, read);
@@ -210,6 +279,7 @@ public class MateTicUpdaterPlugin extends Plugin {
                             lastEmit = now;
                             JSObject ev = new JSObject();
                             ev.put("percent", pct);
+                            ev.put("status", "downloading");
                             ev.put("downloadedBytes", downloaded);
                             ev.put("totalBytes", totalBytes);
                             notifyListeners("updateDownloadProgress", ev);
@@ -218,20 +288,34 @@ public class MateTicUpdaterPlugin extends Plugin {
                     out.flush();
                 }
 
+                if (totalBytes > 0L && downloaded < totalBytes) {
+                    //noinspection ResultOfMethodCallIgnored
+                    partFile.delete();
+                    throw new IllegalStateException("Descarga incompleta (" + downloaded + "/" + totalBytes + ")");
+                }
+                if (!isValidApkFile(partFile)) {
+                    //noinspection ResultOfMethodCallIgnored
+                    partFile.delete();
+                    throw new IllegalStateException("Paquete APK inválido o corrupto");
+                }
+                if (outFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    outFile.delete();
+                }
+                if (!partFile.renameTo(outFile)) {
+                    throw new IllegalStateException("No se pudo guardar la actualización");
+                }
+
                 JSObject doneEv = new JSObject();
                 doneEv.put("percent", 100);
+                doneEv.put("status", "installing");
                 doneEv.put("downloadedBytes", outFile.length());
                 doneEv.put("totalBytes", outFile.length());
                 notifyListeners("updateDownloadProgress", doneEv);
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                         && !getContext().getPackageManager().canRequestPackageInstalls()) {
-                    Intent permIntent = new Intent(
-                            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                            Uri.parse("package:" + getContext().getPackageName())
-                    );
-                    permIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    getContext().startActivity(permIntent);
+                    openInstallPermissionSettings();
                     JSObject needPerm = new JSObject();
                     needPerm.put("ok", true);
                     needPerm.put("downloaded", true);
@@ -247,6 +331,10 @@ public class MateTicUpdaterPlugin extends Plugin {
                 ok.put("installerLaunched", launched);
                 call.resolve(ok);
             } catch (Throwable t) {
+                if (partFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    partFile.delete();
+                }
                 JSObject err = new JSObject();
                 err.put("ok", false);
                 err.put("reason", String.valueOf(t.getMessage()));
@@ -270,12 +358,7 @@ public class MateTicUpdaterPlugin extends Plugin {
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                     && !getContext().getPackageManager().canRequestPackageInstalls()) {
-                Intent permIntent = new Intent(
-                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        Uri.parse("package:" + getContext().getPackageName())
-                );
-                permIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                getContext().startActivity(permIntent);
+                openInstallPermissionSettings();
                 JSObject needPerm = new JSObject();
                 needPerm.put("ok", true);
                 needPerm.put("needsInstallPermission", true);

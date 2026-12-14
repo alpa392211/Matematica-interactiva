@@ -1194,11 +1194,20 @@ window.MatInteractiva = window.MatInteractiva || {};
           });
           const res = await nativeLlm.downloadModel(id);
           unsubProgress();
-          downloadState = { modelId: null, percent: 0, status: 'idle', downloadedBytes: 0, totalBytes: 0 };
           if (res && res.ok) {
+            const fill = modelsListEl.querySelector('.ai-model-progress .progress-fill');
+            const lbl = modelsListEl.querySelector('.ai-model-progress span');
+            if (fill) fill.style.width = '100%';
+            if (lbl) lbl.textContent = '🧠 Descarga completa. Cargando modelo en memoria…';
+            downloadState = { modelId: null, percent: 0, status: 'idle', downloadedBytes: 0, totalBytes: 0 };
             const effProfile = orch?.resolveEffortProfile ? orch.resolveEffortProfile(currentEffort) : { ctxSize: 2048, threads: 4 };
             await nativeLlm.loadModel(id, { ctxSize: effProfile.ctxSize, threads: effProfile.threads });
             ns.Preferences?.setPreference?.('aiPreferredModelId', id);
+          } else {
+            downloadState = { modelId: null, percent: 0, status: 'idle', downloadedBytes: 0, totalBytes: 0 };
+            if (res && res.reason && res.reason !== 'cancelled' && modelsHwEl) {
+              modelsHwEl.textContent = `No se pudo completar la descarga (${res.reason}). Intenta de nuevo.`;
+            }
           }
           renderModelsPanel();
           refreshActivateBanner();

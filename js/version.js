@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '3.0.3';
+  const APP_VERSION = '3.0.4';
   const APP_RELEASE_DATE = '2026-12-13';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '3.0.4',
+      date: '2026-12-13',
+      items: [
+        'APK optimizado y mucho más ligero para Android (solo ARM64 con librerías comprimidas), reduciendo drásticamente el tiempo de descarga y evitando bloqueos al 100 %',
+        'Actualizador interno de Android mejorado: seguimiento seguro de redirecciones, archivo temporal .part, verificación de integridad ZIP/APK y apertura confiable del instalador',
+        'Indicador claro "Verificando paquete y abriendo instalador..." al llegar al 100 % en Ajustes para evitar pausas silenciosas',
+        'Descarga de modelos de MateTic AI blindada ante descargas parciales previas (HTTP 416) o archivos incompletos',
+        'Aviso claro "Descarga completa. Cargando modelo en memoria..." mientras el motor local prepara el modelo tras llegar al 100 %',
+        'Indicación útil dentro del modal web de descarga sobre el análisis de seguridad del navegador al llegar al 100 %',
+        'Mayor estabilidad general al descargar e instalar tanto la app como los modelos sin conexión'
+      ]
+    },
     {
       version: '3.0.3',
       date: '2026-12-13',
