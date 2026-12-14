@@ -293,6 +293,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (btnMuteWn) btnMuteWn.textContent = noticesOn ? '🔕 No volver a mostrar avisos' : '🔔 Volver a activar avisos de actualización';
     ns.KofiReminder?.syncSettingsUI?.();
     ns.StudyPlans?.syncSettingsUI?.();
+    ns.AIAssistantUI?.syncAiSettingsUI?.();
 
     const btnMorning = document.getElementById('btn-toggle-morning-notif');
     const timeMorning = document.getElementById('settings-morning-time');
@@ -1302,6 +1303,15 @@ window.MatInteractiva = window.MatInteractiva || {};
           `Código aceptado: XP a ${boosted.xp} XP, racha a ${boosted.streakDays} días y dominio a ${boosted.globalPercentage}%.`,
           true
         );
+        haptic('achievement');
+        return;
+      }
+
+      if (code === '77192026') {
+        ns.Preferences?.setPreference?.('aiFreeModeUnlocked', true);
+        ns.AIAssistantUI?.syncAiSettingsUI?.();
+        if (devCodeInput) devCodeInput.value = '';
+        showDevFeedback('Código aceptado: Modo IA Libre desbloqueado. Puedes volver a bloquearlo abajo.', true);
         haptic('achievement');
         return;
       }

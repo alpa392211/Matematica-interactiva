@@ -58,7 +58,7 @@ test('Integración UI v2.0.0: hooks de Práctica Diaria, Camino Duolingo, Notifi
   // Controles de notificaciones matutinas y aviso legal en index.html
   assert.match(html, /id="btn-toggle-morning-notif"/);
   assert.match(html, /id="settings-morning-time"/);
-  assert.match(html, /id="settings-morning-style"/);
+  assert.doesNotMatch(html, /id="settings-morning-style"/);
   assert.match(html, /id="btn-test-morning-notif"/);
   assert.doesNotMatch(html, /id="btn-open-legal-sidebar"/);
   assert.match(html, /id="btn-open-legal-settings"/);

@@ -686,10 +686,14 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     for (const s of curr) {
       for (const t of (s.topics || [])) {
-        const hay = `${s.name} ${t.title} ${t.summary || ''}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const methods = ns.getTopicMethods ? ns.getTopicMethods(t) : (t.methods || t.solvingApproaches || []);
+        const methodText = methods.map((m) => `${m.title || ''} ${m.badge || ''}`).join(' ');
+        const hay = `${s.name} ${t.title} ${t.summary || ''} ${methodText}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         let score = 0;
         for (const tok of qNorm.split(/\s+/)) {
-          if (tok.length >= 4 && hay.includes(tok)) score += 1;
+          if (tok.length >= 4 && hay.includes(tok)) {
+            score += t.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(tok) ? 2 : 1;
+          }
         }
         if (score > bestScore) {
           bestScore = score;
@@ -698,6 +702,18 @@ window.MatInteractiva = window.MatInteractiva || {};
       }
     }
     if (best && bestScore > 0) return best;
+
+    if (ns.SmartSearch && typeof ns.SmartSearch.search === 'function') {
+      try {
+        const hits = ns.SmartSearch.search(query);
+        const topicHit = Array.isArray(hits) ? hits.find((h) => h && h.subjId && h.topicId) : null;
+        if (topicHit) {
+          const s = curr.find((item) => item.id === topicHit.subjId);
+          const t = s && Array.isArray(s.topics) ? s.topics.find((item) => item.id === topicHit.topicId) : null;
+          if (s && t) return { subj: s, topic: t };
+        }
+      } catch (_) {}
+    }
 
     const asksCurrentTopic = /\b(este\s+tema|tema\s+actual|esta\s+leccion|aqui|esta\s+materia)\b/i.test(qNorm);
     if (asksCurrentTopic && context.topicId) {
@@ -851,7 +867,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       } catch (_) {}
     }
 
-    const wantsDerivative = /\b(?:derivada|derivar|deriva|diferencial)\b|d\s*\/\s*dx/i.test(norm);
+    const isConceptualDeriv = /\b(que\s+es|explica|explicame|como\s+funciona|definicion|concepto|para\s+que\s+sirve)\b/i.test(norm) && !/\b(?:derivada\s+de|deriva)\s+[a-z0-9(\\]/i.test(norm);
+    const wantsDerivative = !isConceptualDeriv && (/\b(?:derivada|derivar|deriva|diferencial)\b|d\s*\/\s*dx/i.test(norm));
     const higherOrder = /\b(segunda|2a|2da|tercera|3a|3ra)\s+derivada\b/i.test(norm)
       ? (/\b(tercera|3a|3ra)\b/i.test(norm) ? 3 : 2)
       : 1;
@@ -1509,6 +1526,52 @@ window.MatInteractiva = window.MatInteractiva || {};
       }
     }
 
+    // 10b) Fracciones/proporciones y aritmética en lenguaje natural ("la mitad de 50", "15 por 8")
+    const fracWordMatch = norm.match(/\b(?:la\s+)?(mitad|tercio|cuarto|doble|triple|cuadruple)\s+de\s+(-?\d+(?:\.\d+)?)\b/i);
+    if (fracWordMatch) {
+      const factorMap = { mitad: 0.5, tercio: 1 / 3, cuarto: 0.25, doble: 2, triple: 3, cuadruple: 4 };
+      const word = fracWordMatch[1];
+      const base = Number(fracWordMatch[2]);
+      const val = base * factorMap[word];
+      return applyEffortToResult({
+        structured: {
+          es_matematicas: true,
+          tema_relacionado: 'Aritmética · Proporciones',
+          expresion_canonica: `${word} de ${base}`,
+          pasos: [`Multiplicamos $${fmtNum(base)}$ por $${word === 'mitad' ? '\\frac{1}{2}' : (word === 'tercio' ? '\\frac{1}{3}' : (word === 'cuarto' ? '\\frac{1}{4}' : factorMap[word]))}$: $${fmtNum(val)}$.`],
+          sugerencia_herramienta: 'calculadora'
+        },
+        answerText: `El resultado (${word} de $${fmtNum(base)}$) es $${fmtNum(val)}$.`,
+        mathVerified: true
+      }, effortId);
+    }
+
+    const opWordMatch = norm.match(/(-?\d+(?:\.\d+)?)\s+(por|entre|dividido\s+entre|mas|menos)\s+(-?\d+(?:\.\d+)?)/i);
+    if (opWordMatch) {
+      const a = Number(opWordMatch[1]);
+      const op = opWordMatch[2];
+      const b = Number(opWordMatch[3]);
+      let val = NaN;
+      let sym = '+';
+      if (op === 'por') { val = a * b; sym = '\\cdot'; }
+      else if (op.startsWith('entre') || op.startsWith('dividido')) { if (b !== 0) val = a / b; sym = '\\div'; }
+      else if (op === 'mas') { val = a + b; sym = '+'; }
+      else if (op === 'menos') { val = a - b; sym = '-'; }
+      if (Number.isFinite(val)) {
+        return applyEffortToResult({
+          structured: {
+            es_matematicas: true,
+            tema_relacionado: 'Aritmética · Operación Básica',
+            expresion_canonica: `${a} ${op} ${b}`,
+            pasos: [`$${fmtNum(a)} ${sym} ${fmtNum(b)} = ${fmtNum(val)}$.`],
+            sugerencia_herramienta: 'calculadora'
+          },
+          answerText: `$${fmtNum(a)} ${sym} ${fmtNum(b)} = ${fmtNum(val)}$.`,
+          mathVerified: true
+        }, effortId);
+      }
+    }
+
     // 10) Evaluación numérica o análisis de expresión con MathParser
     if (ns.MathParser && typeof ns.MathParser.evaluate === 'function') {
       try {
@@ -1581,11 +1644,17 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     if (match && match.topic) {
       const methods = ns.getTopicMethods ? ns.getTopicMethods(match.topic) : (match.topic.methods || match.topic.solvingApproaches || []);
-      const methodNames = methods.slice(0, 3).map((m) => m.title || m.badge).filter(Boolean);
-      const pasos = [
-        match.topic.summary || `Tema: ${match.topic.title}`,
-        methodNames.length ? `Métodos recomendados: ${methodNames.join(', ')}.` : 'Revisa la pestaña de Teoría y Ejemplos para ver el desarrollo.'
-      ];
+      const methodNames = methods.slice(0, 4).map((m) => m.title || m.badge).filter(Boolean);
+      const simpleExp = String(match.topic.simpleExplanation || '').replace(/\s+/g, ' ').trim();
+      const firstExample = Array.isArray(match.topic.examples) && match.topic.examples.length ? match.topic.examples[0] : null;
+      const pasos = [];
+      if (simpleExp) pasos.push(simpleExp);
+      if (methodNames.length) pasos.push(`Métodos en MateTic: ${methodNames.join(', ')}.`);
+      if (firstExample && firstExample.title && firstExample.result) {
+        pasos.push(`Ejemplo (${firstExample.title}): ${firstExample.problem || ''} → **Resultado:** ${firstExample.result}`.trim());
+      } else if (match.topic.summary && !pasos.length) {
+        pasos.push(match.topic.summary);
+      }
       return applyEffortToResult({
         structured: {
           es_matematicas: true,
@@ -1594,8 +1663,9 @@ window.MatInteractiva = window.MatInteractiva || {};
           pasos,
           sugerencia_herramienta: match.topic.graphPreset ? 'graficador' : 'formularios'
         },
-        answerText: `${match.topic.title} (${match.subj.name}): ${match.topic.summary || ''}`,
-        mathVerified: false
+        answerText: `**${match.topic.title}** (${match.subj.name}): ${match.topic.summary || simpleExp || ''}`,
+        graphExpr: match.topic.graphPreset || null,
+        mathVerified: true
       }, effortId);
     }
 
@@ -1632,9 +1702,14 @@ window.MatInteractiva = window.MatInteractiva || {};
     const contextBuilder = ns.AIContextBuilder;
     const domainGuard = ns.AIDomainGuard;
 
+    const freeMode = Boolean(
+      (context && context.freeMode === true) ||
+      (ns.Preferences && typeof ns.Preferences.getPreferences === 'function' && ns.Preferences.getPreferences().aiFreeModeUnlocked)
+    );
+
     const activeCtx = contextBuilder
-      ? contextBuilder.extractActiveContext(appState, Object.assign({ hasHistory: Array.isArray(history) && history.length > 0 }, context))
-      : Object.assign({ hasHistory: Array.isArray(history) && history.length > 0 }, context);
+      ? contextBuilder.extractActiveContext(appState, Object.assign({ hasHistory: Array.isArray(history) && history.length > 0, freeMode }, context))
+      : Object.assign({ hasHistory: Array.isArray(history) && history.length > 0, freeMode }, context);
 
     const guard = domainGuard
       ? domainGuard.classifyInput(query, activeCtx)
@@ -1681,6 +1756,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           mode: normalizedMode,
           effort: effortProfile.id,
           verifiedHint,
+          freeMode,
           appState,
           extras: context,
           history
@@ -1753,7 +1829,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     const answerText = sanitizeLlmAnswer(String(rawResult.answerText || (rawResult.structured && rawResult.structured.pasos && rawResult.structured.pasos.join(' ')) || ''));
     const verification = domainGuard
-      ? domainGuard.verifyOutput(answerText)
+      ? domainGuard.verifyOutput(answerText, { freeMode })
       : { ok: true, sanitizedText: answerText, mathVerified: Boolean(rawResult.mathVerified) };
 
     if (!verification.ok) {

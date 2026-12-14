@@ -191,16 +191,17 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   function getModelShortLabel() {
     const llm = ns.Native && ns.Native.LLM;
+    const freeTag = getPrefs().aiFreeModeUnlocked ? ' 🔓' : '';
     if (llm && typeof llm.isModelLoaded === 'function' && llm.isModelLoaded()) {
       const id = String(llm.getLoadedModelId?.() || '');
-      if (id.includes('math')) return 'MateTic IA Cálculo';
-      if (id.includes('deepseek')) return 'MateTic IA Razonamiento';
-      if (id.includes('0.5b')) return 'MateTic IA Ligera';
-      if (id.includes('1.5b')) return 'MateTic IA Media';
-      if (id.includes('3b')) return 'MateTic IA Avanzada';
-      return 'MateTic IA';
+      if (id.includes('math')) return 'MateTic IA Cálculo' + freeTag;
+      if (id.includes('deepseek')) return 'MateTic IA Razonamiento' + freeTag;
+      if (id.includes('0.5b')) return 'MateTic IA Ligera' + freeTag;
+      if (id.includes('1.5b')) return 'MateTic IA Media' + freeTag;
+      if (id.includes('3b')) return 'MateTic IA Avanzada' + freeTag;
+      return 'MateTic IA' + freeTag;
     }
-    return 'MateTic IA Instantánea';
+    return 'MateTic IA Instantánea' + freeTag;
   }
 
   function getOptionsPillLabel() {
@@ -1335,6 +1336,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               lastStreamText = partialText;
               streamLiveEl.innerHTML = renderRichParagraphs(partialText);
               threadEl.scrollTop = threadEl.scrollHeight;
+              ns.Haptics?.triggerAiTypeTick?.();
             }
           });
         } else {
@@ -1392,6 +1394,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       chatHistory.push(userEntry, aiEntry);
       if (chatHistory.length > 16) chatHistory = chatHistory.slice(-16);
       persistActiveChat();
+      if (!lastStreamText) ns.Haptics?.triggerAiTypeTick?.();
       populateAssistantBubble(thinkingBubble, aiEntry);
       threadEl.scrollTop = threadEl.scrollHeight;
     }
@@ -1660,10 +1663,71 @@ window.MatInteractiva = window.MatInteractiva || {};
     return true;
   }
 
+  function syncAiSettingsUI() {
+    if (typeof document === 'undefined') return;
+    const prefs = getPrefs();
+    const hapticsBtn = document.getElementById('btn-toggle-ai-type-haptics');
+    if (hapticsBtn) {
+      const on = prefs.aiTypewriterHaptics !== false;
+      hapticsBtn.setAttribute('aria-checked', on ? 'true' : 'false');
+      hapticsBtn.classList.toggle('is-on', on);
+    }
+    const soundBtn = document.getElementById('btn-toggle-ai-type-sound');
+    if (soundBtn) {
+      const on = prefs.aiTypewriterSound !== false;
+      soundBtn.setAttribute('aria-checked', on ? 'true' : 'false');
+      soundBtn.classList.toggle('is-on', on);
+    }
+    const freeRow = document.getElementById('settings-dev-ai-free-row');
+    if (freeRow) {
+      freeRow.hidden = !prefs.aiFreeModeUnlocked;
+    }
+    const pillLbl = document.getElementById('ai-model-pill-label');
+    if (pillLbl) pillLbl.textContent = getModelShortLabel();
+  }
+
+  function bindAiSettingsControls() {
+    if (typeof document === 'undefined' || document.__mtAiSettingsBound) return false;
+    document.__mtAiSettingsBound = true;
+    document.getElementById('btn-toggle-ai-type-haptics')?.addEventListener('click', () => {
+      const next = getPrefs().aiTypewriterHaptics === false;
+      ns.Preferences?.setPreference?.('aiTypewriterHaptics', next);
+      ns.Haptics?.light?.();
+      syncAiSettingsUI();
+    });
+    document.getElementById('btn-toggle-ai-type-sound')?.addEventListener('click', () => {
+      const next = getPrefs().aiTypewriterSound === false;
+      ns.Preferences?.setPreference?.('aiTypewriterSound', next);
+      ns.Haptics?.light?.();
+      syncAiSettingsUI();
+    });
+    document.getElementById('btn-lock-ai-free-mode')?.addEventListener('click', () => {
+      ns.Preferences?.setPreference?.('aiFreeModeUnlocked', false);
+      ns.Haptics?.confirm?.();
+      syncAiSettingsUI();
+      const fb = document.getElementById('settings-dev-feedback');
+      if (fb) {
+        fb.textContent = 'Modo IA Libre bloqueado. MateTic AI volvió a Solo Matemáticas.';
+        fb.hidden = false;
+        fb.classList.add('is-success');
+        fb.classList.remove('is-error');
+      }
+    });
+    syncAiSettingsUI();
+    return true;
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindAiSettingsControls);
+    else bindAiSettingsControls();
+  }
+
   ns.AIAssistantUI = {
     open,
     close,
     renderAiStudioView,
-    bindTriggers
+    bindTriggers,
+    syncAiSettingsUI,
+    bindAiSettingsControls
   };
 })(window.MatInteractiva);

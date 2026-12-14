@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '2.30.0';
+  const APP_VERSION = '3.0.0';
   const APP_RELEASE_DATE = '2026-12-13';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '3.0.0',
+      date: '2026-12-13',
+      items: [
+        'Optimización general de rendimiento: aceleración por hardware en Android, más hilos CPU para los modelos de IA y apertura fluida de Ajustes y Novedades sin difuminado pesado ni huecos inferiores',
+        'MateTic IA Instantánea ampliada a los 54 temas de las 13 materias (cálculo, álgebra, factorizaciones, matrices y más) y corrección de filtros para no rechazar operaciones básicas como porcentajes o aritmética sencilla',
+        'Teclado matemático visual del chat mucho más amplio y cómodo para escribir, además de texto de bienvenida, citas célebres y chips de sugerencias más grandes y legibles',
+        'Vibración mínima táctil y sonido suave tipo máquina de escribir mientras responde MateTic AI (ambos desactivables desde Ajustes)',
+        'Notificaciones en Android reparadas con permiso oficial POST_NOTIFICATIONS y envío nativo real, simplificando Ajustes a activar/desactivar y elegir hora sin desbordes',
+        'Nuevo código de desarrollador para activar el Modo IA Libre (consultas fuera de matemáticas) con botón en Ajustes para volver a bloquearlo cuando quieras',
+        'Publicación de versión mayor 3.0.0 lista para GitHub Releases y descarga oficial del APK'
+      ]
+    },
     {
       version: '2.30.0',
       date: '2026-12-13',

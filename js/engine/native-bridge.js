@@ -161,6 +161,28 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
   }
 
+  async function sendImmediateNotification({ title, body } = {}) {
+    if (!hasNativeNotifications()) return false;
+    const ln = getPlugin('LocalNotifications');
+    try {
+      if (typeof ln.requestPermissions === 'function') {
+        const perm = await ln.requestPermissions();
+        if (perm && perm.display && perm.display !== 'granted') return false;
+      }
+      await ln.schedule({
+        notifications: [{
+          id: Math.floor(Date.now() % 1000000) + 100,
+          title: title || '☀️ MateTic',
+          body: body || 'Dedica unos minutos a las matemáticas hoy.',
+          schedule: { at: new Date(Date.now() + 700) }
+        }]
+      });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /* ---------------- Vibración háptica ---------------- */
   /** Vibración nativa si existe @capacitor/haptics; devuelve false si no. */
   function nativeVibrate(durationMs = 15) {
@@ -426,6 +448,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     hasNativeNotifications,
     scheduleDailyNotification,
     cancelDailyNotification,
+    sendImmediateNotification,
     nativeVibrate,
     bindAppLifecycle,
     LLM,

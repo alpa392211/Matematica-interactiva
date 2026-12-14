@@ -206,10 +206,14 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   async function showSystemNotification(msgObj) {
+    const title = (msgObj && msgObj.title) || '☀️ MateTic · Motivación Matemática';
+    const body = stripLatexForSystemNotif((msgObj && msgObj.body) || '¡Dedica unos minutos hoy a fortalecer tu mente matemática!');
+    if (ns.Native && typeof ns.Native.hasNativeNotifications === 'function' && ns.Native.hasNativeNotifications() && typeof ns.Native.sendImmediateNotification === 'function') {
+      const sentNative = await ns.Native.sendImmediateNotification({ title, body });
+      if (sentNative) return true;
+    }
     if (typeof window === 'undefined' || !('Notification' in window)) return false;
     if (window.Notification.permission !== 'granted') return false;
-    const title = msgObj.title || '☀️ MateTic · Motivación Matemática';
-    const body = stripLatexForSystemNotif(msgObj.body || '¡Dedica unos minutos hoy a fortalecer tu mente matemática!');
     const options = {
       body,
       icon: 'icons/icon-192.png',

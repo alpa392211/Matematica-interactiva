@@ -167,7 +167,15 @@ test('AIAssistantUI y botones globales: presentes en index.html y herramientas c
   assert.match(aiUiCode, /is-stopping/);
   assert.match(aiUiCode, /Visión de Imágenes/);
   assert.match(html, /id="settings-sec-ai-guide"/);
+  assert.match(html, /id="btn-toggle-ai-type-haptics"/);
+  assert.match(html, /id="btn-toggle-ai-type-sound"/);
+  assert.match(html, /id="btn-lock-ai-free-mode"/);
+  assert.doesNotMatch(html, /id="settings-morning-style"/);
   assert.match(html, /js\/data\/ai-prompts-bank\.js/);
+  assert.match(appCode, /'77192026'/);
+  const manifestXml = fs.readFileSync(path.join(ROOT_DIR, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
+  assert.match(manifestXml, /POST_NOTIFICATIONS/);
+  assert.match(manifestXml, /android:hardwareAccelerated="true"/);
   const tourCode = fs.readFileSync(path.join(ROOT_DIR, 'js/tools/welcome-tour.js'), 'utf8');
   assert.match(tourCode, /previewAction:\s*'matetic-ai'/);
   const pluginJavaCode = fs.readFileSync(path.join(ROOT_DIR, 'android/app/src/main/java/com/alpastudio/matetic/MateTicLLMPlugin.java'), 'utf8');

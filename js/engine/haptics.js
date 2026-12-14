@@ -43,7 +43,10 @@ window.MatInteractiva = window.MatInteractiva || {};
     indexMode: 'path',
     aiEffort: 'equilibrado',
     aiPreferredModelId: '',
-    aiWelcomeSeen: false
+    aiWelcomeSeen: false,
+    aiTypewriterHaptics: true,
+    aiTypewriterSound: true,
+    aiFreeModeUnlocked: false
   };
 
   const VALID_LIGHT_BGS = new Set(['cristal', 'esmeralda', 'aurora']);
@@ -68,7 +71,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     confirm: 20,
     correct: [14, 45, 22],
     incorrect: [45, 65, 85],
-    achievement: [18, 40, 18, 40, 60]
+    achievement: [18, 40, 18, 40, 60],
+    aiTick: 4
   };
 
   let memoryPrefs = { ...DEFAULT_PREFS, methodByTopic: {}, levelByTopic: {}, favoriteFormulas: [] };
@@ -141,7 +145,10 @@ window.MatInteractiva = window.MatInteractiva || {};
       indexMode: VALID_INDEX_MODES.has(raw.indexMode) ? raw.indexMode : 'path',
       aiEffort: VALID_AI_EFFORTS.has(raw.aiEffort) ? raw.aiEffort : 'equilibrado',
       aiPreferredModelId: typeof raw.aiPreferredModelId === 'string' ? raw.aiPreferredModelId.trim() : '',
-      aiWelcomeSeen: Boolean(raw.aiWelcomeSeen)
+      aiWelcomeSeen: Boolean(raw.aiWelcomeSeen),
+      aiTypewriterHaptics: raw.aiTypewriterHaptics !== false,
+      aiTypewriterSound: raw.aiTypewriterSound !== false,
+      aiFreeModeUnlocked: Boolean(raw.aiFreeModeUnlocked)
     };
   }
 
@@ -205,7 +212,10 @@ window.MatInteractiva = window.MatInteractiva || {};
       key === 'floatingAiButton' ||
       key === 'diagnosticPromptSeen' ||
       key === 'studyPlanChosen' ||
-      key === 'aiWelcomeSeen'
+      key === 'aiWelcomeSeen' ||
+      key === 'aiTypewriterHaptics' ||
+      key === 'aiTypewriterSound' ||
+      key === 'aiFreeModeUnlocked'
     ) {
       current[key] = Boolean(value);
     } else if (
@@ -382,6 +392,27 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
   }
 
+  let lastAiTickAt = 0;
+
+  function triggerAiTypeTick() {
+    const now = typeof Date === 'function' ? Date.now() : 0;
+    if (now - lastAiTickAt < 120) return false;
+    lastAiTickAt = now;
+    const prefs = loadPreferences();
+    if (prefs.aiTypewriterSound !== false && ns.Sounds && typeof ns.Sounds.play === 'function') {
+      ns.Sounds.play('aiTypeTick');
+    }
+    if (prefs.aiTypewriterHaptics === false || !canVibrate()) return false;
+    if (ns.Native && typeof ns.Native.nativeVibrate === 'function' && ns.Native.isNative()) {
+      return Boolean(ns.Native.nativeVibrate(4));
+    }
+    try {
+      return navigator.vibrate(4) !== false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   function wasRecentlyTriggered(windowMs = 110) {
     if (!lastTriggeredAt || typeof Date !== 'function') return false;
     return (Date.now() - lastTriggeredAt) <= windowMs;
@@ -414,6 +445,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     prefersReducedMotion,
     canVibrate,
     trigger,
+    triggerAiTypeTick,
     wasRecentlyTriggered,
     light: () => trigger('light'),
     confirm: () => trigger('confirm'),

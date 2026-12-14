@@ -627,7 +627,8 @@ public class MateTicLLMPlugin extends Plugin {
                     }
 
                     int cores = Math.max(2, Runtime.getRuntime().availableProcessors());
-                    int threads = Math.max(2, Math.min(4, Math.min(cores, requestedThreads)));
+                    int optimalThreads = cores >= 6 ? Math.min(6, cores - 2) : Math.max(2, cores);
+                    int threads = Math.max(2, Math.min(optimalThreads, Math.max(requestedThreads, optimalThreads)));
                     int ctxSize = Math.max(1024, Math.min(4096, requestedCtx));
 
                     ModelParameters params = new ModelParameters()

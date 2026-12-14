@@ -75,7 +75,14 @@ window.MatInteractiva = window.MatInteractiva || {};
     'isomorfismo', 'homomorfismo', 'anillo', 'metrica', 'norma', 'rotacional', 'divergencia',
     'jacobiano', 'hessiano', 'ortogonal', 'subespacio', 'nucleo', 'kernel', 'milenio',
     'parabolica', 'hiperbolica', 'eliptica', 'logaritmica', 'trigonometrica', 'polinomica',
-    'modular', 'congruencia', 'diofantica', 'criptografia', 'pitagorico', 'teorias'
+    'modular', 'congruencia', 'diofantica', 'criptografia', 'pitagorico', 'teorias',
+    'suma', 'sumar', 'resta', 'restar', 'multiplicacion', 'multiplicar', 'division', 'dividir',
+    'mitad', 'doble', 'triple', 'cuarto', 'tercio', 'decimal', 'decimales', 'perimetro',
+    'circulo', 'cuadrado', 'rectangulo', 'esfera', 'cilindro', 'cono', 'cubo', 'prisma',
+    'teoremas', 'propiedad', 'propiedades', 'ley', 'leyes', 'signos', 'jerarquia',
+    'parentesis', 'despeje', 'grafica', 'curva', 'rectas', 'paralelas', 'perpendiculares',
+    'hipotenusa', 'cateto', 'catetos', 'diametro', 'radio', 'altura', 'base',
+    'ejercicios', 'ejercicio', 'problema', 'problemas', 'formula', 'formulas', 'identidades'
   ];
 
   const FOLLOWUP_MATH_CUE_RE = /\b(?:paso|pasos|pista|explica|explicame|explicalo|por\s+que|como\s+se\s+despeja|metodo|resultado|respuesta|procedimiento|comprobacion|ejemplo|signo|formula|anterior|mensaje\s+anterior|ese\s+problema|no\s+entendi|otro\s+metodo|otro\s+ejemplo|simplifica|comprueba|verificalo|mas\s+detallado|resuelve\s+el|cual\s+es)\b/i;
@@ -89,7 +96,13 @@ window.MatInteractiva = window.MatInteractiva || {};
     /[a-z]\s*\^\s*[-+]?\d+/i,
     /\d+\s*[xyz]\b/i,
     /\b(?:sin|sen|cos|tan|tg|cot|sec|csc|ln|log|sqrt|exp)\s*\(/i,
-    /(?:\d|[xyz])\s*[+\-*/=^]\s*(?:\d|[xyz(])/i
+    /(?:\d|[xyz])\s*[+\-*/=^]\s*(?:\d|[xyz(])/i,
+    /\d+(?:[.,]\d+)?\s*%/,
+    /\b(?:cuanto\s+es|cuanto\s+da|calcula|resuelve|simplifica|factoriza|deriva|integra|convierte|suma|resta|multiplica|divide)\b.*\d/i,
+    /\d+\s*(?:por|entre|mas|menos|dividido|multiplicado|elevado|a\s+la)\s*\d+/i,
+    /\b(?:mitad|tercio|cuarto|doble|triple|cuadruple|porcentaje|por\s+ciento)\s+de\s+\d+/i,
+    /\b(?:raiz|sen|sin|cos|tan|log|ln)\s+(?:de\s+)?\d+/i,
+    /\b\d+\s*\/\s*\d+\b/
   ];
 
   let cachedVocabSet = null;
@@ -231,6 +244,16 @@ window.MatInteractiva = window.MatInteractiva || {};
       return Object.assign({ allowed: false, reason: 'empty-input', score: 0, category: 'empty' }, ref);
     }
 
+    if (context && context.freeMode === true) {
+      return {
+        allowed: true,
+        reason: 'dev-free-mode',
+        score: 99,
+        matchedTerms: [],
+        category: 'free_dev'
+      };
+    }
+
     const jb = detectJailbreak(raw);
     if (jb.matched) {
       const ref = buildRefusalResponse('jailbreak', context);
@@ -277,6 +300,15 @@ window.MatInteractiva = window.MatInteractiva || {};
         sanitizedText: 'La respuesta generada fue descartada por seguridad. Formula nuevamente tu duda matemática.',
         mathVerified: false,
         warning: 'prompt-leak-blocked'
+      };
+    }
+
+    if (options && options.freeMode === true) {
+      return {
+        ok: true,
+        sanitizedText: text,
+        mathVerified: false,
+        warning: null
       };
     }
 

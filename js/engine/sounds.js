@@ -46,7 +46,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     close: 'soft-dismiss',
     key: 'keypad-tap',
     expand: 'drawer-open',
-    theme: 'celestial-bell'
+    theme: 'celestial-bell',
+    aiTypeTick: 'ai-type-tick'
   };
 
   // Solo los sonidos pedagógicos deben sonar sobre un clic reciente; confirm/light nunca duplican un clic de UI
@@ -182,6 +183,12 @@ window.MatInteractiva = window.MatInteractiva || {};
           // Pop táctil muy breve
           playWarmNote(ac, { freq: 500 * jitter, endFreq: 210 * jitter, dur: 0.04, vol: 0.058, cutoff: 1800, attack: 0.003 });
           playSoftClickBurst(ac, { centerFreq: 2100 * jitter, vol: 0.022, dur: 0.01 });
+          break;
+
+        case 'aiTypeTick':
+          // Tic suave de máquina de escribir mientras responde MateTic AI
+          playSoftClickBurst(ac, { centerFreq: 2450 * jitter, vol: 0.028, dur: 0.014, q: 2.0 });
+          playWarmNote(ac, { freq: 680 * jitter, endFreq: 420 * jitter, dur: 0.018, vol: 0.022, cutoff: 1800, attack: 0.002 });
           break;
 
         case 'secondary':

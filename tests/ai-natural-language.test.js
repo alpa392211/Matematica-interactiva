@@ -296,4 +296,59 @@ test('MateTic AI v2.30.0: banco de +1000 prompts sin repetición semanal, citas 
   const Prefs = sandbox.MatInteractiva.Preferences;
   Prefs.setPreference('aiWelcomeSeen', true);
   assert.equal(Prefs.getPreferences().aiWelcomeSeen, true);
+  Prefs.setPreference('aiTypewriterHaptics', false);
+  Prefs.setPreference('aiTypewriterSound', false);
+  Prefs.setPreference('aiFreeModeUnlocked', true);
+  assert.equal(Prefs.getPreferences().aiTypewriterHaptics, false);
+  assert.equal(Prefs.getPreferences().aiTypewriterSound, false);
+  assert.equal(Prefs.getPreferences().aiFreeModeUnlocked, true);
+});
+
+test('MateTic AI v3.0.0: aritmética básica no rechazada, 54 temas cubiertos y Modo Libre de desarrollador', async () => {
+  const topicFiles = fs.readdirSync(path.join(ROOT_DIR, 'js/data/topics'))
+    .filter((f) => f.endsWith('.js'))
+    .sort()
+    .map((f) => path.join('js/data/topics', f));
+  const sandbox = { console, Math, Date, Set, Map, Array, Object, String, Number, Boolean, RegExp, JSON, navigator: { deviceMemory: 8 }, document: undefined, window: null };
+  sandbox.window = sandbox;
+  for (const rel of [
+    'js/engine/math-parser.js',
+    'js/engine/symbolic-diff.js',
+    'js/engine/poly.js',
+    'js/engine/radicals.js',
+    'js/engine/step-solver.js',
+    'js/engine/native-bridge.js',
+    'js/data/curriculum-registry.js',
+    ...topicFiles,
+    'js/engine/smart-search.js',
+    'js/engine/ai-domain-guard.js',
+    'js/engine/ai-context-builder.js',
+    'js/engine/ai-orchestrator.js'
+  ]) {
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8'), sandbox, { filename: rel });
+  }
+  const { AIDomainGuard: Guard, AIOrchestrator: Orch } = sandbox.MatInteractiva;
+
+  // Aritmética básica y porcentajes jamás rechazados
+  for (const [q, expected] of [
+    ['80% de 1200', /960/],
+    ['cuanto es 15 por 8', /120/],
+    ['la mitad de 50', /25/],
+    ['3/4 + 1/2', /1\.25|5\/4/]
+  ]) {
+    assert.equal(Guard.classifyInput(q).allowed, true, `AIDomainGuard debe aceptar: ${q}`);
+    const r = Orch.solveDeterministically(q, {});
+    assert.match(r.answerText, expected);
+  }
+
+  // Cobertura de temas del currículo en MateTic IA Instantánea
+  for (const q of ['que es la factorizacion', 'explica matrices y determinantes', 'que es una derivada']) {
+    const r = Orch.solveDeterministically(q, {});
+    assert.ok(!r.cannotSolveDirectly, `Debe responder tema del currículo: ${q}`);
+    assert.ok(r.answerText && r.answerText.length > 20);
+  }
+
+  // Modo Libre de desarrollador permite off-topic cuando está activo y bloquea al desactivar
+  assert.equal(Guard.classifyInput('Receta de tacos al pastor', { freeMode: false }).allowed, false);
+  assert.equal(Guard.classifyInput('Receta de tacos al pastor', { freeMode: true }).allowed, true);
 });
