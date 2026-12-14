@@ -3242,6 +3242,10 @@ math-field::part(menu-toggle) {
 /* ==========================================================================
    Botón de Cierre / Ocultar en Teclado Virtual Matemático de MathLive
    ========================================================================== */
+.ML__keyboard {
+  z-index: 10090 !important;
+}
+
 .ML__keyboard .MLK__toolbar {
   align-items: center;
   gap: 0.35rem;

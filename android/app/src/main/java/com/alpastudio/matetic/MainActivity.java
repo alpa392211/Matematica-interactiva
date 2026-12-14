@@ -18,6 +18,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(MateTicLLMPlugin.class);
         registerPlugin(MateTicUpdaterPlugin.class);
+        registerPlugin(MateTicPrintPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 

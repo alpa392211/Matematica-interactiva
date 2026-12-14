@@ -116,7 +116,7 @@ test('AIOrchestrator: teoría de números, geometría, estadística, determinant
   assert.match(O.solveDeterministically('determinante de [[2, 3], [1, 4]]', {}).answerText, /\$5\$/);
 
   // Perfiles de esfuerzo y catálogo especializado (5 modelos)
-  assert.ok(Array.isArray(O.MODEL_CATALOG) && O.MODEL_CATALOG.length === 6);
+  assert.ok(Array.isArray(O.MODEL_CATALOG) && O.MODEL_CATALOG.length === 7);
   assert.ok(O.EFFORT_PROFILES.rapido.maxTokens < O.EFFORT_PROFILES.equilibrado.maxTokens);
   assert.ok(O.EFFORT_PROFILES.equilibrado.maxTokens < O.EFFORT_PROFILES.profundo.maxTokens);
 
@@ -403,7 +403,8 @@ test('MateTic AI v3.0.1: AIOrchestrator.ask con aiFreeModeUnlocked, longitud de 
   assert.equal(freeLlm.ok, true);
   assert.equal(freeLlm.blocked, false);
   assert.equal(freeLlm.responseLength, 'larga');
-  assert.match(capturedPrompt.payload.systemPrompt, /Modo Libre/);
+  assert.match(capturedPrompt.payload.systemPrompt, /libre de restricciones temáticas/i);
+  assert.doesNotMatch(capturedPrompt.payload.systemPrompt, /MateTic|LaTeX/i);
 
   // Banco de citas >= 160 sin repetición inmediata
   assert.ok(Bank.QUOTES.length >= 160, `Se esperaban >= 160 citas célebres (hay ${Bank.QUOTES.length})`);
@@ -411,9 +412,14 @@ test('MateTic AI v3.0.1: AIOrchestrator.ask con aiFreeModeUnlocked, longitud de 
   const q2 = Bank.getRandomQuote();
   assert.notEqual(q1.quote, q2.quote);
 
-  // Contratos v3.0.2: modelo abliterated devOnly en catálogo, catálogo compacto en systemPrompt y topicJump
+  // Contratos v3.0.2 & v3.0.5: modelos sin censura devOnly, freeMode sin contexto matemático y catálogo compacto en modo normal
+  const dolphin = Orch.MODEL_CATALOG.find((m) => m.id === 'dolphin3.0-llama3.2-3b-q4_k_m');
+  assert.ok(dolphin && dolphin.devOnly === true, 'MateTic IA Sin Censura · Dolphin 3.0 debe existir con devOnly: true');
   const ablit = Orch.MODEL_CATALOG.find((m) => m.id === 'qwen2.5-3b-abliterated-q4_k_m');
-  assert.ok(ablit && ablit.devOnly === true, 'MateTic IA Libre (abliterated) debe existir con devOnly: true');
+  assert.ok(ablit && ablit.devOnly === true, 'MateTic IA Sin Censura · Español debe existir con devOnly: true');
+  const freePayload = Ctx.buildPromptPayload({ query: 'Cuéntame una historia', freeMode: true });
+  assert.doesNotMatch(freePayload.systemPrompt, /MateTic|LaTeX/i);
+  assert.doesNotMatch(freePayload.userMessage, /<consulta_estudiante>/);
   const mathPayload = Ctx.buildPromptPayload({ query: 'Explica derivadas', freeMode: false });
   assert.match(mathPayload.systemPrompt, /Catálogo de MateTic:/);
 });

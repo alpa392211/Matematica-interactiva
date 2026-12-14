@@ -452,14 +452,20 @@
               <button type="button" class="btn btn-outline btn-sm" id="btn-open-whats-new">✨ Novedades de esta versión</button>
             </div>
 
-            <div class="settings-control-row settings-wrappable-row" id="settings-row-app-updater" hidden>
-              <div class="settings-control-text">
-                <span class="settings-control-label">Actualizaciones de MateTic</span>
-                <span class="settings-control-note" id="settings-update-status">Busca nuevas versiones oficiales en GitHub</span>
-                <div class="settings-update-progress" id="settings-update-progress" hidden>
-                  <div class="progress-track"><div class="progress-fill" id="settings-update-progress-fill" style="width:0%"></div></div>
-                  <span id="settings-update-progress-label">Descargando actualización 0%…</span>
+            <div class="settings-update-card" id="settings-row-app-updater" hidden>
+              <div class="settings-update-card-head">
+                <div class="settings-update-icon" aria-hidden="true">🚀</div>
+                <div class="settings-control-text">
+                  <div class="settings-update-title-row">
+                    <span class="settings-control-label">Actualizaciones de MateTic</span>
+                    <span class="settings-update-version-pill" id="settings-update-version-pill"></span>
+                  </div>
+                  <span class="settings-control-note settings-update-status-badge" id="settings-update-status">Comprueba si hay una versión más reciente lista para instalar</span>
                 </div>
+              </div>
+              <div class="settings-update-progress" id="settings-update-progress" hidden>
+                <div class="progress-track"><div class="progress-fill" id="settings-update-progress-fill" style="width:0%"></div></div>
+                <span id="settings-update-progress-label">Descargando actualización 0%…</span>
               </div>
               <div class="settings-update-actions">
                 <button type="button" class="btn btn-outline btn-sm" id="btn-check-app-update">🔄 Buscar actualizaciones</button>
@@ -1100,13 +1106,13 @@
       </div>
       <div class="quick-modal-body sheet-modal-body apk-modal-body">
         <p class="apk-modal-lead">Instala la aplicación oficial de <strong>MateTic</strong> en tu teléfono Android para usar <strong>MateTic AI</strong> con modelos locales sin internet, Visión de Imágenes y actualizaciones integradas.</p>
-        <a
-          href="https://github.com/alpa392211/Matematica-interactiva/releases/latest/download/MateTic.apk"
-          download="MateTic.apk"
-          rel="noopener noreferrer"
+        <button
+          type="button"
           class="btn btn-primary apk-modal-download-btn"
-          id="btn-apk-github-release">⬇️ Descargar MateTic para Android (.apk)</a>
-        <p class="apk-modal-hint">Paquete optimizado para Android (ARM64). Si tu navegador pausa unos segundos al 100 % para verificar seguridad, espera o pulsa «Conservar / Descargar de todos modos».</p>
+          id="btn-apk-github-release"
+          data-apk-url="https://github.com/alpa392211/Matematica-interactiva/releases/latest/download/MateTic.apk">⬇️ Descargar MateTic para Android (.apk)</button>
+        <div class="apk-download-live-status" id="apk-download-live-status" role="status" aria-live="polite" hidden></div>
+        <p class="apk-modal-hint">Paquete optimizado para Android (ARM64). La descarga inicia aquí mismo sin cambiar de página ni abrir pestañas externas.</p>
         <div class="apk-ios-notice" role="note">
           <strong>🍎 Aviso para usuarios de iPhone / iPad (iOS)</strong>
           <p>Por el momento la app instalable <strong>no funciona en iPhone (iOS)</strong> porque todavía no contamos con suficiente presupuesto en donaciones para cubrir la licencia y publicación en el ecosistema Apple.</p>

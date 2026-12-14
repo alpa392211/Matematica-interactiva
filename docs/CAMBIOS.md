@@ -5,6 +5,17 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 > **Nota de marca**: A partir de la Fase 15 el proyecto se llama **MateTic** (*Matemáticas Interactivas*, desarrollado por **ALPA Studio**). Las entradas históricas ya escritas en `docs/CAMBIOS.md` y `docs/CAMBIOS_CONTENIDO.md` conservan la denominación previa al cambio de nombre.
 
 ---
+## v3.0.5 — IA sin censura sin matemáticas en Modo Libre, impresión nativa Android, modo oscuro en hojas y mejoras UI
+- **Qué cambió**:
+  - Se añadió `dolphin3.0-llama3.2-3b-q4_k_m` (`MateTic IA Sin Censura · Dolphin 3.0`) y se actualizó `qwen2.5-3b-abliterated-q4_k_m` a `Josiefied-Qwen2.5-3B-Instruct-abliterated-v1.i1-Q4_K_M.gguf` (`MateTic IA Sin Censura · Español`), ambos con `devOnly: true`.
+  - En `ai-context-builder.js` y `ai-orchestrator.js`: cuando `freeMode === true`, el `systemPrompt` no menciona MateTic ni matemáticas, no se inyecta `contextBlock` ni `verifiedHint`, y `topicJump` queda en `null`.
+  - Se elevó `.ML__keyboard` y `--keyboard-zindex` a `10090` y `.ai-popover-sheet` a `120` (`.ai-math-sheet` a `140`) para que el teclado matemático quede siempre encima de todas las ventanas.
+  - Se creó `MateTicPrintPlugin.java` (`@CapacitorPlugin(name = "Printer")`) registrado en `MainActivity.java` e integrado en `native-bridge.js`, `printable-worksheets.js` y `formula-sheets.js`.
+  - Se fijó el contraste oscuro `#0F172A` para fórmulas dentro de `.ws-paper-sheet` y `.fs-printable-sheet` en `css/print.css` y se retiró el botón `#btn-ws-toggle-ink-saver` dejando solo Imprimir.
+  - Se convirtió `#btn-apk-github-release` en botón sin redirección ni apertura de pestaña externa, se rediseñó `#settings-row-app-updater` como tarjeta `.settings-update-card` y se aplicó borde redondeado unificado a `.ai-length-switch`.
+- **Archivos**: `android/app/src/main/java/com/alpastudio/matetic/MateTicLLMPlugin.java`, `android/app/src/main/java/com/alpastudio/matetic/MateTicPrintPlugin.java`, `android/app/src/main/java/com/alpastudio/matetic/MainActivity.java`, `android/app/src/main/java/com/alpastudio/matetic/MateTicUpdaterPlugin.java`, `android/app/build.gradle`, `js/engine/ai-orchestrator.js`, `js/engine/ai-context-builder.js`, `js/engine/native-bridge.js`, `js/engine/app-updater.js`, `js/tools/printable-worksheets.js`, `js/tools/formula-sheets.js`, `css/components.css`, `css/tools.css`, `css/responsive.css`, `css/print.css`, `index.html`, `js/version.js`, `docs/CAMBIOS.md`.
+
+---
 ## v3.0.4 — Optimización de peso del APK y corrección de descargas colgadas al 100 %
 - **Qué cambió**:
   - En `android/app/build.gradle`: se restringió `abiFilters "arm64-v8a"` y se activó `packagingOptions.jniLibs.useLegacyPackaging = true` para comprimir librerías `.so` y eliminar binarios `x86`/`x86_64`/`armeabi-v7a`, reduciendo drásticamente el peso del APK (~150 MB → ~35–45 MB).

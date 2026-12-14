@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '3.0.4';
+  const APP_VERSION = '3.0.5';
   const APP_RELEASE_DATE = '2026-12-13';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '3.0.5',
+      date: '2026-12-13',
+      items: [
+        'Nuevos modelos de IA verdaderamente sin censura para el Modo Libre (Dolphin 3.0 Llama 3.2 3B y Josiefied Qwen2.5 3B Abliterated en español) y eliminación total de contexto matemático al activar el código de desarrollador',
+        'Teclado matemático de MateTic AI y MathLive corregido para abrirse siempre por encima de todas las ventanas de estudio',
+        'Impresión nativa directa dentro del APK de Android (PrintManager) para cuadernos, ejercicios a lápiz, hojas milimétricas y formularios',
+        'Corregido el contraste del texto matemático en Ejercicios a Lápiz al usar modo oscuro, y simplificada la barra dejando únicamente el botón de Imprimir',
+        'Descarga directa de MateTic.apk desde la web mediante botón interno sin cambiar de página ni abrir pestañas externas',
+        'Nuevo diseño visual en Ajustes para el buscador e instalador de actualizaciones del APK',
+        'Borde y estilo unificado en el selector de Longitud de respuesta de MateTic AI (Corta / Media / Larga)'
+      ]
+    },
     {
       version: '3.0.4',
       date: '2026-12-13',

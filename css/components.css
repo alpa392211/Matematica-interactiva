@@ -9758,7 +9758,7 @@ body.is-ai-studio-view .main-content {
 }
 
 .ai-popover-sheet {
-  z-index: 45;
+  z-index: 120;
   box-shadow: 0 18px 42px -12px rgba(2, 6, 23, 0.72), 0 0 0 1px rgba(148, 163, 184, 0.16);
   animation: lgPopoverSpringIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -10206,6 +10206,19 @@ body.is-ai-studio-view .main-content {
     min-height: 42px;
     height: 42px;
   }
+}
+
+.matetic-ia-modal .ai-math-sheet {
+  z-index: 140;
+  max-height: min(64dvh, 460px);
+}
+
+:root {
+  --keyboard-zindex: 10090;
+}
+
+.ML__keyboard {
+  z-index: 10090 !important;
 }
 
 .ai-math-sheet .ai-math-kb-notice {
@@ -10830,9 +10843,14 @@ body.is-ai-studio-view .main-content {
 
 /* MateTic AI: longitud de respuesta, origen de foto, visor lightbox, confirmación y toast instantáneo */
 .ai-length-switch {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.32rem;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.22rem;
+  padding: 0.22rem;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-full);
 }
 
 .ai-photo-source-popover {
@@ -11139,20 +11157,112 @@ body.is-ai-studio-view .main-content {
   margin-top: 0.2rem;
 }
 
+.apk-download-live-status {
+  padding: 0.6rem 0.78rem;
+  border-radius: var(--radius-md);
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.38);
+  color: var(--text-main);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.apk-download-live-status[hidden] {
+  display: none !important;
+}
+
+.settings-update-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+  padding: 0.9rem 0.95rem;
+  margin-top: 0.35rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(99, 102, 241, 0.05));
+  border: 1px solid rgba(99, 102, 241, 0.26);
+}
+
+.settings-update-card[hidden] {
+  display: none !important;
+}
+
+.settings-update-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.72rem;
+}
+
+.settings-update-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary-500), #6366f1);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.08rem;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px -6px rgba(79, 70, 229, 0.55);
+}
+
+.settings-update-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.settings-update-version-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.52rem;
+  border-radius: var(--radius-full);
+  background: var(--primary-50);
+  border: 1px solid var(--primary-200);
+  color: var(--primary-700);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.settings-update-status-badge {
+  display: block;
+  margin-top: 0.22rem;
+  line-height: 1.4;
+}
+
+.settings-update-status-badge.is-available {
+  color: var(--primary-700);
+  font-weight: 700;
+}
+
+.settings-update-status-badge.is-uptodate {
+  color: #059669;
+  font-weight: 700;
+}
+
+.settings-update-status-badge.is-error {
+  color: #dc2626;
+}
+
 .settings-update-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .settings-update-progress {
-  margin-top: 0.45rem;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  font-size: 0.74rem;
+  gap: 0.3rem;
+  font-size: 0.76rem;
   color: var(--primary-700);
   font-weight: 700;
+}
+
+.settings-update-progress[hidden] {
+  display: none !important;
 }
 
 

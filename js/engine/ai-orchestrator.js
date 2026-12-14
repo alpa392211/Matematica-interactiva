@@ -107,19 +107,34 @@ window.MatInteractiva = window.MatInteractiva || {};
       description: 'Mayor capacidad algebraica y explicaciones ricas para equipos con 8 GB+ RAM.'
     },
     {
-      id: 'qwen2.5-3b-abliterated-q4_k_m',
-      name: 'MateTic IA Libre (Sin Límites)',
-      baseModel: 'Qwen2.5 3B Instruct Abliterated',
-      baseInfo: 'Modelo basado en Qwen2.5-3B-Instruct-abliterated (GGUF de Hugging Face), habilitado exclusivamente con el código de desarrollador de Modo IA Libre.',
+      id: 'dolphin3.0-llama3.2-3b-q4_k_m',
+      name: 'MateTic IA Sin Censura · Dolphin 3.0',
+      baseModel: 'Dolphin 3.0 Llama 3.2 3B',
+      baseInfo: 'Modelo Dolphin 3.0 Llama 3.2 3B (GGUF de Hugging Face), completamente libre de censura y restricciones temáticas, exclusivo para el código de desarrollador.',
       tier: 'libre',
-      tierLabel: 'Exclusivo desarrollador · Sin restricciones',
-      specialty: 'Sin límites de dominio',
-      bestFor: 'Conversación abierta y resolución sin restricciones temáticas (6–8 GB+ RAM).',
-      approxSizeLabel: '~1.80 GB',
-      expectedBytes: 1929903520,
+      tierLabel: 'Exclusivo desarrollador · Sin censura total',
+      specialty: 'Sin censura total',
+      bestFor: 'Conversación completamente abierta sin filtros ni restricciones temáticas (6–8 GB+ RAM).',
+      approxSizeLabel: '~1.88 GB',
+      expectedBytes: 2019382400,
       minRamGb: 6,
       devOnly: true,
-      description: 'Modelo abliterated sin restricciones, exclusivo para modo desarrollador.'
+      description: 'Modelo Dolphin 3.0 sin censura total, exclusivo para modo desarrollador.'
+    },
+    {
+      id: 'qwen2.5-3b-abliterated-q4_k_m',
+      name: 'MateTic IA Sin Censura · Español',
+      baseModel: 'Josiefied Qwen2.5 3B Instruct Abliterated',
+      baseInfo: 'Modelo basado en Josiefied-Qwen2.5-3B-Instruct-abliterated-v1 (GGUF de Hugging Face), doblemente descensurado y optimizado para español, exclusivo para el código de desarrollador.',
+      tier: 'libre',
+      tierLabel: 'Exclusivo desarrollador · Sin restricciones',
+      specialty: 'Sin límites en español',
+      bestFor: 'Conversación abierta en español sin restricciones temáticas (6–8 GB+ RAM).',
+      approxSizeLabel: '~1.96 GB',
+      expectedBytes: 2104935584,
+      minRamGb: 6,
+      devOnly: true,
+      description: 'Modelo Josiefied Qwen2.5 abliterated sin restricciones en español, exclusivo para modo desarrollador.'
     }
   ];
 
@@ -1769,9 +1784,9 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (detCandidate && resolvedLength === 'corta' && Array.isArray(detCandidate.structured?.pasos) && detCandidate.structured.pasos.length > 2) {
       detCandidate.structured.pasos = detCandidate.structured.pasos.slice(0, 2);
     }
-    const isOffTopicFree = freeMode && Boolean(domainGuard && domainGuard.detectOffTopicDomain(query).matched);
-    const topicMatch = !isOffTopicFree ? findBestCurriculumMatch(query, activeCtx) : null;
-    const topicJump = (topicMatch && topicMatch.subj && topicMatch.topic)
+    const isOffTopicFree = freeMode;
+    const topicMatch = !freeMode ? findBestCurriculumMatch(query, activeCtx) : null;
+    const topicJump = (!freeMode && topicMatch && topicMatch.subj && topicMatch.topic)
       ? {
           subjectId: topicMatch.subj.id,
           topicId: topicMatch.topic.id,
@@ -1780,7 +1795,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         }
       : null;
     const hasVerifiedHint = Boolean(
-      !isOffTopicFree &&
+      !freeMode &&
       detCandidate &&
       !detCandidate.cannotSolveDirectly &&
       (detCandidate.mathVerified || detCandidate.isEncyclopedia)
@@ -1818,15 +1833,25 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (activeBackend !== 'deterministic-fallback' && customBackends[activeBackend]) {
       rawResult = await customBackends[activeBackend].generate(payload, { maxOutputTokens, profile, effort: effortProfile.id });
       if (rawResult && rawResult.ok !== false && !rawResult.structured) {
-        rawResult.structured = {
-          es_matematicas: true,
-          tema_relacionado: (hasVerifiedHint && detCandidate.structured?.tema_relacionado) || 'MateTic AI',
-          expresion_canonica: String(query || ''),
-          pasos: [],
-          sugerencia_herramienta: (hasVerifiedHint && detCandidate.structured?.sugerencia_herramienta) || 'ninguna'
-        };
+        rawResult.structured = freeMode
+          ? {
+              es_matematicas: false,
+              tema_relacionado: '',
+              expresion_canonica: '',
+              pasos: [],
+              sugerencia_herramienta: 'ninguna'
+            }
+          : {
+              es_matematicas: true,
+              tema_relacionado: (hasVerifiedHint && detCandidate.structured?.tema_relacionado) || 'MateTic AI',
+              expresion_canonica: String(query || ''),
+              pasos: [],
+              sugerencia_herramienta: (hasVerifiedHint && detCandidate.structured?.sugerencia_herramienta) || 'ninguna'
+            };
       }
-      if (rawResult && !rawResult.graphExpr && hasVerifiedHint && detCandidate.graphExpr) {
+      if (freeMode && rawResult) {
+        rawResult.graphExpr = null;
+      } else if (rawResult && !rawResult.graphExpr && hasVerifiedHint && detCandidate.graphExpr) {
         rawResult.graphExpr = detCandidate.graphExpr;
       }
     } else if (activeBackend === 'capacitor-llama' && ns.Native && ns.Native.LLM && typeof ns.Native.LLM.isModelLoaded === 'function' && ns.Native.LLM.isModelLoaded()) {
@@ -1852,14 +1877,22 @@ window.MatInteractiva = window.MatInteractiva || {};
         if (rawResult && rawResult.ok !== false && rawResult.answerText) {
           isNativeLlmResponse = true;
           rawResult.answerText = sanitizeLlmAnswer(rawResult.answerText);
-          rawResult.graphExpr = rawResult.graphExpr || (hasVerifiedHint ? detCandidate.graphExpr : null) || null;
-          rawResult.structured = {
-            es_matematicas: true,
-            tema_relacionado: (hasVerifiedHint && detCandidate.structured?.tema_relacionado) || 'MateTic AI · Qwen Local',
-            expresion_canonica: String(query || ''),
-            pasos: [],
-            sugerencia_herramienta: (hasVerifiedHint && detCandidate.structured?.sugerencia_herramienta) || 'ninguna'
-          };
+          rawResult.graphExpr = freeMode ? null : (rawResult.graphExpr || (hasVerifiedHint ? detCandidate.graphExpr : null) || null);
+          rawResult.structured = freeMode
+            ? {
+                es_matematicas: false,
+                tema_relacionado: '',
+                expresion_canonica: '',
+                pasos: [],
+                sugerencia_herramienta: 'ninguna'
+              }
+            : {
+                es_matematicas: true,
+                tema_relacionado: (hasVerifiedHint && detCandidate.structured?.tema_relacionado) || 'MateTic AI · Qwen Local',
+                expresion_canonica: String(query || ''),
+                pasos: [],
+                sugerencia_herramienta: (hasVerifiedHint && detCandidate.structured?.sugerencia_herramienta) || 'ninguna'
+              };
         }
       } finally {
         unsub();
@@ -1872,15 +1905,15 @@ window.MatInteractiva = window.MatInteractiva || {};
           cannotSolveDirectly: true,
           structured: {
             es_matematicas: false,
-            tema_relacionado: 'MateTic AI · Modo Libre',
-            expresion_canonica: String(query || ''),
+            tema_relacionado: '',
+            expresion_canonica: '',
             pasos: [
-              'El Modo IA Libre está desbloqueado y sin restricciones temáticas.',
-              'Actualmente está activa MateTic IA Instantánea (motor simbólico local de matemáticas). Para conversar sobre temas fuera de matemáticas, descarga o activa un modelo local (MateTic IA Ligera, Media o Avanzada) desde el selector superior.'
+              'El Modo Libre sin censura está desbloqueado.',
+              'Para conversar sin restricciones temáticas, descarga y activa «MateTic IA Sin Censura · Dolphin 3.0» o «MateTic IA Sin Censura · Español» desde el selector superior de modelos.'
             ],
             sugerencia_herramienta: 'ninguna'
           },
-          answerText: '🔓 Modo IA Libre desbloqueado. Actualmente está activa MateTic IA Instantánea (motor simbólico de matemáticas); para responder temas libres fuera de matemáticas, activa un modelo local descargable (Ligera, Media o Avanzada) desde el selector superior.',
+          answerText: '🔓 Modo Libre desbloqueado. Activa el modelo «MateTic IA Sin Censura · Dolphin 3.0» o «MateTic IA Sin Censura · Español» desde el selector superior para conversar sobre cualquier tema sin restricciones.',
           mathVerified: false
         };
       } else {

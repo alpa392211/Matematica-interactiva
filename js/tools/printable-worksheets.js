@@ -629,7 +629,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const nbColorObj = engine.NOTEBOOK_COLORS[wsState.nbColor] || engine.NOTEBOOK_COLORS.azul;
 
     container.innerHTML = `
-      <div class="ws-workspace ${wsState.inkSaver ? 'ws-ink-saver' : ''}" data-ws-active-tab="${wsState.activeTab}">
+      <div class="ws-workspace" data-ws-active-tab="${wsState.activeTab}">
         <!-- Cabecera de Herramienta -->
         <section class="subject-header-card no-print">
           <div class="subject-header-top">
@@ -644,9 +644,6 @@ window.MatInteractiva = window.MatInteractiva || {};
               </div>
             </div>
             <div class="fs-header-print-actions">
-              <button type="button" class="btn btn-outline btn-sm ${wsState.inkSaver ? 'active' : ''}" id="btn-ws-toggle-ink-saver" title="Optimiza bordes y fondos para impresión en blanco y negro ahorrando tinta">
-                ${wsState.inkSaver ? '🖤 Ahorro de Tinta B/N: ON' : '🖨️ Ahorro de Tinta B/N'}
-              </button>
               <button type="button" class="btn btn-primary" id="btn-ws-print-active">
                 ${getActivePrintButtonLabel()}
               </button>
@@ -1141,7 +1138,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     container.querySelector('#btn-ws-print-active')?.addEventListener('click', async () => {
       syncDynamicPageSizeStyle(wsState.pageSize);
       if (ns.Native && typeof ns.Native.print === 'function') {
-        const res = await ns.Native.print({ title: 'MateTic · Hoja imprimible' });
+        const res = await ns.Native.print({ title: 'MateTic · Hoja imprimible', pageSize: wsState.pageSize });
         if (res === 'unsupported') {
           showWorksheetPrintNotice(
             container,
@@ -1151,11 +1148,6 @@ window.MatInteractiva = window.MatInteractiva || {};
       } else {
         window.print();
       }
-    });
-
-    container.querySelector('#btn-ws-toggle-ink-saver')?.addEventListener('click', () => {
-      wsState.inkSaver = !wsState.inkSaver;
-      renderPrintableWorksheetsView(container);
     });
 
     container.querySelectorAll('[data-ws-tab]').forEach((btn) => {

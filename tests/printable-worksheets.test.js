@@ -239,9 +239,8 @@ test('UI e integración: menú lateral, índice multiperspectiva (3 vistas), fil
   assert.match(printCss, /\.ws-milli-svg/);
   assert.match(printCss, /\.ws-proc-block/);
   assert.match(printCss, /\.ws-size-oficio/);
-  assert.match(printCss, /\.ws-ink-saver/);
-  assert.match(wsCode, /btn-ws-toggle-ink-saver/);
-  assert.match(wsCode, /inkSaver/);
+  assert.match(printCss, /\.ws-paper-sheet\s+\.math-inline[\s\S]*color:\s*#0F172A\s*!important/);
+  assert.doesNotMatch(wsCode, /id="btn-ws-toggle-ink-saver"/);
 });
 
 test('v2.0.0: Centrado geométrico exacto (0.00 mm de error) en hojas milimétricas cartesian, quad-cartesian, polar e isometric y >= 57 plantillas', () => {

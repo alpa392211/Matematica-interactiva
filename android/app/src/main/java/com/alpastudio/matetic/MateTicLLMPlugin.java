@@ -135,14 +135,24 @@ public class MateTicLLMPlugin extends Plugin {
                 "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf",
                 false
         ));
+        m.put("dolphin3.0-llama3.2-3b-q4_k_m", new ModelSpec(
+                "dolphin3.0-llama3.2-3b-q4_k_m",
+                "MateTic IA Sin Censura · Dolphin 3.0",
+                "libre",
+                "Exclusivo desarrollador · Sin censura total",
+                6.0,
+                2019382400L,
+                "https://huggingface.co/bartowski/Dolphin3.0-Llama3.2-3B-GGUF/resolve/main/Dolphin3.0-Llama3.2-3B-Q4_K_M.gguf",
+                true
+        ));
         m.put("qwen2.5-3b-abliterated-q4_k_m", new ModelSpec(
                 "qwen2.5-3b-abliterated-q4_k_m",
-                "MateTic IA Libre (Sin Límites)",
+                "MateTic IA Sin Censura · Español",
                 "libre",
                 "Exclusivo desarrollador · Sin restricciones",
                 6.0,
-                1929903520L,
-                "https://huggingface.co/mradermacher/Qwen2.5-3B-Instruct-abliterated-GGUF/resolve/main/Qwen2.5-3B-Instruct-abliterated.Q4_K_M.gguf",
+                2104935584L,
+                "https://huggingface.co/mradermacher/Josiefied-Qwen2.5-3B-Instruct-abliterated-v1-i1-GGUF/resolve/main/Josiefied-Qwen2.5-3B-Instruct-abliterated-v1.i1-Q4_K_M.gguf",
                 true
         ));
         CATALOG = Collections.unmodifiableMap(m);

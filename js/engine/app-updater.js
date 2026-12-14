@@ -84,6 +84,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (!row) return;
     const available = hasUpdaterPlugin();
     row.hidden = !available;
+    const verPill = document.getElementById('settings-update-version-pill');
+    if (verPill) verPill.textContent = `v${ns.Version?.APP_VERSION || ''}`;
   }
 
   async function handleCheckForUpdate() {
@@ -100,7 +102,10 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
     if (installBtn) installBtn.hidden = true;
     if (progressWrap) progressWrap.hidden = true;
-    if (statusEl) statusEl.textContent = 'Conectando con GitHub para buscar actualizaciones…';
+    if (statusEl) {
+      statusEl.className = 'settings-control-note settings-update-status-badge is-checking';
+      statusEl.textContent = 'Buscando la versión más reciente…';
+    }
 
     const res = await ns.Native.Updater.checkForUpdate(currentVer);
     if (checkBtn) {
@@ -110,6 +115,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     if (!res || !res.ok) {
       if (statusEl) {
+        statusEl.className = 'settings-control-note settings-update-status-badge is-error';
         statusEl.textContent = 'No se pudo comprobar en este momento (verifica tu conexión a internet).';
       }
       return;
@@ -118,6 +124,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     latestUpdateInfo = res;
     if (!res.hasUpdate) {
       if (statusEl) {
+        statusEl.className = 'settings-control-note settings-update-status-badge is-uptodate';
         statusEl.textContent = `✓ Tu aplicación ya está en la versión más actualizada (v${res.currentVersion || currentVer}).`;
       }
       return;
@@ -125,6 +132,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     const sizeTxt = res.apkSize ? ` (${formatMb(res.apkSize)})` : '';
     if (statusEl) {
+      statusEl.className = 'settings-control-note settings-update-status-badge is-available';
       statusEl.textContent = `🚀 Nueva versión disponible: v${res.latestVersion}${sizeTxt}.`;
     }
     if (installBtn) {
@@ -216,6 +224,25 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (ev.target && ev.target.id === 'apk-download-modal') {
         closeApkDownloadModal();
       }
+    });
+
+    document.getElementById('btn-apk-github-release')?.addEventListener('click', (ev) => {
+      const btn = ev.currentTarget;
+      const apkUrl = btn?.getAttribute('data-apk-url') || '';
+      if (!apkUrl) return;
+      ns.Haptics?.confirm?.();
+      const liveStatus = document.getElementById('apk-download-live-status');
+      if (liveStatus) {
+        liveStatus.hidden = false;
+        liveStatus.textContent = '⬇️ Descarga directa de MateTic.apk iniciada aquí mismo sin cambiar de página. Revisa las descargas de tu navegador.';
+      }
+      const tmpLink = document.createElement('a');
+      tmpLink.href = apkUrl;
+      tmpLink.setAttribute('download', 'MateTic.apk');
+      tmpLink.style.display = 'none';
+      document.body.appendChild(tmpLink);
+      tmpLink.click();
+      tmpLink.remove();
     });
 
     document.getElementById('btn-check-app-update')?.addEventListener('click', () => {

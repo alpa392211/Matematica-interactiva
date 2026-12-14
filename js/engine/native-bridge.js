@@ -53,12 +53,13 @@ window.MatInteractiva = window.MatInteractiva || {};
    */
   async function print(options = {}) {
     const title = options.title || document.title || 'MateTic';
+    const pageSize = options.pageSize || 'letter';
     if (isNative()) {
       try {
         const printer = getPlugin('Printer') || getPlugin('Print');
         if (printer && typeof printer.print === 'function') {
-          await printer.print({ content: document.documentElement.outerHTML, name: title });
-          return 'native';
+          const res = await printer.print({ name: title, pageSize });
+          if (!res || res.ok !== false) return 'native';
         }
         const cordovaPrinter = window.cordova?.plugins?.printer;
         if (cordovaPrinter && typeof cordovaPrinter.print === 'function') {

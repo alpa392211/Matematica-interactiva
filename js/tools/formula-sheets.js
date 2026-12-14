@@ -3354,7 +3354,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     container.querySelector('#btn-fs-print-main')?.addEventListener('click', async () => {
       syncFormulaPageSizeStyle(sheetState.pageSize);
       if (ns.Native && typeof ns.Native.print === 'function') {
-        const res = await ns.Native.print({ title: 'MateTic · Formulario' });
+        const res = await ns.Native.print({ title: 'MateTic · Formulario', pageSize: sheetState.pageSize });
         if (res === 'unsupported') {
           showFormulaPrintNotice(
             container,

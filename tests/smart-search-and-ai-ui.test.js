@@ -269,11 +269,16 @@ test('AIAssistantUI y botones globales: presentes en index.html y herramientas c
 
   assert.match(appCode, /opts && opts\.skipScrollLock === true/);
   assert.match(pluginJavaCode, /qwen2\.5-3b-abliterated-q4_k_m/);
+  assert.match(pluginJavaCode, /dolphin3\.0-llama3\.2-3b-q4_k_m/);
   assert.match(pluginJavaCode, /devOnly/);
 
   assert.ok(fs.existsSync(path.join(ROOT_DIR, 'android/app/src/main/java/com/alpastudio/matetic/MateTicUpdaterPlugin.java')));
+  assert.ok(fs.existsSync(path.join(ROOT_DIR, 'android/app/src/main/java/com/alpastudio/matetic/MateTicPrintPlugin.java')));
   const mainActCode = fs.readFileSync(path.join(ROOT_DIR, 'android/app/src/main/java/com/alpastudio/matetic/MainActivity.java'), 'utf8');
   assert.match(mainActCode, /MateTicUpdaterPlugin\.class/);
+  assert.match(mainActCode, /MateTicPrintPlugin\.class/);
+  assert.match(cssComp, /\.ML__keyboard\s*\{[^}]*z-index:\s*10090\s*!important/);
+  assert.match(cssComp, /\.ai-length-switch\s*\{[^}]*border:\s*1px solid var\(--border-light\)/);
   assert.match(manifestXml, /REQUEST_INSTALL_PACKAGES/);
   assert.ok(fs.existsSync(path.join(ROOT_DIR, 'js/engine/app-updater.js')));
   assert.match(html, /id="web-apk-download-fab"/);

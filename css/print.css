@@ -1365,6 +1365,32 @@
   -webkit-backdrop-filter: none !important;
 }
 
+.ws-paper-sheet .math-inline,
+.ws-paper-sheet .math-inline .katex,
+.ws-paper-sheet .katex,
+.ws-paper-sheet .katex-display,
+.ws-paper-sheet .katex-display > .katex,
+.ws-paper-sheet .math-block,
+.fs-printable-sheet .math-inline,
+.fs-printable-sheet .math-inline .katex,
+.fs-printable-sheet .katex,
+.fs-printable-sheet .katex-display,
+.fs-printable-sheet .katex-display > .katex,
+.fs-printable-sheet .math-block {
+  color: #0F172A !important;
+}
+
+.ws-paper-sheet .math-inline,
+.fs-printable-sheet .math-inline {
+  background: #EFF6FF !important;
+}
+
+.ws-paper-sheet .math-block,
+.fs-printable-sheet .math-block {
+  background: #F8FAFC !important;
+  border-color: #CBD5E1 !important;
+}
+
 .ws-sheet-header {
   border-bottom: 2px solid #1E3A8A;
   padding-bottom: 0.65rem;
