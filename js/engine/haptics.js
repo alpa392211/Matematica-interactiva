@@ -46,6 +46,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     aiWelcomeSeen: false,
     aiTypewriterHaptics: true,
     aiTypewriterSound: true,
+    aiTypewriterSoundStyle: 'suave',
+    aiResponseLength: 'media',
     aiFreeModeUnlocked: false
   };
 
@@ -57,6 +59,8 @@ window.MatInteractiva = window.MatInteractiva || {};
   const VALID_STUDY_PLANS = new Set(['basico', 'medio', 'avanzado']);
   const VALID_INDEX_MODES = new Set(['path', 'modules', 'tree', 'compact']);
   const VALID_AI_EFFORTS = new Set(['rapido', 'equilibrado', 'profundo']);
+  const VALID_AI_LENGTHS = new Set(['corta', 'media', 'larga']);
+  const VALID_AI_SOUND_STYLES = new Set(['suave', 'mecanica']);
 
   /**
    * Patrones hápticos diferenciados (en milisegundos).
@@ -148,6 +152,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       aiWelcomeSeen: Boolean(raw.aiWelcomeSeen),
       aiTypewriterHaptics: raw.aiTypewriterHaptics !== false,
       aiTypewriterSound: raw.aiTypewriterSound !== false,
+      aiTypewriterSoundStyle: VALID_AI_SOUND_STYLES.has(raw.aiTypewriterSoundStyle) ? raw.aiTypewriterSoundStyle : 'suave',
+      aiResponseLength: VALID_AI_LENGTHS.has(raw.aiResponseLength) ? raw.aiResponseLength : 'media',
       aiFreeModeUnlocked: Boolean(raw.aiFreeModeUnlocked)
     };
   }
@@ -227,6 +233,10 @@ window.MatInteractiva = window.MatInteractiva || {};
       current[key] = typeof value === 'string' ? value.trim() : '';
     } else if (key === 'aiEffort') {
       current.aiEffort = VALID_AI_EFFORTS.has(value) ? value : 'equilibrado';
+    } else if (key === 'aiResponseLength') {
+      current.aiResponseLength = VALID_AI_LENGTHS.has(value) ? value : 'media';
+    } else if (key === 'aiTypewriterSoundStyle') {
+      current.aiTypewriterSoundStyle = VALID_AI_SOUND_STYLES.has(value) ? value : 'suave';
     } else if (key === 'morningNotifTime') {
       current.morningNotifTime = normalizeMorningTime(value);
     } else if (key === 'morningNotifStyle') {
@@ -400,7 +410,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     lastAiTickAt = now;
     const prefs = loadPreferences();
     if (prefs.aiTypewriterSound !== false && ns.Sounds && typeof ns.Sounds.play === 'function') {
-      ns.Sounds.play('aiTypeTick');
+      const soundKind = prefs.aiTypewriterSoundStyle === 'mecanica' ? 'aiTypeTickReal' : 'aiTypeTick';
+      ns.Sounds.play(soundKind);
     }
     if (prefs.aiTypewriterHaptics === false || !canVibrate()) return false;
     if (ns.Native && typeof ns.Native.nativeVibrate === 'function' && ns.Native.isNative()) {

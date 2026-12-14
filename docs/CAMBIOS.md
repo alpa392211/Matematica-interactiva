@@ -5,6 +5,27 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 > **Nota de marca**: A partir de la Fase 15 el proyecto se llama **MateTic** (*Matemáticas Interactivas*, desarrollado por **ALPA Studio**). Las entradas históricas ya escritas en `docs/CAMBIOS.md` y `docs/CAMBIOS_CONTENIDO.md` conservan la denominación previa al cambio de nombre.
 
 ---
+## v3.0.2 — Corrección de z-index/scroll, sonido máquina real, modelo libre Hugging Face, catálogo IA y actualizador in-app
+- **Qué cambió**:
+  - Se subió el `z-index` de `.ai-confirm-overlay` (`10060`), `.ai-image-lightbox` (`10070`) y `.matetic-instant-notif-toast` (`10080`) por encima de `.matetic-ia-modal` (`10035`).
+  - Se corrigió `closeMobileSidebar(opts)` en `js/app.js` para evitar que un evento de clic en el overlay se interprete como `skipScrollLock = true` bloqueando el scroll de la app.
+  - Se reparó el sonido `aiTypeTickReal` en `js/engine/sounds.js` con recorte automático de silencio inicial, normalización de ganancia, carga en el primer toque y prevención de clic duplicado en Ajustes.
+  - Se agregó el modelo sin límites `qwen2.5-3b-abliterated-q4_k_m` (`MateTic IA Libre (Sin Límites)`) de Hugging Face con `devOnly: true` (exclusivo para el código `77192026`), se incluyó `APP_CATALOG_BRIEF` en `ai-context-builder.js` y `topicJump` en `ai-orchestrator.js` + botón `📖 Ir a: <Tema>` en `ai-assistant-ui.js`.
+  - Se implementó `MateTicUpdaterPlugin.java` + `ns.Native.Updater` + `js/engine/app-updater.js` para comprobar, descargar e instalar actualizaciones desde GitHub Releases en Android, y botones web + modal con aviso iPhone/iOS y enlace Ko-fi en navegador.
+- **Archivos**: `css/components.css`, `js/app.js`, `js/engine/sounds.js`, `android/app/src/main/java/com/alpastudio/matetic/MateTicLLMPlugin.java`, `android/app/src/main/java/com/alpastudio/matetic/MateTicUpdaterPlugin.java`, `android/app/src/main/java/com/alpastudio/matetic/MainActivity.java`, `android/app/src/main/AndroidManifest.xml`, `android/app/build.gradle`, `js/engine/native-bridge.js`, `js/engine/app-updater.js`, `js/engine/ai-context-builder.js`, `js/engine/ai-orchestrator.js`, `js/tools/ai-assistant-ui.js`, `index.html`, `scripts/build-mobile-www.mjs`, `tests/no-external-requests.test.js`, `tests/ai-natural-language.test.js`, `tests/smart-search-and-ai-ui.test.js`, `js/version.js`, `docs/CAMBIOS.md`.
+
+---
+## v3.0.1 — Fluidez móvil, chats en vivo con fotos, cámara nativa, longitud IA y notificaciones inmediatas
+- **Qué cambió**:
+  - Se optimizó la apertura del menú lateral y Ajustes en móvil eliminando `position: fixed` en `body.has-open-overlay`, pausando el fondo animado ambiental mientras hay overlays abiertos y aplicando `content-visibility: auto` y `contain: layout style paint` en secciones de Ajustes.
+  - Se creó `js/engine/ai-chat-store.js` (IndexedDB `matetic_ai_db_v1`) para guardar conversaciones completas y fotos en alta calidad (hasta `2048 px`), con confirmación previa al borrar chats y visor lightbox con zoom para inspeccionar fotos.
+  - Se añadió soporte de respuesta en proceso al cerrar y reabrir MateTic AI, selector de longitud (`corta`, `media`, `larga`), menú para tomar foto directa con cámara (`captureCameraPhoto` en `MateTicLLMPlugin.java`) o elegir de galería, y optimización del teclado matemático en pantallas largas/anchas.
+  - Se corrigió `extractActiveContext` para respetar `aiFreeModeUnlocked` (Modo IA Libre `77192026`).
+  - Se redujo el volumen de `aiTypeTick`, se añadió `assets/audio/typewriter-key.mp3` (CC0) seleccionable desde Ajustes (`suave` / `mecanica`), se corrigió el envío inmediato de notificaciones de prueba en Android y se ampliaron las frases célebres (`>= 200` en notificaciones y `>= 160` citas en `ai-prompts-bank.js`).
+  - Se actualizó `docs/POLITICA_VERSIONES.md` y `AGENTS.md` con el criterio estricto SemVer.
+- **Archivos**: `assets/audio/typewriter-key.mp3`, `js/engine/ai-chat-store.js`, `js/engine/ai-context-builder.js`, `js/engine/ai-orchestrator.js`, `js/tools/ai-assistant-ui.js`, `js/engine/haptics.js`, `js/engine/sounds.js`, `js/engine/native-bridge.js`, `js/engine/notifications.js`, `js/data/ai-prompts-bank.js`, `js/engine/ambient-bg.js`, `js/app.js`, `index.html`, `css/layout.css`, `css/responsive.css`, `css/components.css`, `android/app/src/main/java/com/alpastudio/matetic/MateTicLLMPlugin.java`, `android/app/src/main/AndroidManifest.xml`, `android/app/build.gradle`, `scripts/update-precache.mjs`, `scripts/build-mobile-www.mjs`, `docs/POLITICA_VERSIONES.md`, `AGENTS.md`, `js/version.js`.
+
+---
 ## Fase 0 — Limpieza, Red de Seguridad y Pruebas de Caracterización
 - **Qué cambió**:
   - Se inicializó repositorio Git local y se creó la etiqueta `respaldo-pre-mejoras` sobre el estado original (`0fa9abc`).

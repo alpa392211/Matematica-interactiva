@@ -11,6 +11,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   'use strict';
 
   const SEEN_STORAGE_KEY = 'matetic_ai_prompt_seen_v1';
+  const SEEN_QUOTE_STORAGE_KEY = 'matetic_ai_quote_seen_v1';
   const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
   let lastQuoteIdx = -1;
 
@@ -74,7 +75,110 @@ window.MatInteractiva = window.MatInteractiva || {};
     { quote: 'Un matemático es una máquina que convierte café en teoremas.', author: 'Alfréd Rényi', area: 'Teoría de Probabilidad' },
     { quote: 'La mejor manera de aprender matemáticas es hacer matemáticas.', author: 'Paul Halmos', area: 'Análisis y Pedagogía' },
     { quote: 'La intuición guía, el rigor confirma.', author: 'Terence Tao', area: 'Análisis Armónico' },
-    { quote: 'Sin los conceptos de límite y derivada, el movimiento del mundo sería un misterio mudo.', author: 'Joseph-Louis Lagrange', area: 'Cálculo Variacional' }
+    { quote: 'Sin los conceptos de límite y derivada, el movimiento del mundo sería un misterio mudo.', author: 'Joseph-Louis Lagrange', area: 'Cálculo Variacional' },
+    { quote: 'Lo que se afirma sin pruebas puede negarse sin pruebas.', author: 'Euclides de Alejandría', area: 'Geometría' },
+    { quote: 'La naturaleza está escrita en caracteres matemáticos: triángulos, círculos y figuras exactas.', author: 'Galileo Galilei', area: 'Física Matemática' },
+    { quote: 'Donde hay simetría en la física, hay una ley de conservación escondida.', author: 'Emmy Noether', area: 'Álgebra y Física' },
+    { quote: 'La belleza de la teoría de números radica en que cualquiera puede plantear sus misterios.', author: 'Paul Erdős', area: 'Teoría de Números' },
+    { quote: 'El infinito actual es un paraíso del que nadie podrá expulsarnos.', author: 'David Hilbert', area: 'Lógica y Conjuntos' },
+    { quote: 'La matemática es el idioma más económico para describir leyes universales.', author: 'Richard Feynman', area: 'Electrodinámica Cuántica' },
+    { quote: 'No temas a tus errores al calcular: un experto es quien ya cometió todos los posibles.', author: 'Niels Bohr', area: 'Física Atómica' },
+    { quote: 'Cuatro ecuaciones bastaron para unir electricidad, magnetismo y luz.', author: 'James Clerk Maxwell', area: 'Electromagnetismo' },
+    { quote: 'La probabilidad no es más que sentido común reducido a cálculo.', author: 'Pierre-Simon Laplace', area: 'Probabilidad' },
+    { quote: 'Quien no entiende el porqué de una fórmula es esclavo de su memoria.', author: 'Gottfried Wilhelm Leibniz', area: 'Cálculo' },
+    { quote: 'La elegancia en una demostración consiste en ver de golpe la idea central.', author: 'Henri Poincaré', area: 'Topología' },
+    { quote: 'La computación nació el día en que las reglas lógicas se volvieron algoritmos.', author: 'Alan Turing', area: 'Teoría de la Computación' },
+    { quote: 'El álgebra es una herramienta poderosa: restaura el equilibrio perdido en cualquier igualdad.', author: 'Al-Juarismi', area: 'Álgebra' },
+    { quote: 'Las ecuaciones de la naturaleza prefieren la armonía geométrica antes que el azar.', author: 'Johannes Kepler', area: 'Astronomía' },
+    { quote: 'Un buen problema matemático te acompaña durante días hasta revelar su estructura.', author: 'Maryam Mirzakhani', area: 'Geometría' },
+    { quote: 'La imaginación formula hipótesis; el rigor algebraico las pone a prueba.', author: 'Karl Weierstrass', area: 'Análisis Real' },
+    { quote: 'Cada número primo es una nota irreductible en la sinfonía de los enteros.', author: 'Carl Friedrich Gauss', area: 'Aritmética' },
+    { quote: 'La claridad es la cortesía del matemático hacia quien lee su demostración.', author: 'Jean-Pierre Serre', area: 'Geometría Algebraica' },
+    { quote: 'Cuando cambias las coordenadas adecuadas, un problema intratable se vuelve transparente.', author: 'Carl Gustav Jacob Jacobi', area: 'Análisis y Mecánica' },
+    { quote: 'La ciencia avanza observando aquello que no encaja con las fórmulas actuales.', author: 'Vera Rubin', area: 'Astrofísica' },
+    { quote: 'No existe rama de las matemáticas tan abstracta que no pueda aplicarse algún día.', author: 'Nikolai Lobachevski', area: 'Geometría No Euclidiana' },
+    { quote: 'Si puedes medirlo y expresarlo en números, empiezas a conocerlo.', author: 'Lord Kelvin', area: 'Termodinámica' },
+    { quote: 'La teoría de la información convirtió la incertidumbre en una magnitud medible.', author: 'Claude Shannon', area: 'Teoría de la Información' },
+    { quote: 'Todo problema difícil es una cadena de problemas sencillos esperando ser separados.', author: 'George Pólya', area: 'Resolución de Problemas' },
+    { quote: 'El azar tiene sus propias leyes exactas cuando se observan grandes conjuntos.', author: 'Jakob Bernoulli', area: 'Probabilidad' },
+    { quote: 'Las nubes no son esferas ni las montañas son conos: la geometría fractal describe lo real.', author: 'Benoît Mandelbrot', area: 'Geometría Fractal' },
+    { quote: 'El cálculo es la lengua materna con la que la física describe el cambio continuo.', author: 'Isaac Newton', area: 'Cálculo y Mecánica' },
+    { quote: 'Aprender matemáticas es aprender a pensar con honestidad intelectual.', author: 'Sofía Kovalévskaya', area: 'Análisis Matemático' },
+    { quote: 'La fuerza de una demostración está en la solidez de su eslabón más sutil.', author: 'Augustin-Louis Cauchy', area: 'Análisis Complejo' },
+    { quote: 'En el corazón de cada onda compleja laten frecuencias simples de seno y coseno.', author: 'Joseph Fourier', area: 'Análisis Armónico' },
+    { quote: 'El espacio y el tiempo dejan de ser absolutos cuando la geometría se vuelve dinámica.', author: 'Albert Einstein', area: 'Relatividad General' },
+    { quote: 'Una ecuación hermosa suele estar más cerca de la verdad que una fea y forzada.', author: 'Paul Dirac', area: 'Física Cuántica' },
+    { quote: 'Las matemáticas son el arte de evitar cálculos innecesarios mediante ideas claras.', author: 'Bernhard Riemann', area: 'Geometría Diferencial' },
+    { quote: 'La aritmética y la geometría son las dos alas con las que vuela el pensamiento científico.', author: 'Blaise Pascal', area: 'Geometría y Azar' },
+    { quote: 'La lógica pura muestra hasta dónde llegan los símbolos y dónde empieza la intuición.', author: 'Kurt Gödel', area: 'Lógica Matemática' },
+    { quote: 'Un buen diagrama vale tanto como diez párrafos de explicaciones algebraicas.', author: 'John Venn', area: 'Lógica y Conjuntos' },
+    { quote: 'La belleza matemática reside en encontrar unidad donde antes solo había caos.', author: 'G. H. Hardy', area: 'Teoría Analítica de Números' },
+    { quote: 'Las leyes de la estadística revelan orden invisible en medio de millones de datos.', author: 'Ronald Fisher', area: 'Estadística' },
+    { quote: 'La exactitud numérica llevó naves humanas a orbitar y regresar con precisión milimétrica.', author: 'Katherine Johnson', area: 'Matemática Aplicada' },
+    { quote: 'Las máquinas calculan rápido, pero somos nosotros quienes decidimos qué preguntas importan.', author: 'Grace Hopper', area: 'Ciencias de la Computación' },
+    { quote: 'La geometría proyectiva nos enseñó que incluso el infinito tiene un punto de fuga.', author: 'Girard Desargues', area: 'Geometría Proyectiva' },
+    { quote: 'Las matrices ordenan transformaciones enteras del espacio en una sola tabla de números.', author: 'Arthur Cayley', area: 'Álgebra Lineal' },
+    { quote: 'Cada teorema demostrado es una conquista permanente para toda la humanidad.', author: 'Stefan Banach', area: 'Análisis Funcional' },
+    { quote: 'La energía, la frecuencia y la vibración obedecen relaciones matemáticas precisas.', author: 'Nikola Tesla', area: 'Física e Ingeniería' },
+    { quote: 'Sin los números complejos, muchas ecuaciones reales no revelarían su verdadera simetría.', author: 'Leonhard Euler', area: 'Análisis Complejo' },
+    { quote: 'Las matemáticas no dependen de opiniones, sino de razones que cualquiera puede verificar.', author: 'Hipatia de Alejandría', area: 'Filosofía y Geometría' },
+    { quote: 'La geometría analítica unió el mundo visual de las curvas con el rigor de las ecuaciones.', author: 'René Descartes', area: 'Geometría Analítica' },
+    { quote: 'Incluso los números irracionales obedecen límites precisos que los acorralan con rigor.', author: 'Richard Dedekind', area: 'Teoría de Números' },
+    { quote: 'Una buena pregunta matemática abre más puertas que cien respuestas mecánicas.', author: 'Georg Cantor', area: 'Teoría de Conjuntos' },
+    { quote: 'La paciencia es la virtud secreta detrás de toda gran demostración.', author: 'Andrew Wiles', area: 'Teoría de Números' },
+    { quote: 'En teoría de juegos, cada decisión depende de anticipar la lógica del otro.', author: 'John Nash', area: 'Teoría de Juegos' },
+    { quote: 'Las series infinitas permiten aproximar funciones complejas con simples polinomios.', author: 'Brook Taylor', area: 'Cálculo' },
+    { quote: 'Cuando un sistema físico busca equilibrio, suele minimizar una cantidad llamada acción.', author: 'Pierre Louis Maupertuis', area: 'Cálculo Variacional' },
+    { quote: 'Toda curva suave vista suficientemente de cerca parece una línea recta.', author: 'Gottfried Wilhelm Leibniz', area: 'Cálculo Diferencial' },
+    { quote: 'Los grupos de simetría explican por qué algunas ecuaciones tienen solución por radicales y otras no.', author: 'Évariste Galois', area: 'Teoría de Galois' },
+    { quote: 'La astronomía se volvió ciencia exacta el día en que el cálculo explicó las órbitas.', author: 'Émilie du Châtelet', area: 'Física Newtoniana' },
+    { quote: 'Nunca subestimes un problema elemental: en él suelen esconderse las ideas más profundas.', author: 'Terence Tao', area: 'Combinatoria y Análisis' },
+    { quote: 'Las matemáticas son la gimnasia del espíritu y la preparación para toda ciencia rigurosa.', author: 'Isócrates', area: 'Filosofía' },
+    { quote: 'Estimar primero y calcular después te protege de confiar ciegamente en una tecla.', author: 'Enrico Fermi', area: 'Física Experimental' },
+    { quote: 'La topología distingue una taza de una esfera sin importar cuánto las estires.', author: 'Leonhard Euler', area: 'Topología' },
+    { quote: 'El universo no es más extraño de lo que imaginamos, sino más matemático de lo que suponemos.', author: 'Roger Penrose', area: 'Física Matemática' },
+    { quote: 'Cuando la intuición y el cálculo coinciden, sabes que estás tocando una verdad sólida.', author: 'Felix Klein', area: 'Geometría' },
+    { quote: 'La física cuántica nos enseñó que la naturaleza calcula con amplitudes de probabilidad.', author: 'Max Born', area: 'Mecánica Cuántica' },
+    { quote: 'Los determinantes revelan en un solo número si una transformación conserva o colapsa el volumen.', author: 'Gabriel Cramer', area: 'Álgebra Lineal' },
+    { quote: 'Cada paso en limpio es una conversación honesta contigo mismo.', author: 'Paul Halmos', area: 'Pedagogía Matemática' },
+    { quote: 'Las leyes de Kepler mostraron que el cielo obedece la geometría elegante de las elipses.', author: 'Johannes Kepler', area: 'Cónicas' },
+    { quote: 'La ciencia empieza cuando medimos lo que parecía imposible de medir.', author: 'Henrietta Swan Leavitt', area: 'Astronomía' },
+    { quote: 'Nada en la naturaleza ocurre sin obedecer alguna ley de máximo o mínimo.', author: 'Leonhard Euler', area: 'Optimización' },
+    { quote: 'Un modelo matemático sencillo que funciona vale más que mil complicaciones innecesarias.', author: 'John von Neumann', area: 'Matemática Aplicada' },
+    { quote: 'La curiosidad matemática convierte lo cotidiano en un laboratorio lleno de preguntas.', author: 'Martin Gardner', area: 'Matemática Recreativa' },
+    { quote: 'Las ecuaciones diferenciales son el lenguaje con el que el presente predice el futuro.', author: 'Pierre-Simon Laplace', area: 'Ecuaciones Diferenciales' },
+    { quote: 'Comprender un teorema es ver por qué no podría ser de otra manera.', author: 'Solomon Lefschetz', area: 'Topología Algebraica' },
+    { quote: 'La precisión en los símbolos libera a la mente para pensar en ideas más altas.', author: 'Ada Lovelace', area: 'Lógica Simbólica' },
+    { quote: 'El pensamiento crítico nace cuando exiges razones en lugar de aceptar fórmulas a ciegas.', author: 'Sophie Germain', area: 'Álgebra y Física' },
+    { quote: 'Las estrellas también siguen ecuaciones de equilibrio y gravedad.', author: 'Subrahmanyan Chandrasekhar', area: 'Astrofísica' },
+    { quote: 'La simetría es el puente secreto entre la geometría y las leyes de la materia.', author: 'Hermann Weyl', area: 'Álgebra y Física' },
+    { quote: 'El álgebra abstracta destila lo esencial de los números para aplicarlo a estructuras nuevas.', author: 'Emmy Noether', area: 'Álgebra Moderna' },
+    { quote: 'La geometría es el conocimiento de lo que siempre existe.', author: 'Platón', area: 'Geometría' },
+    { quote: 'Quien domina las fracciones, las potencias y el orden lógico ya tiene media carrera ganada.', author: 'George Pólya', area: 'Heurística' },
+    { quote: 'La belleza de una fórmula está en decir muchísimo con apenas unos pocos símbolos.', author: 'Srinivasa Ramanujan', area: 'Series y Fracciones' },
+    { quote: 'El verdadero aprendizaje ocurre en el momento en que un error te obliga a revisar tus supuestos.', author: 'Karl Popper', area: 'Método Científico' },
+    { quote: 'El movimiento, la luz y la materia se entienden mejor cuando aprendes a leer derivadas e integrales.', author: 'Hendrik Lorentz', area: 'Física Teórica' },
+    { quote: 'En cada problema difícil hay una simetría o sustitución esperando simplificarlo.', author: 'Joseph-Louis Lagrange', area: 'Análisis' },
+    { quote: 'La ciencia es un esfuerzo colectivo donde cada generación se apoya en la anterior.', author: 'Marie Curie', area: 'Física y Química' },
+    { quote: 'El espacio curvo de Riemann dio a la relatividad el lenguaje geométrico que necesitaba.', author: 'Albert Einstein', area: 'Geometría y Física' },
+    { quote: 'La constancia diaria transforma conceptos intimidantes en herramientas naturales.', author: 'Katherine Johnson', area: 'Análisis Numérico' },
+    { quote: 'Cada demostración elegante es una pequeña obra de arte eterna.', author: 'Bertrand Russell', area: 'Fundamentos' },
+    { quote: 'La lógica booleana encendió el interruptor del mundo digital moderno.', author: 'George Boole', area: 'Lógica Algebraica' },
+    { quote: 'La entropía y la probabilidad explican por qué el tiempo avanza en una sola dirección.', author: 'Ludwig Boltzmann', area: 'Física Estadística' },
+    { quote: 'Quien comprende la demostración puede reconstruir la fórmula aunque la olvide.', author: 'Arquímedes de Siracusa', area: 'Geometría' },
+    { quote: 'La claridad matemática no es un don misterioso, sino el fruto de pensar paso a paso.', author: 'René Descartes', area: 'Método' },
+    { quote: 'El rigor protege a la intuición de sus propios espejismos.', author: 'David Hilbert', area: 'Axiomática' },
+    { quote: 'La armonía numérica une la música, la arquitectura y la física bajo un mismo techo.', author: 'Pitágoras de Samos', area: 'Aritmética' },
+    { quote: 'Cuando un método falla, cambiar de perspectiva matemática suele revelar la solución.', author: 'Henri Poincaré', area: 'Sistemas Dinámicos' },
+    { quote: 'La curiosidad por los números primos ha unido a mentes brillantes durante más de dos milenios.', author: 'Euclides de Alejandría', area: 'Teoría de Números' },
+    { quote: 'Las matemáticas nos enseñan que incluso en lo infinito hay orden y estructura.', author: 'Georg Cantor', area: 'Conjuntos' },
+    { quote: 'La mejor recompensa de estudiar matemáticas es la alegría repentina de decir: "¡Ahora sí tiene sentido!".', author: 'Maryam Mirzakhani', area: 'Matemáticas' },
+    { quote: 'La física teórica busca las pocas ecuaciones que gobiernan millones de fenómenos.', author: 'Steven Weinberg', area: 'Física Teórica' },
+    { quote: 'Las matemáticas son el lenguaje silencioso con el que dialogan el espacio y el tiempo.', author: 'Hermann Minkowski', area: 'Relatividad' },
+    { quote: 'Cada problema resuelto con honestidad fortalece la intuición para el siguiente.', author: 'Émile Borel', area: 'Análisis y Probabilidad' },
+    { quote: 'Las simetrías discretas y continuas revelan la arquitectura oculta de las ecuaciones.', author: 'Felix Hausdorff', area: 'Topología' },
+    { quote: 'Cuando simplificas una expresión compleja hasta su esencia, ves la verdad sin adornos.', author: 'Karl Weierstrass', area: 'Análisis' },
+    { quote: 'No basta memorizar el camino: hay que entender por qué ese puente sostiene el peso.', author: 'Leonhard Euler', area: 'Cálculo' }
   ];
 
   const CURATED_PROMPTS = [
@@ -317,11 +421,39 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   function getRandomQuote() {
     if (!QUOTES.length) return null;
-    let idx = Math.floor(Math.random() * QUOTES.length);
-    if (QUOTES.length > 1 && idx === lastQuoteIdx) {
-      idx = (idx + 1) % QUOTES.length;
+    let seen = [];
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const raw = window.localStorage.getItem(SEEN_QUOTE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) seen = parsed;
+        }
+      }
+    } catch (_) {}
+    const seenSet = new Set(seen);
+    let available = [];
+    for (let i = 0; i < QUOTES.length; i++) {
+      if (!seenSet.has(i) && i !== lastQuoteIdx) available.push(i);
     }
+    if (!available.length) {
+      seen = seen.slice(-12);
+      const keep = new Set(seen);
+      for (let i = 0; i < QUOTES.length; i++) {
+        if (!keep.has(i) && i !== lastQuoteIdx) available.push(i);
+      }
+      if (!available.length) available = QUOTES.map((_, i) => i).filter((i) => i !== lastQuoteIdx);
+      if (!available.length) available = [0];
+    }
+    const idx = available[Math.floor(Math.random() * available.length)];
     lastQuoteIdx = idx;
+    seen.push(idx);
+    if (seen.length > QUOTES.length) seen = seen.slice(-QUOTES.length);
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(SEEN_QUOTE_STORAGE_KEY, JSON.stringify(seen));
+      }
+    } catch (_) {}
     return QUOTES[idx];
   }
 

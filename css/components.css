@@ -3838,6 +3838,12 @@ html[data-theme="dark"] .hscroll-arrow:hover {
   border-radius: var(--radius-lg);
   overflow: visible;
   box-shadow: var(--shadow-xs);
+  contain: layout style paint;
+}
+
+.settings-section {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 220px;
 }
 
 .settings-control-row {
@@ -4336,21 +4342,13 @@ html[data-theme="dark"] .hscroll-arrow:hover {
   }
   .sheet-modal-backdrop.open .sheet-modal-window,
   .quick-modal-backdrop.open .quick-modal-window {
-    animation: lgSheetSpringUp 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: lgSheetSpringUp 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
     transform-origin: bottom center;
-    will-change: transform, opacity;
-  }
-  .sheet-modal-backdrop.open .settings-section {
-    animation: lgCardCascadeIn 360ms var(--ease-out-expo) both;
-  }
-  .sheet-modal-backdrop.open .settings-section:nth-child(2) {
-    animation-delay: 55ms;
-  }
-  .sheet-modal-backdrop.open .settings-section:nth-child(3) {
-    animation-delay: 110ms;
+    will-change: transform;
+    contain: layout style paint;
   }
   .sheet-modal-backdrop.open .whats-new-item-card {
-    animation: lgCardCascadeIn 340ms var(--ease-out-expo) both;
+    animation: lgCardCascadeIn 220ms var(--ease-out-expo) both;
   }
   .sheet-grabber {
     display: block;
@@ -9908,8 +9906,8 @@ body.is-ai-studio-view .main-content {
 }
 
 .ai-math-sheet-sticky {
-  position: sticky;
-  top: 0;
+  position: static;
+  flex: 0 0 auto;
   z-index: 5;
   background: var(--bg-surface-solid);
   padding-bottom: 0.45rem;
@@ -9917,6 +9915,14 @@ body.is-ai-studio-view .main-content {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
+}
+
+.ai-math-visual-kb {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-top: 0.35rem;
 }
 
 @keyframes aiLogoOrbit {
@@ -10168,9 +10174,38 @@ body.is-ai-studio-view .main-content {
   right: 0;
   bottom: calc(100% + 6px);
   max-height: min(76dvh, 580px);
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: var(--bg-surface-solid) !important;
+}
+
+@media (min-width: 768px) {
+  .ai-math-sheet {
+    max-width: 780px;
+    width: 100%;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    max-height: min(68dvh, 520px);
+    border-radius: 18px;
+    box-shadow: 0 -12px 36px rgba(15, 23, 42, 0.24);
+  }
+  .ai-math-sheet .ai-math-compose-row {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.45fr) minmax(150px, 1fr) auto;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .ai-math-sheet .ai-math-visual-kb .mvk-keys-grid,
+  .ai-math-sheet .ai-math-visual-kb .mvk-grid {
+    grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+    gap: 0.35rem;
+  }
+  .ai-math-sheet .ai-math-visual-kb .mvk-key-btn {
+    min-height: 42px;
+    height: 42px;
+  }
 }
 
 .ai-math-sheet .ai-math-kb-notice {
@@ -10791,6 +10826,325 @@ body.is-ai-studio-view .main-content {
 .dp-badge-card,
 .duo-badge-card {
   contain: layout style;
+}
+
+/* MateTic AI: longitud de respuesta, origen de foto, visor lightbox, confirmación y toast instantáneo */
+.ai-length-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.32rem;
+}
+
+.ai-photo-source-popover {
+  position: absolute;
+  left: 0.45rem;
+  bottom: calc(100% + 6px);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  min-width: 225px;
+  padding: 0.42rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-solid);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-glass-lg);
+}
+
+.ai-photo-source-popover[hidden] {
+  display: none !important;
+}
+
+.ai-photo-source-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.72rem;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  color: var(--text-main);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ai-photo-source-btn:hover {
+  border-color: var(--primary-400);
+}
+
+.ai-user-msg-img,
+#ai-image-preview-thumb {
+  cursor: zoom-in;
+}
+
+.ai-chat-item-live-badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.1rem 0.42rem;
+  border-radius: var(--radius-full);
+  background: rgba(37, 99, 235, 0.14);
+  color: var(--primary-600);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.ai-image-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10070;
+  background: rgba(2, 6, 23, 0.92);
+  display: flex;
+  flex-direction: column;
+  color: #f8fafc;
+}
+
+.ai-lightbox-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: calc(0.65rem + env(safe-area-inset-top, 0px)) 0.9rem 0.65rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.ai-lightbox-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ai-lightbox-zoom-label {
+  min-width: 44px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.ai-lightbox-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.ai-lightbox-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 10px;
+  transition: transform 160ms ease;
+  transform-origin: center center;
+}
+
+.ai-lightbox-ocr {
+  padding: 0.65rem 0.95rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  background: rgba(15, 23, 42, 0.9);
+  border-top: 1px solid rgba(148, 163, 184, 0.25);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  max-height: 22dvh;
+  overflow-y: auto;
+}
+
+.ai-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10060;
+  background: rgba(11, 17, 32, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.ai-confirm-card {
+  width: min(100%, 380px);
+  background: var(--bg-surface-solid);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem;
+  box-shadow: var(--shadow-glass-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+
+.ai-confirm-card h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text-main);
+}
+
+.ai-confirm-card p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.ai-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.matetic-instant-notif-toast {
+  position: fixed;
+  top: calc(0.75rem + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100vw - 1.5rem), 430px);
+  z-index: 10080;
+  background: var(--bg-surface-solid);
+  color: var(--text-main);
+  border: 1px solid var(--primary-400);
+  border-radius: var(--radius-lg);
+  padding: 0.82rem 0.95rem;
+  box-shadow: var(--shadow-glass-lg);
+}
+
+.matetic-instant-notif-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+}
+
+.matetic-instant-notif-body {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.42;
+  color: var(--text-secondary);
+}
+
+/* Descarga APK en Web + Aviso iOS + Actualizador In-App */
+.sidebar-apk-btn {
+  width: 100%;
+  min-height: 40px;
+  padding: 0.45rem 0.72rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--primary-300);
+  background: var(--primary-50);
+  color: var(--primary-700);
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+}
+
+.web-apk-download-fab {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 78px);
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.28rem 0.2rem 0.45rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface-solid);
+  border: 1px solid var(--primary-300);
+  box-shadow: var(--shadow-glass-lg);
+}
+
+.web-apk-download-fab[hidden],
+.sidebar-apk-btn[hidden] {
+  display: none !important;
+}
+
+.web-apk-download-pill {
+  border: none;
+  background: transparent;
+  color: var(--primary-700);
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 0.35rem 0.4rem;
+  cursor: pointer;
+}
+
+.web-apk-dismiss-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface-alt);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#apk-download-modal {
+  z-index: 10050;
+}
+
+.apk-download-modal-window {
+  max-width: 480px;
+}
+
+.apk-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.apk-modal-lead {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.apk-modal-download-btn {
+  width: 100%;
+  justify-content: center;
+  min-height: 46px;
+}
+
+.apk-ios-notice {
+  padding: 0.85rem 0.95rem;
+  border-radius: var(--radius-lg);
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-main);
+}
+
+.apk-ios-notice p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.apk-modal-kofi-btn {
+  align-self: flex-start;
+  margin-top: 0.2rem;
+}
+
+.settings-update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.settings-update-progress {
+  margin-top: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.74rem;
+  color: var(--primary-700);
+  font-weight: 700;
 }
 
 

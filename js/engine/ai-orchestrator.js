@@ -105,6 +105,21 @@ window.MatInteractiva = window.MatInteractiva || {};
       expectedBytes: 2104932768,
       minRamGb: 7,
       description: 'Mayor capacidad algebraica y explicaciones ricas para equipos con 8 GB+ RAM.'
+    },
+    {
+      id: 'qwen2.5-3b-abliterated-q4_k_m',
+      name: 'MateTic IA Libre (Sin Límites)',
+      baseModel: 'Qwen2.5 3B Instruct Abliterated',
+      baseInfo: 'Modelo basado en Qwen2.5-3B-Instruct-abliterated (GGUF de Hugging Face), habilitado exclusivamente con el código de desarrollador de Modo IA Libre.',
+      tier: 'libre',
+      tierLabel: 'Exclusivo desarrollador · Sin restricciones',
+      specialty: 'Sin límites de dominio',
+      bestFor: 'Conversación abierta y resolución sin restricciones temáticas (6–8 GB+ RAM).',
+      approxSizeLabel: '~1.80 GB',
+      expectedBytes: 1929903520,
+      minRamGb: 6,
+      devOnly: true,
+      description: 'Modelo abliterated sin restricciones, exclusivo para modo desarrollador.'
     }
   ];
 
@@ -794,12 +809,12 @@ window.MatInteractiva = window.MatInteractiva || {};
     return text;
   }
 
-  function applyEffortToResult(result, effortId, extraTip = '') {
+  function applyEffortToResult(result, effortId, extraTip = '', responseLength = 'media') {
     if (!result || !result.structured) return result;
     const pasos = Array.isArray(result.structured.pasos) ? result.structured.pasos.slice() : [];
-    if (effortId === 'rapido' && pasos.length > 2) {
+    if ((effortId === 'rapido' || responseLength === 'corta') && pasos.length > 2) {
       result.structured.pasos = pasos.slice(0, 2);
-    } else if (effortId === 'profundo' && extraTip) {
+    } else if ((effortId === 'profundo' || responseLength === 'larga') && extraTip) {
       if (!pasos.includes(extraTip)) pasos.push(extraTip);
       result.structured.pasos = pasos;
     }
@@ -1698,17 +1713,26 @@ window.MatInteractiva = window.MatInteractiva || {};
     return null;
   }
 
-  async function ask({ query, mode = 'structured', effort = null, appState = null, context = {}, history = [], backend = null, envOverrides = {}, onStreamChunk = null } = {}) {
+  async function ask({ query, mode = 'structured', effort = null, responseLength = null, appState = null, context = {}, history = [], backend = null, envOverrides = {}, onStreamChunk = null } = {}) {
     const contextBuilder = ns.AIContextBuilder;
     const domainGuard = ns.AIDomainGuard;
 
+    const prefs = ns.Preferences && typeof ns.Preferences.getPreferences === 'function'
+      ? ns.Preferences.getPreferences()
+      : {};
     const freeMode = Boolean(
       (context && context.freeMode === true) ||
-      (ns.Preferences && typeof ns.Preferences.getPreferences === 'function' && ns.Preferences.getPreferences().aiFreeModeUnlocked)
+      prefs.aiFreeModeUnlocked
     );
+    const resolvedLength = ['corta', 'media', 'larga'].includes(responseLength)
+      ? responseLength
+      : (['corta', 'media', 'larga'].includes(prefs.aiResponseLength) ? prefs.aiResponseLength : 'media');
 
     const activeCtx = contextBuilder
-      ? contextBuilder.extractActiveContext(appState, Object.assign({ hasHistory: Array.isArray(history) && history.length > 0, freeMode }, context))
+      ? Object.assign(
+          contextBuilder.extractActiveContext(appState, Object.assign({ hasHistory: Array.isArray(history) && history.length > 0, freeMode }, context)),
+          { hasHistory: Array.isArray(history) && history.length > 0, freeMode }
+        )
       : Object.assign({ hasHistory: Array.isArray(history) && history.length > 0, freeMode }, context);
 
     const guard = domainGuard
@@ -1728,17 +1752,35 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     const normalizedMode = mode === 'conceptual' ? 'conceptual' : 'structured';
     const effortProfile = resolveEffortProfile(effort);
+    const lengthMult = resolvedLength === 'corta' ? 0.52 : (resolvedLength === 'larga' ? 1.65 : 1.0);
     const defaultTokens = normalizedMode === 'conceptual'
       ? LIMITS.maxConceptualOutputTokens
       : LIMITS.maxStructuredOutputTokens;
-    const maxOutputTokens = effortProfile.id === 'equilibrado'
+    const baseMaxOutput = effortProfile.id === 'equilibrado'
       ? defaultTokens
       : effortProfile.maxTokens;
-    const nativeMaxTokens = effortProfile.id === 'profundo' ? 1100 : (effortProfile.id === 'rapido' ? 280 : 580);
+    const maxOutputTokens = Math.max(120, Math.min(1700, Math.round(baseMaxOutput * lengthMult)));
+    const baseNativeMax = effortProfile.id === 'profundo' ? 1100 : (effortProfile.id === 'rapido' ? 280 : 580);
+    const nativeMaxTokens = Math.max(140, Math.min(1700, Math.round(baseNativeMax * lengthMult)));
+    const timeoutMs = resolvedLength === 'larga' ? Math.max(effortProfile.timeoutMs, 120000) : effortProfile.timeoutMs;
 
     const detCandidate = resolveConversationalFollowup(query, history, activeCtx, effortProfile.id)
       || solveDeterministically(query, activeCtx, effortProfile.id);
+    if (detCandidate && resolvedLength === 'corta' && Array.isArray(detCandidate.structured?.pasos) && detCandidate.structured.pasos.length > 2) {
+      detCandidate.structured.pasos = detCandidate.structured.pasos.slice(0, 2);
+    }
+    const isOffTopicFree = freeMode && Boolean(domainGuard && domainGuard.detectOffTopicDomain(query).matched);
+    const topicMatch = !isOffTopicFree ? findBestCurriculumMatch(query, activeCtx) : null;
+    const topicJump = (topicMatch && topicMatch.subj && topicMatch.topic)
+      ? {
+          subjectId: topicMatch.subj.id,
+          topicId: topicMatch.topic.id,
+          title: topicMatch.topic.title,
+          subjectName: topicMatch.subj.name
+        }
+      : null;
     const hasVerifiedHint = Boolean(
+      !isOffTopicFree &&
       detCandidate &&
       !detCandidate.cannotSolveDirectly &&
       (detCandidate.mathVerified || detCandidate.isEncyclopedia)
@@ -1755,6 +1797,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           query,
           mode: normalizedMode,
           effort: effortProfile.id,
+          responseLength: resolvedLength,
           verifiedHint,
           freeMode,
           appState,
@@ -1801,7 +1844,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           maxTokens: nativeMaxTokens,
           temperature: effortProfile.temperature,
           topP: effortProfile.topP,
-          timeoutMs: effortProfile.timeoutMs
+          timeoutMs
         };
         rawResult = normalizedMode === 'conceptual'
           ? await ns.Native.LLM.generateConceptual(payload, genOpts)
@@ -1824,7 +1867,25 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
 
     if (!rawResult || rawResult.ok === false) {
-      rawResult = detCandidate;
+      if (freeMode && (!detCandidate || detCandidate.cannotSolveDirectly)) {
+        rawResult = {
+          cannotSolveDirectly: true,
+          structured: {
+            es_matematicas: false,
+            tema_relacionado: 'MateTic AI · Modo Libre',
+            expresion_canonica: String(query || ''),
+            pasos: [
+              'El Modo IA Libre está desbloqueado y sin restricciones temáticas.',
+              'Actualmente está activa MateTic IA Instantánea (motor simbólico local de matemáticas). Para conversar sobre temas fuera de matemáticas, descarga o activa un modelo local (MateTic IA Ligera, Media o Avanzada) desde el selector superior.'
+            ],
+            sugerencia_herramienta: 'ninguna'
+          },
+          answerText: '🔓 Modo IA Libre desbloqueado. Actualmente está activa MateTic IA Instantánea (motor simbólico de matemáticas); para responder temas libres fuera de matemáticas, activa un modelo local descargable (Ligera, Media o Avanzada) desde el selector superior.',
+          mathVerified: false
+        };
+      } else {
+        rawResult = detCandidate;
+      }
     }
 
     const answerText = sanitizeLlmAnswer(String(rawResult.answerText || (rawResult.structured && rawResult.structured.pasos && rawResult.structured.pasos.join(' ')) || ''));
@@ -1849,9 +1910,11 @@ window.MatInteractiva = window.MatInteractiva || {};
       cannotSolveDirectly: Boolean(rawResult.cannotSolveDirectly),
       mode: normalizedMode,
       effort: effortProfile.id,
+      responseLength: resolvedLength,
       backendUsed: rawResult.backendUsed || activeBackend,
       profile,
       graphExpr: rawResult.graphExpr || null,
+      topicJump,
       limitsApplied: {
         maxContextTokens: LIMITS.maxContextTokens,
         maxOutputTokens,

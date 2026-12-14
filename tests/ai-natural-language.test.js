@@ -116,7 +116,7 @@ test('AIOrchestrator: teoría de números, geometría, estadística, determinant
   assert.match(O.solveDeterministically('determinante de [[2, 3], [1, 4]]', {}).answerText, /\$5\$/);
 
   // Perfiles de esfuerzo y catálogo especializado (5 modelos)
-  assert.ok(Array.isArray(O.MODEL_CATALOG) && O.MODEL_CATALOG.length === 5);
+  assert.ok(Array.isArray(O.MODEL_CATALOG) && O.MODEL_CATALOG.length === 6);
   assert.ok(O.EFFORT_PROFILES.rapido.maxTokens < O.EFFORT_PROFILES.equilibrado.maxTokens);
   assert.ok(O.EFFORT_PROFILES.equilibrado.maxTokens < O.EFFORT_PROFILES.profundo.maxTokens);
 
@@ -351,4 +351,69 @@ test('MateTic AI v3.0.0: aritmética básica no rechazada, 54 temas cubiertos y 
   // Modo Libre de desarrollador permite off-topic cuando está activo y bloquea al desactivar
   assert.equal(Guard.classifyInput('Receta de tacos al pastor', { freeMode: false }).allowed, false);
   assert.equal(Guard.classifyInput('Receta de tacos al pastor', { freeMode: true }).allowed, true);
+});
+
+test('MateTic AI v3.0.1: AIOrchestrator.ask con aiFreeModeUnlocked, longitud de respuesta y citas >= 160', async () => {
+  const sandbox = {
+    console, Math, Date, Set, Map, Array, Object, String, Number, Boolean, RegExp, JSON,
+    navigator: { deviceMemory: 8 },
+    localStorage: { _d: {}, getItem(k) { return this._d[k] || null; }, setItem(k, v) { this._d[k] = String(v); }, removeItem(k) { delete this._d[k]; } },
+    document: undefined,
+    window: null
+  };
+  sandbox.window = sandbox;
+  for (const rel of [
+    'js/engine/haptics.js',
+    'js/engine/math-parser.js',
+    'js/engine/ai-domain-guard.js',
+    'js/engine/ai-context-builder.js',
+    'js/engine/ai-orchestrator.js',
+    'js/data/ai-prompts-bank.js'
+  ]) {
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8'), sandbox, { filename: rel });
+  }
+  const { Preferences: Prefs, AIContextBuilder: Ctx, AIOrchestrator: Orch, AIPromptsBank: Bank } = sandbox.MatInteractiva;
+
+  // Preferencias nuevas persisten correctamente
+  Prefs.setPreference('aiResponseLength', 'larga');
+  Prefs.setPreference('aiTypewriterSoundStyle', 'mecanica');
+  assert.equal(Prefs.getPreferences().aiResponseLength, 'larga');
+  assert.equal(Prefs.getPreferences().aiTypewriterSoundStyle, 'mecanica');
+
+  // Longitud afecta el prompt
+  const shortPayload = Ctx.buildPromptPayload({ query: 'Deriva x^2', responseLength: 'corta' });
+  const longPayload = Ctx.buildPromptPayload({ query: 'Deriva x^2', responseLength: 'larga' });
+  assert.match(shortPayload.systemPrompt, /Extensión CORTA/);
+  assert.match(longPayload.systemPrompt, /Extensión LARGA/);
+
+  // Modo IA Libre real end-to-end en AIOrchestrator.ask() incluso con backend determinista o LLM
+  Prefs.setPreference('aiFreeModeUnlocked', true);
+  const freeDet = await Orch.ask({ query: 'Receta de tacos al pastor', context: { view: 'matetic-ai', cleanChat: true } });
+  assert.equal(freeDet.blocked, false, 'Modo IA Libre no debe bloquear off-topic en AIOrchestrator.ask');
+  assert.equal(freeDet.ok, true);
+
+  let capturedPrompt = null;
+  Orch.registerBackend('mock-free-llm', {
+    async generate(payload, opts) {
+      capturedPrompt = { payload, opts };
+      return { ok: true, answerText: 'Respuesta libre de prueba.' };
+    }
+  });
+  const freeLlm = await Orch.ask({ query: 'Receta de tacos al pastor', backend: 'mock-free-llm', responseLength: 'larga', context: { view: 'matetic-ai', cleanChat: true } });
+  assert.equal(freeLlm.ok, true);
+  assert.equal(freeLlm.blocked, false);
+  assert.equal(freeLlm.responseLength, 'larga');
+  assert.match(capturedPrompt.payload.systemPrompt, /Modo Libre/);
+
+  // Banco de citas >= 160 sin repetición inmediata
+  assert.ok(Bank.QUOTES.length >= 160, `Se esperaban >= 160 citas célebres (hay ${Bank.QUOTES.length})`);
+  const q1 = Bank.getRandomQuote();
+  const q2 = Bank.getRandomQuote();
+  assert.notEqual(q1.quote, q2.quote);
+
+  // Contratos v3.0.2: modelo abliterated devOnly en catálogo, catálogo compacto en systemPrompt y topicJump
+  const ablit = Orch.MODEL_CATALOG.find((m) => m.id === 'qwen2.5-3b-abliterated-q4_k_m');
+  assert.ok(ablit && ablit.devOnly === true, 'MateTic IA Libre (abliterated) debe existir con devOnly: true');
+  const mathPayload = Ctx.buildPromptPayload({ query: 'Explica derivadas', freeMode: false });
+  assert.match(mathPayload.systemPrompt, /Catálogo de MateTic:/);
 });

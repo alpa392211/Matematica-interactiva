@@ -19,7 +19,7 @@ const outArgIdx = args.indexOf('--out');
 const OUT = join(ROOT, outArgIdx >= 0 ? args[outArgIdx + 1] : 'www');
 const MINIFY = args.includes('--minify');
 
-const ENTRIES = ['index.html', 'manifest.webmanifest', 'sw.js', 'js', 'css', 'vendor', 'icons'];
+const ENTRIES = ['index.html', 'manifest.webmanifest', 'sw.js', 'js', 'css', 'vendor', 'icons', 'assets'];
 
 function walk(dir) {
   const out = [];
@@ -97,6 +97,8 @@ if (args.includes('--apk')) {
     .replace(/\s*<link rel="manifest"[^>]*>/g, '')
     .replace(/\s*<meta name="apple-mobile-web-app-capable"[^>]*>/g, '')
     .replace(/\s*<div class="settings-control-row" id="settings-install-row"[\s\S]*?<\/button>\s*<\/div>/, '')
+    .replace(/\s*<button[^>]*id="btn-sidebar-download-apk"[\s\S]*?<\/button>/, '')
+    .replace(/\s*<!-- Botón Flotante Web para Descargar APK[\s\S]*?<!-- Botón Circular Flotante de MateTic AI/, '\n  <!-- Botón Circular Flotante de MateTic AI')
     .replace(/(id="settings-offline-badge">)PWA(<)/, '$1App$2')
     .replace(/tamaño de pantalla y navegador\)/g, 'tamaño de pantalla y dispositivo)');
   writeFileSync(htmlPath, html, 'utf8');

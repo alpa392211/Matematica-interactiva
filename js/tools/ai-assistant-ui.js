@@ -12,17 +12,20 @@ window.MatInteractiva = window.MatInteractiva || {};
   'use strict';
 
   const CHATS_STORAGE_KEY = 'matetic_ai_chats_v1';
-  const MAX_SAVED_CHATS = 40;
+  const MAX_SAVED_CHATS = 100;
 
   let activeCleanup = null;
   let chatHistory = [];
   let activeChatId = null;
   let currentMode = 'structured';
+  let activeGeneration = null;
+  let mountedSurface = null;
+  let lastStreamSaveAt = 0;
 
   function getPrefs() {
     return (ns.Preferences && typeof ns.Preferences.getPreferences === 'function')
       ? ns.Preferences.getPreferences()
-      : { aiEffort: 'equilibrado', aiWelcomeSeen: false };
+      : { aiEffort: 'equilibrado', aiResponseLength: 'media', aiWelcomeSeen: false };
   }
 
   function getSavedEffort() {
@@ -30,7 +33,13 @@ window.MatInteractiva = window.MatInteractiva || {};
     return (eff === 'rapido' || eff === 'profundo' || eff === 'equilibrado') ? eff : 'equilibrado';
   }
 
+  function getSavedLength() {
+    const len = getPrefs().aiResponseLength;
+    return (len === 'corta' || len === 'larga' || len === 'media') ? len : 'media';
+  }
+
   let currentEffort = getSavedEffort();
+  let currentLength = getSavedLength();
 
   function escapeHtml(str) {
     return String(str ?? '')
@@ -40,85 +49,143 @@ window.MatInteractiva = window.MatInteractiva || {};
       .replace(/"/g, '&quot;');
   }
 
-  /* ---------------- Historial Persistente de Chats ---------------- */
-  function loadSavedChats() {
+  /* ---------------- Historial Persistente de Chats y Fotos ---------------- */
+  let cachedChatsList = [];
+
+  function buildChatTitleFromMessages(msgs) {
+    const firstUser = (msgs || []).find((m) => m && m.role === 'user');
+    const rawTitle = String((firstUser && (firstUser.displayText || firstUser.content)) || 'Conversación matemática')
+      .replace(/^📷\s*Imagen:\s*/i, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return rawTitle.length > 44 ? rawTitle.slice(0, 43) + '…' : rawTitle;
+  }
+
+  function sanitizeMessagesForStore(msgs) {
+    return (msgs || []).map((m) => ({
+      role: m.role,
+      blocked: Boolean(m.blocked),
+      pending: Boolean(m.pending),
+      effort: m.effort || '',
+      responseLength: m.responseLength || '',
+      content: String(m.content || ''),
+      displayText: m.displayText || '',
+      imageId: m.imageId || null,
+      imageDataUrl: m.imageDataUrl || null,
+      imageWidth: m.imageWidth || null,
+      imageHeight: m.imageHeight || null,
+      ocrText: m.ocrText || '',
+      steps: Array.isArray(m.steps) ? m.steps : [],
+      toolSug: m.toolSug || '',
+      topicLabel: m.topicLabel || '',
+      graphExpr: m.graphExpr || null,
+      topicJump: m.topicJump || null,
+      sourceQuery: m.sourceQuery || '',
+      cannotSolveDirectly: Boolean(m.cannotSolveDirectly)
+    }));
+  }
+
+  async function persistChatRecord(chatId, msgs) {
+    if (!chatId || !Array.isArray(msgs) || !msgs.length) return;
+    const entry = {
+      id: chatId,
+      title: buildChatTitleFromMessages(msgs),
+      updatedAt: Date.now(),
+      messages: sanitizeMessagesForStore(msgs)
+    };
+    if (ns.AIChatStore && typeof ns.AIChatStore.saveChat === 'function') {
+      await ns.AIChatStore.saveChat(entry);
+      cachedChatsList = await ns.AIChatStore.listChats();
+      return;
+    }
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const raw = window.localStorage.getItem(CHATS_STORAGE_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        const safeList = Array.isArray(list) ? list : [];
+        const existingIdx = safeList.findIndex((c) => c.id === chatId);
+        if (existingIdx >= 0) safeList.splice(existingIdx, 1);
+        safeList.unshift(entry);
+        window.localStorage.setItem(CHATS_STORAGE_KEY, JSON.stringify(safeList.slice(0, MAX_SAVED_CHATS)));
+        cachedChatsList = safeList;
+      }
+    } catch (_) {}
+  }
+
+  function persistActiveChat() {
+    if (!chatHistory.length) return Promise.resolve();
+    if (!activeChatId) {
+      activeChatId = `chat-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    }
+    return persistChatRecord(activeChatId, chatHistory);
+  }
+
+  async function loadSavedChatsAsync() {
+    if (ns.AIChatStore && typeof ns.AIChatStore.listChats === 'function') {
+      cachedChatsList = await ns.AIChatStore.listChats();
+      return cachedChatsList;
+    }
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
         const raw = window.localStorage.getItem(CHATS_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
+          if (Array.isArray(parsed)) {
+            cachedChatsList = parsed;
+            return parsed;
+          }
         }
       }
     } catch (_) {}
     return [];
   }
 
-  function saveSavedChats(list) {
-    try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        window.localStorage.setItem(CHATS_STORAGE_KEY, JSON.stringify(list.slice(0, MAX_SAVED_CHATS)));
-      }
-    } catch (_) {}
-  }
-
-  function getChatsStorageKb() {
-    try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        const raw = window.localStorage.getItem(CHATS_STORAGE_KEY) || '';
-        return Math.max(1, Math.round((raw.length * 2) / 1024));
-      }
-    } catch (_) {}
-    return 0;
-  }
-
-  function persistActiveChat() {
-    if (!chatHistory.length) return;
-    const list = loadSavedChats();
-    if (!activeChatId) {
-      activeChatId = `chat-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  async function loadFullChatAsync(chatId) {
+    if (ns.AIChatStore && typeof ns.AIChatStore.getChatWithImages === 'function') {
+      return ns.AIChatStore.getChatWithImages(chatId);
     }
-    const firstUser = chatHistory.find((m) => m.role === 'user');
-    const rawTitle = String((firstUser && (firstUser.displayText || firstUser.content)) || 'Conversación matemática')
-      .replace(/^📷\s*Imagen:\s*/i, '')
-      .replace(/\s+/g, ' ')
-      .trim();
-    const title = rawTitle.length > 44 ? rawTitle.slice(0, 43) + '…' : rawTitle;
-
-    const cleanMessages = chatHistory.map((m) => ({
-      role: m.role,
-      blocked: Boolean(m.blocked),
-      content: String(m.content || ''),
-      displayText: m.displayText || '',
-      ocrText: m.ocrText || '',
-      steps: Array.isArray(m.steps) ? m.steps : [],
-      toolSug: m.toolSug || '',
-      topicLabel: m.topicLabel || '',
-      graphExpr: m.graphExpr || null,
-      sourceQuery: m.sourceQuery || '',
-      cannotSolveDirectly: Boolean(m.cannotSolveDirectly)
-    }));
-
-    const existingIdx = list.findIndex((c) => c.id === activeChatId);
-    const entry = { id: activeChatId, title, updatedAt: Date.now(), messages: cleanMessages };
-    if (existingIdx >= 0) list.splice(existingIdx, 1);
-    list.unshift(entry);
-    saveSavedChats(list);
+    const list = await loadSavedChatsAsync();
+    return list.find((c) => c.id === chatId) || null;
   }
 
-  function deleteSavedChat(chatId) {
-    const next = loadSavedChats().filter((c) => c.id !== chatId);
-    saveSavedChats(next);
+  async function deleteSavedChat(chatId) {
+    if (ns.AIChatStore && typeof ns.AIChatStore.deleteChat === 'function') {
+      await ns.AIChatStore.deleteChat(chatId);
+    } else {
+      try {
+        const list = (await loadSavedChatsAsync()).filter((c) => c.id !== chatId);
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem(CHATS_STORAGE_KEY, JSON.stringify(list));
+        }
+      } catch (_) {}
+    }
     if (activeChatId === chatId) {
       activeChatId = null;
       chatHistory = [];
     }
   }
 
-  function clearAllSavedChats() {
-    saveSavedChats([]);
+  async function clearAllSavedChats() {
+    if (ns.AIChatStore && typeof ns.AIChatStore.clearAllChats === 'function') {
+      await ns.AIChatStore.clearAllChats();
+    } else {
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.removeItem(CHATS_STORAGE_KEY);
+        }
+      } catch (_) {}
+    }
+    cachedChatsList = [];
     activeChatId = null;
     chatHistory = [];
+  }
+
+  async function getChatsStorageStats() {
+    if (ns.AIChatStore && typeof ns.AIChatStore.getStorageStats === 'function') {
+      return ns.AIChatStore.getStorageStats();
+    }
+    const list = await loadSavedChatsAsync();
+    return { count: list.length, imageCount: 0, totalKb: list.length ? 4 : 0 };
   }
 
   function formatChatDate(ts) {
@@ -194,6 +261,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const freeTag = getPrefs().aiFreeModeUnlocked ? ' 🔓' : '';
     if (llm && typeof llm.isModelLoaded === 'function' && llm.isModelLoaded()) {
       const id = String(llm.getLoadedModelId?.() || '');
+      if (id.includes('abliterated')) return 'MateTic IA Libre' + freeTag;
       if (id.includes('math')) return 'MateTic IA Cálculo' + freeTag;
       if (id.includes('deepseek')) return 'MateTic IA Razonamiento' + freeTag;
       if (id.includes('0.5b')) return 'MateTic IA Ligera' + freeTag;
@@ -206,8 +274,9 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   function getOptionsPillLabel() {
     const effMap = { rapido: '⚡ Rápido', equilibrado: '⚖️ Equilibrado', profundo: '🧠 Profundo' };
+    const lenMap = { corta: ' · Corta', media: '', larga: ' · Larga' };
     const modeTag = currentMode === 'conceptual' ? ' · Conceptual' : '';
-    return `${effMap[currentEffort] || '⚖️ Equilibrado'}${modeTag}`;
+    return `${effMap[currentEffort] || '⚖️ Equilibrado'}${lenMap[currentLength] || ''}${modeTag}`;
   }
 
   function getSuggestedPrompts() {
@@ -420,6 +489,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   function buildChatBodyMarkup(initialQuery = '') {
     currentEffort = getSavedEffort();
+    currentLength = getSavedLength();
     return `
       ${buildModelsPanelMarkup()}
       ${buildChatsPanelMarkup()}
@@ -437,7 +507,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       </div>
 
       <div class="ai-gemini-dock">
-        <div class="ai-options-popover ai-popover-sheet" id="ai-options-popover" role="dialog" aria-label="Opciones de estilo y pensamiento" hidden>
+        <div class="ai-options-popover ai-popover-sheet" id="ai-options-popover" role="dialog" aria-label="Opciones de estilo, pensamiento y longitud" hidden>
           <div class="ai-opt-group">
             <span class="ai-opt-label">Estilo de respuesta</span>
             <div class="ai-mode-switch" role="group" aria-label="Modo de respuesta de MateTic AI">
@@ -453,6 +523,19 @@ window.MatInteractiva = window.MatInteractiva || {};
               <button type="button" class="settings-seg-btn ${currentEffort === 'profundo' ? 'is-active' : ''}" data-ai-effort="profundo" aria-pressed="${currentEffort === 'profundo'}">🧠 Profundo</button>
             </div>
           </div>
+          <div class="ai-opt-group">
+            <span class="ai-opt-label">Longitud de respuesta</span>
+            <div class="ai-length-switch" role="group" aria-label="Longitud de respuesta de MateTic AI">
+              <button type="button" class="settings-seg-btn ${currentLength === 'corta' ? 'is-active' : ''}" data-ai-length="corta" aria-pressed="${currentLength === 'corta'}">✂️ Corta</button>
+              <button type="button" class="settings-seg-btn ${currentLength === 'media' ? 'is-active' : ''}" data-ai-length="media" aria-pressed="${currentLength === 'media'}">📄 Media</button>
+              <button type="button" class="settings-seg-btn ${currentLength === 'larga' ? 'is-active' : ''}" data-ai-length="larga" aria-pressed="${currentLength === 'larga'}">📚 Larga</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ai-photo-source-popover ai-popover-sheet" id="ai-photo-source-popover" role="dialog" aria-label="Elegir origen de la foto" hidden>
+          <button type="button" class="ai-photo-source-btn" id="btn-ai-photo-camera">📸 Tomar foto con cámara</button>
+          <button type="button" class="ai-photo-source-btn" id="btn-ai-photo-gallery">🖼️ Subir desde galería / archivos</button>
         </div>
 
         <section class="ai-math-composer-panel ai-math-sheet ai-popover-sheet" id="ai-math-composer-panel" aria-label="Teclado matemático para MateTic AI" hidden>
@@ -481,8 +564,9 @@ window.MatInteractiva = window.MatInteractiva || {};
 
         <form class="ai-composer-card" id="ai-assistant-form">
           <input type="file" id="ai-image-file-input" accept="image/*" hidden />
+          <input type="file" id="ai-image-camera-input" accept="image/*" capture="environment" hidden />
           <div class="ai-image-preview-chip" id="ai-image-preview-chip" hidden>
-            <img id="ai-image-preview-thumb" alt="Vista previa adjunta" />
+            <img id="ai-image-preview-thumb" alt="Vista previa adjunta (toca para inspeccionar)" title="Toca para inspeccionar imagen" />
             <span class="ai-image-preview-status" id="ai-image-preview-status">🔍 Leyendo imagen…</span>
             <button type="button" class="btn btn-glass btn-sm" id="btn-ai-remove-image" aria-label="Quitar imagen">✕</button>
           </div>
@@ -498,10 +582,10 @@ window.MatInteractiva = window.MatInteractiva || {};
               <button type="button" class="btn btn-outline btn-sm ai-math-kb-toggle" id="btn-ai-toggle-math-kb" aria-expanded="false" aria-controls="ai-math-composer-panel" title="Teclado matemático">
                 ∑
               </button>
-              <button type="button" class="btn btn-outline btn-sm ai-attach-img-btn" id="btn-ai-attach-image" title="Analizar imagen o foto" aria-label="Analizar imagen o foto">
+              <button type="button" class="btn btn-outline btn-sm ai-attach-img-btn" id="btn-ai-attach-image" aria-expanded="false" aria-controls="ai-photo-source-popover" title="Tomar foto o subir imagen" aria-label="Tomar foto o subir imagen">
                 📷
               </button>
-              <button type="button" class="ai-options-pill-btn" id="btn-ai-toggle-options" aria-expanded="false" aria-controls="ai-options-popover" title="Estilo y nivel de pensamiento">
+              <button type="button" class="ai-options-pill-btn" id="btn-ai-toggle-options" aria-expanded="false" aria-controls="ai-options-popover" title="Estilo, pensamiento y longitud">
                 <span id="ai-options-pill-label">${escapeHtml(getOptionsPillLabel())}</span>
                 <span aria-hidden="true">▾</span>
               </button>
@@ -547,10 +631,13 @@ window.MatInteractiva = window.MatInteractiva || {};
     const imgStatus = root.querySelector('#ai-image-preview-status');
     const removeImgBtn = root.querySelector('#btn-ai-remove-image');
 
+    const photoSourcePopover = root.querySelector('#ai-photo-source-popover');
+    const cameraInput = root.querySelector('#ai-image-camera-input');
+    const photoCamBtn = root.querySelector('#btn-ai-photo-camera');
+    const photoGalleryBtn = root.querySelector('#btn-ai-photo-gallery');
+
     let downloadState = { modelId: null, percent: 0, status: 'idle', downloadedBytes: 0, totalBytes: 0 };
     let unsubProgress = () => {};
-    let isSubmitting = false;
-    let abortRequested = false;
     let activateCandidateId = null;
     let activateDismissed = false;
     let pendingImage = null;
@@ -598,6 +685,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       { key: 'chats', panel: chatsPanel, trigger: chatsToggleBtn },
       { key: 'info', panel: infoBox, trigger: null },
       { key: 'options', panel: optionsPopover, trigger: optionsToggleBtn },
+      { key: 'photo', panel: photoSourcePopover, trigger: attachImgBtn },
       { key: 'math', panel: mathPanel, trigger: mathToggleBtn }
     ];
 
@@ -648,37 +736,166 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
     }
 
+    function openImageLightbox(dataUrl, ocrText = '') {
+      if (!dataUrl || typeof document === 'undefined' || !document.body) return;
+      document.getElementById('ai-image-lightbox')?.remove();
+      let zoom = 1;
+      const box = document.createElement('div');
+      box.id = 'ai-image-lightbox';
+      box.className = 'ai-image-lightbox no-print';
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      box.setAttribute('aria-label', 'Inspeccionar imagen');
+      box.innerHTML = `
+        <div class="ai-lightbox-topbar">
+          <strong class="ai-lightbox-title">🔍 Inspección de imagen</strong>
+          <div class="ai-lightbox-controls">
+            <button type="button" class="btn btn-glass btn-sm" id="btn-ai-lb-zoom-out" aria-label="Alejar">−</button>
+            <span class="ai-lightbox-zoom-label" id="ai-lb-zoom-lbl">100%</span>
+            <button type="button" class="btn btn-glass btn-sm" id="btn-ai-lb-zoom-in" aria-label="Acercar">+</button>
+            <button type="button" class="btn btn-glass btn-sm" id="btn-ai-lb-close" aria-label="Cerrar visor">✕</button>
+          </div>
+        </div>
+        <div class="ai-lightbox-stage" id="ai-lb-stage">
+          <img id="ai-lb-img" src="${dataUrl}" alt="Imagen adjunta ampliada" />
+        </div>
+        ${ocrText ? `<div class="ai-lightbox-ocr"><strong>Texto detectado:</strong> <span>${escapeHtml(ocrText)}</span></div>` : ''}
+      `;
+      document.body.appendChild(box);
+      const imgEl = box.querySelector('#ai-lb-img');
+      const zoomLbl = box.querySelector('#ai-lb-zoom-lbl');
+      const applyZoom = (next) => {
+        zoom = Math.max(0.75, Math.min(3.5, Number(next.toFixed(2))));
+        if (imgEl) imgEl.style.transform = `scale(${zoom})`;
+        if (zoomLbl) zoomLbl.textContent = `${Math.round(zoom * 100)}%`;
+      };
+      box.querySelector('#btn-ai-lb-zoom-in')?.addEventListener('click', () => { ns.Haptics?.light?.(); applyZoom(zoom + 0.4); });
+      box.querySelector('#btn-ai-lb-zoom-out')?.addEventListener('click', () => { ns.Haptics?.light?.(); applyZoom(zoom - 0.4); });
+      imgEl?.addEventListener('dblclick', () => { ns.Haptics?.light?.(); applyZoom(zoom > 1.2 ? 1 : 2.2); });
+      const closeBox = () => {
+        document.removeEventListener('keydown', onLbKey);
+        box.remove();
+      };
+      const onLbKey = (ev) => {
+        if (ev.key === 'Escape') { ev.stopPropagation(); closeBox(); }
+      };
+      document.addEventListener('keydown', onLbKey);
+      box.querySelector('#btn-ai-lb-close')?.addEventListener('click', closeBox);
+      box.addEventListener('click', (ev) => {
+        if (ev.target === box || ev.target.id === 'ai-lb-stage') closeBox();
+      });
+    }
+
+    function showAiDeleteConfirm({ title, message, confirmLabel = 'Eliminar permanentemente', onConfirm }) {
+      if (typeof document === 'undefined' || !document.body) return;
+      document.getElementById('ai-delete-confirm-overlay')?.remove();
+      const overlay = document.createElement('div');
+      overlay.id = 'ai-delete-confirm-overlay';
+      overlay.className = 'ai-confirm-overlay no-print';
+      overlay.setAttribute('role', 'alertdialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.innerHTML = `
+        <div class="ai-confirm-card">
+          <h3>⚠️ ${escapeHtml(title)}</h3>
+          <p>${escapeHtml(message)}</p>
+          <div class="ai-confirm-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-confirm-cancel">Cancelar</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btn-ai-confirm-ok">${escapeHtml(confirmLabel)}</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      const closeConfirm = () => overlay.remove();
+      overlay.querySelector('#btn-ai-confirm-cancel')?.addEventListener('click', () => { ns.Haptics?.light?.(); closeConfirm(); });
+      overlay.querySelector('#btn-ai-confirm-ok')?.addEventListener('click', async () => {
+        ns.Haptics?.confirm?.();
+        closeConfirm();
+        if (typeof onConfirm === 'function') await onConfirm();
+      });
+      overlay.addEventListener('click', (ev) => { if (ev.target === overlay) closeConfirm(); });
+    }
+
     function resetToFreshChat() {
       activeChatId = null;
       chatHistory = [];
       clearPendingImage();
+      if (mountedSurface) mountedSurface.chatId = null;
       if (threadEl) {
         threadEl.innerHTML = buildEmptyStateMarkup();
         bindEmptySuggestionChips();
       }
+      setSendButtonState(false);
     }
 
-    function renderChatsPanel() {
+    function renderThreadFromHistory(msgs) {
+      if (!threadEl) return;
+      threadEl.innerHTML = '';
+      if (!msgs || !msgs.length) {
+        threadEl.innerHTML = buildEmptyStateMarkup();
+        bindEmptySuggestionChips();
+        if (mountedSurface) {
+          mountedSurface.thinkingBubble = null;
+          mountedSurface.streamLiveEl = null;
+        }
+        setSendButtonState(false);
+        return;
+      }
+      let liveBubble = null;
+      let liveStreamEl = null;
+      msgs.forEach((item) => {
+        if (item && item.pending) {
+          const thinkingBubble = document.createElement('div');
+          thinkingBubble.className = 'ai-chat-bubble is-assistant is-thinking';
+          const liveText = (activeGeneration && activeGeneration.chatId === activeChatId && activeGeneration.partialText)
+            ? activeGeneration.partialText
+            : (item.content || '');
+          thinkingBubble.innerHTML = `
+            <div class="ai-thinking-row">
+              <span class="ai-thinking-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span>Pensando (${escapeHtml(item.effort || currentEffort)})…</span>
+            </div>
+            <div class="ai-bubble-text ai-stream-live">${liveText ? renderRichParagraphs(liveText) : ''}</div>
+          `;
+          threadEl.appendChild(thinkingBubble);
+          liveBubble = thinkingBubble;
+          liveStreamEl = thinkingBubble.querySelector('.ai-stream-live');
+        } else {
+          appendBubble(item);
+        }
+      });
+      if (mountedSurface) {
+        mountedSurface.chatId = activeChatId;
+        mountedSurface.thinkingBubble = liveBubble;
+        mountedSurface.streamLiveEl = liveStreamEl;
+      }
+      const isGeneratingThis = Boolean(activeGeneration && activeGeneration.chatId === activeChatId);
+      setSendButtonState(isGeneratingThis);
+      threadEl.scrollTop = threadEl.scrollHeight;
+    }
+
+    async function renderChatsPanel() {
       if (!chatsListEl) return;
-      const list = loadSavedChats();
-      const kb = getChatsStorageKb();
+      const list = await loadSavedChatsAsync();
+      const stats = await getChatsStorageStats();
       if (chatsStorageLine) {
         chatsStorageLine.textContent = list.length
-          ? `${list.length} ${list.length === 1 ? 'chat guardado' : 'chats guardados'} · ~${kb} KB en tu dispositivo`
+          ? `${stats.count} ${stats.count === 1 ? 'chat' : 'chats'}${stats.imageCount ? ` · ${stats.imageCount} fotos` : ''} · ~${stats.totalKb} KB en tu dispositivo`
           : 'Sin chats guardados (0 KB)';
       }
       if (!list.length) {
-        chatsListEl.innerHTML = '<p class="ai-chats-empty">Aún no tienes chats guardados. Tus conversaciones aparecerán aquí.</p>';
+        chatsListEl.innerHTML = '<p class="ai-chats-empty">Aún no tienes chats guardados. Tus conversaciones y fotos aparecerán aquí.</p>';
         return;
       }
       chatsListEl.innerHTML = list.map((c) => {
         const isCurrent = c.id === activeChatId;
+        const isLive = Boolean(activeGeneration && activeGeneration.chatId === c.id);
         const msgCount = Array.isArray(c.messages) ? c.messages.length : 0;
+        const imgCount = Array.isArray(c.messages) ? c.messages.filter((m) => m && (m.imageId || m.imageDataUrl)).length : 0;
         return `
           <div class="ai-chat-item ${isCurrent ? 'is-current' : ''}">
             <button type="button" class="ai-chat-item-open" data-ai-open-chat="${escapeHtml(c.id)}">
-              <strong class="ai-chat-item-title">${escapeHtml(c.title || 'Conversación')}</strong>
-              <span class="ai-chat-item-meta">${escapeHtml(formatChatDate(c.updatedAt))} · ${msgCount} mensajes</span>
+              <strong class="ai-chat-item-title">${escapeHtml(c.title || 'Conversación')}${isLive ? ' <span class="ai-chat-item-live-badge">⏳ Respondiendo…</span>' : ''}</strong>
+              <span class="ai-chat-item-meta">${escapeHtml(formatChatDate(c.updatedAt))} · ${msgCount} mensajes${imgCount ? ` · 📷 ${imgCount}` : ''}</span>
             </button>
             <button type="button" class="btn btn-glass btn-sm ai-icon-btn" data-ai-delete-chat="${escapeHtml(c.id)}" title="Borrar este chat" aria-label="Borrar este chat">🗑️</button>
           </div>
@@ -686,20 +903,14 @@ window.MatInteractiva = window.MatInteractiva || {};
       }).join('');
 
       chatsListEl.querySelectorAll('[data-ai-open-chat]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const id = btn.getAttribute('data-ai-open-chat');
-          const found = loadSavedChats().find((c) => c.id === id);
+          const found = await loadFullChatAsync(id);
           if (!found || !threadEl) return;
           ns.Haptics?.light?.();
           activeChatId = found.id;
           chatHistory = Array.isArray(found.messages) ? found.messages.slice() : [];
-          threadEl.innerHTML = '';
-          if (!chatHistory.length) {
-            threadEl.innerHTML = buildEmptyStateMarkup();
-            bindEmptySuggestionChips();
-          } else {
-            chatHistory.forEach((item) => appendBubble(item));
-          }
+          renderThreadFromHistory(chatHistory);
           closeAllPopovers();
         });
       });
@@ -710,10 +921,17 @@ window.MatInteractiva = window.MatInteractiva || {};
           const id = btn.getAttribute('data-ai-delete-chat');
           if (!id) return;
           ns.Haptics?.light?.();
-          const wasActive = activeChatId === id;
-          deleteSavedChat(id);
-          if (wasActive) resetToFreshChat();
-          renderChatsPanel();
+          showAiDeleteConfirm({
+            title: 'Borrar conversación',
+            message: 'Este chat y todas sus fotos adjuntas se eliminarán permanentemente del dispositivo y no se podrán recuperar.',
+            confirmLabel: 'Sí, borrar chat',
+            onConfirm: async () => {
+              const wasActive = activeChatId === id;
+              await deleteSavedChat(id);
+              if (wasActive) resetToFreshChat();
+              renderChatsPanel();
+            }
+          });
         });
       });
     }
@@ -726,9 +944,16 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     root.querySelector('#btn-ai-delete-all-chats')?.addEventListener('click', () => {
       ns.Haptics?.light?.();
-      clearAllSavedChats();
-      resetToFreshChat();
-      renderChatsPanel();
+      showAiDeleteConfirm({
+        title: 'Borrar todos los chats',
+        message: 'Se eliminarán permanentemente todas tus conversaciones guardadas y sus fotos adjuntas. Esta acción no se puede deshacer.',
+        confirmLabel: 'Sí, borrar todo',
+        onConfirm: async () => {
+          await clearAllSavedChats();
+          resetToFreshChat();
+          renderChatsPanel();
+        }
+      });
     });
 
     root.querySelector('#btn-ai-chats-close')?.addEventListener('click', () => closeAllPopovers());
@@ -768,6 +993,8 @@ window.MatInteractiva = window.MatInteractiva || {};
         const chosen = installedModels.find((m) => m.id === prefId) || installedModels[0];
         activateCandidateId = chosen.id;
         const catalog = (orch && Array.isArray(orch.MODEL_CATALOG)) ? orch.MODEL_CATALOG : [];
+      const freeUnlocked = Boolean(getPrefs().aiFreeModeUnlocked);
+      const visibleCatalog = catalog.filter((m) => !m.devOnly || freeUnlocked);
         const meta = catalog.find((c) => c.id === chosen.id) || chosen;
         if (activateBannerText) {
           activateBannerText.textContent = `${meta.name || chosen.name} descargada (inactiva)`;
@@ -821,6 +1048,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       const nativeLlm = ns.Native && ns.Native.LLM;
       const isNativeAvailable = Boolean(nativeLlm && typeof nativeLlm.isAvailable === 'function' && nativeLlm.isAvailable());
       const catalog = (orch && Array.isArray(orch.MODEL_CATALOG)) ? orch.MODEL_CATALOG : [];
+      const freeUnlocked = Boolean(getPrefs().aiFreeModeUnlocked);
+      const visibleCatalog = catalog.filter((m) => !m.devOnly || freeUnlocked);
 
       const motorCardHtml = `
         <article class="ai-model-card ${!(nativeLlm && nativeLlm.isModelLoaded?.()) ? 'is-loaded' : ''}">
@@ -853,12 +1082,13 @@ window.MatInteractiva = window.MatInteractiva || {};
 
       if (!isNativeAvailable) {
         modelsHwEl.textContent = 'Disponible en la app Android (todo sin conexión)';
-        modelsListEl.innerHTML = motorCardHtml + catalog.map((m) => `
+        modelsListEl.innerHTML = motorCardHtml + visibleCatalog.map((m) => `
           <article class="ai-model-card">
             <div class="ai-model-card-head">
               <div class="ai-model-title-col">
                 <strong>${escapeHtml(m.name)}</strong>
                 <div class="ai-model-badges">
+                  ${m.devOnly ? '<span class="ai-meta-pill is-profile">🔓 Exclusivo Modo Libre</span>' : ''}
                   <span class="ai-meta-pill">${escapeHtml(m.specialty || m.tierLabel)}</span>
                   <span class="ai-meta-pill">${escapeHtml(m.approxSizeLabel)}</span>
                   <span class="ai-meta-pill">Mín. ${m.minRamGb} GB RAM</span>
@@ -879,7 +1109,11 @@ window.MatInteractiva = window.MatInteractiva || {};
       modelsHwEl.textContent = `RAM: ${caps.ramGb || '?'} GB · ${caps.cpuCores || '?'} núcleos${freeLabel}`;
       refreshPlatformNotice();
 
-      const models = Array.isArray(caps.models) && caps.models.length ? caps.models : catalog;
+      const rawModels = Array.isArray(caps.models) && caps.models.length ? caps.models : catalog;
+      const models = rawModels.filter((m) => {
+        const meta = catalog.find((c) => c.id === m.id) || m;
+        return (!m.devOnly && !meta.devOnly) || freeUnlocked;
+      });
       modelsListEl.innerHTML = motorCardHtml + models.map((m) => {
         const meta = catalog.find((c) => c.id === m.id) || m;
         const isDownloading = downloadState.modelId === m.id && downloadState.status === 'downloading';
@@ -893,6 +1127,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               <div class="ai-model-title-col">
                 <strong>${escapeHtml(meta.name || m.name)}</strong>
                 <div class="ai-model-badges">
+                  ${(m.devOnly || meta.devOnly) ? '<span class="ai-meta-pill is-profile">🔓 Exclusivo Modo Libre</span>' : ''}
                   <span class="ai-meta-pill">${escapeHtml(meta.specialty || meta.tierLabel || m.tierLabel || '')}</span>
                   <span class="ai-meta-pill">${escapeHtml(sizeLbl)}</span>
                   ${m.recommended ? '<span class="ai-meta-pill is-profile">★ Recomendada</span>' : ''}
@@ -1083,17 +1318,122 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
     });
 
+    const syncLengthButtons = () => {
+      root.querySelectorAll('[data-ai-length]').forEach((b) => {
+        const active = b.getAttribute('data-ai-length') === currentLength;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      syncOptionsPillLabel();
+    };
+
+    root.querySelectorAll('[data-ai-length]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ns.Haptics?.light?.();
+        currentLength = btn.getAttribute('data-ai-length') || 'media';
+        ns.Preferences?.setPreference?.('aiResponseLength', currentLength);
+        syncLengthButtons();
+      });
+    });
+
     function clearPendingImage() {
       pendingImage = null;
       if (imgChip) imgChip.hidden = true;
       if (imgThumb) imgThumb.removeAttribute('src');
       if (fileInput) fileInput.value = '';
+      if (cameraInput) cameraInput.value = '';
+    }
+
+    async function handleSelectedImageDataUrl(rawDataUrl) {
+      if (!rawDataUrl) return;
+      let normalized = { dataUrl: rawDataUrl, width: null, height: null };
+      if (ns.AIChatStore && typeof ns.AIChatStore.normalizeImageForAi === 'function') {
+        normalized = await ns.AIChatStore.normalizeImageForAi(rawDataUrl, { maxDim: 2048, quality: 0.88 });
+      }
+      const finalUrl = normalized.dataUrl || rawDataUrl;
+      pendingImage = {
+        dataUrl: finalUrl,
+        width: normalized.width || null,
+        height: normalized.height || null,
+        ocrText: '',
+        ocrOk: false,
+        analyzing: true
+      };
+      if (imgThumb) imgThumb.src = finalUrl;
+      if (imgStatus) imgStatus.textContent = '🔍 Leyendo imagen…';
+      if (imgChip) imgChip.hidden = false;
+
+      const nativeLlm = ns.Native && ns.Native.LLM;
+      if (nativeLlm && typeof nativeLlm.analyzeImage === 'function') {
+        const ocr = await nativeLlm.analyzeImage(finalUrl);
+        if (!pendingImage || pendingImage.dataUrl !== finalUrl) return;
+        pendingImage.analyzing = false;
+        if (ocr && ocr.ok && ocr.extractedText) {
+          pendingImage.ocrText = String(ocr.extractedText).trim();
+          pendingImage.ocrOk = true;
+          if (imgStatus) imgStatus.textContent = '✓ Ecuación/texto detectado';
+        } else {
+          pendingImage.ocrOk = false;
+          if (imgStatus) {
+            imgStatus.textContent = (ocr && ocr.reason === 'native-only')
+              ? '📷 Visión de imágenes disponible en APK Android'
+              : 'Imagen adjunta (toca para inspeccionar)';
+          }
+        }
+      } else {
+        pendingImage.analyzing = false;
+        if (imgStatus) imgStatus.textContent = '📷 Imagen lista (toca para inspeccionar)';
+      }
+    }
+
+    function readSelectedFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        if (dataUrl) handleSelectedImageDataUrl(dataUrl);
+      };
+      reader.readAsDataURL(file);
     }
 
     attachImgBtn?.addEventListener('click', () => {
       ns.Haptics?.light?.();
+      if (!photoSourcePopover) {
+        closeAllPopovers();
+        fileInput?.click();
+        return;
+      }
+      const willOpen = photoSourcePopover.hidden;
+      closeAllPopovers(willOpen ? 'photo' : null);
+      photoSourcePopover.hidden = !willOpen;
+      attachImgBtn.classList.toggle('is-active', willOpen);
+      attachImgBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+
+    photoCamBtn?.addEventListener('click', async () => {
+      ns.Haptics?.light?.();
+      closeAllPopovers();
+      const nativeLlm = ns.Native && ns.Native.LLM;
+      if (nativeLlm && typeof nativeLlm.captureCameraPhoto === 'function' && ns.Native?.isNative?.()) {
+        const capRes = await nativeLlm.captureCameraPhoto();
+        if (capRes && capRes.ok && capRes.dataUrl) {
+          await handleSelectedImageDataUrl(capRes.dataUrl);
+        }
+        return;
+      }
+      cameraInput?.click();
+    });
+
+    photoGalleryBtn?.addEventListener('click', () => {
+      ns.Haptics?.light?.();
       closeAllPopovers();
       fileInput?.click();
+    });
+
+    imgThumb?.addEventListener('click', () => {
+      if (!pendingImage || !pendingImage.dataUrl) return;
+      ns.Haptics?.light?.();
+      openImageLightbox(pendingImage.dataUrl, pendingImage.ocrText || '');
     });
 
     removeImgBtn?.addEventListener('click', () => {
@@ -1103,39 +1443,12 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     fileInput?.addEventListener('change', () => {
       const file = fileInput.files && fileInput.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const dataUrl = String(reader.result || '');
-        if (!dataUrl) return;
-        pendingImage = { dataUrl, ocrText: '', ocrOk: false, analyzing: true };
-        if (imgThumb) imgThumb.src = dataUrl;
-        if (imgStatus) imgStatus.textContent = '🔍 Leyendo imagen…';
-        if (imgChip) imgChip.hidden = false;
+      readSelectedFile(file);
+    });
 
-        const nativeLlm = ns.Native && ns.Native.LLM;
-        if (nativeLlm && typeof nativeLlm.analyzeImage === 'function') {
-          const ocr = await nativeLlm.analyzeImage(dataUrl);
-          if (!pendingImage || pendingImage.dataUrl !== dataUrl) return;
-          pendingImage.analyzing = false;
-          if (ocr && ocr.ok && ocr.extractedText) {
-            pendingImage.ocrText = String(ocr.extractedText).trim();
-            pendingImage.ocrOk = true;
-            if (imgStatus) imgStatus.textContent = '✓ Ecuación/texto detectado';
-          } else {
-            pendingImage.ocrOk = false;
-            if (imgStatus) {
-              imgStatus.textContent = (ocr && ocr.reason === 'native-only')
-                ? '📷 Visión de imágenes disponible en APK Android'
-                : 'Imagen adjunta (sin texto claro)';
-            }
-          }
-        } else {
-          pendingImage.analyzing = false;
-          if (imgStatus) imgStatus.textContent = '📷 Imagen lista';
-        }
-      };
-      reader.readAsDataURL(file);
+    cameraInput?.addEventListener('change', () => {
+      const file = cameraInput.files && cameraInput.files[0];
+      readSelectedFile(file);
     });
 
     function populateAssistantBubble(bubble, entry) {
@@ -1176,6 +1489,9 @@ window.MatInteractiva = window.MatInteractiva || {};
           ${toolSug && toolLabels[toolSug] && typeof ns.openTool === 'function' ? `
             <button type="button" class="ai-msg-action-btn" data-ai-jump-tool="${escapeHtml(toolSug)}">${toolLabels[toolSug]}</button>
           ` : ''}
+          ${entry.topicJump && entry.topicJump.subjectId && entry.topicJump.topicId && ns.App && typeof ns.App.openSubject === 'function' ? `
+            <button type="button" class="ai-msg-action-btn" data-ai-jump-topic="true">📖 Ir a: ${escapeHtml(entry.topicJump.title || 'Tema')}</button>
+          ` : ''}
         </div>
       `;
 
@@ -1196,7 +1512,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
 
       bubble.querySelector('[data-ai-deepen-msg]')?.addEventListener('click', () => {
-        if (!entry.sourceQuery || isSubmitting) return;
+        if (!entry.sourceQuery || activeGeneration) return;
         currentEffort = 'profundo';
         ns.Preferences?.setPreference?.('aiEffort', 'profundo');
         syncEffortButtons();
@@ -1207,6 +1523,12 @@ window.MatInteractiva = window.MatInteractiva || {};
         const tId = ev.currentTarget.getAttribute('data-ai-jump-tool');
         onClose();
         ns.openTool?.(tId, entry.graphExpr || null);
+      });
+
+      bubble.querySelector('[data-ai-jump-topic]')?.addEventListener('click', () => {
+        if (!entry.topicJump) return;
+        onClose();
+        ns.App?.openSubject?.(entry.topicJump.subjectId, entry.topicJump.topicId, 'teoria');
       });
     }
 
@@ -1220,7 +1542,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         wrap.className = 'ai-user-msg-wrap';
         const displayLabel = entry.displayText || entry.content;
         wrap.innerHTML = `
-          ${entry.imageDataUrl ? `<img class="ai-user-msg-img" src="${entry.imageDataUrl}" alt="Imagen enviada" />` : ''}
+          ${entry.imageDataUrl ? `<img class="ai-user-msg-img" src="${entry.imageDataUrl}" alt="Imagen enviada (toca para inspeccionar)" title="Toca para inspeccionar imagen" />` : ''}
           <div class="ai-chat-bubble is-user">${escapeHtml(displayLabel)}</div>
           <div class="ai-user-actions">
             <button type="button" class="ai-user-action-btn" data-ai-copy-user="true">📋 Copiar</button>
@@ -1228,6 +1550,10 @@ window.MatInteractiva = window.MatInteractiva || {};
             <button type="button" class="ai-user-action-btn" data-ai-edit-user="true">✎ Editar</button>
           </div>
         `;
+        wrap.querySelector('.ai-user-msg-img')?.addEventListener('click', () => {
+          ns.Haptics?.light?.();
+          openImageLightbox(entry.imageDataUrl, entry.ocrText || '');
+        });
         wrap.querySelector('[data-ai-copy-user]')?.addEventListener('click', (ev) => {
           const btn = ev.currentTarget;
           try { navigator.clipboard?.writeText?.(displayLabel); } catch (_) {}
@@ -1236,7 +1562,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           setTimeout(() => { btn.textContent = '📋 Copiar'; }, 1500);
         });
         wrap.querySelector('[data-ai-repeat-user]')?.addEventListener('click', () => {
-          if (isSubmitting) return;
+          if (activeGeneration) return;
           ns.Haptics?.confirm?.();
           submitQuery(entry.content, { repeatImage: entry.imageDataUrl ? { dataUrl: entry.imageDataUrl, ocrText: entry.ocrText || '' } : null, displayText: displayLabel });
         });
@@ -1260,11 +1586,13 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
 
     async function submitQuery(rawQuery, opts = {}) {
-      if (!threadEl || isSubmitting) return;
+      if (!threadEl || activeGeneration) return;
       closeAllPopovers();
 
       const imgSnapshot = opts.repeatImage || (pendingImage ? {
         dataUrl: pendingImage.dataUrl,
+        width: pendingImage.width || null,
+        height: pendingImage.height || null,
         ocrText: pendingImage.ocrText || '',
         ocrOk: pendingImage.ocrOk
       } : null);
@@ -1295,32 +1623,68 @@ window.MatInteractiva = window.MatInteractiva || {};
 
       clearPendingImage();
       autoSizeTextarea();
-      isSubmitting = true;
-      abortRequested = false;
-      setSendButtonState(true);
+
+      if (!activeChatId) {
+        activeChatId = `chat-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      }
+      const targetChatId = activeChatId;
+      const usedEffort = opts.overrideEffort || currentEffort;
+      const usedLength = opts.overrideLength || currentLength;
 
       const userEntry = {
         role: 'user',
         content: q,
         displayText: displayText || q,
         imageDataUrl: imgSnapshot ? imgSnapshot.dataUrl : null,
+        imageWidth: imgSnapshot ? imgSnapshot.width || null : null,
+        imageHeight: imgSnapshot ? imgSnapshot.height || null : null,
         ocrText: imgSnapshot ? imgSnapshot.ocrText : ''
       };
-      appendBubble(userEntry);
+      const pendingEntry = {
+        role: 'assistant',
+        pending: true,
+        effort: usedEffort,
+        responseLength: usedLength,
+        content: '',
+        steps: [],
+        topicLabel: 'MateTic AI'
+      };
 
+      const targetMessages = chatHistory.slice();
+      const historyForPrompt = targetMessages.filter((h) => !h.pending).slice(-4).map((h) => ({ role: h.role, content: h.content }));
+      targetMessages.push(userEntry, pendingEntry);
+      chatHistory = targetMessages;
+
+      appendBubble(userEntry);
       const thinkingBubble = document.createElement('div');
       thinkingBubble.className = 'ai-chat-bubble is-assistant is-thinking';
       thinkingBubble.innerHTML = `
         <div class="ai-thinking-row">
           <span class="ai-thinking-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span>Pensando (${escapeHtml(opts.overrideEffort || currentEffort)})…</span>
+          <span>Pensando (${escapeHtml(usedEffort)})…</span>
         </div>
         <div class="ai-bubble-text ai-stream-live"></div>
       `;
       threadEl.appendChild(thinkingBubble);
       threadEl.scrollTop = threadEl.scrollHeight;
       const streamLiveEl = thinkingBubble.querySelector('.ai-stream-live');
-      let lastStreamText = '';
+
+      activeGeneration = {
+        chatId: targetChatId,
+        abortRequested: false,
+        partialText: '',
+        effort: usedEffort,
+        responseLength: usedLength,
+        startedAt: Date.now(),
+        pendingEntry
+      };
+      if (mountedSurface) {
+        mountedSurface.chatId = targetChatId;
+        mountedSurface.thinkingBubble = thinkingBubble;
+        mountedSurface.streamLiveEl = streamLiveEl;
+      }
+      setSendButtonState(true);
+      await persistChatRecord(targetChatId, targetMessages);
 
       let res;
       try {
@@ -1328,28 +1692,42 @@ window.MatInteractiva = window.MatInteractiva || {};
           res = await orch.ask({
             query: q,
             mode: currentMode,
-            effort: opts.overrideEffort || currentEffort,
+            effort: usedEffort,
+            responseLength: usedLength,
             context: ctx,
-            history: chatHistory.map((h) => ({ role: h.role, content: h.content })),
+            history: historyForPrompt,
             onStreamChunk: (partialText) => {
-              if (abortRequested || !streamLiveEl || !partialText) return;
-              lastStreamText = partialText;
-              streamLiveEl.innerHTML = renderRichParagraphs(partialText);
-              threadEl.scrollTop = threadEl.scrollHeight;
-              ns.Haptics?.triggerAiTypeTick?.();
+              if (!activeGeneration || activeGeneration.chatId !== targetChatId || activeGeneration.abortRequested || !partialText) return;
+              activeGeneration.partialText = partialText;
+              pendingEntry.content = partialText;
+              const nowMs = Date.now();
+              if (nowMs - lastStreamSaveAt > 1500) {
+                lastStreamSaveAt = nowMs;
+                persistChatRecord(targetChatId, targetMessages);
+              }
+              if (mountedSurface && mountedSurface.chatId === targetChatId && mountedSurface.streamLiveEl) {
+                mountedSurface.streamLiveEl.innerHTML = renderRichParagraphs(partialText);
+                if (mountedSurface.threadEl) mountedSurface.threadEl.scrollTop = mountedSurface.threadEl.scrollHeight;
+                ns.Haptics?.triggerAiTypeTick?.();
+              }
             }
           });
         } else {
           res = { ok: false, blocked: true, message: 'Orquestador MateTic AI no disponible en este momento.' };
         }
       } finally {
-        isSubmitting = false;
-        setSendButtonState(false);
+        // El estado activeGeneration se limpia tras construir la entrada final abajo
       }
 
-      if (abortRequested) {
+      const genState = activeGeneration;
+      const wasAborted = Boolean(genState && genState.abortRequested);
+      const lastStreamText = (genState && genState.partialText) || '';
+      activeGeneration = null;
+
+      let finalEntry;
+      if (wasAborted) {
         const stoppedText = (res && res.answerText) || lastStreamText || 'Respuesta detenida por el usuario.';
-        const stoppedEntry = {
+        finalEntry = {
           role: 'assistant',
           blocked: false,
           content: stoppedText,
@@ -1361,42 +1739,51 @@ window.MatInteractiva = window.MatInteractiva || {};
           sourceImage: imgSnapshot,
           cannotSolveDirectly: false
         };
-        chatHistory.push(userEntry, stoppedEntry);
-        if (chatHistory.length > 16) chatHistory = chatHistory.slice(-16);
-        persistActiveChat();
-        populateAssistantBubble(thinkingBubble, stoppedEntry);
-        threadEl.scrollTop = threadEl.scrollHeight;
-        return;
-      }
-
-      if (!res || !res.ok || res.blocked) {
-        populateAssistantBubble(thinkingBubble, {
+      } else if (!res || !res.ok || res.blocked) {
+        finalEntry = {
           role: 'assistant',
           blocked: true,
           content: (res && res.message) || 'Solo puedo responder consultas matemáticas.'
-        });
-        threadEl.scrollTop = threadEl.scrollHeight;
-        return;
+        };
+      } else {
+        finalEntry = {
+          role: 'assistant',
+          blocked: false,
+          content: res.answerText || '',
+          steps: (res.structured && Array.isArray(res.structured.pasos)) ? res.structured.pasos : [],
+          toolSug: res.structured && res.structured.sugerencia_herramienta,
+          topicLabel: (res.structured && res.structured.tema_relacionado) || 'Matemáticas',
+          graphExpr: res.graphExpr || null,
+          topicJump: res.topicJump || null,
+          sourceQuery: q,
+          sourceImage: imgSnapshot,
+          cannotSolveDirectly: Boolean(res.cannotSolveDirectly)
+        };
       }
 
-      const aiEntry = {
-        role: 'assistant',
-        blocked: false,
-        content: res.answerText || '',
-        steps: (res.structured && Array.isArray(res.structured.pasos)) ? res.structured.pasos : [],
-        toolSug: res.structured && res.structured.sugerencia_herramienta,
-        topicLabel: (res.structured && res.structured.tema_relacionado) || 'Matemáticas',
-        graphExpr: res.graphExpr || null,
-        sourceQuery: q,
-        sourceImage: imgSnapshot,
-        cannotSolveDirectly: Boolean(res.cannotSolveDirectly)
-      };
-      chatHistory.push(userEntry, aiEntry);
-      if (chatHistory.length > 16) chatHistory = chatHistory.slice(-16);
-      persistActiveChat();
-      if (!lastStreamText) ns.Haptics?.triggerAiTypeTick?.();
-      populateAssistantBubble(thinkingBubble, aiEntry);
-      threadEl.scrollTop = threadEl.scrollHeight;
+      const pendingIdx = targetMessages.indexOf(pendingEntry);
+      if (pendingIdx >= 0) targetMessages[pendingIdx] = finalEntry;
+      else targetMessages.push(finalEntry);
+
+      await persistChatRecord(targetChatId, targetMessages);
+
+      if (mountedSurface && mountedSurface.chatId === targetChatId) {
+        chatHistory = targetMessages;
+        mountedSurface.setSendButtonState?.(false);
+        if (!lastStreamText && !wasAborted && !finalEntry.blocked) {
+          ns.Haptics?.triggerAiTypeTick?.();
+        }
+        if (mountedSurface.thinkingBubble) {
+          mountedSurface.populateAssistantBubble?.(mountedSurface.thinkingBubble, finalEntry);
+          mountedSurface.thinkingBubble = null;
+          mountedSurface.streamLiveEl = null;
+        } else {
+          mountedSurface.appendBubble?.(finalEntry);
+        }
+        if (mountedSurface.threadEl) {
+          mountedSurface.threadEl.scrollTop = mountedSurface.threadEl.scrollHeight;
+        }
+      }
     }
 
     bindEmptySuggestionChips();
@@ -1411,8 +1798,8 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     root.querySelector('#ai-assistant-form')?.addEventListener('submit', (ev) => {
       ev.preventDefault();
-      if (isSubmitting) {
-        abortRequested = true;
+      if (activeGeneration) {
+        activeGeneration.abortRequested = true;
         ns.Haptics?.light?.();
         ns.Native?.LLM?.stopGeneration?.();
         return;
@@ -1497,14 +1884,30 @@ window.MatInteractiva = window.MatInteractiva || {};
       updateMathComposerPreview('');
     });
 
+    mountedSurface = {
+      chatId: activeChatId,
+      threadEl,
+      thinkingBubble: null,
+      streamLiveEl: null,
+      setSendButtonState,
+      populateAssistantBubble,
+      appendBubble,
+      renderThreadFromHistory
+    };
+
     refreshActivateBanner();
+    loadSavedChatsAsync();
 
     return {
       inputEl,
       submitQuery,
+      renderThreadFromHistory,
       hasOpenPopover,
       closeAllPopovers,
       cleanup: () => {
+        if (mountedSurface && mountedSurface.threadEl === threadEl) {
+          mountedSurface = null;
+        }
         unsubProgress();
         document.removeEventListener('pointerdown', onOutsidePointerDown, true);
       }
@@ -1523,14 +1926,17 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (typeof document === 'undefined' || !document.body) return null;
     if (isExamLockdownActive()) return null;
     close();
-    activeChatId = null;
-    chatHistory = [];
+    const initialQuery = typeof contextOverrides.initialQuery === 'string' ? contextOverrides.initialQuery : '';
+    const shouldResumeLive = Boolean(activeGeneration && !contextOverrides.forceNewChat && !initialQuery);
+    if (!shouldResumeLive) {
+      activeChatId = null;
+      chatHistory = [];
+    }
 
     const ctx = { view: 'matetic-ai', cleanChat: true };
     const previouslyFocused = document.activeElement || null;
     const savedScrollY = typeof window !== 'undefined' && typeof window.scrollY === 'number' ? window.scrollY : 0;
     const prevBodyTop = document.body.style ? document.body.style.top : '';
-    const initialQuery = typeof contextOverrides.initialQuery === 'string' ? contextOverrides.initialQuery : '';
 
     const modal = document.createElement('div');
     modal.id = 'matetic-ai-assistant-modal';
@@ -1568,6 +1974,15 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (document.body.style) document.body.style.top = `-${savedScrollY}px`;
 
     const surface = mountAiChatSurface(modal, { ctx, onClose: close });
+    if (shouldResumeLive && activeGeneration) {
+      loadFullChatAsync(activeGeneration.chatId).then((liveChat) => {
+        if (liveChat && mountedSurface && mountedSurface.threadEl === modal.querySelector('#ai-chat-thread')) {
+          activeChatId = liveChat.id;
+          chatHistory = Array.isArray(liveChat.messages) ? liveChat.messages.slice() : [];
+          surface.renderThreadFromHistory(chatHistory);
+        }
+      });
+    }
 
     const onKeyDown = (ev) => {
       if (ev && ev.key === 'Escape') {
@@ -1615,10 +2030,13 @@ window.MatInteractiva = window.MatInteractiva || {};
   function renderAiStudioView(container, presetExpr = null) {
     if (!container) return;
     close();
-    activeChatId = null;
-    chatHistory = [];
-    const ctx = { view: 'matetic-ai', cleanChat: true };
     const initialQuery = typeof presetExpr === 'string' ? presetExpr : '';
+    const shouldResumeLive = Boolean(activeGeneration && !initialQuery);
+    if (!shouldResumeLive) {
+      activeChatId = null;
+      chatHistory = [];
+    }
+    const ctx = { view: 'matetic-ai', cleanChat: true };
 
     container.innerHTML = `
       <section class="ai-studio-shell">
@@ -1643,6 +2061,15 @@ window.MatInteractiva = window.MatInteractiva || {};
     `;
 
     const surface = mountAiChatSurface(container, { ctx });
+    if (shouldResumeLive && activeGeneration) {
+      loadFullChatAsync(activeGeneration.chatId).then((liveChat) => {
+        if (liveChat && mountedSurface && mountedSurface.threadEl === container.querySelector('#ai-chat-thread')) {
+          activeChatId = liveChat.id;
+          chatHistory = Array.isArray(liveChat.messages) ? liveChat.messages.slice() : [];
+          surface.renderThreadFromHistory(chatHistory);
+        }
+      });
+    }
     activeCleanup = () => {
       surface.cleanup?.();
     };
@@ -1678,6 +2105,12 @@ window.MatInteractiva = window.MatInteractiva || {};
       soundBtn.setAttribute('aria-checked', on ? 'true' : 'false');
       soundBtn.classList.toggle('is-on', on);
     }
+    const soundStyle = prefs.aiTypewriterSoundStyle === 'mecanica' ? 'mecanica' : 'suave';
+    document.querySelectorAll('[data-ai-sound-style]').forEach((b) => {
+      const active = b.getAttribute('data-ai-sound-style') === soundStyle;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
     const freeRow = document.getElementById('settings-dev-ai-free-row');
     if (freeRow) {
       freeRow.hidden = !prefs.aiFreeModeUnlocked;
@@ -1701,8 +2134,20 @@ window.MatInteractiva = window.MatInteractiva || {};
       ns.Haptics?.light?.();
       syncAiSettingsUI();
     });
-    document.getElementById('btn-lock-ai-free-mode')?.addEventListener('click', () => {
+    document.querySelectorAll('[data-ai-sound-style]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const style = btn.getAttribute('data-ai-sound-style') === 'mecanica' ? 'mecanica' : 'suave';
+        ns.Preferences?.setPreference?.('aiTypewriterSoundStyle', style);
+        syncAiSettingsUI();
+        ns.Sounds?.play?.(style === 'mecanica' ? 'aiTypeTickReal' : 'aiTypeTick');
+      });
+    });
+    document.getElementById('btn-lock-ai-free-mode')?.addEventListener('click', async () => {
       ns.Preferences?.setPreference?.('aiFreeModeUnlocked', false);
+      const loadedId = String(ns.Native?.LLM?.getLoadedModelId?.() || '');
+      if (loadedId.includes('abliterated')) {
+        try { await ns.Native?.LLM?.unloadModel?.(); } catch (_) {}
+      }
       ns.Haptics?.confirm?.();
       syncAiSettingsUI();
       const fb = document.getElementById('settings-dev-feedback');

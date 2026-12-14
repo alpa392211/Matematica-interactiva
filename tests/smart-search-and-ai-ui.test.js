@@ -92,7 +92,7 @@ test('ToolArtwork: genera emblemas SVG válidos con IDs únicos y sin fuego en P
   assert.doesNotMatch(dpCode, /class="subject-header-symbol"[^>]*>🔥/);
 });
 
-test('AIAssistantUI y botones globales: presentes en index.html y herramientas clave', () => {
+test('AIAssistantUI y botones globales: presentes en index.html y herramientas clave', async () => {
   const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
   const aiUiCode = fs.readFileSync(path.join(ROOT_DIR, 'js/tools/ai-assistant-ui.js'), 'utf8');
   const appCode = fs.readFileSync(path.join(ROOT_DIR, 'js/app.js'), 'utf8');
@@ -221,4 +221,64 @@ test('AIAssistantUI y botones globales: presentes en index.html y herramientas c
   DR.saveResult(route);
   assert.equal(DR.getSavedResult().percentage, 0);
   assert.doesNotMatch(diagCode, /Nivel académico/i);
+
+  // Contratos v3.0.1: audio real CC0, AIChatStore, cámara, visor, confirmación, longitud y teclado wide
+  assert.ok(fs.existsSync(path.join(ROOT_DIR, 'assets/audio/typewriter-key.mp3')), 'Debe existir assets/audio/typewriter-key.mp3');
+  const precacheCode = fs.readFileSync(path.join(ROOT_DIR, 'js/precache-manifest.js'), 'utf8');
+  assert.match(precacheCode, /assets\/audio\/typewriter-key\.mp3/);
+  assert.match(precacheCode, /js\/engine\/ai-chat-store\.js/);
+
+  assert.match(html, /js\/engine\/ai-chat-store\.js/);
+  assert.match(html, /data-ai-sound-style="mecanica"/);
+  assert.match(aiUiCode, /data-ai-length="corta"/);
+  assert.match(aiUiCode, /ai-photo-source-popover/);
+  assert.match(aiUiCode, /btn-ai-photo-camera/);
+  assert.match(aiUiCode, /openImageLightbox/);
+  assert.match(aiUiCode, /showAiDeleteConfirm/);
+  assert.match(aiUiCode, /activeGeneration/);
+  assert.match(pluginJavaCode, /public void captureCameraPhoto/);
+  assert.match(manifestXml, /android\.hardware\.camera/);
+  assert.doesNotMatch(manifestXml, /android\.permission\.CAMERA/);
+
+  // AIChatStore en Node (respaldo sin IndexedDB)
+  const storeSandbox = {
+    console, Math, Date, Set, Map, Array, Object, String, Number, Boolean, RegExp, JSON,
+    localStorage: { _d: {}, getItem(k) { return this._d[k] || null; }, setItem(k, v) { this._d[k] = String(v); }, removeItem(k) { delete this._d[k]; } },
+    window: null
+  };
+  storeSandbox.window = storeSandbox;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT_DIR, 'js/engine/ai-chat-store.js'), 'utf8'), storeSandbox);
+  const Store = storeSandbox.MatInteractiva.AIChatStore;
+  assert.ok(Store, 'Debe exponer ns.AIChatStore');
+  const manyMsgs = Array.from({ length: 24 }, (_, idx) => ({
+    role: idx % 2 === 0 ? 'user' : 'assistant',
+    content: `Mensaje ${idx}`,
+    imageDataUrl: idx === 0 ? 'data:image/jpeg;base64,/9j/4AAQSkZJRg==' : null
+  }));
+  await Store.saveChat({ id: 'chat-test-1', title: 'Prueba fotos', updatedAt: Date.now(), messages: manyMsgs });
+  const loadedChat = await Store.getChatWithImages('chat-test-1');
+  assert.equal(loadedChat.messages.length, 24, 'No debe recortar conversaciones a 16 mensajes');
+  assert.equal(loadedChat.messages[0].imageDataUrl, 'data:image/jpeg;base64,/9j/4AAQSkZJRg==');
+
+  // Contratos v3.0.2: z-index > 10035, closeMobileSidebar seguro, modelo abliterated devOnly y actualizador Android/Web
+  const cssComp = fs.readFileSync(path.join(ROOT_DIR, 'css/components.css'), 'utf8');
+  const confirmZ = Number((cssComp.match(/\.ai-confirm-overlay\s*\{[^}]*z-index:\s*(\d+)/) || [])[1] || 0);
+  const lightboxZ = Number((cssComp.match(/\.ai-image-lightbox\s*\{[^}]*z-index:\s*(\d+)/) || [])[1] || 0);
+  assert.ok(confirmZ > 10035, `ai-confirm-overlay z-index (${confirmZ}) debe superar 10035`);
+  assert.ok(lightboxZ > 10035, `ai-image-lightbox z-index (${lightboxZ}) debe superar 10035`);
+
+  assert.match(appCode, /opts && opts\.skipScrollLock === true/);
+  assert.match(pluginJavaCode, /qwen2\.5-3b-abliterated-q4_k_m/);
+  assert.match(pluginJavaCode, /devOnly/);
+
+  assert.ok(fs.existsSync(path.join(ROOT_DIR, 'android/app/src/main/java/com/alpastudio/matetic/MateTicUpdaterPlugin.java')));
+  const mainActCode = fs.readFileSync(path.join(ROOT_DIR, 'android/app/src/main/java/com/alpastudio/matetic/MainActivity.java'), 'utf8');
+  assert.match(mainActCode, /MateTicUpdaterPlugin\.class/);
+  assert.match(manifestXml, /REQUEST_INSTALL_PACKAGES/);
+  assert.ok(fs.existsSync(path.join(ROOT_DIR, 'js/engine/app-updater.js')));
+  assert.match(html, /id="web-apk-download-fab"/);
+  assert.match(html, /id="btn-sidebar-download-apk"/);
+  assert.match(html, /id="apk-download-modal"/);
+  assert.match(html, /iPhone \/ iPad \(iOS\)/);
+  assert.match(html, /id="settings-row-app-updater"/);
 });

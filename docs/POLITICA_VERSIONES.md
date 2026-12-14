@@ -2,9 +2,14 @@
 
 Este documento establece la regla obligatoria de versionado para cualquier cambio realizado en **MateTic**.
 
-## Regla obligatoria
+## Regla obligatoria (Criterio Estricto SemVer)
 
-Todo cambio que modifique comportamiento, contenido, diseño o recursos de la app DEBE (1) subir la versión en `js/version.js` con SemVer (parche: correcciones/ajustes de texto; menor: funciones nuevas; mayor: cambios incompatibles o rediseños grandes), (2) añadir una entrada en `RELEASE_NOTES` con lo que cambió en lenguaje de usuario, (3) registrar el cambio en `docs/CAMBIOS.md`, (4) si agregó, quitó o renombró archivos de la app, ejecutar `node scripts/update-precache.mjs`, y (5) ejecutar `node --test tests/` antes de cerrar.
+Todo cambio que modifique comportamiento, contenido, diseño o recursos de la app DEBE (1) subir la versión en `js/version.js` siguiendo el **criterio estricto**:
+- **Parche (`3.0.X` / `patch`)**: correcciones de errores, optimizaciones de rendimiento, mejoras puntuales de interfaz, ajustes de texto, ampliación de bancos de frases/preguntas y mejoras incrementales.
+- **Menor (`3.X.0` / `minor`)**: únicamente cuando se agregue una función, herramienta o módulo realmente grande y estructural.
+- **Mayor (`X.0.0` / `major`)**: exclusivamente cuando el autor del proyecto lo indique de forma explícita.
+
+Además se debe (2) añadir una entrada en `RELEASE_NOTES` con lo que cambió en lenguaje de usuario, (3) registrar el cambio en `docs/CAMBIOS.md`, (4) si agregó, quitó o renombró archivos de la app, ejecutar `node scripts/update-precache.mjs`, y (5) ejecutar `node --test tests/` antes de cerrar.
 
 ## Fuente única de verdad (`js/version.js`)
 

@@ -2,9 +2,9 @@
 
 Este repositorio contiene **MateTic** (*Matemáticas Interactivas*, por **ALPA Studio**): una aplicación web educativa estática en JavaScript puro (`window.MatInteractiva`), sin frameworks ni bundlers en tiempo de ejecución.
 
-## Regla de versionado obligatorio
+## Regla de versionado obligatorio (Criterio Estricto)
 
-Todo cambio que modifique comportamiento, contenido, diseño o recursos de la app DEBE (1) subir la versión en `js/version.js` con SemVer (parche: correcciones/ajustes de texto; menor: funciones nuevas; mayor: cambios incompatibles o rediseños grandes), (2) añadir una entrada en `RELEASE_NOTES` con lo que cambió en lenguaje de usuario, (3) registrar el cambio en `docs/CAMBIOS.md`, (4) si agregó, quitó o renombró archivos de la app, ejecutar `node scripts/update-precache.mjs`, y (5) ejecutar `node --test tests/` antes de cerrar.
+Todo cambio que modifique comportamiento, contenido, diseño o recursos de la app DEBE (1) subir la versión en `js/version.js` con criterio estricto (**parche `3.0.X`**: correcciones, optimizaciones y mejoras puntuales; **menor `3.X.0`**: únicamente funciones o módulos grandes y estructurales; **mayor `X.0.0`**: solo cuando el autor lo indique explícitamente), (2) añadir una entrada en `RELEASE_NOTES` con lo que cambió en lenguaje de usuario, (3) registrar el cambio en `docs/CAMBIOS.md`, (4) si agregó, quitó o renombró archivos de la app, ejecutar `node scripts/update-precache.mjs`, y (5) ejecutar `node --test tests/` antes de cerrar.
 
 Consulta la guía completa en `docs/POLITICA_VERSIONES.md` o usa el script auxiliar:
 

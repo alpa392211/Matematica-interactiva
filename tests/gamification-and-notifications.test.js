@@ -173,12 +173,15 @@ test('Storage v2.0.0: retrocompatibilidad con progreso antiguo, Escudo de Racha 
   assert.ok(weekly[6].xp > 0, 'El día de hoy debe registrar el XP ganado en la sesión');
 });
 
-test('MorningNotifications: >= 90 frases célebres/ingeniosas sin micro-retos, rotación determinista y desactivable', async () => {
+test('MorningNotifications: >= 200 frases célebres/ingeniosas sin micro-retos, rotación sin repetición y desactivable', async () => {
   const { ns } = loadGamificationAndNotifEnv();
   const M = ns.MorningNotifications;
   assert.ok(M, 'Debe existir MatInteractiva.MorningNotifications');
-  assert.ok(M.ALL_MORNING_MESSAGES.length >= 90, `Se esperaban >= 90 mensajes matutinos (hay ${M.ALL_MORNING_MESSAGES.length})`);
+  assert.ok(M.ALL_MORNING_MESSAGES.length >= 200, `Se esperaban >= 200 mensajes matutinos (hay ${M.ALL_MORNING_MESSAGES.length})`);
   assert.equal(M.ALL_MORNING_MESSAGES.some((m) => m.type === 'reto' || /micro-?reto/i.test(m.title + m.body)), false, 'No debe incluir micro-retos en notificaciones');
+  const r1 = await M.sendTestNotification();
+  const r2 = await M.sendTestNotification();
+  assert.notEqual(r1.message.body, r2.message.body, 'sendTestNotification no debe repetir la misma frase consecutivamente');
 
   // Por defecto desactivadas hasta que el usuario las active
   assert.equal(M.getSettings().enabled, false);

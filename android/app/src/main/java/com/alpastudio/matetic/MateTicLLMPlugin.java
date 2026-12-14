@@ -7,12 +7,16 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
+import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.StatFs;
+import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.util.Base64;
 
 import androidx.activity.result.ActivityResult;
+import androidx.core.content.FileProvider;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -37,6 +41,7 @@ import net.ladenthin.llama.value.ChatResponse;
 import net.ladenthin.llama.value.LlamaOutput;
 
 import java.io.BufferedInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -63,8 +68,9 @@ public class MateTicLLMPlugin extends Plugin {
         final double minRamGb;
         final long expectedBytes;
         final String url;
+        final boolean devOnly;
 
-        ModelSpec(String id, String name, String tier, String tierLabel, double minRamGb, long expectedBytes, String url) {
+        ModelSpec(String id, String name, String tier, String tierLabel, double minRamGb, long expectedBytes, String url, boolean devOnly) {
             this.id = id;
             this.name = name;
             this.tier = tier;
@@ -72,6 +78,7 @@ public class MateTicLLMPlugin extends Plugin {
             this.minRamGb = minRamGb;
             this.expectedBytes = expectedBytes;
             this.url = url;
+            this.devOnly = devOnly;
         }
     }
 
@@ -85,7 +92,8 @@ public class MateTicLLMPlugin extends Plugin {
                 "Bajo rendimiento · Ultra rápida",
                 2.0,
                 491400032L,
-                "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf"
+                "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+                false
         ));
         m.put("qwen2.5-1.5b-instruct-q4_k_m", new ModelSpec(
                 "qwen2.5-1.5b-instruct-q4_k_m",
@@ -94,7 +102,8 @@ public class MateTicLLMPlugin extends Plugin {
                 "Equilibrada · Español claro y teoría",
                 4.0,
                 1117320736L,
-                "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+                "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+                false
         ));
         m.put("qwen2.5-math-1.5b-instruct-q4_k_m", new ModelSpec(
                 "qwen2.5-math-1.5b-instruct-q4_k_m",
@@ -103,7 +112,8 @@ public class MateTicLLMPlugin extends Plugin {
                 "Especialista · Álgebra y Cálculo",
                 4.0,
                 1117320736L,
-                "https://huggingface.co/bartowski/Qwen2.5-Math-1.5B-Instruct-GGUF/resolve/main/Qwen2.5-Math-1.5B-Instruct-Q4_K_M.gguf"
+                "https://huggingface.co/bartowski/Qwen2.5-Math-1.5B-Instruct-GGUF/resolve/main/Qwen2.5-Math-1.5B-Instruct-Q4_K_M.gguf",
+                false
         ));
         m.put("deepseek-r1-distill-qwen-1.5b-q4_k_m", new ModelSpec(
                 "deepseek-r1-distill-qwen-1.5b-q4_k_m",
@@ -112,7 +122,8 @@ public class MateTicLLMPlugin extends Plugin {
                 "Razonamiento profundo · Lógica paso a paso",
                 4.0,
                 1117320736L,
-                "https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF/resolve/main/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf"
+                "https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF/resolve/main/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf",
+                false
         ));
         m.put("qwen2.5-3b-instruct-q4_k_m", new ModelSpec(
                 "qwen2.5-3b-instruct-q4_k_m",
@@ -121,7 +132,18 @@ public class MateTicLLMPlugin extends Plugin {
                 "Alto rendimiento · Máxima calidad en español",
                 7.0,
                 2104932768L,
-                "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf"
+                "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf",
+                false
+        ));
+        m.put("qwen2.5-3b-abliterated-q4_k_m", new ModelSpec(
+                "qwen2.5-3b-abliterated-q4_k_m",
+                "MateTic IA Libre (Sin Límites)",
+                "libre",
+                "Exclusivo desarrollador · Sin restricciones",
+                6.0,
+                1929903520L,
+                "https://huggingface.co/mradermacher/Qwen2.5-3B-Instruct-abliterated-GGUF/resolve/main/Qwen2.5-3B-Instruct-abliterated.Q4_K_M.gguf",
+                true
         ));
         CATALOG = Collections.unmodifiableMap(m);
     }
@@ -135,6 +157,7 @@ public class MateTicLLMPlugin extends Plugin {
     private volatile LlamaModel loadedModel = null;
     private volatile String loadedModelId = null;
     private volatile String downloadingModelId = null;
+    private volatile File pendingCameraPhotoFile = null;
 
     private File getModelsDir() {
         File dir = new File(getContext().getFilesDir(), "matetic_models");
@@ -214,6 +237,7 @@ public class MateTicLLMPlugin extends Plugin {
             item.put("sizeBytes", installed ? f.length() : 0L);
             item.put("partialBytes", (!installed && part.exists()) ? part.length() : 0L);
             item.put("recommended", spec.id.equals(recommendedId));
+            item.put("devOnly", spec.devOnly);
             item.put("custom", false);
             modelsArr.put(item);
         }
@@ -298,7 +322,7 @@ public class MateTicLLMPlugin extends Plugin {
             BitmapFactory.decodeByteArray(decoded, 0, decoded.length, boundsOpts);
             int maxDim = Math.max(boundsOpts.outWidth, boundsOpts.outHeight);
             int sampleSize = 1;
-            while (maxDim / sampleSize > 1600) {
+            while (maxDim / sampleSize > 2048) {
                 sampleSize *= 2;
             }
             BitmapFactory.Options decodeOpts = new BitmapFactory.Options();
@@ -364,6 +388,112 @@ public class MateTicLLMPlugin extends Plugin {
                     try { bitmapRef.recycle(); } catch (Throwable ignored) {}
                     try { recognizer.close(); } catch (Throwable ignored) {}
                 });
+    }
+
+    @PluginMethod
+    public void captureCameraPhoto(PluginCall call) {
+        try {
+            File photoFile = File.createTempFile("matetic_cam_", ".jpg", getContext().getCacheDir());
+            pendingCameraPhotoFile = photoFile;
+            Uri photoUri = FileProvider.getUriForFile(
+                    getContext(),
+                    getContext().getPackageName() + ".fileprovider",
+                    photoFile
+            );
+            Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+            intent.putExtra(MediaStore.EXTRA_OUTPUT, photoUri);
+            intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivityForResult(call, intent, "handleCameraPhotoResult");
+        } catch (Throwable t) {
+            JSObject err = new JSObject();
+            err.put("ok", false);
+            err.put("reason", String.valueOf(t.getMessage()));
+            call.resolve(err);
+        }
+    }
+
+    @ActivityCallback
+    private void handleCameraPhotoResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        File photoFile = pendingCameraPhotoFile;
+        pendingCameraPhotoFile = null;
+        if (result.getResultCode() != Activity.RESULT_OK || photoFile == null || !photoFile.exists() || photoFile.length() == 0) {
+            if (photoFile != null) {
+                //noinspection ResultOfMethodCallIgnored
+                photoFile.delete();
+            }
+            JSObject res = new JSObject();
+            res.put("ok", false);
+            res.put("reason", "cancelled");
+            call.resolve(res);
+            return;
+        }
+        downloadExecutor.execute(() -> {
+            Bitmap bmp = null;
+            Bitmap rotatedBmp = null;
+            try {
+                int rotationDeg = 0;
+                try {
+                    ExifInterface exif = new ExifInterface(photoFile.getAbsolutePath());
+                    int orient = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+                    if (orient == ExifInterface.ORIENTATION_ROTATE_90) rotationDeg = 90;
+                    else if (orient == ExifInterface.ORIENTATION_ROTATE_180) rotationDeg = 180;
+                    else if (orient == ExifInterface.ORIENTATION_ROTATE_270) rotationDeg = 270;
+                } catch (Throwable ignored) {}
+
+                BitmapFactory.Options bounds = new BitmapFactory.Options();
+                bounds.inJustDecodeBounds = true;
+                BitmapFactory.decodeFile(photoFile.getAbsolutePath(), bounds);
+                int maxDim = Math.max(bounds.outWidth, bounds.outHeight);
+                int sample = 1;
+                while (maxDim / sample > 2048) {
+                    sample *= 2;
+                }
+                BitmapFactory.Options opts = new BitmapFactory.Options();
+                opts.inSampleSize = sample;
+                bmp = BitmapFactory.decodeFile(photoFile.getAbsolutePath(), opts);
+                if (bmp == null) throw new IllegalStateException("camera-decode-failed");
+
+                Bitmap finalBmp = bmp;
+                int curMax = Math.max(bmp.getWidth(), bmp.getHeight());
+                if (curMax > 2048 || rotationDeg != 0) {
+                    Matrix matrix = new Matrix();
+                    if (rotationDeg != 0) matrix.postRotate(rotationDeg);
+                    if (curMax > 2048) {
+                        float scale = 2048f / (float) curMax;
+                        matrix.postScale(scale, scale);
+                    }
+                    rotatedBmp = Bitmap.createBitmap(bmp, 0, 0, bmp.getWidth(), bmp.getHeight(), matrix, true);
+                    finalBmp = rotatedBmp;
+                }
+
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                finalBmp.compress(Bitmap.CompressFormat.JPEG, 88, baos);
+                byte[] jpegBytes = baos.toByteArray();
+                String b64 = Base64.encodeToString(jpegBytes, Base64.NO_WRAP);
+
+                JSObject ok = new JSObject();
+                ok.put("ok", true);
+                ok.put("dataUrl", "data:image/jpeg;base64," + b64);
+                ok.put("width", finalBmp.getWidth());
+                ok.put("height", finalBmp.getHeight());
+                call.resolve(ok);
+            } catch (Throwable t) {
+                JSObject err = new JSObject();
+                err.put("ok", false);
+                err.put("reason", String.valueOf(t.getMessage()));
+                call.resolve(err);
+            } finally {
+                if (rotatedBmp != null && rotatedBmp != bmp) {
+                    try { rotatedBmp.recycle(); } catch (Throwable ignored) {}
+                }
+                if (bmp != null) {
+                    try { bmp.recycle(); } catch (Throwable ignored) {}
+                }
+                //noinspection ResultOfMethodCallIgnored
+                photoFile.delete();
+            }
+        });
     }
 
     @PluginMethod
@@ -683,10 +813,10 @@ public class MateTicLLMPlugin extends Plugin {
                 "Eres MateTic AI, tutor matemático en español. Explica paso a paso con claridad usando LaTeX ($...$).");
         final String userMessage = call.getString("userMessage", "");
         final JSArray historyArr = call.getArray("history");
-        final int maxTokens = Math.max(120, Math.min(1200, call.getInt("maxTokens", conceptual ? 580 : 480)));
+        final int maxTokens = Math.max(120, Math.min(1800, call.getInt("maxTokens", conceptual ? 580 : 480)));
         final float temp = call.getFloat("temperature", conceptual ? 0.28f : 0.2f);
         final float topP = call.getFloat("topP", 0.9f);
-        final int timeoutMs = Math.max(15000, Math.min(140000, call.getInt("timeoutMs", 60000)));
+        final int timeoutMs = Math.max(15000, Math.min(180000, call.getInt("timeoutMs", 60000)));
         final String effort = call.getString("effort", "equilibrado");
 
         if (userMessage == null || userMessage.trim().isEmpty()) {

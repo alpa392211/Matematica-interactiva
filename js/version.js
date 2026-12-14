@@ -10,12 +10,38 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '3.0.0';
+  const APP_VERSION = '3.0.2';
   const APP_RELEASE_DATE = '2026-12-13';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '3.0.2',
+      date: '2026-12-13',
+      items: [
+        'Corregido el aviso de confirmación al borrar chats desde cualquier materia para que siempre aparezca al frente, y corregido el bloqueo de scroll al cerrar el menú lateral en celular',
+        'Reparado el sonido "⌨️ Máquina real" en Ajustes y durante las respuestas de la IA con recorte automático y precarga inmediata',
+        'Nuevo modelo sin restricciones desde Hugging Face ("MateTic IA Libre") habilitado exclusivamente con el código de desarrollador',
+        'MateTic AI conoce el catálogo de materias y herramientas de la app e incluye botones directos "📖 Ir a: <Tema>" para saltar al contenido relacionado',
+        'Nuevo buscador e instalador de actualizaciones directo en Ajustes para Android (conectado a GitHub Releases)',
+        'Soporte nativo en Android para descargar, solicitar permiso de instalación y abrir el instalador del APK actualizado sin salir de la app',
+        'En la versión web: botón para descargar el APK oficial arriba del botón de MateTic AI (ocultable) y al fondo del menú lateral, con aviso claro sobre iPhone/iOS y donaciones'
+      ]
+    },
+    {
+      version: '3.0.1',
+      date: '2026-12-13',
+      items: [
+        'Menú lateral y Ajustes mucho más fluidos en celular: se eliminaron bloqueos pesados de desplazamiento, difuminados costosos en la barra móvil y animaciones en cascada al abrir',
+        'Chats en vivo persistentes en MateTic AI: si cierras el chat mientras responde, la conversación se guarda y puedes volver a abrirla para ver la respuesta en curso',
+        'Historial completo con fotos en alta calidad: tus chats conservan mensajes y fotografías adjuntas, puedes tocar cualquier imagen para inspeccionarla con zoom y hay aviso de confirmación antes de borrar chats',
+        'Cámara directa o galería al pulsar 📷 en MateTic AI, además de selector de Longitud de respuesta (Corta, Media o Larga) y corrección real del Modo IA Libre de desarrollador',
+        'Sonido de máquina de escribir más suave y nueva opción en Ajustes para elegir entre clic suave o tecla real de máquina de escribir mecánica',
+        'Teclado matemático de la IA optimizado en pantallas anchas y largas con cuadrícula equilibrada y cabecera fija',
+        'Notificaciones de prueba inmediatas sin salir de Ajustes y más de 200 frases célebres/ingeniosas junto con más de 160 citas históricas en la bienvenida de MateTic AI'
+      ]
+    },
     {
       version: '3.0.0',
       date: '2026-12-13',

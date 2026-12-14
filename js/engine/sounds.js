@@ -13,6 +13,9 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   let ctx = null;
   let noiseBuf = null;
+  let typewriterBuf = null;
+  let typewriterLoadPromise = null;
+  let typewriterTrim = { offsetSec: 0, durSec: 0.25, gain: 0.34 };
   let lastUiSoundAt = 0;
   let lastSlideAt = 0;
   let autoWired = false;
@@ -47,7 +50,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     key: 'keypad-tap',
     expand: 'drawer-open',
     theme: 'celestial-bell',
-    aiTypeTick: 'ai-type-tick'
+    aiTypeTick: 'ai-type-tick',
+    aiTypeTickReal: 'ai-type-tick-real'
   };
 
   // Solo los sonidos pedagógicos deben sonar sobre un clic reciente; confirm/light nunca duplican un clic de UI
@@ -85,6 +89,60 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
     noiseBuf = buf;
     return buf;
+  }
+
+  function loadTypewriterBuffer(ac) {
+    if (typewriterBuf) return Promise.resolve(typewriterBuf);
+    if (typewriterLoadPromise || typeof fetch !== 'function') {
+      return typewriterLoadPromise || Promise.resolve(null);
+    }
+    typewriterLoadPromise = fetch('./assets/audio/typewriter-key.mp3')
+      .then((res) => (res && res.ok ? res.arrayBuffer() : null))
+      .then((ab) => (ab && ac && typeof ac.decodeAudioData === 'function' ? ac.decodeAudioData(ab) : null))
+      .then((decoded) => {
+        if (decoded) {
+          typewriterBuf = decoded;
+          try {
+            const data = decoded.getChannelData(0);
+            const sr = decoded.sampleRate || 44100;
+            let startIdx = 0;
+            let maxAmp = 0;
+            let foundStart = false;
+            for (let i = 0; i < data.length; i++) {
+              const a = Math.abs(data[i]);
+              if (a > maxAmp) maxAmp = a;
+              if (!foundStart && a >= 0.015) {
+                startIdx = Math.max(0, i - Math.floor(sr * 0.003));
+                foundStart = true;
+              }
+            }
+            const offsetSec = startIdx / sr;
+            const durSec = Math.min(0.32, Math.max(0.08, decoded.duration - offsetSec));
+            const gain = Math.min(0.48, Math.max(0.22, 0.28 / Math.max(0.12, maxAmp)));
+            typewriterTrim = { offsetSec, durSec, gain };
+          } catch (_) {}
+        }
+        return decoded;
+      })
+      .catch(() => null)
+      .finally(() => { typewriterLoadPromise = null; });
+    return typewriterLoadPromise;
+  }
+
+  function playTypewriterSample(ac) {
+    if (!typewriterBuf || !ac) return false;
+    const t0 = ac.currentTime;
+    const src = ac.createBufferSource();
+    src.buffer = typewriterBuf;
+    src.playbackRate.value = 0.94 + Math.random() * 0.12;
+    const gain = ac.createGain();
+    const { offsetSec, durSec, gain: targetGain } = typewriterTrim;
+    gain.gain.setValueAtTime(targetGain, t0);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0 + Math.max(0.05, durSec - 0.01));
+    src.connect(gain);
+    gain.connect(ac.destination);
+    src.start(t0, offsetSec, durSec);
+    return true;
   }
 
   function playWarmNote(ac, {
@@ -186,9 +244,20 @@ window.MatInteractiva = window.MatInteractiva || {};
           break;
 
         case 'aiTypeTick':
-          // Tic suave de máquina de escribir mientras responde MateTic AI
-          playSoftClickBurst(ac, { centerFreq: 2450 * jitter, vol: 0.028, dur: 0.014, q: 2.0 });
-          playWarmNote(ac, { freq: 680 * jitter, endFreq: 420 * jitter, dur: 0.018, vol: 0.022, cutoff: 1800, attack: 0.002 });
+          // Tic suave y discreto de máquina de escribir mientras responde MateTic AI
+          playSoftClickBurst(ac, { centerFreq: 2150 * jitter, vol: 0.010, dur: 0.012, q: 1.8 });
+          playWarmNote(ac, { freq: 560 * jitter, endFreq: 360 * jitter, dur: 0.015, vol: 0.007, cutoff: 1400, attack: 0.002 });
+          break;
+
+        case 'aiTypeTickReal':
+          if (typewriterBuf) {
+            playTypewriterSample(ac);
+          } else {
+            loadTypewriterBuffer(ac).then((buf) => {
+              if (buf) playTypewriterSample(ac);
+              else playSoftClickBurst(ac, { centerFreq: 2800 * jitter, vol: 0.045, dur: 0.018, q: 1.8 });
+            });
+          }
           break;
 
         case 'secondary':
@@ -371,6 +440,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   function classifyControl(el) {
     if (!el || typeof el.matches !== 'function') return null;
     if (el.disabled || el.getAttribute('aria-disabled') === 'true') return null;
+    if (el.hasAttribute('data-ai-sound-style')) return null;
 
     // Interruptor / switch
     if (el.getAttribute('role') === 'switch' || el.classList.contains('pref-switch-btn')) {
@@ -511,6 +581,16 @@ window.MatInteractiva = window.MatInteractiva || {};
   function initAutoUiSounds() {
     if (autoWired || typeof document === 'undefined') return;
     autoWired = true;
+
+    document.addEventListener('pointerdown', () => {
+      try {
+        const p = ns.Preferences && ns.Preferences.getPreferences ? ns.Preferences.getPreferences() : null;
+        if (p && p.aiTypewriterSoundStyle === 'mecanica') {
+          const ac = getCtx();
+          if (ac) loadTypewriterBuffer(ac);
+        }
+      } catch (_) {}
+    }, { once: true, passive: true });
 
     document.addEventListener('click', (ev) => {
       const target = ev.target && typeof ev.target.closest === 'function'

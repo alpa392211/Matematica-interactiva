@@ -8,6 +8,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 // Lista blanca mínima y explícita: enlace de apoyo Ko-fi (solo al hacer clic), endpoint voluntario de reportes y namespaces XML/W3C no-red
 const ALLOWED_EXTERNAL_URLS = new Set([
   'https://ko-fi.com/edrx_ngl',
+  'https://github.com/alpa392211/Matematica-interactiva/releases/latest',
   'https://script.google.com/macros/s/AKfycbyE8se3R0ykwPXZ_VaMSUtYSkDOXBcb3BkgHJ47gbn_YI62jFb3PXuBLtW2dwfqAwEjfQ/exec',
   'http://www.w3.org/2000/svg',
   'http://www.w3.org/1998/Math/MathML',

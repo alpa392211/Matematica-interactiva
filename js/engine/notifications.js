@@ -106,10 +106,122 @@ window.MatInteractiva = window.MatInteractiva || {};
     { type: 'celebre',   title: '📐 Galileo Galilei',        body: '«Mide lo que se pueda medir, y haz medible lo que no lo sea». El espíritu científico empieza en tu cuaderno.' },
     { type: 'ingeniosa', title: '💡 Trigonometría Viva',     body: 'No memorices 30 identidades sueltas: recuerda $\\operatorname{sen}^2 x + \\cos^2 x = 1$ y casi todas las demás nacen de ahí.' },
     { type: 'celebre',   title: '☀️ Leonhard Euler',         body: '«Nada ocurre en el mundo sin que aparezca alguna propiedad de máximo o mínimo». El cálculo explica el equilibrio.' },
-    { type: 'ingeniosa', title: '💡 Constante de Estudio',   body: 'Quince minutos diarios vencen a cinco horas de madrugada antes del examen. La constancia es tu mejor multiplicador.' }
+    { type: 'ingeniosa', title: '💡 Constante de Estudio',   body: 'Quince minutos diarios vencen a cinco horas de madrugada antes del examen. La constancia es tu mejor multiplicador.' },
+    { type: 'celebre',   title: '☀️ Euclid / Euclides',      body: '«Lo que se afirma sin pruebas puede negarse sin pruebas». Cada paso que justificas te hace más fuerte.' },
+    { type: 'celebre',   title: '⚛️ Richard Feynman',        body: '«La física es para las matemáticas lo que el mundo real es para el mapa». Conecta fórmulas con intuición.' },
+    { type: 'celebre',   title: '☀️ Carl Friedrich Gauss',   body: '«Cuando un edificio está terminado, se retira el andamio». Tu práctica diaria es el andamio de tu maestría.' },
+    { type: 'celebre',   title: '📐 Pitágoras',              body: '«Educad a los niños y no será necesario castigar a los hombres». Aprender con rigor ordena el pensamiento.' },
+    { type: 'celebre',   title: '☀️ Ada Lovelace',           body: '«La imaginación es la facultad descubridora por excelencia; las matemáticas le dan alas exactas».' },
+    { type: 'celebre',   title: '⚛️ Marie Curie',            body: '«Soy de los que piensan que la ciencia tiene una gran belleza». Encuentra esa belleza en cada problema hoy.' },
+    { type: 'celebre',   title: '☀️ Emmy Noether',            body: 'Cada simetría esconde una ley de conservación. Observa qué permanece invariante al transformar una ecuación.' },
+    { type: 'celebre',   title: '🔭 Johannes Kepler',        body: '«La geometría existía antes de la creación; es coeterna con la mente de Dios». Explora las curvas con asombro.' },
+    { type: 'celebre',   title: '☀️ Henri Poincaré',         body: '«Se hace ciencia con hechos, como se hace una casa con piedras; pero una acumulación de hechos no es ciencia».' },
+    { type: 'celebre',   title: '💻 Alan Turing',            body: '«La ciencia es una ecuación diferencial; la religión es una condición de frontera». Hoy toca resolver con método.' },
+    { type: 'celebre',   title: '☀️ Srinivasa Ramanujan',    body: '«Un número entero tiene personalidad propia si lo miras con atención». Descubre patrones ocultos hoy.' },
+    { type: 'celebre',   title: '⚛️ Niels Bohr',             body: '«Nunca te expreses más claramente de lo que piensas». Escribir cada paso en limpio aclara tu mente.' },
+    { type: 'celebre',   title: '☀️ Blaise Pascal',          body: '«La última cosa que uno sabe al escribir una obra es qué poner primero». Ordena tus datos antes de despejar.' },
+    { type: 'celebre',   title: '📐 René Descartes',         body: '«No basta tener buen ingenio; lo principal es aplicarlo bien». Un buen método supera a la prisa.' },
+    { type: 'celebre',   title: '☀️ Gottfried W. Leibniz',   body: '«Quien comprende a Arquímedes y a Apolonio admirará menos los logros de los hombres modernos».' },
+    { type: 'celebre',   title: '⚛️ Paul Dirac',             body: '«El creador del universo parece ser un matemático de muy alto orden». Cada ecuación revela orden natural.' },
+    { type: 'celebre',   title: '☀️ Bernhard Riemann',       body: 'La geometría no es un plano rígido: puede curvarse para explicar la gravedad y el espacio mismo.' },
+    { type: 'celebre',   title: '🔭 Carl Sagan',             body: '«El cosmos está dentro de nosotros; estamos hechos de materia estelar». Y las matemáticas son su brújula.' },
+    { type: 'celebre',   title: '☀️ Maryam Mirzakhani',      body: '«Cuanto más tiempo dedico a las matemáticas, más emocionante se vuelve». Disfruta el proceso, no solo la nota.' },
+    { type: 'celebre',   title: '📐 David Hilbert',          body: '«Las matemáticas no conocen razas ni fronteras geográficas; para ellas, el mundo cultural es un solo país».' },
+    { type: 'celebre',   title: '⚛️ Albert Einstein',        body: '«No tengo talentos especiales, solo soy apasionadamente curioso». La curiosidad vale más que memorizar.' },
+    { type: 'celebre',   title: '☀️ Isaac Newton',           body: '«Puedo calcular el movimiento de los cuerpos celestes, pero no la locura de la gente». Quédate con la exactitud.' },
+    { type: 'celebre',   title: '🔭 Galileo Galilei',        body: '«Todas las verdades son fáciles de entender una vez descubiertas; la clave está en descubrirlas».' },
+    { type: 'celebre',   title: '☀️ Sofía Kovalévskaya',     body: '«Di lo que sabes, haz lo que debes y que suceda lo que tenga que suceder». Da tu mejor esfuerzo hoy.' },
+    { type: 'celebre',   title: '💻 Grace Hopper',           body: '«Un barco en el puerto está seguro, pero no es para eso para lo que se construyen los barcos». Atrévete con retos nuevos.' },
+    { type: 'celebre',   title: '☀️ Georg Cantor',           body: '«En matemáticas, el arte de formular una pregunta vale más que resolverla». Pregunta siempre el porqué.' },
+    { type: 'celebre',   title: '⚛️ Max Planck',             body: '«La ciencia avanza funeral a funeral» — pero las ideas matemáticas bien demostradas viven para siempre.' },
+    { type: 'celebre',   title: '☀️ Évariste Galois',        body: '«No tengo tiempo, no tengo tiempo» — pero tú sí tienes 10 minutos hoy para comprender la simetría del álgebra.' },
+    { type: 'celebre',   title: '📐 G. H. Hardy',            body: '«Los patrones de un matemático, como los de un pintor o un poeta, deben ser bellos». Busca elegancia al simplificar.' },
+    { type: 'celebre',   title: '☀️ George Pólya',           body: '«Si no puedes resolver un problema, entonces hay un problema más sencillo que sí puedes resolver: encuéntralo».' },
+    { type: 'celebre',   title: '⚛️ Erwin Schrödinger',      body: '«La conciencia no puede explicarse en términos físicos sin antes entender las leyes que describen la materia».' },
+    { type: 'celebre',   title: '☀️ John von Neumann',       body: '«Si la gente no cree que las matemáticas son simples, es solo porque no se da cuenta de lo complicada que es la vida».' },
+    { type: 'celebre',   title: '🔭 Katherine Johnson',      body: '«Cuenta todo. Si está mal, lo sabrás enseguida». La verificación numérica te salva de cualquier descuido.' },
+    { type: 'celebre',   title: '☀️ Sophie Germain',         body: 'A pesar de todos los obstáculos, su pasión por la teoría de números iluminó la elasticidad y los primos.' },
+    { type: 'celebre',   title: '⚛️ James Clerk Maxwell',    body: 'Cuatro ecuaciones elegantes bastaron para unificar electricidad, magnetismo y luz.' },
+    { type: 'celebre',   title: '☀️ Pierre-Simon Laplace',   body: '«Lo que sabemos es poco; lo que ignoramos es inmenso». Cada tema nuevo abre una ventana fascinante.' },
+    { type: 'celebre',   title: '📐 Kurt Gödel',             body: 'Ningún sistema mecánico reemplaza a la intuición humana que comprende el significado detrás de los símbolos.' },
+    { type: 'celebre',   title: '☀️ Terence Tao',            body: '«No hay que apresurarse: entender profundamente un concepto elemental vale por diez trucos memorizados».' },
+    { type: 'celebre',   title: '⚛️ Stephen Hawking',        body: '«La inteligencia es la capacidad de adaptarse al cambio». Aprende distintos métodos para un mismo problema.' },
+    { type: 'celebre',   title: '☀️ Arquímedes',             body: '«¡Eureka!» llega después de pensar con paciencia en el problema incluso cuando parece imposible.' },
+    { type: 'celebre',   title: '📐 Bertrand Russell',       body: '«Las matemáticas poseen no solo verdad, sino suprema belleza: fría y austera como una escultura».' },
+    { type: 'celebre',   title: '☀️ Joseph-Louis Lagrange',  body: '«He terminado mi obra sin una sola figura geométrica»: el poder de la notación analítica bien llevada.' },
+    { type: 'celebre',   title: '⚛️ Werner Heisenberg',      body: '«Lo que observamos depende del método con el que interrogamos a la naturaleza».' },
+    { type: 'celebre',   title: '☀️ Al-Juarismi',            body: 'De su tratado sobre restauración y reducción nació la palabra «álgebra» y el concepto mismo de algoritmo.' },
+    { type: 'celebre',   title: '💻 Claude Shannon',         body: 'Un bit de claridad lógica puede ordenar sistemas gigantescos. Simplifica tu problema hoy.' },
+    { type: 'celebre',   title: '☀️ Augustin-Louis Cauchy',  body: 'El rigor en los límites convirtió al cálculo infinitesimal en una ciencia indestructible.' },
+    { type: 'celebre',   title: '📐 Benoît Mandelbrot',      body: '«La geometría fractal no es un capricho: describe costas, nubes, árboles y latidos del corazón».' },
+    { type: 'celebre',   title: '☀️ Paul Erdős',             body: '«El Libro» contiene las demostraciones más bellas de cada teorema. Hoy puedes descubrir una página nueva.' },
+    { type: 'celebre',   title: '⚛️ Michael Faraday',        body: '«Nada es demasiado maravilloso para ser cierto si obedece a las leyes de la naturaleza».' },
+    { type: 'celebre',   title: '☀️ Émilie du Châtelet',     body: 'Tradujo y comentó los Principia de Newton con lucidez extraordinaria: el rigor no tiene barreras.' },
+    { type: 'celebre',   title: '🔭 Vera Rubin',             body: 'Observando curvas de rotación galáctica descubrió que el universo guarda más misterios de los visibles.' },
+    { type: 'celebre',   title: '☀️ Hipatia de Alejandría',  body: 'Enseñó astronomía, cónicas y álgebra defendiendo siempre la razón y el pensamiento libre.' },
+    { type: 'celebre',   title: '⚛️ Lise Meitner',           body: '«La vida no necesita ser fácil, siempre que no esté vacía». Cada desafío superado deja huella.' },
+    { type: 'celebre',   title: '☀️ Joseph Fourier',         body: 'Cualquier onda compleja puede descomponerse en senos y cosenos simples: divide y vencerás.' },
+    { type: 'celebre',   title: '🌌 Roger Penrose',          body: '«La comprensión matemática despierta la intuición ante la verdad».' },
+    { type: 'celebre',   title: '☀️ Leonardo Fibonacci',     body: 'Introdujo la numeración indoarábiga en Europa porque facilitaba cualquier cálculo cotidiano.' },
+    { type: 'celebre',   title: '🔭 Henrietta Swan Leavitt', body: 'Con datos simples y paciencia matemática encontró la regla para medir distancias cósmicas.' },
+    { type: 'celebre',   title: '☀️ André Weil',             body: '«La lógica es la higiene del matemático: mantiene saludables las demostraciones».' },
+    { type: 'celebre',   title: '📐 Paul Halmos',            body: '«La mejor manera de aprender matemáticas es hacer matemáticas». Resuelve un ejercicio ahora.' },
+    { type: 'celebre',   title: '☀️ James Joseph Sylvester', body: '«¿No pueden llamarse las matemáticas la música de la razón?». Siente el ritmo de tus demostraciones.' },
+    { type: 'celebre',   title: '⚛️ Nikola Tesla',           body: '«El presente es suyo; el futuro, por el que realmente trabajé, es mío». Construye tu futuro hoy.' },
+    { type: 'celebre',   title: '☀️ Pierre de Fermat',       body: 'Cada conjetura que planteas despierta siglos de ingenio matemático.' },
+    { type: 'celebre',   title: '📐 Jean le Rond d’Alembert', body: '«Avanza y la fe vendrá» — cuando te atoras en álgebra, sigue simplificando con cuidado y verás el camino.' },
+    { type: 'celebre',   title: '☀️ Roger Bacon',            body: '«Las matemáticas son la puerta y la llave de todas las ciencias».' },
+    { type: 'celebre',   title: '⚛️ Enrico Fermi',           body: 'Antes de calcular con 10 decimales, estima el orden de magnitud mentalmente: te evitará errores absurdos.' },
+    { type: 'celebre',   title: '☀️ John Wallis',            body: 'Nos legó el símbolo $\\infty$ para recordarnos que siempre hay más por explorar.' },
+    { type: 'celebre',   title: '📐 René Thom',              body: 'Un pequeño cambio en un parámetro puede transformar por completo la forma de una curva.' },
+    { type: 'celebre',   title: '☀️ Jakob Bernoulli',        body: 'La ley de los grandes números muestra que la constancia termina imponiéndose al azar.' },
+    { type: 'celebre',   title: '⚛️ Hendrik Lorentz',        body: 'Las transformaciones matemáticas prepararon el terreno para la relatividad del espacio y el tiempo.' },
+    { type: 'celebre',   title: '☀️ Daniel Bernoulli',       body: 'Los fluidos, la probabilidad y las series llevan su huella: la matemática aplicada transforma el mundo.' },
+    { type: 'celebre',   title: '📐 Felix Klein',            body: 'Toda geometría puede entenderse estudiando qué propiedades sobreviven a sus transformaciones.' },
+    { type: 'celebre',   title: '☀️ Karl Weierstrass',       body: '«Un matemático que no es algo poeta nunca será un matemático completo».' },
+    { type: 'celebre',   title: '⚛️ Ludwig Boltzmann',       body: '«Nada hay más práctico que una buena teoría». Comprender la base ahorra horas de memoria.' },
+    { type: 'celebre',   title: '☀️ Émile Borel',            body: 'Incluso en el caos aparente de la probabilidad hay leyes precisas esperando ser descubiertas.' },
+    { type: 'celebre',   title: '📐 Stefan Banach',          body: '«Un buen matemático ve analogías entre teoremas; uno grande ve analogías entre analogías».' },
+    { type: 'celebre',   title: '☀️ Godfrey H. Hardy',       body: 'Los números primos son la materia prima con la que se construye toda la aritmética.' },
+    { type: 'celebre',   title: '⚛️ Wolfgang Pauli',         body: 'La simetría y el rigor matemático guían incluso los secretos más profundos de la física cuántica.' },
+    { type: 'celebre',   title: '☀️ Alonzo Church',          body: 'El cálculo lambda mostró que toda computación nace de funciones puras bien definidas.' },
+    { type: 'celebre',   title: '📐 John Nash',              body: 'El equilibrio surge cuando cada estrategia responde de forma óptima a las demás.' },
+    { type: 'celebre',   title: '☀️ Grigori Perelman',       body: 'La paciencia silenciosa durante años puede resolver problemas centenarios.' },
+    { type: 'celebre',   title: '⚛️ Kip Thorne',             body: 'Las ecuaciones de Einstein predijeron ondas gravitacionales un siglo antes de poder escucharlas.' },
+    { type: 'celebre',   title: '☀️ Andrew Wiles',           body: 'Dedicar años a un gran reto enseña más que resolver mil ejercicios fáciles.' },
+    { type: 'celebre',   title: '📐 René Descartes',         body: 'Al unir coordenadas $(x,y)$ con ecuaciones, el álgebra ganó ojos y la geometría ganó voz.' },
+    { type: 'ingeniosa', title: '💡 Regla de L’Hôpital',     body: 'Cuando un límite te mire feo con $0/0$ o $\\infty/\\infty$, deriva arriba y abajo por separado (¡nunca como cociente!).' },
+    { type: 'ingeniosa', title: '💡 Producto Notable',       body: '$(a+b)^2$ no es $a^2+b^2$: olvidar el doble producto $2ab$ rompe corazones matemáticos desde hace siglos.' },
+    { type: 'ingeniosa', title: '💡 Cambio de Variable',     body: 'Si una integral parece un monstruo, prueba $u = \\text{lo de adentro}$: casi siempre se vuelve dócil.' },
+    { type: 'ingeniosa', title: '💡 Pendiente Infinita',     body: 'Una recta vertical no tiene miedo: simplemente su pendiente decidió irse al infinito.' },
+    { type: 'ingeniosa', title: '💡 Ceros del Denominador',  body: 'Antes de cancelar $(x-2)/(x-2)$, recuerda que en $x=2$ había un pequeño hueco en la gráfica.' },
+    { type: 'ingeniosa', title: '💡 Logaritmo de 1',         body: '$\\ln(1) = 0$ siempre, sin importar qué tan complicado se vea el argumento antes de simplificarlo.' },
+    { type: 'ingeniosa', title: '💡 Número Primo 2',         body: 'El $2$ es el único primo par: el rebelde oficial de la teoría de números.' },
+    { type: 'ingeniosa', title: '💡 Factorial de Cero',      body: '$0! = 1$ porque solo hay exactamente una manera de ordenar absolutamente nada.' },
+    { type: 'ingeniosa', title: '💡 Teorema del Sándwich',   body: 'Si quedas atrapado entre dos funciones que van al mismo límite, no te queda otra que ir allí también.' },
+    { type: 'ingeniosa', title: '💡 Vector Nulo',            body: 'El vector cero tiene longitud $0$ y todas las direcciones posibles al mismo tiempo.' },
+    { type: 'ingeniosa', title: '💡 Radicales y Cuadrados',  body: '$\\sqrt{x^2}$ no siempre es $x$: si $x$ puede ser negativo, el valor correcto es $|x|$.' },
+    { type: 'ingeniosa', title: '💡 Suma de Gauss',          body: 'Sumar del $1$ al $100$ toma dos segundos si emparejas $1+100, 2+99\\dots$: $50 \\times 101 = 5050$.' },
+    { type: 'ingeniosa', title: '💡 Ángulos en Radianes',    body: 'En cálculo, derivar $\\operatorname{sen}(x)$ da $\\cos(x)$ limpio solo si $x$ está en radianes.' },
+    { type: 'ingeniosa', title: '💡 Exponente Negativo',     body: '$x^{-n}$ no hace negativo al número; simplemente lo muda al piso de abajo como $1/x^n$.' },
+    { type: 'ingeniosa', title: '💡 Simetría Par e Impar',   body: 'Integrar una función impar de $-a$ a $a$ da $0$ gratis: aprovecha la simetría antes de hacer cuentas.' },
+    { type: 'ingeniosa', title: '💡 Discriminante $\\Delta$', body: 'Con solo mirar $b^2-4ac$ sabes al instante si una parábola cruza el eje $x$ dos veces, una o ninguna.' },
+    { type: 'ingeniosa', title: '💡 Orden de Operaciones',   body: 'Paréntesis, potencias, multiplicación/división y suma/resta: respetar el orden evita el 80 % de errores.' },
+    { type: 'ingeniosa', title: '💡 Recta Normal',           body: 'Si la tangente tiene pendiente $m$, la normal gira $90^\\circ$ con pendiente $-1/m$.' },
+    { type: 'ingeniosa', title: '💡 Series Infinitas',       body: 'Sumar infinitos términos puede dar un resultado finito, como $1 + 1/2 + 1/4 + 1/8 + \\dots = 2$.' },
+    { type: 'ingeniosa', title: '💡 Potencia Cero',          body: 'Todo número distinto de cero elevado a la $0$ vale $1$: el punto de partida neutro de la multiplicación.' },
+    { type: 'ingeniosa', title: '💡 Comprueba Sustituyendo', body: 'Al terminar una ecuación, mete tu respuesta en la original: 5 segundos de prueba valen oro en un examen.' },
+    { type: 'ingeniosa', title: '💡 Razón Áurea $\\varphi$', body: '$\\varphi = (1+\\sqrt{5})/2 \\approx 1.618$ cumple la curiosa propiedad $\\varphi^2 = \\varphi + 1$.' },
+    { type: 'ingeniosa', title: '💡 Derivada de Constante',  body: 'Lo que no cambia tiene derivada $0$: el cálculo mide únicamente el ritmo del cambio.' },
+    { type: 'ingeniosa', title: '💡 Dominio de Logaritmos',  body: 'En los reales, $\\ln(u)$ exige $u > 0$: ni cero ni negativos pueden entrar ahí.' },
+    { type: 'ingeniosa', title: '💡 Desigualdad Triangular', body: 'Ir directo siempre es más corto o igual que dar un rodeo: $|a+b| \\le |a| + |b|$.' },
+    { type: 'ingeniosa', title: '💡 Determinante Nulo',      body: 'Si $\\det(A) = 0$, tu matriz aplasta el espacio y no tiene inversa.' },
+    { type: 'ingeniosa', title: '💡 Teorema de Rolle',       body: 'Si subes y vuelves a la misma altura de forma suave, en algún punto tu pendiente fue exactamente $0$.' },
+    { type: 'ingeniosa', title: '💡 Descomposición Prima',   body: 'Todo número entero mayor que $1$ tiene su propio ADN único de números primos.' }
   ];
 
   const ALL_MORNING_MESSAGES = MORNING_MESSAGES.concat(EXTRA_MESSAGES);
+  const SEEN_NOTIF_KEY = 'matetic_notif_seen_v1';
 
   let scheduledTimer = null;
 
@@ -315,13 +427,79 @@ window.MatInteractiva = window.MatInteractiva || {};
     return valid;
   }
 
+  function getNextNonRepeatingMessage() {
+    let seen = [];
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const raw = window.localStorage.getItem(SEEN_NOTIF_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) seen = parsed;
+        }
+      }
+    } catch (_) {}
+    const seenSet = new Set(seen);
+    let available = [];
+    for (let i = 0; i < ALL_MORNING_MESSAGES.length; i++) {
+      if (!seenSet.has(i)) available.push(i);
+    }
+    if (!available.length) {
+      seen = seen.slice(-10);
+      const keep = new Set(seen);
+      for (let i = 0; i < ALL_MORNING_MESSAGES.length; i++) {
+        if (!keep.has(i)) available.push(i);
+      }
+      if (!available.length) available = [0];
+    }
+    const chosenIdx = available[Math.floor(Math.random() * available.length)];
+    seen.push(chosenIdx);
+    if (seen.length > ALL_MORNING_MESSAGES.length) seen = seen.slice(-ALL_MORNING_MESSAGES.length);
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(SEEN_NOTIF_KEY, JSON.stringify(seen));
+      }
+    } catch (_) {}
+    return ALL_MORNING_MESSAGES[chosenIdx];
+  }
+
+  let instantToastTimer = null;
+
+  function showInstantNotificationToast(msgObj) {
+    if (typeof document === 'undefined' || !document.body) return false;
+    document.getElementById('matetic-instant-notif-toast')?.remove();
+    if (instantToastTimer) {
+      clearTimeout(instantToastTimer);
+      instantToastTimer = null;
+    }
+    const title = (msgObj && msgObj.title) || '☀️ MateTic · Motivación';
+    const body = stripLatexForSystemNotif((msgObj && msgObj.body) || '');
+    const toast = document.createElement('div');
+    toast.id = 'matetic-instant-notif-toast';
+    toast.className = 'matetic-instant-notif-toast no-print';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    toast.innerHTML = `
+      <div class="matetic-instant-notif-head">
+        <strong>${String(title).replace(/</g, '&lt;')}</strong>
+        <button type="button" class="btn btn-glass btn-sm" id="btn-close-instant-notif" aria-label="Cerrar notificación">✕</button>
+      </div>
+      <p class="matetic-instant-notif-body">${String(body).replace(/</g, '&lt;')}</p>
+    `;
+    document.body.appendChild(toast);
+    toast.querySelector('#btn-close-instant-notif')?.addEventListener('click', () => toast.remove());
+    instantToastTimer = setTimeout(() => { toast.remove(); }, 6500);
+    return true;
+  }
+
   async function sendTestNotification() {
-    const cfg = getSettings();
-    const msg = getDailyMessage(getTodayKey(), cfg.style);
+    const msg = getNextNonRepeatingMessage();
     if (getPermissionStatus() === 'default' && typeof window !== 'undefined' && 'Notification' in window) {
       try { await window.Notification.requestPermission(); } catch (_) {}
     }
     const sentNative = await showSystemNotification(msg);
+    if (!sentNative) {
+      showInstantNotificationToast(msg);
+    }
     return { sentNative, message: msg, permission: getPermissionStatus() };
   }
 

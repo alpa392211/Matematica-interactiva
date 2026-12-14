@@ -118,9 +118,27 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   /* ---------------- Notificaciones locales diarias ---------------- */
+  const ALERT_CHANNEL_ID = 'matetic_alerts';
+  let channelCreated = false;
+
   function hasNativeNotifications() {
     const ln = getPlugin('LocalNotifications');
     return Boolean(isNative() && ln && typeof ln.schedule === 'function');
+  }
+
+  async function ensureNotificationChannel(ln) {
+    if (channelCreated || !ln || typeof ln.createChannel !== 'function') return;
+    try {
+      await ln.createChannel({
+        id: ALERT_CHANNEL_ID,
+        name: 'MateTic · Motivación y Avisos',
+        description: 'Frases matemáticas diarias y notificaciones de prueba',
+        importance: 4,
+        visibility: 1,
+        vibration: true
+      });
+      channelCreated = true;
+    } catch (_) {}
   }
 
   /**
@@ -135,12 +153,17 @@ window.MatInteractiva = window.MatInteractiva || {};
         const perm = await ln.requestPermissions();
         if (perm && perm.display && perm.display !== 'granted') return false;
       }
+      await ensureNotificationChannel(ln);
       await cancelDailyNotification();
+      const safeBody = body || 'Dedica 10 minutos a las matemáticas hoy y cuida tu racha.';
       await ln.schedule({
         notifications: [{
           id: DAILY_NOTIFICATION_ID,
           title: title || '☀️ Buenos días · MateTic',
-          body: body || 'Dedica 10 minutos a las matemáticas hoy y cuida tu racha.',
+          body: safeBody,
+          largeBody: safeBody,
+          channelId: ALERT_CHANNEL_ID,
+          foreground: true,
           schedule: { on: { hour, minute }, repeats: true, allowWhileIdle: true }
         }]
       });
@@ -169,12 +192,16 @@ window.MatInteractiva = window.MatInteractiva || {};
         const perm = await ln.requestPermissions();
         if (perm && perm.display && perm.display !== 'granted') return false;
       }
+      await ensureNotificationChannel(ln);
+      const safeBody = body || 'Dedica unos minutos a las matemáticas hoy.';
       await ln.schedule({
         notifications: [{
           id: Math.floor(Date.now() % 1000000) + 100,
           title: title || '☀️ MateTic',
-          body: body || 'Dedica unos minutos a las matemáticas hoy.',
-          schedule: { at: new Date(Date.now() + 700) }
+          body: safeBody,
+          largeBody: safeBody,
+          channelId: ALERT_CHANNEL_ID,
+          foreground: true
         }]
       });
       return true;
@@ -436,6 +463,80 @@ window.MatInteractiva = window.MatInteractiva || {};
       } catch (err) {
         return { ok: false, reason: String(err && err.message ? err.message : 'ocr-failed'), extractedText: '' };
       }
+    },
+
+    async captureCameraPhoto() {
+      const plugin = getLLMPlugin();
+      if (!isNative() || !plugin || typeof plugin.captureCameraPhoto !== 'function') {
+        return { ok: false, reason: 'native-only' };
+      }
+      try {
+        return await plugin.captureCameraPhoto();
+      } catch (err) {
+        return { ok: false, reason: String(err && err.message ? err.message : 'camera-failed') };
+      }
+    }
+  };
+
+  const Updater = {
+    isAvailable() {
+      const plugin = getPlugin('MateTicUpdater');
+      return Boolean(isNative() && plugin);
+    },
+
+    async checkForUpdate(currentVersion) {
+      const plugin = getPlugin('MateTicUpdater');
+      if (!isNative() || !plugin || typeof plugin.checkForUpdate !== 'function') {
+        return { ok: false, reason: 'native-only' };
+      }
+      try {
+        return await plugin.checkForUpdate({ currentVersion: String(currentVersion || '') });
+      } catch (err) {
+        return { ok: false, reason: String(err && err.message ? err.message : 'check-failed') };
+      }
+    },
+
+    async downloadAndInstallUpdate(apkUrl) {
+      const plugin = getPlugin('MateTicUpdater');
+      if (!isNative() || !plugin || typeof plugin.downloadAndInstallUpdate !== 'function') {
+        return { ok: false, reason: 'native-only' };
+      }
+      try {
+        return await plugin.downloadAndInstallUpdate({ apkUrl: String(apkUrl || '') });
+      } catch (err) {
+        return { ok: false, reason: String(err && err.message ? err.message : 'download-failed') };
+      }
+    },
+
+    async installDownloadedUpdate() {
+      const plugin = getPlugin('MateTicUpdater');
+      if (!isNative() || !plugin || typeof plugin.installDownloadedUpdate !== 'function') {
+        return { ok: false, reason: 'native-only' };
+      }
+      try {
+        return await plugin.installDownloadedUpdate();
+      } catch (err) {
+        return { ok: false, reason: String(err && err.message ? err.message : 'install-failed') };
+      }
+    },
+
+    onDownloadProgress(callback) {
+      const plugin = getPlugin('MateTicUpdater');
+      if (!isNative() || !plugin || typeof plugin.addListener !== 'function' || typeof callback !== 'function') {
+        return () => {};
+      }
+      let handle = null;
+      try {
+        const res = plugin.addListener('updateDownloadProgress', callback);
+        if (res && typeof res.then === 'function') {
+          res.then((h) => { handle = h; }).catch(() => {});
+        } else {
+          handle = res;
+        }
+      } catch (_) {}
+      return () => {
+        try { handle?.remove?.(); } catch (_) {}
+      };
     }
   };
 
@@ -452,6 +553,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     nativeVibrate,
     bindAppLifecycle,
     LLM,
+    Updater,
     DAILY_NOTIFICATION_ID
   };
 

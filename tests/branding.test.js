@@ -9,7 +9,8 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const ALLOWED_INTERNAL_BRAND_TOKENS = [
   'matematica_interactiva_progreso_v1',
   'matematica_interactiva_tema_v1',
-  'matematica_interactiva_preferencias_v1'
+  'matematica_interactiva_preferencias_v1',
+  'github.com/alpa392211/Matematica-interactiva'
 ];
 
 function walkFiles(dirRel) {

@@ -116,15 +116,16 @@ window.MatInteractiva = window.MatInteractiva || {};
     noticeEl.classList.add('is-notice-flash');
   }
 
-  function applySavedBgPresets() {
+  function applySavedBgPresets(opts = {}) {
     const prefs = (ns.Preferences && typeof ns.Preferences.getPreferences === 'function')
       ? ns.Preferences.getPreferences()
       : { lightBgPreset: 'cristal', darkBgPreset: 'cosmos' };
     const lightPreset = prefs.lightBgPreset || 'cristal';
     const darkPreset = prefs.darkBgPreset || 'cosmos';
     if (typeof document !== 'undefined') {
-      document.documentElement.setAttribute('data-bg-light', lightPreset);
-      document.documentElement.setAttribute('data-bg-dark', darkPreset);
+      const htmlEl = document.documentElement;
+      if (htmlEl.getAttribute('data-bg-light') !== lightPreset) htmlEl.setAttribute('data-bg-light', lightPreset);
+      if (htmlEl.getAttribute('data-bg-dark') !== darkPreset) htmlEl.setAttribute('data-bg-dark', darkPreset);
 
       const savedMode = getSavedThemeMode();
       const activeTheme = getActiveTheme();
@@ -182,7 +183,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         }
       }
     }
-    if (ns.AmbientBackground && typeof ns.AmbientBackground.refreshTheme === 'function') {
+    if (!opts.skipAmbientRefresh && ns.AmbientBackground && typeof ns.AmbientBackground.refreshTheme === 'function') {
       ns.AmbientBackground.refreshTheme();
     }
   }
@@ -193,10 +194,11 @@ window.MatInteractiva = window.MatInteractiva || {};
       : { fontFamily: 'moderna' };
     const fontId = prefs.fontFamily || 'moderna';
     if (typeof document !== 'undefined') {
+      const htmlEl = document.documentElement;
       if (fontId === 'moderna') {
-        document.documentElement.removeAttribute('data-font');
-      } else {
-        document.documentElement.setAttribute('data-font', fontId);
+        if (htmlEl.hasAttribute('data-font')) htmlEl.removeAttribute('data-font');
+      } else if (htmlEl.getAttribute('data-font') !== fontId) {
+        htmlEl.setAttribute('data-font', fontId);
       }
       document.querySelectorAll('[data-font-choice]').forEach((btn) => {
         btn.setAttribute('aria-pressed', btn.getAttribute('data-font-choice') === fontId ? 'true' : 'false');
@@ -243,7 +245,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
   }
 
-  function syncPreferenceSwitches() {
+  function syncPreferenceSwitches(opts = {}) {
     const prefs = (ns.Preferences && typeof ns.Preferences.getPreferences === 'function')
       ? ns.Preferences.getPreferences()
       : { hapticsEnabled: true, ambientBgEnabled: true, showThemeButton: true, fontFamily: 'moderna' };
@@ -324,7 +326,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (noteFloatingAi) noteFloatingAi.textContent = floatingAiOn ? 'Activo · Botón circular visible abajo a la derecha (se oculta en exámenes oficiales)' : 'Desactivado · Oculto el botón flotante; puedes abrir MateTic AI desde el menú lateral';
     syncFloatingAiFab();
     syncThemeSegmentedControl();
-    applySavedBgPresets();
+    applySavedBgPresets({ skipAmbientRefresh: Boolean(opts && opts.lightweight) });
     applySavedFont();
     syncSettingsMetadata();
   }
@@ -489,22 +491,13 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
 
     if (hasOverlay && !wasLocked) {
-      lockedScrollY = (typeof window !== 'undefined' ? (window.scrollY || window.pageYOffset || 0) : 0);
-      document.documentElement.style.setProperty('--scroll-lock-top', `-${lockedScrollY}px`);
       document.documentElement.classList.add('has-open-overlay');
       document.body.classList.add('has-open-overlay');
       setOverlayTouchGuard(true);
     } else if (!hasOverlay && wasLocked) {
-      const htmlEl = document.documentElement;
-      const prevScrollBehavior = htmlEl.style.scrollBehavior;
-      htmlEl.style.scrollBehavior = 'auto';
-      htmlEl.classList.remove('has-open-overlay');
+      document.documentElement.classList.remove('has-open-overlay');
       document.body.classList.remove('has-open-overlay');
-      htmlEl.style.removeProperty('--scroll-lock-top');
       setOverlayTouchGuard(false);
-      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, lockedScrollY);
-      if (prevScrollBehavior) htmlEl.style.scrollBehavior = prevScrollBehavior;
-      else htmlEl.style.removeProperty('scroll-behavior');
     } else {
       setOverlayTouchGuard(hasOverlay);
     }
@@ -662,9 +655,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (!modalEl) return;
     if (activeDialogStack.some(d => d.el === modalEl)) return;
     const returnFocusEl = options.returnFocusEl || document.activeElement;
-    modalEl.classList.remove('open');
     modalEl.hidden = false;
-    void modalEl.offsetWidth; // Reinicia limpiamente la animación CSS al abrir
     modalEl.classList.add('open');
 
     const entry = {
@@ -977,8 +968,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     bindConfirmModalEvents();
 
     btnOpenSettings?.addEventListener('click', () => {
-      closeMobileSidebar();
-      syncPreferenceSwitches();
+      closeMobileSidebar({ skipScrollLock: true });
+      syncPreferenceSwitches({ lightweight: true });
       syncPwaAndOfflineUI();
       haptic('confirm');
       openAccessibleDialog(settingsModal, { returnFocusEl: btnOpenSettings });
@@ -2008,6 +1999,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function openMobileSidebar() {
+    if (typeof window !== 'undefined' && window.innerWidth > 1024) return;
     haptic('confirm');
     document.getElementById('app-sidebar')?.classList.add('open');
     document.getElementById('sidebar-overlay')?.classList.add('active');
@@ -2016,12 +2008,13 @@ window.MatInteractiva = window.MatInteractiva || {};
     syncModalScrollLock();
   }
 
-  function closeMobileSidebar() {
+  function closeMobileSidebar(opts = null) {
     document.getElementById('app-sidebar')?.classList.remove('open');
     document.getElementById('sidebar-overlay')?.classList.remove('active');
     document.getElementById('btn-open-sidebar')?.setAttribute('aria-expanded', 'false');
     document.getElementById('btn-floating-open-sidebar')?.setAttribute('aria-expanded', 'false');
-    syncModalScrollLock();
+    const skipScrollLock = Boolean(opts && opts.skipScrollLock === true);
+    if (!skipScrollLock) syncModalScrollLock();
   }
 
   function bindGlobalHeaderEvents() {
@@ -2050,7 +2043,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       haptic('confirm');
       closeMobileSidebar();
     });
-    overlay?.addEventListener('click', closeMobileSidebar);
+    overlay?.addEventListener('click', () => closeMobileSidebar());
     document.getElementById('btn-theme-toggle')?.addEventListener('click', toggleTheme);
     if (typeof window.matchMedia === 'function') {
       const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');

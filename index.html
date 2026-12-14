@@ -143,6 +143,14 @@
             <span>Apoyar</span>
           </a>
         </div>
+
+        <button
+          type="button"
+          class="sidebar-apk-btn"
+          id="btn-sidebar-download-apk"
+          hidden>
+          📲 Descargar App Android (APK)
+        </button>
       </div>
     </aside>
 
@@ -444,6 +452,21 @@
               <button type="button" class="btn btn-outline btn-sm" id="btn-open-whats-new">✨ Novedades de esta versión</button>
             </div>
 
+            <div class="settings-control-row settings-wrappable-row" id="settings-row-app-updater" hidden>
+              <div class="settings-control-text">
+                <span class="settings-control-label">Actualizaciones de MateTic</span>
+                <span class="settings-control-note" id="settings-update-status">Busca nuevas versiones oficiales en GitHub</span>
+                <div class="settings-update-progress" id="settings-update-progress" hidden>
+                  <div class="progress-track"><div class="progress-fill" id="settings-update-progress-fill" style="width:0%"></div></div>
+                  <span id="settings-update-progress-label">Descargando actualización 0%…</span>
+                </div>
+              </div>
+              <div class="settings-update-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="btn-check-app-update">🔄 Buscar actualizaciones</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-install-app-update" hidden>⬇️ Descargar e instalar</button>
+              </div>
+            </div>
+
             <div class="settings-control-row">
               <div class="settings-control-text">
                 <span class="settings-control-label">Avisos de actualización</span>
@@ -506,6 +529,17 @@
                 aria-label="Activar o desactivar sonido suave de máquina de escribir en la IA">
                 <span class="pref-switch-pill" aria-hidden="true"><span class="pref-switch-thumb"></span></span>
               </button>
+            </div>
+
+            <div class="settings-control-row settings-wrappable-row" id="settings-row-ai-sound-style">
+              <div class="settings-control-text">
+                <span class="settings-control-label">Estilo de sonido (IA)</span>
+                <span class="settings-control-note">Elige entre clic digital suave o tecla real de máquina de escribir</span>
+              </div>
+              <div class="settings-segmented" role="group" aria-label="Estilo de sonido de máquina de escribir">
+                <button type="button" class="settings-seg-btn is-active" data-ai-sound-style="suave" aria-pressed="true">🎹 Suave</button>
+                <button type="button" class="settings-seg-btn" data-ai-sound-style="mecanica" aria-pressed="false">⌨️ Máquina real</button>
+              </div>
             </div>
 
             <div class="settings-control-row settings-wrappable-row">
@@ -961,6 +995,7 @@
   <script defer src="js/engine/ai-context-builder.js"></script>
   <script defer src="js/engine/ai-orchestrator.js"></script>
   <script defer src="js/data/ai-prompts-bank.js"></script>
+  <script defer src="js/engine/ai-chat-store.js"></script>
   <script defer src="js/tools/ai-assistant-ui.js"></script>
 
   <!-- Base de Conocimiento Curricular Unificada (13 Materias, 54 Temas Autónomos) -->
@@ -1047,7 +1082,39 @@
   <script defer src="js/views/subject.js"></script>
 
   <!-- Controlador Principal de la Aplicación -->
+  <script defer src="js/engine/app-updater.js"></script>
   <script defer src="js/app.js"></script>
+
+  <!-- Botón Flotante Web para Descargar APK (ocultable y solo visible en Web) -->
+  <div class="web-apk-download-fab no-print" id="web-apk-download-fab" hidden>
+    <button type="button" class="web-apk-download-pill" id="btn-web-apk-download">📲 Descargar APK</button>
+    <button type="button" class="web-apk-dismiss-btn" id="btn-web-apk-dismiss" aria-label="Ocultar botón de descarga APK" title="Ocultar">✕</button>
+  </div>
+
+  <!-- Modal de Descarga APK + Aviso iPhone/iOS (solo Web) -->
+  <div class="quick-modal-backdrop sheet-modal-backdrop no-print" id="apk-download-modal" role="dialog" aria-modal="true" aria-labelledby="apk-modal-title" hidden>
+    <div class="quick-modal-window sheet-modal-window apk-download-modal-window">
+      <div class="quick-modal-header sheet-modal-header">
+        <strong class="quick-modal-title" id="apk-modal-title">📲 Descargar MateTic para Android</strong>
+        <button type="button" class="btn btn-glass btn-sm sheet-close-btn" id="btn-close-apk-modal" aria-label="Cerrar">✕ Cerrar</button>
+      </div>
+      <div class="quick-modal-body sheet-modal-body apk-modal-body">
+        <p class="apk-modal-lead">Instala la aplicación oficial de <strong>MateTic</strong> en tu teléfono Android para usar <strong>MateTic AI</strong> con modelos locales sin internet, Visión de Imágenes y actualizaciones integradas.</p>
+        <a
+          href="https://github.com/alpa392211/Matematica-interactiva/releases/latest"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary apk-modal-download-btn"
+          id="btn-apk-github-release">⬇️ Descargar APK oficial (GitHub Releases)</a>
+        <div class="apk-ios-notice" role="note">
+          <strong>🍎 Aviso para usuarios de iPhone / iPad (iOS)</strong>
+          <p>Por el momento la app instalable <strong>no funciona en iPhone (iOS)</strong> porque todavía no contamos con suficiente presupuesto en donaciones para cubrir la licencia y publicación en el ecosistema Apple.</p>
+          <p>Cuando reunamos más apoyo mediante donaciones voluntarias, implementaremos y publicaremos la versión nativa para iOS.</p>
+          <a href="https://ko-fi.com/edrx_ngl" target="_blank" rel="noopener noreferrer" class="kofi-support-btn apk-modal-kofi-btn" id="btn-apk-modal-kofi">☕ Apoyar proyecto en Ko-fi</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Botón Circular Flotante de MateTic AI (siempre fijo al viewport) -->
   <button

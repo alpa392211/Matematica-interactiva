@@ -61,6 +61,10 @@ function collectAssets() {
     }
   }
 
+  for (const assetFile of walkFiles('assets')) {
+    seen.add(assetFile);
+  }
+
   // Incluir recursos locales de KaTeX y MathLive (sin documentación ni licencias)
   for (const vendorFile of walkFiles('vendor')) {
     const base = path.posix.basename(vendorFile);

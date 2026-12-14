@@ -281,7 +281,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       return;
     }
     if (!lastRenderTs || (ts - lastRenderTs) >= FRAME_INTERVAL_MS) {
-      if (!isOverlayBlockingBackground()) {
+      const overlayOpen = typeof document !== 'undefined' && document.documentElement && document.documentElement.classList.contains('has-open-overlay');
+      if (!overlayOpen && !isOverlayBlockingBackground()) {
         const dtSec = lastTs ? (ts - lastTs) / 1000 : (FRAME_INTERVAL_MS / 1000);
         lastTs = ts;
         lastRenderTs = ts;
