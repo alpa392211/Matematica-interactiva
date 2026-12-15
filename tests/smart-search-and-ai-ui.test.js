@@ -113,18 +113,9 @@ test('AIAssistantUI y botones globales: presentes en index.html y herramientas c
   assert.match(aiUiCode, /ns\.AIOrchestrator/);
   assert.match(aiUiCode, /data-open-matetic-ai/);
 
-  for (const toolFile of [
-    'js/views/subject.js',
-    'js/tools/daily-practice.js',
-    'js/tools/prepmat.js',
-    'js/tools/expression-editor.js',
-    'js/tools/grapher.js',
-    'js/tools/calculator.js',
-    'js/tools/guided-solver.js'
-  ]) {
-    const code = fs.readFileSync(path.join(ROOT_DIR, toolFile), 'utf8');
-    assert.match(code, /data-open-matetic-ai="true"/, `${toolFile} debe incluir botón contextual de MateTic AI`);
-  }
+  // Acceso unificado a MateTic AI mediante FAB flotante y acceso compacto en barra lateral (sin botones duplicados por herramienta)
+  assert.match(html, /id="btn-floating-matetic-ai"/);
+  assert.match(html, /id="btn-sidebar-matetic-ia"/);
 
   // Botón flotante circular visible en todos los tamaños (desactivable) y vista dedicada en barra lateral
   assert.match(html, /id="btn-floating-matetic-ai"/);
@@ -165,7 +156,7 @@ test('AIAssistantUI y botones globales: presentes en index.html y herramientas c
   assert.match(aiUiCode, /data-ai-model-origin/);
   assert.match(aiUiCode, /stopGeneration/);
   assert.match(aiUiCode, /is-stopping/);
-  assert.match(aiUiCode, /Visión de Imágenes/);
+  assert.match(aiUiCode, /MateTic IA Instantánea/);
   assert.match(html, /id="settings-sec-ai-guide"/);
   assert.match(html, /id="btn-toggle-ai-type-haptics"/);
   assert.match(html, /id="btn-toggle-ai-type-sound"/);

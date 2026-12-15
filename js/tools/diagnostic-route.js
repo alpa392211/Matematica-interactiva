@@ -314,13 +314,83 @@ window.MatInteractiva = window.MatInteractiva || {};
     return { rootNode, col1, col2, col3, allNodes: [rootNode, ...col1, ...col2, ...col3] };
   }
 
-  function buildDiagnosticMindMapSvg(saved, selectedNodeId = null) {
+  function buildDiagnosticMindMapSvg(saved, selectedNodeId = null, isNarrow = (typeof window !== 'undefined' && window.innerWidth <= 680)) {
     const { rootNode, col1, col2, col3 } = buildDiagnosticMindMapData(saved);
     const activeId = selectedNodeId || (col1[0]?.id || 'root');
 
+    if (isNarrow) {
+      const vw = 350;
+      const lines = [];
+      const nodes = [];
+      let curY = 16;
+
+      nodes.push(`
+        <g class="diag-map-node ${activeId === rootNode.id ? 'is-selected' : ''}" role="button" tabindex="0" data-diag-node-id="${rootNode.id}" aria-pressed="${activeId === rootNode.id ? 'true' : 'false'}">
+          <rect x="35" y="${curY}" width="280" height="58" rx="14" fill="url(#diagMapRootGrad)" />
+          <text x="175" y="${curY + 24}" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="800">${escSvg(rootNode.shortTitle)}</text>
+          <text x="175" y="${curY + 43}" text-anchor="middle" fill="#e0e7ff" font-size="12" font-weight="700">${escSvg(rootNode.subtitle)}</text>
+        </g>
+      `);
+      const rootBottomY = curY + 58;
+      curY += 84;
+
+      const drawStage = (title, list, fill, stroke, connectorColor, parentY) => {
+        nodes.push(`<text x="175" y="${curY}" text-anchor="middle" fill="currentColor" opacity="0.78" font-size="11.5" font-weight="800">${title}</text>`);
+        curY += 12;
+        const cols = list.length > 1 ? 2 : 1;
+        const cardW = cols === 2 ? 158 : 292;
+        const gap = 12;
+        const startX = cols === 2 ? Math.round((vw - (cardW * 2 + gap)) / 2) : Math.round((vw - cardW) / 2);
+        const cardH = 56;
+        let lastRowBottom = curY;
+
+        list.forEach((node, idx) => {
+          const row = Math.floor(idx / cols);
+          const col = idx % cols;
+          const isLastOdd = cols === 2 && idx === list.length - 1 && list.length % 2 === 1;
+          const w = isLastOdd ? 292 : cardW;
+          const x = isLastOdd ? Math.round((vw - w) / 2) : startX + col * (cardW + gap);
+          const y = curY + row * (cardH + 12);
+          const cx = x + Math.round(w / 2);
+          const isSel = activeId === node.id;
+          const st = typeof stroke === 'function' ? stroke(node) : stroke;
+          if (row === 0) {
+            lines.push(`<path d="M 175 ${parentY} C 175 ${parentY + 18}, ${cx} ${y - 18}, ${cx} ${y}" fill="none" stroke="${connectorColor}" stroke-width="2" stroke-opacity="0.58" />`);
+          }
+          nodes.push(`
+            <g class="diag-map-node ${isSel ? 'is-selected' : ''}" role="button" tabindex="0" data-diag-node-id="${node.id}" aria-pressed="${isSel ? 'true' : 'false'}">
+              <rect x="${x}" y="${y}" width="${w}" height="${cardH}" rx="12" fill="${fill}" stroke="${st}" stroke-width="${isSel ? '2.6' : '1.5'}" />
+              <text x="${cx}" y="${y + 22}" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="800">${escSvg(node.subtitle)}</text>
+              <text x="${cx}" y="${y + 41}" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="700">${escSvg(node.shortTitle)}</text>
+            </g>
+          `);
+          lastRowBottom = y + cardH;
+        });
+        curY = lastRowBottom + 28;
+        return lastRowBottom;
+      };
+
+      const p1End = drawStage('PASO 1 · BASES NECESARIAS', col1, 'rgba(239,68,68,0.12)', '#ef4444', '#6366f1', rootBottomY);
+      const p2End = drawStage('PASO 2 · ÁREAS A REFORZAR', col2, 'rgba(245,158,11,0.12)', (n) => (n.priority === 'alta' ? '#f59e0b' : '#4f46e5'), '#f59e0b', p1End);
+      drawStage('PASO 3 · FORTALEZAS', col3, 'rgba(16,185,129,0.12)', '#10b981', '#10b981', p2End);
+
+      return `
+        <svg class="diag-mindmap-svg is-vertical-mobile" viewBox="0 0 ${vw} ${curY}" role="group" aria-label="Mapa mental interactivo de tu ruta de estudio">
+          <defs>
+            <linearGradient id="diagMapRootGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#2563eb" />
+              <stop offset="100%" stop-color="#4f46e5" />
+            </linearGradient>
+          </defs>
+          ${lines.join('')}
+          ${nodes.join('')}
+        </svg>
+      `;
+    }
+
     const maxRows = Math.max(col1.length, col2.length, col3.length, 2);
-    const rowH = 70;
-    const height = Math.max(264, maxRows * rowH + 80);
+    const rowH = 92;
+    const height = Math.max(320, maxRows * rowH + 96);
     const rootY = Math.round(height / 2);
 
     const yPos = (idx, len) => {
@@ -345,9 +415,9 @@ window.MatInteractiva = window.MatInteractiva || {};
       lines.push(`<path d="M 182 ${rootY} C 215 ${rootY}, 215 ${cy}, 244 ${cy}" fill="none" stroke="#6366f1" stroke-width="2" stroke-opacity="0.55" />`);
       nodes.push(`
         <g class="diag-map-node ${isSel ? 'is-selected' : ''}" role="button" tabindex="0" data-diag-node-id="${node.id}" aria-pressed="${isSel ? 'true' : 'false'}">
-          <rect x="244" y="${cy - 25}" width="188" height="50" rx="12" fill="rgba(239,68,68,0.12)" stroke="#ef4444" stroke-width="${isSel ? '2.6' : '1.5'}" />
-          <text x="338" y="${cy - 5}" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="800">${escSvg(node.subtitle)}</text>
-          <text x="338" y="${cy + 13}" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">${escSvg(node.shortTitle)}</text>
+          <rect x="244" y="${cy - 28}" width="192" height="56" rx="12" fill="rgba(239,68,68,0.12)" stroke="#ef4444" stroke-width="${isSel ? '2.6' : '1.5'}" />
+          <text x="340" y="${cy - 6}" text-anchor="middle" fill="currentColor" font-size="12" font-weight="800">${escSvg(node.subtitle)}</text>
+          <text x="340" y="${cy + 14}" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">${escSvg(node.shortTitle)}</text>
         </g>
       `);
     });
@@ -665,23 +735,36 @@ window.MatInteractiva = window.MatInteractiva || {};
       `;
     };
 
-    const mapData = saved ? buildDiagnosticMindMapData(saved) : null;
-    if (mapData) {
-      const validIds = new Set(mapData.allNodes.map((n) => n.id));
-      if (!diagState.selectedNodeId || !validIds.has(diagState.selectedNodeId)) {
-        diagState.selectedNodeId = mapData.col1[0]?.id || 'root';
-      }
+    const fallbackSaved = saved || {
+      percentage: 0,
+      correct: 0,
+      total: 12,
+      areas: [
+        { topicId: 'aritmetica', topicName: 'Aritmética y Bases', correct: 0, total: 3, pct: 40, priority: 'alta', curriculum: { subjectId: 'aritmetica', topicId: 'arit-1' }, prereqs: [{ subjectId: 'notacion-matematica', topicId: 'not-1', title: 'Notación Matemática', reason: 'lenguaje simbólico base' }] },
+        { topicId: 'algebra', topicName: 'Álgebra', correct: 0, total: 3, pct: 50, priority: 'alta', curriculum: { subjectId: 'algebra', topicId: 'alg-1' }, prereqs: [{ subjectId: 'aritmetica', topicId: 'arit-1', title: 'Números Reales', reason: 'jerarquía y exponentes' }] },
+        { topicId: 'funciones', topicName: 'Funciones', correct: 0, total: 3, pct: 70, priority: 'media', curriculum: { subjectId: 'funciones', topicId: 'func-1' }, prereqs: [{ subjectId: 'algebra', topicId: 'alg-1', title: 'Factorización', reason: 'simplificación algebraica' }] },
+        { topicId: 'derivadas', topicName: 'Derivadas', correct: 0, total: 3, pct: 85, priority: 'solida', curriculum: { subjectId: 'derivadas', topicId: 'der-1' }, prereqs: [] }
+      ]
+    };
+    const mapData = buildDiagnosticMindMapData(fallbackSaved);
+    const validIds = new Set(mapData.allNodes.map((n) => n.id));
+    if (!diagState.selectedNodeId || !validIds.has(diagState.selectedNodeId)) {
+      diagState.selectedNodeId = mapData.col1[0]?.id || 'root';
     }
-    const activeNode = mapData ? (mapData.allNodes.find((n) => n.id === diagState.selectedNodeId) || mapData.rootNode) : null;
+    const activeNode = mapData.allNodes.find((n) => n.id === diagState.selectedNodeId) || mapData.rootNode;
+    const isLevelsView = diagState.mapViewMode === 'levels';
+    const mapZoomPct = Number(diagState.mapZoom || 100);
+    const isNarrowMap = typeof window !== 'undefined' && window.innerWidth <= 680;
+    const baseStageMinW = isNarrowMap ? 320 : 560;
 
     container.innerHTML = `
       <header class="content-card diag-hero-card">
         <div class="diag-hero-top">
           <div>
             <span class="hero-badge">🧭 MI RUTA DE ESTUDIO Y DIAGNÓSTICO</span>
-            <h1 style="margin:0.45rem 0 0.35rem;">Evaluación Inicial y Mapa de Ruta Personalizada</h1>
+            <h1 style="margin:0.45rem 0 0.35rem;">Evaluación Inicial y Mapa Conceptual</h1>
             <p class="theory-paragraph no-margin">
-              Diagnóstico general opcional de 12 reactivos que detecta qué bases previas necesitas reforzar primero y construye un mapa mental claro con tu ruta de estudio.
+              Explora tu ruta por niveles o en mapa visual interactivo. Toca cualquier nodo para ver su explicación y acceder directo a Teoría, Fórmulas o Práctica.
             </p>
           </div>
           ${saved ? `
@@ -693,37 +776,78 @@ window.MatInteractiva = window.MatInteractiva || {};
         </div>
       </header>
 
-      ${saved && priorityGroups ? `
-        <section class="content-card diag-saved-route-card" aria-label="Mapa mental y ruta de estudio recomendada">
-          <div class="diag-saved-head">
-            <div>
-              <h2>🗺️ Mapa Mental de Tu Ruta de Estudio</h2>
-              <p class="theory-paragraph no-margin">Sigue el orden de izquierda a derecha: primero las bases necesarias, luego los temas a reforzar.</p>
-            </div>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-diag-reset">↺ Reiniciar diagnóstico</button>
+      <section class="content-card diag-saved-route-card" aria-label="Mapa conceptual y ruta de estudio">
+        <div class="diag-saved-head">
+          <div>
+            <h2>🗺️ ${saved ? 'Mapa Conceptual de Tu Ruta' : 'Mapa Conceptual Curricular'}</h2>
+            <p class="theory-paragraph no-margin">Orden sugerido de izquierda a derecha: bases previas, áreas a reforzar y fortalezas.</p>
           </div>
-          <div class="diag-mindmap-scroll">
-            ${buildDiagnosticMindMapSvg(saved, diagState.selectedNodeId)}
+          ${saved ? '<button type="button" class="btn btn-outline btn-sm" id="btn-diag-reset">↺ Reiniciar diagnóstico</button>' : ''}
+        </div>
+
+        <div class="diag-map-toolbar" role="toolbar" aria-label="Controles del mapa conceptual">
+          <div class="diag-map-view-tabs" role="group" aria-label="Modo de visualización">
+            <button type="button" class="btn btn-sm ${!isLevelsView ? 'btn-primary' : 'btn-outline'}" data-diag-view="svg">🗺️ Mapa visual</button>
+            <button type="button" class="btn btn-sm ${isLevelsView ? 'btn-primary' : 'btn-outline'}" data-diag-view="levels">📑 Por niveles</button>
           </div>
-          ${mapData ? `
-            <div class="diag-mindmap-chips" role="tablist" aria-label="Bloques del mapa mental">
-              ${mapData.allNodes.map((n) => `
-                <button type="button" class="diag-map-chip is-${n.tone} ${n.id === activeNode?.id ? 'is-selected' : ''}" data-diag-node-id="${n.id}" aria-pressed="${n.id === activeNode?.id ? 'true' : 'false'}">
-                  ${escSvg(n.title)}
-                </button>
-              `).join('')}
+          <div class="diag-map-zoom-controls" ${isLevelsView ? 'hidden' : ''}>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-diag-zoom-out" aria-label="Alejar mapa">−</button>
+            <button type="button" class="btn btn-glass btn-sm" id="btn-diag-zoom-reset" aria-label="Restablecer zoom">${mapZoomPct}%</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-diag-zoom-in" aria-label="Acercar mapa">+</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-diag-zoom-center" aria-label="Centrar mapa">⌖ Centrar</button>
+          </div>
+        </div>
+
+        <div class="diag-map-legend" aria-label="Leyenda de colores">
+          <span class="diag-legend-item"><i class="diag-dot is-base"></i>Base previa</span>
+          <span class="diag-legend-item"><i class="diag-dot is-focus"></i>A reforzar</span>
+          <span class="diag-legend-item"><i class="diag-dot is-ok"></i>Dominada</span>
+        </div>
+
+        <div class="v5-diag-workspace">
+          <div class="v5-diag-canvas-col">
+            <div class="diag-mindmap-scroll" id="diag-mindmap-scroll" ${isLevelsView ? 'hidden' : ''}>
+              <div class="diag-mindmap-zoom-stage" id="diag-mindmap-zoom-stage" style="width:${mapZoomPct}%; min-width:${isNarrowMap && mapZoomPct <= 100 ? '100%' : `${Math.round(baseStageMinW * mapZoomPct / 100)}px`};">
+                ${buildDiagnosticMindMapSvg(fallbackSaved, diagState.selectedNodeId, isNarrowMap)}
+              </div>
             </div>
+
+            <div class="diag-mindmap-levels" id="diag-mindmap-levels" ${isLevelsView ? '' : 'hidden'}>
+              <div class="diag-level-group">
+                <span class="diag-level-label is-base">1. Bases previas</span>
+                <div class="diag-level-nodes">
+                  ${mapData.col1.map((n) => `<button type="button" class="diag-level-node-btn is-base ${n.id === activeNode?.id ? 'is-selected' : ''}" data-diag-node-id="${n.id}" aria-pressed="${n.id === activeNode?.id ? 'true' : 'false'}"><strong>${escSvg(n.title)}</strong><small>${escSvg(n.subtitle)}</small></button>`).join('')}
+                </div>
+              </div>
+              <div class="diag-level-group">
+                <span class="diag-level-label is-focus">2. Áreas a reforzar</span>
+                <div class="diag-level-nodes">
+                  ${mapData.col2.map((n) => `<button type="button" class="diag-level-node-btn is-focus ${n.id === activeNode?.id ? 'is-selected' : ''}" data-diag-node-id="${n.id}" aria-pressed="${n.id === activeNode?.id ? 'true' : 'false'}"><strong>${escSvg(n.title)}</strong><small>${escSvg(n.subtitle)}</small></button>`).join('')}
+                </div>
+              </div>
+              <div class="diag-level-group">
+                <span class="diag-level-label is-ok">3. Fortalezas</span>
+                <div class="diag-level-nodes">
+                  ${mapData.col3.map((n) => `<button type="button" class="diag-level-node-btn is-ok ${n.id === activeNode?.id ? 'is-selected' : ''}" data-diag-node-id="${n.id}" aria-pressed="${n.id === activeNode?.id ? 'true' : 'false'}"><strong>${escSvg(n.title)}</strong><small>${escSvg(n.subtitle)}</small></button>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="v5-diag-detail-col">
             <div class="diag-mindmap-detail" id="diag-mindmap-detail" aria-live="polite">
               ${renderMindMapDetailMarkup(activeNode)}
             </div>
-          ` : ''}
+          </div>
+        </div>
+        ${saved && priorityGroups ? `
           <div class="diag-route-list">
             ${priorityGroups.alta.map((a) => renderDetailedArea(a, '🔴 Prioridad alta', 'is-high')).join('')}
             ${priorityGroups.media.map((a) => renderDetailedArea(a, '🟡 Refuerzo', 'is-mid')).join('')}
             ${priorityGroups.solida.map((a) => renderDetailedArea(a, '🟢 Dominada', 'is-ok')).join('')}
           </div>
-        </section>
-      ` : ''}
+        ` : ''}
+      </section>
 
       <section class="content-card diag-setup-card" aria-label="Configurar evaluación diagnóstica">
         <h2>${saved ? '↻ Repetir o personalizar diagnóstico general' : '🚀 Comenzar evaluación diagnóstica general (Opcional)'}</h2>
@@ -793,7 +917,35 @@ window.MatInteractiva = window.MatInteractiva || {};
         if (!found) return;
         diagState.selectedNodeId = nodeId;
         ns.Haptics?.light?.();
-        container.querySelectorAll('[data-diag-node-id]').forEach((el) => {
+        container.querySelectorAll('[data-diag-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          diagState.mapViewMode = btn.getAttribute('data-diag-view') === 'levels' ? 'levels' : 'svg';
+          ns.Haptics?.light?.();
+          renderDiagnosticView(container);
+        });
+      });
+
+      const applyMapZoom = (nextZoom) => {
+        const clamped = Math.max(70, Math.min(180, nextZoom));
+        diagState.mapZoom = clamped;
+        const stage = container.querySelector('#diag-mindmap-zoom-stage');
+        const lbl = container.querySelector('#btn-diag-zoom-reset');
+        if (stage) {
+          stage.style.width = `${clamped}%`;
+          stage.style.minWidth = (isNarrowMap && clamped <= 100) ? '100%' : `${Math.round(baseStageMinW * clamped / 100)}px`;
+        }
+        if (lbl) lbl.textContent = `${clamped}%`;
+      };
+      container.querySelector('#btn-diag-zoom-in')?.addEventListener('click', () => applyMapZoom((diagState.mapZoom || 100) + 20));
+      container.querySelector('#btn-diag-zoom-out')?.addEventListener('click', () => applyMapZoom((diagState.mapZoom || 100) - 20));
+      container.querySelector('#btn-diag-zoom-reset')?.addEventListener('click', () => applyMapZoom(100));
+      container.querySelector('#btn-diag-zoom-center')?.addEventListener('click', () => {
+        applyMapZoom(100);
+        const scr = container.querySelector('#diag-mindmap-scroll');
+        if (scr) scr.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
+      });
+
+      container.querySelectorAll('[data-diag-node-id]').forEach((el) => {
           const isMatch = el.getAttribute('data-diag-node-id') === nodeId;
           el.classList.toggle('is-selected', isMatch);
           el.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
@@ -808,6 +960,34 @@ window.MatInteractiva = window.MatInteractiva || {};
           bindRouteActionButtons(detailEl);
         }
       };
+
+      container.querySelectorAll('[data-diag-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          diagState.mapViewMode = btn.getAttribute('data-diag-view') === 'levels' ? 'levels' : 'svg';
+          ns.Haptics?.light?.();
+          renderDiagnosticView(container);
+        });
+      });
+
+      const applyMapZoom = (nextZoom) => {
+        const clamped = Math.max(70, Math.min(180, nextZoom));
+        diagState.mapZoom = clamped;
+        const stage = container.querySelector('#diag-mindmap-zoom-stage');
+        const lbl = container.querySelector('#btn-diag-zoom-reset');
+        if (stage) {
+          stage.style.width = `${clamped}%`;
+          stage.style.minWidth = (isNarrowMap && clamped <= 100) ? '100%' : `${Math.round(baseStageMinW * clamped / 100)}px`;
+        }
+        if (lbl) lbl.textContent = `${clamped}%`;
+      };
+      container.querySelector('#btn-diag-zoom-in')?.addEventListener('click', () => applyMapZoom((diagState.mapZoom || 100) + 20));
+      container.querySelector('#btn-diag-zoom-out')?.addEventListener('click', () => applyMapZoom((diagState.mapZoom || 100) - 20));
+      container.querySelector('#btn-diag-zoom-reset')?.addEventListener('click', () => applyMapZoom(100));
+      container.querySelector('#btn-diag-zoom-center')?.addEventListener('click', () => {
+        applyMapZoom(100);
+        const scr = container.querySelector('#diag-mindmap-scroll');
+        if (scr) scr.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
+      });
 
       container.querySelectorAll('[data-diag-node-id]').forEach((el) => {
         el.addEventListener('click', () => selectMindMapNode(el.getAttribute('data-diag-node-id')));

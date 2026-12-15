@@ -689,7 +689,6 @@ window.MatInteractiva = window.MatInteractiva || {};
               aria-expanded="${editorState.guideOpen ? 'true' : 'false'}">
               ❓ ¿Cómo usar el editor? ${editorState.guideOpen ? '(Ocultar guía)' : '(Ver guía rápida)'}
             </button>
-            <button type="button" class="btn btn-outline btn-sm ai-trigger-btn" data-open-matetic-ai="true" data-ai-view="editor">✨ Preguntar a MateTic AI</button>
           </div>
         </div>
       </div>

@@ -195,7 +195,6 @@ window.MatInteractiva = window.MatInteractiva || {};
               <p>Elige el tipo de problema y el método simbólico o algebraico. Intenta tu respuesta y desbloquea cada paso con justificación en KaTeX.</p>
             </div>
           </div>
-          <button type="button" class="btn btn-outline btn-sm ai-trigger-btn" data-open-matetic-ai="true" data-ai-view="solucionador">✨ Preguntar a MateTic AI</button>
         </div>
 
         <div class="solver-category-pills" role="group" aria-label="Filtrar problemas por área">

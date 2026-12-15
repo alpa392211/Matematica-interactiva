@@ -77,7 +77,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       menuBadge: 'Lecciones',
       icon: '📖',
       title: 'Teoría, Métodos y Palabras Sencillas',
-      targetSelector: '.hscroll-shell.is-learning-tabs, .learning-tabs',
+      targetSelector: '.learning-tabs-dock, .hscroll-shell.is-learning-tabs, .learning-tabs',
       previewAction: 'lesson',
       dialogues: [
         'Cada tema se organiza en <strong>4 pestañas</strong>: Teoría, Ejemplos, Práctica y Evaluación.',
@@ -472,12 +472,12 @@ window.MatInteractiva = window.MatInteractiva || {};
         </div>
 
         <div class="wt-hero-stage" id="wt-hero-stage" hidden>
-          <div class="wt-hero-emblem" id="wt-hero-emblem" aria-hidden="true">∫π</div>
+          <div class="wt-hero-emblem" id="wt-hero-emblem" aria-hidden="true"><img src="icons/matetic-logo.png" alt="" class="wt-brand-logo-img" width="44" height="44" decoding="async" /></div>
         </div>
 
         <div class="wt-header-row">
           <div class="wt-guide-avatar" id="wt-guide-avatar" aria-hidden="true">
-            <span id="wt-avatar-glyph">∫π</span>
+            <span id="wt-avatar-glyph"><img src="icons/matetic-logo.png" alt="" class="wt-brand-logo-img" width="32" height="32" decoding="async" /></span>
           </div>
           <div class="wt-title-wrap">
             <h2 class="wt-title" id="wt-title"></h2>
@@ -568,9 +568,19 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (typeof ns.App.navigateToDashboard === 'function') {
         ns.App.navigateToDashboard();
       }
+      if (step.id === 'dashboard' && typeof document !== 'undefined') {
+        const heroDetails = document.getElementById('v5-hero-collapsible');
+        if (heroDetails) heroDetails.open = true;
+      }
     } else if (step.previewAction === 'lesson') {
       if (typeof ns.App.openSubject === 'function') {
         ns.App.openSubject('derivadas', 'der-1', 'teoria', { previewOnly: true });
+      }
+      if (typeof document !== 'undefined') {
+        setTimeout(() => {
+          const dock = document.getElementById('learning-tabs-dock');
+          dock?.classList.remove('is-dock-collapsed', 'is-dock-expanded');
+        }, 40);
       }
     } else if (
       step.previewAction === 'prepmat' ||
@@ -850,11 +860,21 @@ window.MatInteractiva = window.MatInteractiva || {};
       linearFill.style.width = `${pct}%`;
     }
     if (titleEl) titleEl.textContent = step.title;
-    if (avatarGlyph) avatarGlyph.textContent = step.icon;
+    const renderStepGlyph = (el, size) => {
+      if (!el) return;
+      if (step.icon === '∫π') {
+        el.innerHTML = `<img src="icons/matetic-logo.png" alt="" class="wt-brand-logo-img" width="${size}" height="${size}" decoding="async" />`;
+      } else if (step.id === 'matetic-ai') {
+        el.innerHTML = `<img src="icons/matetic-ai-star.png" alt="" class="wt-brand-logo-img" width="${size}" height="${size}" decoding="async" />`;
+      } else {
+        el.textContent = step.icon;
+      }
+    };
+    renderStepGlyph(avatarGlyph, 32);
 
     const showHero = step.kind === 'intro' || step.kind === 'outro';
     if (heroStage) heroStage.hidden = !showHero;
-    if (heroEmblem) heroEmblem.textContent = step.icon;
+    renderStepGlyph(heroEmblem, 44);
 
     if (prevBtn) {
       prevBtn.disabled = idx === 0;

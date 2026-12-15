@@ -410,7 +410,7 @@ test('MateticIaPromo: botón #btn-sidebar-matetic-ia en #app-sidebar con MateTic
   assert.match(sidebarHtml, /id="btn-sidebar-matetic-ia"/, '#app-sidebar debe incluir #btn-sidebar-matetic-ia');
   assert.match(sidebarHtml, /class="[^"]*sidebar-ia-promo-btn[^"]*"/, 'El botón lateral debe usar .sidebar-ia-promo-btn');
   assert.match(sidebarHtml, /class="[^"]*sidebar-ia-logo[^"]*"/, 'El botón lateral debe incluir el contenedor .sidebar-ia-logo');
-  assert.match(sidebarHtml, /<svg[^>]*class="[^"]*matetic-ai-star-svg[^"]*"/, 'El botón lateral debe incluir el SVG inline .matetic-ai-star-svg');
+  assert.match(sidebarHtml, /<img[^>]*src="icons\/matetic-ai-logo\.png"[^>]*class="[^"]*matetic-ai-logo-img[^"]*"/, 'El botón lateral debe incluir el logotipo oficial .matetic-ai-logo-img');
   assert.match(sidebarHtml, /MateTic AI/, 'El botón lateral debe mostrar la marca MateTic AI');
   assert.doesNotMatch(sidebarHtml, /MateTic IA/, 'El botón lateral no debe usar la marca antigua MateTic IA');
   assert.match(sidebarHtml, /Inteligencia Artificial/i, 'El botón lateral debe incluir Inteligencia Artificial en español');

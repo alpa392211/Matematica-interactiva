@@ -10,12 +10,90 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '3.0.6';
-  const APP_RELEASE_DATE = '2026-12-13';
+  const APP_VERSION = '4.0.0';
+  const APP_RELEASE_DATE = '2026-12-15';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '4.0.0',
+      date: '2026-12-15',
+      items: [
+        'Rediseño visual completo v4: barra superior simplificada sin botón Volver ni índice redundante y menú lateral como navegación principal',
+        'Ajustes renovados con acordeón exclusivo (una sección abierta a la vez), tarjetas cuadradas de Plan de Estudio y selector de tema sin desbordes',
+        'Modales inferiores (Novedades y Plan de Estudio) ajustados al borde inferior sin espacios vacíos',
+        'MateTic AI mejorada: editor matemático ampliable a pantalla casi completa en móvil y selector de modelos más limpio con IA Instantánea predeterminada',
+        'Sugerencias iniciales de MateTic AI debajo de la frase célebre, con notación KaTeX legible y cobertura 100 % instantánea',
+        'Bienvenida desplegable con animación matemática continua, calculadora rápida sin scroll y cajón lateral deslizante para chats',
+        'Compilación y optimización completa de la app para Android (MateTic 4.0.0 APK)'
+      ]
+    },
+    {
+      version: '3.4.6',
+      date: '2026-12-15',
+      items: [
+        'Corregidos los desbordamientos en selectores largos de temas (como Sucesiones en Aritmética) y contenido matemático en móvil',
+        'Al cambiar entre Teoría, Ejemplos, Problemas y Exámenes desde el índice del tema, la vista regresa automáticamente al inicio del apartado elegido',
+        'Corregido el recorte superior en la pantalla completa de MateTic AI, eliminado el breadcrumb superior y reparado el encuadre en escritorio al cerrar los chats',
+        'Cajón lateral deslizante para conversaciones anteriores con nuevo ícono minimalista y diálogo de confirmación al reiniciar un chat',
+        'Botones de mensajes simplificados a íconos SVG limpios (copiar, repetir y editar) e íconos renovados para el editor de expresiones y la cámara',
+        'Sugerencias iniciales de MateTic AI formateadas con KaTeX, respuestas 100 % cubiertas por la IA instantánea sin depender de Qwen y gráficas selectivas',
+        'Bienvenida del Panel Principal ahora desplegable con animación matemática continua y fluida, y recorrido guiado corregido en el paso de pestañas'
+      ]
+    },
+    {
+      version: '3.4.0',
+      date: '2026-12-15',
+      items: [
+        'Corregido el desplazamiento y la visibilidad completa de todas las categorías dentro de Ajustes en móvil, tablet y escritorio',
+        'Corregidos desbordamientos en títulos largos de materias, pestañas de temas, botones de salto de MateTic AI, cabecera del editor matemático y secciones del Panel Principal',
+        'Menú lateral simplificado sin logo repetido arriba y con acceso compacto de MateTic AI debajo de Mi Ruta y Diagnóstico; eliminados los botones redundantes de IA en herramientas',
+        'Bienvenida de Inicio compactada con símbolos matemáticos animados flotantes y animación suave de la barra superior al desplazarse sin reacomodar el contenido',
+        'MateTic AI simplificada: icono estético de conversaciones, selector compacto del modelo activo sin desborde, botón fijo de Ajustes y catálogo de modelos separado por secciones',
+        'Calculadora rápida renovada con icono SVG en cabecera y barra desplegable para Historial, Funciones y Científicas sin desplazamiento vertical',
+        'IA Instantánea ahora responde fórmulas oficiales de cualquier tema de las 13 materias directamente desde el currículo de MateTic'
+      ]
+    },
+    {
+      version: '3.3.0',
+      date: '2026-12-15',
+      items: [
+        'Eliminado el logo duplicado de la cabecera móvil y retirada la barra inferior fija para restaurar el acceso rápido superior original al desplazarse',
+        'Restaurado el cuadro morado principal en Inicio integrando el acceso destacado a MateTic AI y conservando el diseño Bento de dos columnas',
+        'MateTic AI simplificada sin botones repetidos: selector único de modelos en la barra superior y selector único de estilo, pensamiento y longitud en el compositor',
+        'Bordes completamente redondeados y experiencia móvil limpia y compacta en MateTic AI conservando el estudio de dos columnas en horizontal y escritorio',
+        'Mapa Mental de Ruta y Diagnóstico adaptado automáticamente a diseño vertical de arriba hacia abajo en pantallas pequeñas para apreciarse completo sin recortes',
+        'Corregida la posición de la tarjeta de Ko-fi en móvil para evitar recortes laterales y mantener cero colisiones con el botón flotante de IA',
+        'Verificada la integridad completa de la zona congelada, contratos de datos y pruebas automatizadas'
+      ]
+    },
+    {
+      version: '3.2.0',
+      date: '2026-12-15',
+      items: [
+        'Rediseño estructural completo de MateTic AI: estudio de 2 columnas en escritorio con barra de chats persistente, catálogo de modelos en 1 toque con tarjetas amplias y barra rápida de preferencias',
+        'Botón flotante de MateTic AI restaurado a la esquina inferior derecha con apariencia intacta y sin solapamientos con Ko-fi ni descarga APK',
+        'Pantalla principal renovada con hero Bento de 2 columnas (acción principal del día + acceso destacado a MateTic AI) y nueva barra de navegación inferior táctil en móvil',
+        'Sistema unificado de botones y controles con área táctil mínima de 44×44 px, jerarquía clara y modo oscuro diseñado con contraste WCAG AA',
+        'Calculadora científica optimizada en móvil con cabecera compacta de 1 línea y estudio de 2 columnas en escritorio con historial lateral',
+        'Práctica Diaria reorganizada con inicio enfocado de acción única, métricas secundarias serenas y sesión centrada paso a paso',
+        'Mapa Conceptual mejorado con barra superior dedicada fuera del lienzo, botón Centrar y panel de detalle sincronizado lateralmente en escritorio'
+      ]
+    },
+    {
+      version: '3.1.0',
+      date: '2026-12-15',
+      items: [
+        'Nuevos logotipos oficiales de MateTic y MateTic AI (logo completo exclusivo en menú lateral; estrella aislada y botón flotante redondo inferior izquierdo sin solapamiento con Ko-fi)',
+        'Logos minimalistas rediseñados para todas las herramientas y las 13 materias conservando el color distintivo de cada apartado sin desbordamientos',
+        'MateTic AI renovado con estrella aislada animada a la izquierda de cada respuesta, bienvenida en cuadrícula 2×2, catálogo con buscador y filtros, historial «Tus conversaciones» con renombrado y streaming fluido',
+        'Calculadora rediseñada para móvil con teclado esencial 4×5 ergonómico y cajón desplegable para funciones científicas y memoria',
+        'Práctica Diaria y Mapa Conceptual mejorados con barra de inicio inmediato, controles de zoom y vista por niveles sincronizada en móvil',
+        'MateTic IA Instantánea ampliada a más de 2,000 entradas únicas verificadas en las 13 materias con sinónimos y tolerancia tipográfica',
+        'Ajustes organizados en grupos colapsables y sistema visual unificado en tonos menta e índigo'
+      ]
+    },
     {
       version: '3.0.6',
       date: '2026-12-13',

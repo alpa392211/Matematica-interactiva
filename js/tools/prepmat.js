@@ -7137,7 +7137,6 @@ window.MatInteractiva = window.MatInteractiva || {};
           </div>
           <div class="prepmat-hero-actions" style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
             <span class="prepmat-level-badge">Bachillerato &amp; Licenciatura</span>
-            <button type="button" class="btn btn-outline btn-sm ai-trigger-btn" data-open-matetic-ai="true" data-ai-view="prepmat">✨ Preguntar a MateTic AI</button>
           </div>
         </div>
 

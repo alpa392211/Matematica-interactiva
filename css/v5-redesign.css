@@ -1,0 +1,2044 @@
+/* ==========================================================================
+   MATETIC — Rediseño Masivo y Sistema de Diseño v5
+   Archivo: css/v5-redesign.css
+   Consolidado sobre tokens existentes en css/variables.css.
+   ========================================================================== */
+
+:root {
+  /* Paleta primaria, secundaria y semántica v5 (WCAG AA) */
+  --v5-accent: #4338ca;
+  --v5-accent-hover: #3730a3;
+  --v5-accent-soft: rgba(67, 56, 202, 0.10);
+  --v5-mint: #0d9488;
+  --v5-mint-soft: rgba(13, 148, 136, 0.12);
+  --v5-blue: #1d4ed8;
+  --v5-violet: #6d28d9;
+
+  --v5-success: #047857;
+  --v5-success-soft: rgba(4, 120, 87, 0.11);
+  --v5-warning: #b45309;
+  --v5-warning-soft: rgba(180, 83, 9, 0.11);
+  --v5-danger: #b91c1c;
+  --v5-danger-soft: rgba(185, 28, 28, 0.10);
+  --v5-info: #0369a1;
+  --v5-info-soft: rgba(3, 105, 161, 0.10);
+
+  /* 3 niveles de superficie diferenciados */
+  --v5-surface-canvas: #f3f6fb;
+  --v5-surface-card: #ffffff;
+  --v5-surface-subtle: #e9eff7;
+  --v5-border: rgba(51, 65, 85, 0.16);
+  --v5-border-strong: rgba(51, 65, 85, 0.30);
+
+  /* Texto */
+  --v5-text-main: #0f172a;
+  --v5-text-secondary: #334155;
+  --v5-text-muted: #475569;
+  --v5-text-disabled: #64748b;
+  --v5-focus-color: #3730a3;
+
+  /* Tipografía */
+  --v5-text-h1: clamp(1.35rem, 2vw + 0.85rem, 1.95rem);
+  --v5-text-h2: clamp(1.1rem, 1.3vw + 0.75rem, 1.42rem);
+  --v5-text-h3: clamp(0.98rem, 0.8vw + 0.75rem, 1.15rem);
+  --v5-text-body: clamp(0.94rem, 0.3vw + 0.85rem, 1rem);
+  --v5-text-label: 0.8125rem;
+  --v5-text-aux: 0.75rem;
+
+  /* Espaciado base 4/8px */
+  --v5-sp-1: 4px;
+  --v5-sp-2: 8px;
+  --v5-sp-3: 12px;
+  --v5-sp-4: 16px;
+  --v5-sp-5: 24px;
+  --v5-sp-6: 32px;
+
+  /* 4 radios */
+  --v5-r-sm: 8px;
+  --v5-r-md: 12px;
+  --v5-r-lg: 18px;
+  --v5-r-pill: 9999px;
+
+  /* 3 elevaciones */
+  --v5-elev-1: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --v5-elev-2: 0 8px 24px -6px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --v5-elev-3: 0 20px 44px -12px rgba(15, 23, 42, 0.22);
+
+  /* Duraciones */
+  --v5-dur-fast: 150ms;
+  --v5-dur-med: 240ms;
+  --v5-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layout v5 */
+  --v5-mobile-nav-h: 64px;
+  --v5-kb-offset: 0px;
+}
+
+html[data-theme="dark"] {
+  --v5-accent: #818cf8;
+  --v5-accent-hover: #a5b4fc;
+  --v5-accent-soft: rgba(129, 140, 248, 0.16);
+  --v5-mint: #2dd4bf;
+  --v5-mint-soft: rgba(45, 212, 191, 0.15);
+  --v5-blue: #60a5fa;
+  --v5-violet: #a78bfa;
+
+  --v5-success: #34d399;
+  --v5-success-soft: rgba(52, 211, 153, 0.14);
+  --v5-warning: #fbbf24;
+  --v5-warning-soft: rgba(251, 191, 36, 0.14);
+  --v5-danger: #f87171;
+  --v5-danger-soft: rgba(248, 113, 113, 0.15);
+  --v5-info: #38bdf8;
+  --v5-info-soft: rgba(56, 189, 248, 0.14);
+
+  --v5-surface-canvas: #090e1a;
+  --v5-surface-card: #111827;
+  --v5-surface-subtle: #182235;
+  --v5-border: rgba(148, 163, 184, 0.18);
+  --v5-border-strong: rgba(148, 163, 184, 0.34);
+
+  --v5-text-main: #f1f5f9;
+  --v5-text-secondary: #cbd5e1;
+  --v5-text-muted: #94a3b8;
+  --v5-text-disabled: #64748b;
+  --v5-focus-color: #a5b4fc;
+
+  --v5-elev-1: 0 1px 3px rgba(2, 6, 23, 0.45);
+  --v5-elev-2: 0 10px 26px -6px rgba(2, 6, 23, 0.55);
+  --v5-elev-3: 0 24px 48px -10px rgba(2, 6, 23, 0.72);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    --v5-accent: #818cf8;
+    --v5-accent-hover: #a5b4fc;
+    --v5-accent-soft: rgba(129, 140, 248, 0.16);
+    --v5-mint: #2dd4bf;
+    --v5-mint-soft: rgba(45, 212, 191, 0.15);
+    --v5-blue: #60a5fa;
+    --v5-violet: #a78bfa;
+
+    --v5-success: #34d399;
+    --v5-success-soft: rgba(52, 211, 153, 0.14);
+    --v5-warning: #fbbf24;
+    --v5-warning-soft: rgba(251, 191, 36, 0.14);
+    --v5-danger: #f87171;
+    --v5-danger-soft: rgba(248, 113, 113, 0.15);
+    --v5-info: #38bdf8;
+    --v5-info-soft: rgba(56, 189, 248, 0.14);
+
+    --v5-surface-canvas: #090e1a;
+    --v5-surface-card: #111827;
+    --v5-surface-subtle: #182235;
+    --v5-border: rgba(148, 163, 184, 0.18);
+    --v5-border-strong: rgba(148, 163, 184, 0.34);
+
+    --v5-text-main: #f1f5f9;
+    --v5-text-secondary: #cbd5e1;
+    --v5-text-muted: #94a3b8;
+    --v5-text-disabled: #64748b;
+    --v5-focus-color: #a5b4fc;
+
+    --v5-elev-1: 0 1px 3px rgba(2, 6, 23, 0.45);
+    --v5-elev-2: 0 10px 26px -6px rgba(2, 6, 23, 0.55);
+    --v5-elev-3: 0 24px 48px -10px rgba(2, 6, 23, 0.72);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body {
+  background-color: var(--v5-surface-canvas);
+  color: var(--v5-text-main);
+}
+
+/* ==========================================================================
+   SISTEMA UNIFICADO DE BOTONES Y CONTROLES ([BTN-02]..[BTN-10])
+   ========================================================================== */
+
+:where(button, .btn, a.btn, [role="button"], select):focus-visible {
+  outline: 2.5px solid var(--v5-focus-color);
+  outline-offset: 2px;
+}
+
+.v5-btn-primary,
+.btn.btn-primary {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--v5-r-md);
+  background: var(--v5-accent);
+  color: #ffffff;
+  border: 1px solid transparent;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: var(--v5-elev-1);
+  transition: background var(--v5-dur-fast) var(--v5-ease), transform var(--v5-dur-fast) var(--v5-ease);
+}
+
+.v5-btn-primary:hover:not(:disabled),
+.btn.btn-primary:hover:not(:disabled) {
+  background: var(--v5-accent-hover);
+}
+
+.v5-btn-primary:active:not(:disabled),
+.btn.btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.v5-btn-secondary,
+.btn.btn-outline,
+.btn.btn-glass {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--v5-r-md);
+  background: var(--v5-surface-card);
+  color: var(--v5-text-main);
+  border: 1px solid var(--v5-border-strong);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background var(--v5-dur-fast) var(--v5-ease), border-color var(--v5-dur-fast) var(--v5-ease);
+}
+
+.v5-btn-secondary:hover:not(:disabled),
+.btn.btn-outline:hover:not(:disabled),
+.btn.btn-glass:hover:not(:disabled) {
+  background: var(--v5-surface-subtle);
+  border-color: var(--v5-accent);
+}
+
+.v5-btn-ghost {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--v5-r-md);
+  background: transparent;
+  color: var(--v5-text-secondary);
+  border: 1px solid transparent;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.v5-btn-ghost:hover:not(:disabled) {
+  background: var(--v5-surface-subtle);
+  color: var(--v5-text-main);
+}
+
+.v5-btn-destructive,
+.btn.btn-danger {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--v5-r-md);
+  background: var(--v5-danger-soft);
+  color: var(--v5-danger);
+  border: 1px solid rgba(185, 28, 28, 0.35);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.v5-btn-destructive:hover:not(:disabled),
+.btn.btn-danger:hover:not(:disabled) {
+  background: var(--v5-danger);
+  color: #ffffff;
+}
+
+.v5-icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: var(--v5-r-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--v5-surface-card);
+  color: var(--v5-text-main);
+  border: 1px solid var(--v5-border);
+}
+
+.v5-btn-context {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--v5-r-md);
+  background: var(--v5-mint-soft);
+  color: var(--v5-mint);
+  border: 1px solid rgba(13, 148, 136, 0.28);
+  font-weight: 700;
+}
+
+.v5-segmented {
+  display: inline-flex;
+  padding: 4px;
+  gap: 4px;
+  border-radius: var(--v5-r-md);
+  background: var(--v5-surface-subtle);
+  border: 1px solid var(--v5-border);
+}
+
+.v5-segmented > button {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--v5-r-sm);
+  border: 0;
+  background: transparent;
+  color: var(--v5-text-secondary);
+  font-weight: 600;
+}
+
+.v5-segmented > button[aria-pressed="true"],
+.v5-segmented > button.is-active {
+  background: var(--v5-surface-card);
+  color: var(--v5-text-main);
+  box-shadow: var(--v5-elev-1);
+}
+
+.v5-chip {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: var(--v5-r-pill);
+  border: 1px solid var(--v5-border);
+  background: var(--v5-surface-card);
+  color: var(--v5-text-secondary);
+  font-weight: 600;
+  font-size: var(--v5-text-label);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.v5-chip.is-active,
+.v5-chip[aria-pressed="true"] {
+  background: var(--v5-accent-soft);
+  color: var(--v5-accent);
+  border-color: var(--v5-accent);
+}
+
+.btn.btn-sm {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: var(--v5-text-label);
+}
+
+button:disabled,
+.btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+button.is-loading,
+.btn.is-loading {
+  cursor: progress;
+  opacity: 0.82;
+}
+
+/* ==========================================================================
+   FAB DE MATETIC AI (ESQUINA INFERIOR DERECHA, APARIENCIA INTACTA)
+   Y CERO SOLAPAMIENTOS CON KO-FI / APK ([FAB-01]..[FAB-07], [FLT-01]..[FLT-07])
+   ========================================================================== */
+
+.floating-ai-fab {
+  left: auto;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(18px, calc(env(safe-area-inset-bottom) + 14px));
+}
+
+.web-apk-download-fab {
+  left: auto;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(84px, calc(env(safe-area-inset-bottom) + 80px));
+}
+
+.kofi-daily-toast {
+  left: 20px;
+  right: auto;
+  bottom: 20px;
+  transform: none;
+}
+
+@media (min-width: 1025px) {
+  .kofi-daily-toast {
+    left: calc(var(--sidebar-width) + 20px);
+    right: auto;
+    bottom: 20px;
+    transform: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .kofi-daily-toast {
+    left: 12px;
+    right: 82px;
+    bottom: max(18px, calc(env(safe-area-inset-bottom) + 14px));
+    width: auto;
+    max-width: 340px;
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   GATE G3 — P0 REDISEÑO COMPLETO DE MATETIC AI LOCAL
+   Aislado a .matetic-ai-assistant-modal y .ai-studio-shell
+   ========================================================================== */
+
+.matetic-ai-assistant-modal {
+  padding: 16px;
+}
+
+.matetic-ai-assistant-window {
+  width: min(1140px, 96vw);
+  height: min(90dvh, 840px);
+  max-height: 92dvh;
+  border-radius: var(--v5-r-lg);
+  background: var(--v5-surface-canvas);
+  border: 1px solid var(--v5-border);
+  box-shadow: var(--v5-elev-3);
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-studio-shell {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 88px);
+  min-height: 540px;
+  background: var(--v5-surface-canvas);
+  border: 1px solid var(--v5-border);
+  border-radius: var(--v5-r-lg);
+  overflow: hidden;
+  box-shadow: var(--v5-elev-2);
+}
+
+.ai-studio-workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Zona 1: Cabecera de Estado (56px compacta) */
+.ai-gemini-topbar {
+  min-height: 56px;
+  padding: 8px 14px;
+  background: var(--v5-surface-card);
+  border-bottom: 1px solid var(--v5-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.ai-assistant-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ai-model-pill-btn {
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: var(--v5-r-pill);
+  border: 1px solid var(--v5-border);
+  background: var(--v5-surface-subtle);
+  color: var(--v5-text-main);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: var(--v5-text-label);
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.ai-model-pill-btn #ai-model-pill-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ai-topbar-download-badge {
+  padding: 4px 10px;
+  border-radius: var(--v5-r-pill);
+  background: var(--v5-info-soft);
+  color: var(--v5-info);
+  font-size: var(--v5-text-aux);
+  font-weight: 700;
+}
+
+/* Studio Grid 100% ancho en escritorio y móvil; cajón de chats deslizante lateral */
+.ai-v5-studio-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  overflow: hidden;
+}
+
+.ai-chats-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 34;
+  background: rgba(15, 23, 42, 0.36);
+  backdrop-filter: blur(2px);
+}
+
+.ai-chats-scrim[hidden] {
+  display: none !important;
+}
+
+/* Cajón lateral deslizante desde la izquierda (sin pop-up, sin desalinear el centro) */
+.ai-v5-studio-grid > #ai-chats-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(312px, 86vw);
+  height: 100%;
+  max-height: 100%;
+  border-radius: 0 18px 18px 0;
+  border: 0;
+  border-right: 1px solid var(--v5-border-strong);
+  background: var(--v5-surface-card);
+  box-shadow: var(--v5-elev-3);
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  gap: 10px;
+  z-index: 36;
+  transform: translateX(-104%);
+  transition: transform 240ms var(--v5-ease);
+}
+
+.ai-v5-studio-grid > #ai-chats-panel.is-open {
+  transform: translateX(0);
+}
+
+.ai-v5-studio-grid > #ai-chats-panel[hidden] {
+  display: none !important;
+}
+
+.ai-v5-main-col {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: var(--v5-surface-canvas);
+}
+
+/* Zona 2: Conversación protagonista (scroll único) */
+.ai-v5-main-col .ai-chat-thread {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 20px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+/* Bienvenida Editorial Orientada a la Acción */
+.ai-v5-welcome {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: stretch;
+  text-align: left;
+  padding: 12px 0;
+}
+
+.ai-v5-welcome-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--v5-r-lg);
+  background: var(--v5-surface-card);
+  border: 1px solid var(--v5-border);
+  box-shadow: var(--v5-elev-1);
+}
+
+.ai-v5-welcome-copy strong {
+  display: block;
+  font-size: var(--v5-text-h2);
+  color: var(--v5-text-main);
+}
+
+.ai-v5-welcome-copy p {
+  margin: 4px 0 0;
+  font-size: var(--v5-text-body);
+  color: var(--v5-text-secondary);
+}
+
+.ai-v5-model-cta-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 16px;
+  border-radius: var(--v5-r-md);
+  background: var(--v5-accent-soft);
+  border: 1px solid rgba(67, 56, 202, 0.28);
+  color: var(--v5-text-main);
+  text-align: left;
+}
+
+.ai-v5-model-cta-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ai-v5-model-cta-kicker {
+  font-size: var(--v5-text-aux);
+  font-weight: 700;
+  color: var(--v5-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ai-v5-model-cta-action {
+  font-size: var(--v5-text-label);
+  font-weight: 700;
+  color: var(--v5-accent);
+  white-space: nowrap;
+}
+
+.ai-v5-suggestions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ai-v5-suggestions-grid .ai-suggestion-chip {
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: var(--v5-r-md);
+  background: var(--v5-surface-card);
+  border: 1px solid var(--v5-border);
+  color: var(--v5-text-main);
+  text-align: left;
+  font-weight: 600;
+  justify-content: flex-start;
+  box-shadow: var(--v5-elev-1);
+}
+
+@media (max-width: 560px) {
+  .ai-v5-suggestions-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mensajes y matemáticas contenidas ([IA-42]..[IA-46]) */
+.ai-v5-main-col .ai-chat-bubble.is-user {
+  align-self: flex-end;
+  max-width: min(82%, 560px);
+  background: var(--v5-accent);
+  color: #ffffff;
+  border-radius: var(--v5-r-lg) var(--v5-r-lg) 4px var(--v5-r-lg);
+  padding: 12px 16px;
+  border: 0;
+}
+
+.ai-v5-main-col .ai-assistant-msg-row {
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 100%;
+}
+
+.ai-v5-main-col .ai-chat-bubble.is-assistant {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--v5-surface-card);
+  border: 1px solid var(--v5-border);
+  border-radius: 4px var(--v5-r-lg) var(--v5-r-lg) var(--v5-r-lg);
+  padding: 14px 16px;
+  box-shadow: var(--v5-elev-1);
+}
+
+.ai-v5-main-col .ai-math-display,
+.ai-v5-main-col .math-block,
+.ai-v5-main-col pre {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 8px 10px;
+  border-radius: var(--v5-r-sm);
+  background: var(--v5-surface-subtle);
+}
+
+/* Zona 3: Compositor Anclado + Quick Prefs Bar */
+.ai-v5-main-col .ai-gemini-dock {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 6px 16px calc(12px + env(safe-area-inset-bottom) + var(--v5-kb-offset, 0px));
+  background: var(--v5-surface-canvas);
+  border-top: 1px solid var(--v5-border);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.ai-v5-quick-prefs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.ai-v5-pref-chip {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: var(--v5-r-pill);
+  border: 1px solid var(--v5-border);
+  background: var(--v5-surface-card);
+  color: var(--v5-text-secondary);
+  font-size: var(--v5-text-aux);
+  font-weight: 600;
+}
+
+.ai-v5-main-col .ai-composer-card {
+  background: var(--v5-surface-card);
+  border: 1px solid var(--v5-border-strong);
+  border-radius: var(--v5-r-lg);
+  padding: 10px 12px;
+  box-shadow: var(--v5-elev-2);
+}
+
+.ai-v5-main-col .ai-composer-bar .ai-math-kb-toggle,
+.ai-v5-main-col .ai-composer-bar .ai-attach-img-btn {
+  min-width: 42px;
+  min-height: 42px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--v5-surface-subtle);
+  border: 1px solid var(--v5-border-strong);
+  color: var(--v5-text-main);
+  transition: transform 160ms var(--v5-ease), border-color 160ms var(--v5-ease), background 160ms var(--v5-ease), color 160ms var(--v5-ease);
+}
+
+.ai-v5-main-col .ai-composer-bar .ai-math-kb-toggle:hover,
+.ai-v5-main-col .ai-composer-bar .ai-attach-img-btn:hover,
+.ai-v5-main-col .ai-composer-bar .ai-math-kb-toggle.is-active,
+.ai-v5-main-col .ai-composer-bar .ai-attach-img-btn.is-active {
+  border-color: var(--v5-accent);
+  background: var(--v5-accent-soft);
+  color: var(--v5-accent);
+  transform: translateY(-1px);
+}
+
+.ai-v5-main-col .ai-composer-bar .ai-send-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.ai-user-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.ai-msg-icon-btn {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--v5-text-secondary);
+}
+
+.ai-msg-icon-btn:hover {
+  color: var(--v5-accent);
+  background: var(--v5-accent-soft);
+}
+
+.ai-msg-icon-btn.is-copied {
+  color: #10b981;
+}
+
+.ai-v5-suggestions-grid .ai-suggestion-chip {
+  overflow: hidden;
+  white-space: normal;
+  word-break: break-word;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  line-height: 1.35;
+}
+
+/* Zona 4: Catálogo de Modelos Amplio 1-Toque ([IA-26]..[IA-36]) */
+#ai-models-panel {
+  position: absolute;
+  inset: 10px;
+  margin: auto;
+  width: min(820px, calc(100% - 20px));
+  max-height: calc(100% - 20px);
+  z-index: 40;
+  border-radius: var(--v5-r-lg);
+  background: var(--v5-surface-card);
+  border: 1px solid var(--v5-border-strong);
+  box-shadow: var(--v5-elev-3);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
+#ai-models-panel[hidden] {
+  display: none;
+}
+
+#ai-models-panel .ai-models-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+#ai-models-panel .ai-model-card {
+  background: var(--v5-surface-canvas);
+  border: 1px solid var(--v5-border);
+  border-radius: var(--v5-r-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#ai-models-panel .ai-model-card.is-loaded {
+  border-color: var(--v5-accent);
+  background: var(--v5-accent-soft);
+}
+
+/* Móvil: Bordes completamente redondeados y bienvenida compacta 2x2 */
+@media (max-width: 767px) {
+  .matetic-ai-assistant-modal {
+    padding: 8px;
+  }
+  .matetic-ai-assistant-window {
+    width: 100%;
+    height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px);
+    border-radius: 22px;
+    border: 1px solid var(--v5-border-strong);
+  }
+  .ai-studio-shell {
+    height: calc(100dvh - 90px);
+    min-height: 0;
+    border-radius: 22px;
+    border: 1px solid var(--v5-border);
+  }
+  .ai-gemini-topbar {
+    padding: 6px 10px;
+    border-radius: 22px 22px 0 0;
+  }
+  .ai-v5-main-col .ai-chat-thread {
+    padding: 12px 10px;
+  }
+  .ai-v5-welcome {
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 6px 2px;
+  }
+  .ai-v5-suggestions-grid {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .ai-v5-suggestions-grid .ai-suggestion-chip {
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 0.78rem;
+  }
+  .ai-v5-main-col .ai-gemini-dock {
+    padding: 6px 10px calc(10px + env(safe-area-inset-bottom) + var(--v5-kb-offset, 0px));
+    border-radius: 0 0 22px 22px;
+  }
+  .ai-v5-main-col .ai-composer-card {
+    border-radius: 20px;
+  }
+  #ai-models-panel {
+    inset: 6px;
+    width: calc(100% - 12px);
+    max-height: calc(100% - 12px);
+    padding: 12px;
+    border-radius: 18px;
+  }
+}
+
+/* ==========================================================================
+   GATE G4 — P1 INICIO BENTO (CUADRO MORADO), NAVEGACIÓN Y ESCRITORIO
+   ========================================================================== */
+
+@media (max-width: 767px) {
+  .main-content {
+    padding: 14px 12px 92px;
+  }
+  .diag-hero-card {
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .diag-hero-card h1 {
+    font-size: 1.18rem;
+  }
+}
+
+/* Sidebar activo con indicador claro ([NAV-08]) */
+.sidebar .nav-item.active {
+  background: var(--v5-accent-soft);
+  color: var(--v5-accent);
+  border-left: 3px solid var(--v5-accent);
+  font-weight: 700;
+}
+
+/* Bento Hero en Pantalla Principal — Cuadro Morado Oficial Restaurado */
+.v5-hero-bento {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  padding: 20px;
+  border-radius: var(--radius-glass);
+  background: radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.24), transparent 44%),
+              linear-gradient(135deg, #1e1b4b 0%, #3730a3 52%, #4f46e5 100%);
+  border: 1px solid rgba(191, 219, 254, 0.28);
+  box-shadow: 0 20px 40px -16px rgba(30, 27, 75, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+@media (min-width: 1024px) {
+  .v5-hero-bento {
+    grid-template-columns: minmax(0, 1.85fr) minmax(260px, 1fr);
+    align-items: stretch;
+    padding: 24px;
+    gap: 20px;
+  }
+}
+
+.v5-hero-primary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #ffffff;
+}
+
+.v5-hero-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.v5-hero-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--v5-r-md);
+  object-fit: contain;
+  flex-shrink: 0;
+  box-shadow: var(--v5-elev-1);
+}
+
+.v5-hero-bento .hero-title {
+  color: #ffffff;
+  font-size: var(--v5-text-h1);
+  margin: 0;
+  line-height: 1.18;
+}
+
+.v5-hero-bento .hero-description {
+  color: #e0e7ff;
+  margin: 0;
+  max-width: 62ch;
+}
+
+.v5-hero-bento .hero-badge-chip {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+}
+
+.v5-hero-bento .v5-hero-cta-main {
+  background: #ffffff;
+  color: #312e81;
+  border: 1px solid transparent;
+  min-height: 46px;
+  font-weight: 800;
+}
+
+.v5-hero-bento #btn-hero-continue,
+.v5-hero-bento .hero-more-toggle {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  min-height: 44px;
+}
+
+.v5-hero-ai-spotlight {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px;
+  border-radius: var(--v5-r-md);
+  background: rgba(15, 23, 42, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.v5-hero-ai-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.v5-hero-ai-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--v5-r-md);
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.v5-hero-ai-kicker {
+  display: block;
+  font-size: var(--v5-text-aux);
+  font-weight: 700;
+  color: #c7d2fe;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.v5-hero-ai-title {
+  font-size: var(--v5-text-h3);
+  color: #ffffff;
+}
+
+.v5-hero-ai-desc {
+  margin: 0;
+  font-size: var(--v5-text-label);
+  color: #e0e7ff;
+  line-height: 1.45;
+}
+
+.v5-hero-ai-btn {
+  width: 100%;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.96);
+  color: #312e81;
+  font-weight: 800;
+}
+
+/* Reordenación visual del Dashboard por carriles claros ([NAV-02]) */
+.duo-dashboard-hub,
+.continue-learning-bar,
+.dash-section-card,
+.dash-study-plan-bar {
+  background: var(--v5-surface-card);
+  border: 1px solid var(--v5-border);
+  border-radius: var(--v5-r-lg);
+  box-shadow: var(--v5-elev-1);
+}
+
+.dash-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.dash-tool-box {
+  background: var(--v5-surface-canvas);
+  border: 1px solid var(--v5-border);
+  border-radius: var(--v5-r-md);
+  padding: 14px;
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dash-tool-box:hover {
+  border-color: var(--v5-accent);
+  background: var(--v5-surface-card);
+}
+
+/* ==========================================================================
+   GATE G5 — P1 CALCULADORA, PRÁCTICA DIARIA Y MAPA CONCEPTUAL
+   ========================================================================== */
+
+/* 1. Calculadora Científica ([CAL-01]..[CAL-10]) */
+.calc-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 1024px) {
+  .calc-layout {
+    grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.9fr);
+    align-items: start;
+    gap: 20px;
+  }
+}
+
+.calculator-body {
+  background: var(--v5-surface-card);
+  border: 1px solid var(--v5-border);
+  border-radius: var(--v5-r-lg);
+  padding: 16px;
+  box-shadow: var(--v5-elev-2);
+}
+
+.calc-screen {
+  background: var(--v5-surface-subtle);
+  border: 1px solid var(--v5-border-strong);
+  border-radius: var(--v5-r-md);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.calc-expr-input {
+  overflow-x: auto;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: clamp(1.05rem, 1.5vw + 0.7rem, 1.35rem);
+  color: var(--v5-text-main);
+}
+
+.calc-result-line {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.55rem, 2.2vw + 0.9rem, 2.25rem);
+  font-weight: 800;
+  color: var(--v5-accent);
+  text-align: right;
+  margin-top: 6px;
+}
+
+.calc-key {
+  min-height: 46px;
+  border-radius: var(--v5-r-md);
+  font-weight: 700;
+}
+
+.calc-history-panel {
+  background: var(--v5-surface-card);
+  border: 1px solid var(--v5-border);
+  border-radius: var(--v5-r-lg);
+  padding: 16px;
+  box-shadow: var(--v5-elev-1);
+}
+
+@media (max-width: 767px) {
+  .v5-calc-header-card .subject-title-group p,
+  .v5-calc-header-card .subject-big-icon {
+    display: none;
+  }
+  .v5-calc-header-card {
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .v5-calc-header-card h1 {
+    font-size: 1rem;
+    margin: 0;
+  }
+  .v5-calc-header-card .subject-header-top {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .v5-calc-header-card .calc-mode-switch {
+    display: flex;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .v5-calc-header-card .calc-mode-switch .btn {
+    min-height: 36px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+  }
+  .calculator-body {
+    padding: 12px;
+  }
+  .calc-key {
+    min-height: 44px;
+  }
+}
+
+/* 2. Práctica Diaria ([PRA-01]..[PRA-09]) */
+.dp-lobby-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 1024px) {
+  .dp-lobby-layout {
+    grid-template-columns: minmax(0, 1.38fr) minmax(280px, 0.92fr);
+    align-items: start;
+    gap: 20px;
+  }
+}
+
+.dp-lobby-main .content-card,
+.dp-lobby-aside .content-card,
+.dp-question-card,
+.dp-summary-card {
+  background: var(--v5-surface-card);
+  border: 1px solid var(--v5-border);
+  border-radius: var(--v5-r-lg);
+  box-shadow: var(--v5-elev-2);
+}
+
+.dp-question-card {
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 22px;
+}
+
+.dp-option-btn {
+  min-height: 48px;
+  border-radius: var(--v5-r-md);
+  border: 1px solid var(--v5-border-strong);
+  background: var(--v5-surface-canvas);
+  color: var(--v5-text-main);
+}
+
+.dp-option-btn:hover:not(:disabled) {
+  border-color: var(--v5-accent);
+  background: var(--v5-accent-soft);
+}
+
+/* 3. Mapa Conceptual ([MAP-01]..[MAP-08]) */
+.diag-map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--v5-surface-subtle);
+  border: 1px solid var(--v5-border);
+  border-radius: var(--v5-r-md);
+  margin-bottom: 10px;
+}
+
+.diag-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 12px;
+  font-size: var(--v5-text-aux);
+  font-weight: 600;
+  color: var(--v5-text-secondary);
+}
+
+.v5-diag-workspace {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 1024px) {
+  .v5-diag-workspace {
+    grid-template-columns: minmax(0, 1fr) 330px;
+    align-items: start;
+    gap: 18px;
+  }
+}
+
+.diag-mindmap-scroll {
+  background: var(--v5-surface-canvas);
+  border: 1px solid var(--v5-border);
+  border-radius: var(--v5-r-md);
+  padding: 12px;
+  overflow: auto;
+}
+
+.v5-diag-detail-col .diag-mindmap-detail {
+  background: var(--v5-surface-card);
+  border: 1px solid var(--v5-border-strong);
+  border-radius: var(--v5-r-md);
+  padding: 16px;
+  box-shadow: var(--v5-elev-1);
+}
+
+/* ==========================================================================
+   GATE G6 — P2 RESTO DE MÓDULOS ACTIVOS ([MOD-00]..[MOD-06])
+   ========================================================================== */
+
+/* Materias, Lecciones y Teoría ([MOD-03]) */
+.subject-header-card,
+.content-card,
+.theory-card,
+.ws-card,
+.prepmat-card {
+  background: var(--v5-surface-card);
+  border: 1px solid var(--v5-border);
+  border-radius: var(--v5-r-lg);
+  box-shadow: var(--v5-elev-1);
+}
+
+.theory-section-body,
+.theory-paragraph {
+  max-width: 76ch;
+  line-height: 1.65;
+}
+
+/* Graficadora, Solucionador y Editor en Escritorio 2 columnas ([MOD-04]) */
+@media (min-width: 1024px) {
+  .grapher-layout,
+  .solver-grid,
+  .expr-editor-layout {
+    display: grid;
+    grid-template-columns: 330px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+}
+
+/* Ajustes agrupados ([MOD-06]) */
+.settings-section-group {
+  background: var(--v5-surface-canvas);
+  border: 1px solid var(--v5-border);
+  border-radius: var(--v5-r-md);
+  padding: 10px 14px;
+  margin-bottom: 12px;
+}
+
+.settings-section-summary {
+  font-weight: 700;
+  color: var(--v5-text-main);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Evitar botones de filtro de bloque saliendo del viewport en móvil */
+.map-filter-blocks {
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   PULIDO G7 — CERO OVERFLOW/COLISIONES Y DIFERENCIACIÓN ESCRITORIO
+   ========================================================================== */
+
+body.is-ai-studio-view .web-apk-download-fab,
+html.has-open-overlay .web-apk-download-fab {
+  display: none !important; /* Justificación: evita tapar el botón de envío y compositor de MateTic AI */
+}
+
+/* Evitar desborde de chips largos en 320px */
+.map-filter-blocks .diff-pill {
+  white-space: normal;
+  text-align: left;
+  max-width: 100%;
+  line-height: 1.3;
+}
+
+/* Ko-fi toast seguro en alturas reducidas y zoom 150%/200% */
+.kofi-daily-toast {
+  max-width: min(360px, calc(100vw - 24px));
+}
+
+@media (max-height: 460px) {
+  .kofi-daily-toast {
+    bottom: 10px;
+    left: 10px;
+    right: auto;
+    max-width: calc(100vw - 92px);
+    padding: 10px 12px;
+  }
+}
+
+/* Refuerzo estructural escritorio (>= 1024px) para P0/P1/P2 */
+@media (min-width: 1024px) {
+  .main-content {
+    padding: 24px 32px 48px;
+  }
+  .ai-v5-main-col .ai-chat-thread {
+    max-width: 760px;
+    padding: 24px 28px 20px;
+  }
+  .ai-v5-main-col .ai-gemini-dock {
+    max-width: 760px;
+    padding: 8px 28px 16px;
+  }
+  .dp-lobby-layout,
+  .calc-layout {
+    gap: 24px;
+  }
+  .dp-lobby-main,
+  .dp-question-card {
+    padding: 26px;
+  }
+  .ws-layout,
+  .formula-sheet-layout,
+  .prepmat-setup-grid {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+  .quick-modal-window.sheet-modal-window {
+    width: min(780px, 92vw);
+    border-radius: var(--v5-r-lg);
+  }
+}
+
+/* Ajuste de tarjeta de chat en barra lateral (#ai-chats-panel) */
+.ai-chat-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.ai-chat-item-open {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+}
+
+.ai-chat-item-title,
+.ai-chat-item-preview {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.ai-chat-item-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+@media (min-width: 1024px) {
+  .ai-v5-studio-grid > #ai-chats-panel {
+    width: 292px;
+  }
+  .dp-lobby-layout {
+    padding: 8px 0;
+  }
+}
+
+/* En alturas muy reducidas (landscape móvil <= 460px) evitar toast flotante sobre botones */
+@media (max-height: 460px) {
+  .kofi-daily-toast {
+    display: none !important; /* Justificación: en alturas <= 460px no hay espacio vertical seguro; Apoyar sigue visible en menú lateral */
+  }
+}
+
+/* Mapa mental vertical en móvil sin min-width horizontal heredado */
+.diag-mindmap-svg.is-vertical-mobile {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 767px) {
+  html body .kofi-daily-toast {
+    left: 12px;
+    right: 82px;
+    bottom: max(18px, calc(env(safe-area-inset-bottom) + 14px));
+    width: auto;
+    max-width: 340px;
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   AJUSTES FUNCIONALES, CERO DESBORDES, MENÚ LATERAL,
+   BIENVENIDA ANIMADA, AI SIMPLIFICADA Y CALCULADORA RÁPIDA SIN SCROLL
+   ========================================================================== */
+
+/* 1. Arreglo definitivo de Ajustes (#settings-modal) en todos los viewports */
+#settings-modal .sheet-modal-body {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  min-height: 0;
+  flex: 1 1 auto;
+  gap: 10px;
+}
+
+#settings-modal .sheet-modal-body > * {
+  flex-shrink: 0;
+}
+
+#settings-modal .settings-section-group {
+  flex: 0 0 auto;
+  overflow: visible;
+  padding: 6px 12px;
+  margin-bottom: 0;
+}
+
+#settings-modal .settings-section-summary {
+  min-height: 44px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  list-style: none;
+}
+
+/* 2. Cero desbordamientos en Materia, Burbujas AI, Editor Matemático y Dashboard */
+.subject-header-card h1 {
+  font-size: clamp(1.15rem, 3.6vw, 1.7rem);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.topic-tabs-bar .topic-tab,
+.topics-bar .topic-tab {
+  max-width: min(280px, calc(100vw - 48px));
+  white-space: normal;
+  text-align: left;
+  line-height: 1.25;
+  padding: 8px 12px;
+  overflow-wrap: break-word;
+}
+
+.topic-actions-collapsible summary {
+  white-space: normal;
+  line-height: 1.3;
+  max-width: 100%;
+}
+
+.ai-bubble-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.ai-bubble-actions button,
+.ai-topic-jump-btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+#ai-math-composer-panel {
+  max-height: min(62dvh, 450px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transition: max-height 220ms var(--v5-ease), border-radius 220ms var(--v5-ease);
+}
+
+#ai-math-composer-panel.is-expanded {
+  position: fixed;
+  inset: 10px;
+  width: calc(100vw - 20px);
+  height: calc(100dvh - 20px);
+  max-height: calc(100dvh - 20px);
+  z-index: 60;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  box-shadow: var(--v5-elev-3);
+}
+
+#ai-math-composer-panel.is-expanded .ai-math-visual-kb {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+#ai-math-composer-panel .ai-math-sheet-sticky {
+  padding: 6px 10px;
+}
+
+#ai-math-composer-panel .ai-math-kb-notice {
+  font-size: 0.74rem;
+  padding: 5px 8px;
+}
+
+.ai-math-sheet-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ai-math-expand-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 999px;
+}
+
+@media (max-width: 767px) {
+  #ai-math-composer-panel:not(.is-expanded) .ai-math-kb-notice {
+    display: none;
+  }
+  #ai-math-composer-panel .ai-math-inline-preview {
+    padding: 4px 8px;
+  }
+}
+
+.dash-tools-group-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dash-tools-group-title {
+  white-space: normal;
+  overflow-wrap: break-word;
+  max-width: 100%;
+  line-height: 1.3;
+}
+
+/* 3. Menú lateral sin logo arriba y MateTic AI compacto debajo de Mi Ruta */
+.sidebar-ia-inline-wrap {
+  padding: 2px 0 8px;
+}
+
+.sidebar-ia-promo-btn.is-compact {
+  padding: 9px 12px;
+  border-radius: var(--v5-r-md);
+}
+
+.sidebar-ia-promo-btn.is-compact .sidebar-ia-logo {
+  width: 28px;
+  height: 28px;
+}
+
+.sidebar-ia-promo-btn.is-compact .sidebar-ia-promo-tag {
+  font-size: 0.72rem;
+}
+
+/* 4. Bienvenida desplegable con símbolos matemáticos y onda fluida */
+.v5-hero-bento {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 18px;
+}
+
+.v5-hero-bento::after {
+  display: none;
+}
+
+.v5-hero-summary {
+  position: relative;
+  list-style: none;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.v5-hero-summary::-webkit-details-marker {
+  display: none;
+}
+
+.v5-hero-summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 2;
+}
+
+.v5-hero-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.v5-hero-collapsible[open] .v5-hero-toggle-open {
+  display: none;
+}
+
+.v5-hero-collapsible:not([open]) .v5-hero-toggle-close {
+  display: none;
+}
+
+.v5-hero-collapsible-body {
+  position: relative;
+  z-index: 2;
+  margin-top: 10px;
+}
+
+.v5-hero-float-symbols {
+  position: absolute;
+  inset: -10px;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.v5-hero-wave-svg {
+  position: absolute;
+  left: -10%;
+  bottom: -6px;
+  width: 120%;
+  height: 78px;
+  opacity: 0.75;
+  animation: v5WaveDrift 14s ease-in-out infinite alternate;
+}
+
+.v5-hero-float-symbols span {
+  position: absolute;
+  font-family: var(--font-math);
+  font-size: clamp(1.65rem, 3vw, 2.75rem);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.18);
+  will-change: transform;
+}
+
+.v5-hero-float-symbols span:nth-of-type(1) { right: 6%; top: 12%; animation: v5MathOrbitA 10s ease-in-out infinite; }
+.v5-hero-float-symbols span:nth-of-type(2) { right: 18%; bottom: 14%; animation: v5MathOrbitB 12s ease-in-out infinite; }
+.v5-hero-float-symbols span:nth-of-type(3) { right: 30%; top: 16%; animation: v5MathOrbitA 11.5s ease-in-out -3s infinite; }
+.v5-hero-float-symbols span:nth-of-type(4) { right: 12%; bottom: 40%; animation: v5MathOrbitB 9.5s ease-in-out -2s infinite; }
+.v5-hero-float-symbols span:nth-of-type(5) { right: 24%; top: 54%; animation: v5MathOrbitA 13s ease-in-out -5s infinite; }
+.v5-hero-float-symbols span:nth-of-type(6) { right: 4%; bottom: 10%; animation: v5MathOrbitB 10.5s ease-in-out -4s infinite; }
+.v5-hero-float-symbols span:nth-of-type(7) { left: 10%; bottom: 16%; animation: v5MathOrbitA 12.5s ease-in-out -6s infinite; }
+.v5-hero-float-symbols span:nth-of-type(8) { left: 26%; top: 18%; animation: v5MathOrbitB 11s ease-in-out -1.5s infinite; }
+
+@keyframes v5MathOrbitA {
+  0%, 100% { transform: translate(0px, 0px) rotate(-4deg) scale(1); }
+  33% { transform: translate(12px, -10px) rotate(6deg) scale(1.06); }
+  66% { transform: translate(-8px, -16px) rotate(-2deg) scale(0.96); }
+}
+
+@keyframes v5MathOrbitB {
+  0%, 100% { transform: translate(0px, 0px) rotate(4deg) scale(1); }
+  40% { transform: translate(-14px, -12px) rotate(-7deg) scale(1.08); }
+  75% { transform: translate(10px, 6px) rotate(3deg) scale(0.95); }
+}
+
+@keyframes v5WaveDrift {
+  0% { transform: translateX(-4%) translateY(0px); }
+  100% { transform: translateX(4%) translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v5-hero-float-symbols span,
+  .v5-hero-wave-svg {
+    animation: none !important;
+  }
+}
+
+.top-header {
+  transition: transform 220ms var(--v5-ease), box-shadow 220ms var(--v5-ease), background 220ms var(--v5-ease);
+}
+
+@media (max-width: 767px) {
+  .top-header.is-scrolled {
+    box-shadow: 0 10px 26px -6px rgba(15, 23, 42, 0.22);
+    transform: translateY(-2px);
+  }
+}
+
+/* 5. MateTic AI: catálogo por secciones, sin breadcrumb/volver arriba y cero desbordamientos en temas */
+#header-breadcrumb,
+#btn-header-back {
+  display: none !important;
+}
+
+/* Ajustes: Plan de estudio cuadrado + Tema visual sin desbordes */
+#settings-study-plan-pills {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100% !important;
+  padding: 6px !important;
+  border-radius: 16px !important;
+  box-sizing: border-box !important;
+}
+
+#settings-study-plan-pills [data-settings-plan] {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 4px !important;
+  min-height: 62px !important;
+  padding: 8px 4px !important;
+  border-radius: 12px !important;
+  font-size: 0.82rem !important;
+  line-height: 1.15 !important;
+  white-space: normal !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+#settings-modal .settings-segmented:not(#settings-study-plan-pills) {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 4px !important;
+  border-radius: 14px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+#settings-modal .settings-segmented:not(#settings-study-plan-pills) .settings-seg-btn {
+  min-width: 0 !important;
+  width: 100% !important;
+  padding: 8px 2px !important;
+  border-radius: 10px !important;
+  font-size: 0.74rem !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  text-align: center !important;
+}
+
+#settings-modal .settings-theme-row,
+#settings-modal .settings-control-row {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 767px) {
+  .quick-modal-backdrop.sheet-modal-backdrop,
+  #whats-new-modal.sheet-modal-backdrop,
+  #settings-modal.sheet-modal-backdrop,
+  #apk-download-modal.sheet-modal-backdrop,
+  .study-plan-modal {
+    padding: 0 !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+  }
+  .quick-modal-window.sheet-modal-window,
+  .whats-new-modal-window,
+  .study-plan-window {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 94dvh !important;
+    margin: 0 !important;
+    border-radius: 22px 22px 0 0 !important;
+    border-bottom: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .study-plan-cards {
+    grid-template-columns: 1fr !important;
+    padding: 12px 14px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+  .whats-new-modal-window .sheet-modal-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    padding-bottom: 12px !important;
+  }
+  .whats-new-footer {
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    margin: 0 !important;
+  }
+}
+
+.topics-bar .topic-selector-btn {
+  max-width: min(290px, calc(100vw - 56px));
+  white-space: normal;
+  text-align: left;
+  line-height: 1.25;
+  height: auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  flex-shrink: 0;
+  align-items: flex-start;
+}
+
+.topics-bar .topic-selector-btn > span:last-child {
+  overflow: visible;
+  text-overflow: unset;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.subject-header-card,
+.study-prep-card,
+.theory-section-card,
+.formula-box,
+.duo-node-btn,
+.content-card {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.ai-models-section-title {
+  grid-column: 1 / -1;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--v5-text-muted);
+  padding-top: 6px;
+  border-bottom: 1px solid var(--v5-border);
+  padding-bottom: 4px;
+}
+
+.v5-ai-chats-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 6. Calculadora Rápida sin scroll vertical (botones desplegables) */
+.v5-calc-header-card[hidden],
+.calc-history-card[hidden] {
+  display: none !important;
+}
+
+.calc-essential-grid .calc-key.equal-key {
+  grid-column: span 1;
+}
+
+.calc-layout.is-compact-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.calc-layout.is-compact-modal .calculator-body {
+  padding: 10px;
+}
+
+.calc-layout.is-compact-modal .calc-screen {
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+
+.calc-layout.is-compact-modal .calc-result-line {
+  font-size: 1.55rem;
+}
+
+.calc-layout.is-compact-modal .calc-tools-bar {
+  margin-bottom: 6px;
+  gap: 6px;
+}
+
+.calc-layout.is-compact-modal .calc-sci-drawer {
+  margin-bottom: 6px;
+}
+
+.calc-layout.is-compact-modal .calc-essential-grid {
+  gap: 6px;
+}
+
+.calc-layout.is-compact-modal .calc-key {
+  min-height: 42px;
+}
+
+.calc-layout.is-compact-modal .calc-essential-grid .calc-key {
+  min-height: 44px;
+  padding: 0.45rem 0.25rem;
+}
+
+.calc-layout.is-compact-modal .calc-history-card {
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.calc-layout.is-compact-modal .precision-notice {
+  display: none;
+}
+
+.calc-tools-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.calc-compact-angle-group {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.v5-calc-header-svg {
+  display: block;
+  flex-shrink: 0;
+}

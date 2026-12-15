@@ -44,7 +44,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     'factorizacion', 'ruffini', 'residuo', 'radical', 'radicales', 'racionalizar',
     'racionalizacion', 'fraccion', 'fracciones', 'porcentaje', 'razon', 'proporcion',
     'potencia', 'exponente', 'logaritmo', 'logaritmos', 'exponencial', 'triangulo',
-    'pitagoras', 'angulo', 'angulos', 'radianes', 'grados', 'seno', 'coseno', 'tangente',
+    'pitagoras', 'angulo', 'angulos', 'radian', 'radianes', 'grados', 'seno', 'coseno', 'tangente',
     'cotangente', 'secante', 'cosecante', 'identidad', 'conica', 'conicas',
     'circunferencia', 'parabola', 'elipse', 'hiperbola', 'pendiente', 'recta', 'normal',
     'plano', 'cartesiano', 'vector', 'vectores', 'matriz', 'matrices', 'determinante',

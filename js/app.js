@@ -404,6 +404,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       const mainContent = document.querySelector('.main-content');
       const winScroll = window.scrollY || window.pageYOffset || 0;
       const mainScroll = mainContent ? mainContent.scrollTop : 0;
+      if (topHeader) topHeader.classList.toggle('is-scrolled', winScroll > 44 || mainScroll > 44);
       if (topHeader && typeof topHeader.getBoundingClientRect === 'function') {
         const rect = topHeader.getBoundingClientRect();
         scrolledPastHeader = rect.height > 0 ? rect.bottom <= 10 : (winScroll > 75 || mainScroll > 75);
@@ -1806,10 +1807,11 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     const renderToolNavBtn = (t) => {
       const isActive = appState.currentView === 'tool' && appState.activeToolId === t.id;
+      const iconHtml = ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon(t.id) : t.icon;
       return `
         <li>
           <button class="nav-item ${isActive ? 'active' : ''}" data-nav-tool="${t.id}">
-            <span class="nav-icon">${t.icon}</span>
+            <span class="nav-icon has-artwork" aria-hidden="true">${iconHtml}</span>
             <span class="nav-label">${t.name}</span>
           </button>
         </li>
@@ -1829,10 +1831,13 @@ window.MatInteractiva = window.MatInteractiva || {};
     const renderSubjectItem = (subj) => {
       const subjStat = stats.bySubject[subj.id] || { percentage: 0 };
       const isActive = appState.currentView === 'subject' && appState.activeSubjectId === subj.id;
+      const subjIconHtml = ns.ToolArtwork && ns.ToolArtwork.getSubjectMiniIcon
+        ? ns.ToolArtwork.getSubjectMiniIcon(subj.id)
+        : subj.symbol;
       return `
         <li>
           <button class="nav-item ${isActive ? 'active' : ''}" data-nav-subject="${subj.id}">
-            <span class="nav-icon">${subj.symbol}</span>
+            <span class="nav-icon has-artwork" aria-hidden="true">${subjIconHtml}</span>
             <span class="nav-label">${subj.name}</span>
             <span class="nav-badge ${subjStat.percentage === 100 ? 'completed' : ''}">${subjStat.percentage}%</span>
           </button>
@@ -1854,66 +1859,20 @@ window.MatInteractiva = window.MatInteractiva || {};
       `;
     }).join('');
 
-    navContainer.innerHTML = `
-      <div>
-        <div class="nav-section-title">Inicio</div>
-        <ul class="nav-list">
-          <li>
-            <button class="nav-item ${appState.currentView === 'dashboard' ? 'active' : ''}" data-nav-dashboard="true">
-              <span class="nav-icon">📊</span>
-              <span class="nav-label">Panel Principal</span>
-            </button>
-          </li>
-          <li>
-            <button class="nav-item nav-item-daily ${appState.currentView === 'tool' && appState.activeToolId === 'practica-diaria' ? 'active' : ''}" data-nav-tool="practica-diaria">
-              <span class="nav-icon">⚡</span>
-              <span class="nav-label">Práctica Diaria Rápida</span>
-              <span class="nav-badge nav-badge-daily">${stats.xpToday || 0}/${stats.dailyGoalXp || 60}</span>
-            </button>
-          </li>
-          <li>
-            <button class="nav-item ${appState.currentView === 'tool' && appState.activeToolId === 'diagnostico' ? 'active' : ''}" data-nav-tool="diagnostico">
-              <span class="nav-icon">🧭</span>
-              <span class="nav-label">Mi Ruta y Diagnóstico</span>
-              <span class="nav-badge">${ns.DiagnosticRoute?.getSavedResult?.() ? 'Lista' : 'Opcional'}</span>
-            </button>
-          </li>
-        </ul>
-      </div>
-
-      <div>
-        <div class="nav-section-title">Materias (${curriculum.length} Módulos · ${stats.totalTopics} Temas)</div>
-        ${groupedSubjectsHtml}
-      </div>
-
-      <div class="nav-tools-section">
-        <div class="nav-section-title">Herramientas Interactivas</div>
-        <div class="nav-prepmat-featured-wrap">
-          <button class="nav-item nav-item-prepmat ${isPrepMatActive ? 'active' : ''}" data-nav-tool="prepmat">
-            <span class="nav-icon">🎓</span>
-            <span class="nav-label">PrepMat · Exámenes</span>
-            <span class="nav-badge nav-badge-prepmat">PRO</span>
-          </button>
-        </div>
-
-        <div class="nav-subsection-label">Impresión, Gráficas y Referencia</div>
-        <ul class="nav-list">
-          ${visualToolsList.map(renderToolNavBtn).join('')}
-        </ul>
-
-        <div class="nav-subsection-label">Cálculo y Resolución</div>
-        <ul class="nav-list">
-          ${calcToolsList.map(renderToolNavBtn).join('')}
-          <li>
-            <button class="nav-item nav-item-cas" id="btn-sidebar-numerus-cas" type="button">
-              <span class="nav-icon">⚛️</span>
-              <span class="nav-label">Calculadora con Álgebra Computacional</span>
-              <span class="nav-badge nav-badge-cas">CAS</span>
-            </button>
-          </li>
-        </ul>
-      </div>
-    `;
+    const topHost = document.getElementById('sidebar-nav-top'), restHost = document.getElementById('sidebar-nav-rest');
+    const topHtml = `<div><div class="nav-section-title">Inicio</div><ul class="nav-list">
+      <li><button class="nav-item ${appState.currentView === 'dashboard' ? 'active' : ''}" data-nav-dashboard="true"><span class="nav-icon has-artwork" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('dashboard') : '📊'}</span><span class="nav-label">Panel Principal</span></button></li>
+      <li><button class="nav-item nav-item-daily ${appState.currentView === 'tool' && appState.activeToolId === 'practica-diaria' ? 'active' : ''}" data-nav-tool="practica-diaria"><span class="nav-icon has-artwork" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('practica-diaria') : '⚡'}</span><span class="nav-label">Práctica Diaria Rápida</span><span class="nav-badge nav-badge-daily">${stats.xpToday || 0}/${stats.dailyGoalXp || 60}</span></button></li>
+      <li><button class="nav-item ${appState.currentView === 'tool' && appState.activeToolId === 'diagnostico' ? 'active' : ''}" data-nav-tool="diagnostico"><span class="nav-icon has-artwork" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('diagnostico') : '🧭'}</span><span class="nav-label">Mi Ruta y Diagnóstico</span><span class="nav-badge">${ns.DiagnosticRoute?.getSavedResult?.() ? 'Lista' : 'Opcional'}</span></button></li>
+    </ul></div>`;
+    const restHtml = `<div><div class="nav-section-title">Materias (${curriculum.length} Módulos · ${stats.totalTopics} Temas)</div>${groupedSubjectsHtml}</div>
+      <div class="nav-tools-section"><div class="nav-section-title">Herramientas Interactivas</div>
+        <div class="nav-prepmat-featured-wrap"><button class="nav-item nav-item-prepmat ${isPrepMatActive ? 'active' : ''}" data-nav-tool="prepmat"><span class="nav-icon has-artwork" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('prepmat') : '🎓'}</span><span class="nav-label">PrepMat · Exámenes</span><span class="nav-badge nav-badge-prepmat">PRO</span></button></div>
+        <div class="nav-subsection-label">Impresión, Gráficas y Referencia</div><ul class="nav-list">${visualToolsList.map(renderToolNavBtn).join('')}</ul>
+        <div class="nav-subsection-label">Cálculo y Resolución</div><ul class="nav-list">${calcToolsList.map(renderToolNavBtn).join('')}
+          <li><button class="nav-item nav-item-cas" id="btn-sidebar-numerus-cas" type="button"><span class="nav-icon has-artwork" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('numerus-cas') : '⚛️'}</span><span class="nav-label">Calculadora con Álgebra Computacional</span><span class="nav-badge nav-badge-cas">CAS</span></button></li>
+        </ul></div>`;
+    if (topHost && restHost) { topHost.innerHTML = topHtml; restHost.innerHTML = restHtml; } else { navContainer.innerHTML = topHtml + restHtml; }
 
     const pctText = document.getElementById('sidebar-global-pct');
     const pctFill = document.getElementById('sidebar-global-fill');
@@ -1977,7 +1936,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (bc) bc.innerHTML = html;
     const backBtn = document.getElementById('btn-header-back');
     if (backBtn) {
-      backBtn.hidden = /Panel Principal/i.test(String(html));
+      backBtn.hidden = true;
     }
   }
 
@@ -2038,6 +1997,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     btnOpenSidebar?.addEventListener('click', openMobileSidebar);
     btnFloatingSidebar?.addEventListener('click', openMobileSidebar);
+    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && document.getElementById('app-sidebar')?.classList.contains('open')) closeMobileSidebar(); });
 
     document.getElementById('btn-close-sidebar')?.addEventListener('click', () => {
       haptic('confirm');
@@ -2064,6 +2024,21 @@ window.MatInteractiva = window.MatInteractiva || {};
     document.getElementById('btn-header-back')?.addEventListener('click', (ev) => {
       closeMobileSidebar();
       guardNavigation({ view: 'dashboard' }, () => navigateToDashboard(), ev.currentTarget);
+    });
+    const settingsGroups = Array.from(document.querySelectorAll('#settings-modal .settings-section-group'));
+    settingsGroups.forEach((grp) => {
+      grp.addEventListener('toggle', () => {
+        if (!grp.open) return;
+        settingsGroups.forEach((other) => {
+          if (other !== grp && other.open) other.open = false;
+        });
+        const modalBody = document.querySelector('#settings-modal .sheet-modal-body');
+        if (modalBody && typeof modalBody.scrollTo === 'function') {
+          const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const topY = Math.max(0, grp.offsetTop - modalBody.offsetTop - 6);
+          modalBody.scrollTo({ top: topY, behavior: reduced ? 'auto' : 'smooth' });
+        }
+      });
     });
     window.addEventListener('scroll', scheduleSyncFloatingMenuButton, { passive: true });
     document.querySelector('.main-content')?.addEventListener('scroll', scheduleSyncFloatingMenuButton, { passive: true });
@@ -2172,7 +2147,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (!modal || !modalBody) return;
       haptic('confirm');
       openAccessibleDialog(modal, { returnFocusEl: ev.currentTarget });
-      ns.CalculatorTool.renderCalculatorView(modalBody);
+      ns.CalculatorTool.renderCalculatorView(modalBody, { compactModal: true });
     }
 
     document.getElementById('btn-open-quick-calc')?.addEventListener('click', handleOpenQuickCalc);
@@ -2334,6 +2309,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     enhanceHorizontalScrollStrips(main);
     syncFloatingAiFab();
+    ns.Views?.Components?.syncMobileBottomNav?.(appState);
     scrollPageToTop();
   }
 
@@ -2343,7 +2319,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (!modal || !modalBody || !ns.CalculatorTool) return;
     haptic('confirm');
     openAccessibleDialog(modal, { returnFocusEl: returnFocusEl || document.activeElement });
-    ns.CalculatorTool.renderCalculatorView(modalBody, { examLockdown: document.body.classList.contains('exam-lockdown-active') });
+    ns.CalculatorTool.renderCalculatorView(modalBody, { examLockdown: document.body.classList.contains('exam-lockdown-active'), compactModal: true });
   }
 
   function handleNativeBack() {

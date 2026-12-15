@@ -35,7 +35,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         <section class="subject-header-card">
           <div class="subject-header-top">
             <div class="subject-header-title-wrap">
-              <div class="subject-header-symbol" style="background: linear-gradient(135deg, #334155, #0F172A);">⚖️</div>
+              <div class="subject-header-symbol ${ns.ToolArtwork ? 'has-artwork' : ''}">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('legal', 52) : '⚖️'}</div>
               <div>
                 <h1 class="subject-header-title">Aviso y Responsabilidades Legales</h1>
                 <p class="subject-header-desc">

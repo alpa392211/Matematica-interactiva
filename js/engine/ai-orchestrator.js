@@ -406,6 +406,39 @@ window.MatInteractiva = window.MatInteractiva || {};
       const coef = fmtNum(c / newPow);
       return `${coef}x^{${fmtNum(newPow)}}`;
     }
+    // Potencia fraccionaria c*x^(p/q)
+    const fracPow = t.match(/^(-?\d*(?:\.\d+)?)x\^\((-?\d+)\/(\d+)\)$/);
+    if (fracPow) {
+      const c = fracPow[1] === '' ? 1 : (fracPow[1] === '-' ? -1 : Number(fracPow[1]));
+      const p = Number(fracPow[2]);
+      const q = Number(fracPow[3]);
+      const numPow = p + q;
+      if (q > 0 && numPow !== 0) {
+        if (Number.isInteger(c)) {
+          const g = gcd(c * q, numPow);
+          const coefNum = (c * q) / g;
+          const coefDen = numPow / g;
+          const sign = coefNum < 0 ? '-' : '';
+          const absNum = Math.abs(coefNum);
+          const coefLatex = coefDen === 1
+            ? `${sign}${absNum === 1 ? '' : absNum}`
+            : `${sign}\\frac{${absNum}}{${coefDen}}`;
+          const pg = gcd(Math.abs(numPow), q);
+          const ep = numPow / pg;
+          const eq = q / pg;
+          const expStr = eq === 1 ? `${ep}` : `${ep}/${eq}`;
+          return `${coefLatex}x^{${expStr}}`;
+        }
+        return `${fmtNum((c * q) / numPow)}x^{${numPow}/${q}}`;
+      }
+    }
+    // c/(x + a) o c/(x - a)
+    const invShift = t.match(/^(-?\d*(?:\.\d+)?)\/\(x\s*([+-])\s*(\d+(?:\.\d+)?)\)$/);
+    if (invShift) {
+      const c = invShift[1] === '' ? 1 : (invShift[1] === '-' ? -1 : Number(invShift[1]));
+      const coef = c === 1 ? '' : (c === -1 ? '-' : `${c}`);
+      return `${coef}\\ln|x ${invShift[2]} ${invShift[3]}|`;
+    }
     // sqrt(x)
     const sq = t.match(/^(-?\d*(?:\.\d+)?)sqrt\(x\)$/);
     if (sq) {
@@ -639,6 +672,57 @@ window.MatInteractiva = window.MatInteractiva || {};
       tool: 'formularios'
     },
     {
+      re: /\b(?:0\s*\/\s*0|indeterminaci[oó]n\s*0|cuando\s+un\s+l[ií]mite\s+da\s+0)\b/i,
+      title: 'Indeterminación 0/0 en Límites',
+      answer: 'Un límite produce la forma indeterminada $\\frac{0}{0}$ cuando tanto el numerador como el denominador tienden a $0$ al acercarse al punto $a$; eso **no significa que el límite no exista**, sino que hay un factor común que los anula.',
+      steps: [
+        'Para resolverlo: **(1) Factoriza** y cancela $(x - a)$ (p. ej. $\\frac{x^2 - 9}{x - 3} = x + 3 \\to 6$); **(2) Racionaliza** multiplicando por el conjugado si hay raíces; o **(3) Aplica L\'Hôpital** derivando numerador y denominador.',
+        'Geométricamente suele corresponder a un **hueco removible** en la gráfica.'
+      ],
+      tool: 'graficador',
+      graphExpr: '(x^2 - 9)/(x - 3)'
+    },
+    {
+      re: /\b(?:qu[eé]\s+es\s+un\s+radi[aá]n|radi[aá]n(?:es)?\b(?!.*grados))/i,
+      title: 'El Radián (Unidad Angular Natural)',
+      answer: 'Un **radián** ($1\\text{ rad}$) es el ángulo central de una circunferencia que subtiende un arco de longitud exactamente igual al radio $r$.',
+      steps: [
+        'Como la circunferencia completa mide $2\\pi r$, equivale exactamente a $2\\pi\\text{ rad} = 360^\\circ$, por lo que $\\pi\\text{ rad} = 180^\\circ$ y $1\\text{ rad} \\approx 57.2958^\\circ$.',
+        'En cálculo (derivadas e integrales trigonométricas) es obligatorio trabajar en radianes para que $\\lim_{x\\to 0}\\frac{\\sin x}{x} = 1$ y $(\\sin x)\' = \\cos x$.'
+      ],
+      tool: 'formularios'
+    },
+    {
+      re: /\becuaci[oó]n\s+diferencial\s+separable|\bvariables\s+separables\b/i,
+      title: 'Ecuaciones Diferenciales de Variables Separables',
+      answer: 'Una EDO de primer orden es **separable** si puede escribirse como $$\\frac{dy}{dx} = g(x)\\,h(y)$$ agrupando cada variable con su diferencial.',
+      steps: [
+        'Paso 1: Separa las variables: $\\frac{1}{h(y)}\\,dy = g(x)\\,dx$ (verificando por separado si $h(y_0) = 0$ da soluciones de equilibrio).',
+        'Paso 2: Integra ambos lados: $\\int \\frac{dy}{h(y)} = \\int g(x)\\,dx + C$ y despeja $y(x)$ si es posible.'
+      ],
+      tool: 'formularios'
+    },
+    {
+      re: /\bdominio\b.*\bfunci[oó]n\s+racional|\bfunci[oó]n\s+racional\b.*\bdominio/i,
+      title: 'Dominio de una Función Racional',
+      answer: 'Para una función racional $f(x) = \\frac{P(x)}{Q(x)}$ (cociente de polinomios), el **dominio** son todos los números reales excepto aquellos donde el denominador se hace cero: $$\\operatorname{Dom}(f) = \\{x \\in \\mathbb{R} \\mid Q(x) \\neq 0\\}$$',
+      steps: [
+        'Iguala el denominador a cero: $Q(x) = 0$ y resuelve la ecuación.',
+        'Excluye esas raíces del conjunto $\\mathbb{R}$. Ejemplo: para $f(x) = \\frac{x+1}{x^2-4}$, $x^2 - 4 = 0 \\Rightarrow x = \\pm 2$, así que $\\operatorname{Dom}(f) = \\mathbb{R} \\setminus \\{-2, 2\\}$.'
+      ],
+      tool: 'graficador'
+    },
+    {
+      re: /\binducci[oó]n\s+matem[aá]tica\b/i,
+      title: 'Principio de Inducción Matemática',
+      answer: 'La **inducción matemática** permite demostrar que una propiedad $P(n)$ es verdadera para todo entero $n \\ge n_0$ en dos pasos rigurosos:',
+      steps: [
+        '**1. Caso base:** Verifica que $P(n_0)$ es cierta (por ejemplo, para $n = 1$).',
+        '**2. Paso inductivo:** Supón cierta la **hipótesis inductiva** $P(k)$ para algún $k \\ge n_0$, y demuestra usando esa suposición que también se cumple $P(k + 1)$.'
+      ],
+      tool: 'formularios'
+    },
+    {
       re: /\bfourier\b/i,
       title: 'Transformada y Series de Fourier',
       answer: 'El **análisis de Fourier** descompone señales o funciones en sumas (o integrales) de ondas sinusoidales simples de distintas frecuencias: $$\\hat{f}(\\omega) = \\int_{-\\infty}^{\\infty} f(t)\\,e^{-i\\omega t}\\,dt$$',
@@ -836,6 +920,143 @@ window.MatInteractiva = window.MatInteractiva || {};
     return result;
   }
 
+  function extractTopicFormulas(topic) {
+    const rawList = (topic && topic.theory && Array.isArray(topic.theory.formulas) && topic.theory.formulas.length)
+      ? topic.theory.formulas
+      : (topic && Array.isArray(topic.formulas) ? topic.formulas : []);
+    return rawList
+      .map((f) => ({
+        name: (f && (f.label || f.name)) || 'Fórmula',
+        tex: (f && (f.expr || f.tex || f.latex)) || '',
+        note: (f && f.note) || ''
+      }))
+      .filter((f) => Boolean(String(f.tex || '').trim()));
+  }
+
+  function resolveAppFormulasQuery(raw) {
+    const norm = String(raw || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!/\b(formulas?|formulario|ecuaciones?|identidades?|leyes?|reglas?|teoremas?)\b/.test(norm)) return null;
+    const curriculum = ns.Curriculum || [];
+    if (!curriculum.length) return null;
+
+    const stop = new Set(['formulas', 'formula', 'formulario', 'ecuaciones', 'ecuacion', 'identidades', 'identidad', 'leyes', 'ley', 'reglas', 'regla', 'teoremas', 'teorema', 'de', 'del', 'la', 'las', 'los', 'el', 'un', 'una', 'para', 'sobre', 'dame', 'cuales', 'son', 'quiero', 'ver', 'todas', 'todos', 'matematicas']);
+    const tokens = norm.split(' ').filter((w) => w.length >= 3 && !stop.has(w));
+    if (!tokens.length) return null;
+
+    const cleanNorm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const formulaModules = (ns.FormulaSheetsTool && Array.isArray(ns.FormulaSheetsTool.FORMULA_SHEETS_DATA))
+      ? ns.FormulaSheetsTool.FORMULA_SHEETS_DATA
+      : [];
+
+    let bestTopic = null;
+    let bestSubj = null;
+    let bestScore = 0;
+
+    for (const subj of curriculum) {
+      const subjText = cleanNorm(`${subj.name} ${subj.id}`);
+      const hasSheetModule = formulaModules.some((m) => cleanNorm(`${m.id} ${m.name} ${m.shortName || ''}`).includes(cleanNorm(subj.id)));
+      for (const topic of (subj.topics || [])) {
+        const tFormulas = extractTopicFormulas(topic);
+        if (!tFormulas.length && !hasSheetModule) continue;
+        const topicText = cleanNorm([
+          topic.title,
+          topic.summary || '',
+          (topic.keywords || []).join(' '),
+          tFormulas.map((f) => f.name).join(' ')
+        ].join(' '));
+        let score = 0;
+        for (const tk of tokens) {
+          if (topicText.includes(tk)) score += 3;
+          else if (subjText.includes(tk)) score += 2;
+          if (tFormulas.some((f) => cleanNorm(f.name).includes(tk))) score += 2;
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          bestTopic = topic;
+          bestSubj = subj;
+        }
+      }
+    }
+
+    if (!bestTopic || bestScore < 2) return null;
+
+    const collected = [];
+    const seenTex = new Set();
+    const pushFormula = (f) => {
+      if (collected.length >= 8) return;
+      const cleanTex = String(f.tex || '').replace(/^\$+|\$+$/g, '').trim();
+      if (!cleanTex) return;
+      const key = cleanTex.replace(/\s+/g, '');
+      if (seenTex.has(key)) return;
+      seenTex.add(key);
+      collected.push({ name: f.name || 'Fórmula', tex: cleanTex, note: f.note || '' });
+    };
+
+    const topicFormulas = extractTopicFormulas(bestTopic).slice().sort((a, b) => {
+      const aMatch = tokens.some((tk) => cleanNorm(a.name).includes(tk)) ? 1 : 0;
+      const bMatch = tokens.some((tk) => cleanNorm(b.name).includes(tk)) ? 1 : 0;
+      return bMatch - aMatch;
+    });
+    topicFormulas.forEach(pushFormula);
+
+    if (collected.length < 6 && formulaModules.length) {
+      const subjKey = cleanNorm(bestSubj.id);
+      const matchedModule = formulaModules.find((m) => cleanNorm(`${m.id} ${m.name} ${m.shortName || ''}`).includes(subjKey))
+        || formulaModules.find((m) => tokens.some((tk) => cleanNorm(`${m.id} ${m.name} ${m.shortName || ''}`).includes(tk)));
+      if (matchedModule && Array.isArray(matchedModule.sections)) {
+        const sheetFormulas = [];
+        for (const sec of matchedModule.sections) {
+          const secMatch = tokens.some((tk) => cleanNorm(sec.title).includes(tk)) ? 1 : 0;
+          for (const sf of (sec.formulas || [])) {
+            const fMatch = tokens.some((tk) => cleanNorm(sf.name).includes(tk)) ? 2 : 0;
+            sheetFormulas.push({
+              name: sf.name || 'Fórmula',
+              tex: sf.latex || '',
+              note: '',
+              priority: secMatch + fMatch
+            });
+          }
+        }
+        sheetFormulas.sort((a, b) => b.priority - a.priority);
+        sheetFormulas.forEach(pushFormula);
+      }
+    }
+
+    if (collected.length < 6) {
+      for (const otherTopic of (bestSubj.topics || [])) {
+        if (otherTopic === bestTopic) continue;
+        extractTopicFormulas(otherTopic).forEach(pushFormula);
+        if (collected.length >= 6) break;
+      }
+    }
+
+    if (!collected.length) return null;
+
+    const pasos = collected.map((f) => {
+      const note = f.note ? ` — ${f.note}` : '';
+      return `**${f.name}:** $$${f.tex}$$${note}`;
+    });
+    return {
+      isEncyclopedia: true,
+      structured: {
+        es_matematicas: true,
+        tema_relacionado: `Fórmulas · ${bestSubj.name} — ${bestTopic.title}`,
+        expresion_canonica: bestTopic.title,
+        pasos,
+        sugerencia_herramienta: 'formularios'
+      },
+      answerText: `Fórmulas de **${bestTopic.title}** (${bestSubj.name}) tomadas del formulario oficial de MateTic:`,
+      topicJump: { subjectId: bestSubj.id, topicId: bestTopic.id, label: `${bestSubj.name}: ${bestTopic.title}` },
+      mathVerified: true
+    };
+  }
+
   function solveDeterministically(query, context = {}, effortId = 'equilibrado') {
     const raw = String(query || '').trim();
     const norm = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -898,7 +1119,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
 
     const isConceptualDeriv = /\b(que\s+es|explica|explicame|como\s+funciona|definicion|concepto|para\s+que\s+sirve)\b/i.test(norm) && !/\b(?:derivada\s+de|deriva)\s+[a-z0-9(\\]/i.test(norm);
-    const wantsDerivative = !isConceptualDeriv && (/\b(?:derivada|derivar|deriva|diferencial)\b|d\s*\/\s*dx/i.test(norm));
+    const wantsDerivative = !isConceptualDeriv && !/\becuacion(?:es)?\s+diferencial(?:es)?\b/i.test(norm) && (/\b(?:derivada|derivar|deriva|diferencial)\b|d\s*\/\s*dx/i.test(norm));
     const higherOrder = /\b(segunda|2a|2da|tercera|3a|3ra)\s+derivada\b/i.test(norm)
       ? (/\b(tercera|3a|3ra)\b/i.test(norm) ? 3 : 2)
       : 1;
@@ -985,13 +1206,19 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
 
     // 2) Integrales definidas e indefinidas
-    const defIntMatch = norm.match(/\bintegral(?:\s+definida)?\s+(?:de|desde)\s+(-?\d+(?:\.\d+)?)\s+(?:a|hasta)\s+(-?\d+(?:\.\d+)?)\s+de\s+(.+)$/i);
+    const defIntMatch = norm.match(/\bintegral(?:\s+definida)?\s+(?:de|desde)\s+(-?(?:\d+(?:\.\d+)?|\d*\*?pi|pi(?:\/\d+)?))\s+(?:a|hasta)\s+(-?(?:\d+(?:\.\d+)?|\d*\*?pi|pi(?:\/\d+)?))\s+de\s+(.+)$/i);
     if (defIntMatch && ns.MathParser?.evaluate) {
       try {
-        const a = Number(defIntMatch[1]);
-        const b = Number(defIntMatch[2]);
+        const parseBound = (rawB) => {
+          const cleanB = String(rawB || '').trim().replace(/π/g, 'pi');
+          const num = ns.MathParser.evaluate(cleanB, {});
+          const tex = cleanB.replace(/\*/g, '').replace(/pi/gi, '\\pi');
+          return { num, tex };
+        };
+        const aObj = parseBound(defIntMatch[1]);
+        const bObj = parseBound(defIntMatch[2]);
         const integrand = normalizeNaturalMath(defIntMatch[3].replace(/\bdx\b/gi, '').trim());
-        const val = simpsonIntegrate((x) => ns.MathParser.evaluate(integrand, { x }), a, b);
+        const val = simpsonIntegrate((x) => ns.MathParser.evaluate(integrand, { x }), aObj.num, bObj.num);
         if (Number.isFinite(val)) {
           const valFmt = fmtNum(val);
           return applyEffortToResult({
@@ -1000,12 +1227,12 @@ window.MatInteractiva = window.MatInteractiva || {};
               tema_relacionado: 'Cálculo Integral · Integral Definida',
               expresion_canonica: integrand,
               pasos: [
-                `Planteamos $\\int_{${fmtNum(a)}}^{${fmtNum(b)}} (${integrand})\\,dx$.`,
+                `Planteamos $\\int_{${aObj.tex}}^{${bObj.tex}} (${integrand})\\,dx$.`,
                 `Aplicando el Teorema Fundamental del Cálculo y cuadratura numérica de Simpson obtenemos $${valFmt}$.`
               ],
               sugerencia_herramienta: 'graficador'
             },
-            answerText: `La integral definida $\\int_{${fmtNum(a)}}^{${fmtNum(b)}} (${integrand})\\,dx$ vale aproximadamente $${valFmt}$.`,
+            answerText: `La integral definida $\\int_{${aObj.tex}}^{${bObj.tex}} (${integrand})\\,dx$ vale aproximadamente $${valFmt}$.`,
             graphExpr: integrand,
             mathVerified: true
           }, effortId, 'Interpretación geométrica: representa el área neta con signo entre la curva y el eje $x$ en ese intervalo.');
@@ -1015,7 +1242,8 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     if (/\b(?:integral|integrar|integra|antiderivada|primitiva)\b/i.test(norm)) {
       const integrand = exprCandidate.replace(/\bdx\b/gi, '').trim();
-      const terms = splitSignedTerms(integrand);
+      const singleRational = /^-?\d*(?:\.\d+)?\/\(x\s*[+-]\s*\d+(?:\.\d+)?\)$/.test(integrand.replace(/\s+/g, ''));
+      const terms = singleRational ? [integrand] : splitSignedTerms(integrand);
       const antiderivs = terms.map((t) => integrateSingleTerm(t));
       if (antiderivs.length && antiderivs.every((x) => x !== null)) {
         let joined = antiderivs.filter((x) => x !== '0').join(' + ').replace(/\+\s*-/g, '- ');
@@ -1630,7 +1858,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const encyc = findEncyclopediaMatch(raw);
     const match = findBestCurriculumMatch(raw, context);
     const isUnsupportedComputeOrProof = /\b(calcula|calcular|resuelve|resolver|integra|integrar|integral|demuestra|demostrar|demostracion|prueba que|halla|hallar|encuentra|determinante|matriz|inversa|limite|ecuacion diferencial|sistema de|probabilidad de|un tren|un auto|edad de)\b/i.test(norm);
-    const isConceptualQuestion = /\b(que es|explica|explicame|como funciona|idea clave|errores comunes|formula|teorema|definicion|diferencia entre|para que sirve|metodos|resumen|concepto|cuando usar|hipotesis)\b/i.test(norm);
+    const isConceptualQuestion = /\b(que es|explica|explicame|como funciona|como se|cuando|idea clave|errores comunes|formula|teorema|definicion|diferencia entre|para que sirve|metodos|resumen|concepto|cuando usar|hipotesis)\b/i.test(norm);
 
     if (encyc && (!isUnsupportedComputeOrProof || isConceptualQuestion)) {
       const steps = encyc.steps.slice();
@@ -1647,7 +1875,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           sugerencia_herramienta: encyc.tool || 'formularios'
         },
         answerText: encyc.answer,
-        graphExpr: encyc.graphExpr || null,
+        graphExpr: (encyc.graphExpr && /\b(grafica|graficar|dibuja|traza|curva|parabola)\b/i.test(norm)) ? encyc.graphExpr : null,
         mathVerified: true
       }, effortId);
     }
@@ -1672,6 +1900,9 @@ window.MatInteractiva = window.MatInteractiva || {};
       };
     }
 
+    const formulaHit = resolveAppFormulasQuery(raw);
+    if (formulaHit) return applyEffortToResult(formulaHit, effortId);
+
     if (match && match.topic) {
       const methods = ns.getTopicMethods ? ns.getTopicMethods(match.topic) : (match.topic.methods || match.topic.solvingApproaches || []);
       const methodNames = methods.slice(0, 4).map((m) => m.title || m.badge).filter(Boolean);
@@ -1694,9 +1925,29 @@ window.MatInteractiva = window.MatInteractiva || {};
           sugerencia_herramienta: match.topic.graphPreset ? 'graficador' : 'formularios'
         },
         answerText: `**${match.topic.title}** (${match.subj.name}): ${match.topic.summary || simpleExp || ''}`,
-        graphExpr: match.topic.graphPreset || null,
+        graphExpr: /\b(grafica|graficar|dibuja|traza|curva|plano)\b/i.test(norm) ? (match.topic.graphPreset || null) : null,
         mathVerified: true
       }, effortId);
+    }
+
+    if (ns.AIInstantKB && typeof ns.AIInstantKB.search === 'function') {
+      const kbHits = ns.AIInstantKB.search(raw, { limit: 1 });
+      if (kbHits && kbHits.length && kbHits[0].score >= 7.0) {
+        const hit = kbHits[0].entry;
+        return applyEffortToResult({
+          isEncyclopedia: true,
+          structured: {
+            es_matematicas: true,
+            tema_relacionado: hit.topicLabel || hit.subjectId || 'MateTic IA Instantánea',
+            expresion_canonica: hit.title,
+            pasos: Array.isArray(hit.steps) ? hit.steps : [],
+            sugerencia_herramienta: hit.tool || 'formularios'
+          },
+          answerText: `**${hit.title}:** ${hit.answer}`,
+          topicJump: hit.topicJump || null,
+          mathVerified: Boolean(hit.verified)
+        }, effortId);
+      }
     }
 
     return {

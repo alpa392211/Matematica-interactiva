@@ -118,7 +118,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       <div class="subject-header-card">
         <div class="subject-header-top">
           <div class="subject-title-group">
-            <div class="subject-big-icon" style="background:${subj.color}">${subj.symbol}</div>
+            <div class="subject-big-icon ${ns.ToolArtwork?.getSubjectEmblem ? 'has-artwork' : ''}" ${ns.ToolArtwork?.getSubjectEmblem ? '' : `style="background:${subj.color}"`}>${ns.ToolArtwork?.getSubjectEmblem ? ns.ToolArtwork.getSubjectEmblem(subj.id, 54) : subj.symbol}</div>
             <div class="subject-title-text">
               <h1>${subj.name}: ${topic.title}</h1>
               <p>${Comp.rich(topic.summary)}</p>
@@ -145,9 +145,6 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
               ` : ''}
               <button class="btn btn-outline btn-sm" id="btn-topic-editor">
                 ∑ Editor Matemático
-              </button>
-              <button type="button" class="btn btn-outline btn-sm ai-trigger-btn" data-open-matetic-ai="true" data-ai-view="subject" data-ai-subject="${subj.id}" data-ai-topic="${topic.id}">
-                ✨ Preguntar a MateTic AI
               </button>
             </div>
           </details>
@@ -474,6 +471,12 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
               setDockExpanded(false);
             }
             renderActiveTab();
+            const scrollTarget = tabsSentinel || document.getElementById('topic-tab-content');
+            if (scrollTarget && typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+              const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              const topY = Math.max(0, Math.round(scrollTarget.getBoundingClientRect().top + (window.scrollY || 0) - 82));
+              window.scrollTo({ top: topY, behavior: reduced ? 'auto' : 'smooth' });
+            }
           },
           ev.currentTarget
         );

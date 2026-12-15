@@ -5,6 +5,73 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 > **Nota de marca**: A partir de la Fase 15 el proyecto se llama **MateTic** (*Matemáticas Interactivas*, desarrollado por **ALPA Studio**). Las entradas históricas ya escritas en `docs/CAMBIOS.md` y `docs/CAMBIOS_CONTENIDO.md` conservan la denominación previa al cambio de nombre.
 
 ---
+## v4.0.0 — Gran rediseño visual MateTic v4, MateTic AI optimizada y lanzamiento APK
+- **Qué cambió**:
+  - Barra superior simplificada ocultando `#btn-header-back` y `#header-breadcrumb` en `index.html`, `js/app.js` y `css/v5-redesign.css`.
+  - Ajustes (`#settings-modal`) con acordeón exclusivo (solo una sección abierta a la vez con desplazamiento suave), botones cuadrados en `#settings-study-plan-pills` y selector de tema sin desbordes.
+  - Corregido el espacio vacío inferior en hojas modales móviles (`#whats-new-modal`, `.study-plan-modal`, `#settings-modal`).
+  - Editor matemático de MateTic AI (`#ai-math-composer-panel`) con botón `#btn-ai-math-expand` (`Ampliar` / `Reducir`) para escribir cómodamente en pantallas pequeñas.
+  - Catálogo de modelos de MateTic AI simplificado sin ícono `🧠`, sin botón `✕` y sin tarjeta de Visión de Imágenes, manteniendo `MateTic IA Instantánea` como modelo predeterminado.
+  - Sugerencias iniciales de MateTic AI (`formatSuggestionChipHtml` y `buildEmptyStateMarkup`) reordenadas debajo de la cita célebre y corregidas en KaTeX sin desbordamientos ni palabras pegadas.
+  - Sincronizados `package.json`, `android/app/build.gradle` (`versionCode 40000`, `versionName "4.0.0"`), `MateTicUpdaterPlugin.java` y `js/precache-manifest.js`.
+- **Archivos**: `index.html`, `js/app.js`, `js/tools/ai-assistant-ui.js`, `css/v5-redesign.css`, `tests/smart-search-and-ai-ui.test.js`, `js/version.js`, `package.json`, `android/app/build.gradle`, `android/app/src/main/java/com/alpastudio/matetic/MateTicUpdaterPlugin.java`, `js/precache-manifest.js`, `docs/CAMBIOS.md`.
+
+---
+## v3.4.6 — Cero desbordamientos en temas, cajón lateral en IA, sugerencias KaTeX 100% instantáneas y bienvenida desplegable
+- **Qué cambió**:
+  - Corregidos desbordamientos en `.topics-bar .topic-selector-btn` (como Aritmética 3 *Sucesiones, Progresiones Aritméticas y Geométricas*), tarjetas de temas y bloques `.katex-display` en `css/v5-redesign.css`.
+  - En `js/views/subject.js`, cambiar entre `Teoría`, `Ejemplos`, `Problemas` y `Exámenes` desplaza suavemente al inicio del apartado seleccionado.
+  - Corregido el paso 5/14 del recorrido guiado (`js/tools/welcome-tour.js`) apuntando a `.learning-tabs-dock` y asegurando la expansión de pestañas y bienvenida.
+  - Ocultado `#header-breadcrumb` en `index.html` y `css/v5-redesign.css` para centralizar la navegación en el menú lateral.
+  - Convertida la bienvenida principal (`js/views/dashboard.js`) en panel desplegable `#v5-hero-collapsible` con onda sinusoidal y símbolos matemáticos orbitales continuos.
+  - Mejorado `js/engine/ai-orchestrator.js`: integrales definidas con límites en `π`, potencias fraccionarias, `1/(x ± a)`, 5 entradas enciclopédicas adicionales (100% de sugerencias curadas resueltas sin Qwen) y gráficas selectivas.
+  - Renovado `js/tools/ai-assistant-ui.js` y `css/v5-redesign.css`: cajón lateral deslizante `#ai-chats-panel` sin desalinear el escritorio, panel de modelos sin recorte superior (`App instalada` visible), confirmación `¿Quieres reiniciar este chat?`, sugerencias en KaTeX, acciones de mensaje solo con íconos SVG e íconos vectoriales de editor matemático y cámara.
+- **Archivos**: `index.html`, `css/v5-redesign.css`, `js/views/subject.js`, `js/views/dashboard.js`, `js/tools/welcome-tour.js`, `js/engine/ai-orchestrator.js`, `js/tools/ai-assistant-ui.js`, `tests/ai-instant-eval.test.js`, `js/version.js`, `js/precache-manifest.js`, `docs/CAMBIOS.md`.
+
+---
+## v3.4.0 — Ajustes reparados, cero desbordes, menú lateral compacto, AI simplificada, calculadora rápida sin scroll y fórmulas en IA
+- **Qué cambió**:
+  - Reparado `#settings-modal .sheet-modal-body` y `.settings-section-group` (`flex-shrink: 0; overflow: visible`) en `css/v5-redesign.css` para que Ajustes funcione y se desplace en todos los tamaños.
+  - Corregidos desbordes en `subject.js`, burbujas AI (`.ai-topic-jump-btn`), `#ai-math-composer-panel` y encabezados `.dash-tools-group-title`.
+  - Eliminado logo repetido en `.sidebar-brand` (`index.html`), movido `#btn-sidebar-matetic-ia` en formato compacto debajo de «Mi Ruta y Diagnóstico», y eliminados los botones redundantes `data-open-matetic-ai="true"` en herramientas.
+  - Símbolos matemáticos animados (`@keyframes v5MathFloat`) en `.v5-hero-bento` y clase `.top-header.is-scrolled` suave en scroll (`js/app.js`).
+  - Simplificado MateTic AI (`js/tools/ai-assistant-ui.js`): icono SVG de chats, selector compacto `getModelCompactLabel()`, botón fijo «Ajustes», y catálogo por secciones (`Incluidos`, `Rápidos y recomendados`, `Especializados`).
+  - Calculadora rápida (`index.html`, `js/tools/calculator.js`, `js/app.js`) con icono SVG en cabecera y botón desplegable `#btn-toggle-quick-history` sin scroll vertical.
+  - Añadido `resolveAppFormulasQuery(raw)` en `js/engine/ai-orchestrator.js` + prueba en `tests/ai-instant-eval.test.js`.
+- **Archivos**: `index.html`, `js/app.js`, `js/views/dashboard.js`, `js/views/subject.js`, `js/tools/ai-assistant-ui.js`, `js/tools/calculator.js`, `js/tools/daily-practice.js`, `js/tools/expression-editor.js`, `js/tools/grapher.js`, `js/tools/guided-solver.js`, `js/tools/prepmat.js`, `js/engine/ai-orchestrator.js`, `css/v5-redesign.css`, `tests/smart-search-and-ai-ui.test.js`, `tests/ai-instant-eval.test.js`, `js/version.js`, `js/precache-manifest.js`, `docs/CAMBIOS.md`.
+
+---
+## v3.3.0 — Ajustes de UX móvil, restauración de cuadro morado, MateTic AI sin duplicados y Mapa Mental vertical
+- **Qué cambió**:
+  - Eliminado `.v5-header-logo` repetido en la cabecera móvil y retirada `#v5-mobile-bottom-nav` de `index.html`, `js/app.js`, `js/views/components.js` y `css/v5-redesign.css`, restaurando la cabecera sticky original de `css/responsive.css`.
+  - Restaurado el degradado morado/índigo oficial en `.v5-hero-bento` (`css/v5-redesign.css`) manteniendo el acceso destacado a MateTic AI dentro del mismo cuadro.
+  - Eliminados botones repetidos en `js/tools/ai-assistant-ui.js` (`#btn-ai-catalog-shortcut`, `#btn-ai-welcome-models` y `#ai-v5-quick-prefs-bar`) dejando únicamente `#btn-ai-toggle-models` y `#btn-ai-toggle-options` como controles reales, y aplicando `border-radius: 22px` completo en móvil y escritorio.
+  - Implementado mapa mental SVG vertical automático (`isNarrow <= 680px`) en `js/tools/diagnostic-route.js` para apreciarlo completo en pantallas pequeñas.
+  - Corregido `transform: none` en `.kofi-daily-toast` móvil.
+- **Archivos**: `index.html`, `js/app.js`, `js/views/components.js`, `js/tools/ai-assistant-ui.js`, `js/tools/diagnostic-route.js`, `css/v5-redesign.css`, `js/version.js`, `js/precache-manifest.js`, `docs/CAMBIOS.md`.
+
+---
+## v3.2.0 — Rediseño Masivo v5 (MateTic AI P0, Inicio Bento, Navegación Móvil, Sistema de Botones y Herramientas P1/P2)
+- **Qué cambió**:
+  - **MateTic AI Local (P0)**: estudio de 2 columnas en escritorio con barra lateral persistente de conversaciones, topbar compacta con acceso 1-toque al catálogo de modelos y badge de descarga persistente, bienvenida con tarjeta directa de catálogo, barra rápida de preferencias sobre el compositor y soporte `visualViewport`.
+  - **Botón flotante (FAB) de MateTic AI**: restaurado a la esquina inferior derecha en los 14 viewports con apariencia intacta y sin solapamientos con `.kofi-daily-toast` ni `.web-apk-download-fab`.
+  - **Inicio y Navegación (P1)**: hero Bento 2 columnas (acción principal del día + MateTic AI Spotlight), cabecera móvil compacta (`52px`) y barra de navegación inferior táctil `#v5-mobile-bottom-nav`.
+  - **Sistema unificado de botones (P1)**: 10 variantes con tokens v5, área táctil `≥ 44×44 px` y `focus-visible` WCAG AA.
+  - **Calculadora, Práctica Diaria, Mapa Conceptual y módulos P2**: estudios de 2 columnas en escritorio, cabecera compacta en calculadora móvil, panel de detalle sincronizado con barra dedicada y botón `Centrar` en Mapa Conceptual.
+- **Archivos**: `css/v5-redesign.css`, `css/components.css`, `index.html`, `js/app.js`, `js/views/dashboard.js`, `js/tools/ai-assistant-ui.js`, `js/tools/calculator.js`, `js/tools/diagnostic-route.js`, `js/version.js`, `js/precache-manifest.js`, `docs/CAMBIOS.md`, `docs/v5/*`, `tools/v5/*`.
+
+---
+## v3.1.0 — Rediseño integral, logos oficiales con estrella aislada, calculadora móvil, mapa conceptual y MateTic IA Instantánea ampliada
+- **Qué cambió**:
+  - **Nuevos logotipos oficiales y estrella aislada**: se integró el nuevo logo principal de MateTic (`icons/matetic-logo.png`, PWA y Android) y el logo completo de MateTic AI (`icons/matetic-ai-logo.png`) restringido exclusivamente al botón del menú lateral (`#btn-sidebar-matetic-ia`). Se extrajo la estrella aislada transparente (`icons/matetic-ai-star.png`) para el botón flotante redondo inferior izquierdo (`#btn-floating-matetic-ai`, sin texto) y como avatar izquierdo sin fondo de cada respuesta en el chat, rotando únicamente la estrella sobre su centro (respetando `prefers-reduced-motion`).
+  - **Cero solapamiento Ko-fi / FAB IA**: se reubicó `.floating-ai-fab` en la esquina inferior izquierda y `.kofi-daily-toast` arriba de la franja de botones flotantes (`bottom: 84px`), eliminando colisiones en móvil, tablet y escritorio.
+  - **Logos minimalistas de apartados sin desbordamientos**: emblemas vectoriales minimalistas en `js/tools/tool-artwork.js` para herramientas y las 13 materias conservando su color distintivo y `aspect-ratio: 1/1; overflow: hidden`.
+  - **Rediseño de MateTic AI, Calculadora móvil, Práctica Diaria y Mapa Conceptual**: chat aireado con bienvenida en cuadrícula 2×2, catálogo con buscador/filtros/detalles, historial «Tus conversaciones» con vista previa y renombrado, calculadora móvil con teclado esencial 4×5 + cajón científico/memoria plegable (`#calc-sci-drawer`), Práctica Diaria con barra de inicio inmediato, y Mapa Conceptual con zoom y vista sincronizada por niveles (`#diag-mindmap-levels`).
+  - **MateTic IA Instantánea ampliada (`js/engine/ai-instant-kb.js`)**: base local modular con índice invertido, sinónimos, tolerancia tipográfica y abstención honesta que supera 2,000 entradas únicas verificadas en las 13 materias, evaluada con `tests/ai-instant-eval.test.js`.
+  - **Sistema visual y Ajustes**: tokens refinados en tonos menta e índigo (`css/variables.css`), sistema unificado de botones y Ajustes en grupos colapsables (`<details class="settings-section-group">`).
+- **Archivos**: `icons/*`, `android/app/src/main/res/mipmap-*/*`, `android/app/src/main/res/drawable*/splash.png`, `index.html`, `js/tools/tool-artwork.js`, `js/tools/ai-assistant-ui.js`, `js/tools/calculator.js`, `js/tools/daily-practice.js`, `js/tools/diagnostic-route.js`, `js/tools/welcome-tour.js`, `js/engine/ai-instant-kb.js`, `js/engine/ai-orchestrator.js`, `js/app.js`, `js/views/dashboard.js`, `js/views/subject.js`, `js/views/legal.js`, `css/variables.css`, `css/layout.css`, `css/components.css`, `css/tools.css`, `tests/ai-instant-eval.test.js`, `tests/gamification-and-notifications.test.js`, `js/version.js`, `js/precache-manifest.js`, `docs/CAMBIOS.md`.
+
+---
 ## v3.0.6 — Corrección de borde negro al imprimir en modo oscuro
 - **Qué cambió**:
   - En `css/print.css`: se agregó `background: #FFFFFF` en `@page`, se ocultaron elementos flotantes (`#btn-floating-matetic-ai`, `#web-apk-download-fab`, `html::before/after`, `body::after`) y se forzó `color-scheme: light !important` junto con fondo blanco puro y variables de tema claro en `:root`, `html[data-theme="dark"]` y `body` dentro de `@media print`.

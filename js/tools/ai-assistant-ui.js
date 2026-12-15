@@ -85,11 +85,14 @@ window.MatInteractiva = window.MatInteractiva || {};
     }));
   }
 
-  async function persistChatRecord(chatId, msgs) {
+  async function persistChatRecord(chatId, msgs, customTitle = null) {
     if (!chatId || !Array.isArray(msgs) || !msgs.length) return;
+    const existing = cachedChatsList.find((c) => c.id === chatId);
+    const title = customTitle || (existing && existing.customTitle ? existing.title : buildChatTitleFromMessages(msgs));
     const entry = {
       id: chatId,
-      title: buildChatTitleFromMessages(msgs),
+      title,
+      customTitle: Boolean(customTitle || (existing && existing.customTitle)),
       updatedAt: Date.now(),
       messages: sanitizeMessagesForStore(msgs)
     };
@@ -146,6 +149,30 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
     const list = await loadSavedChatsAsync();
     return list.find((c) => c.id === chatId) || null;
+  }
+
+  async function renameSavedChat(chatId, newTitle) {
+    const clean = String(newTitle || '').replace(/\s+/g, ' ').trim();
+    if (!chatId || !clean) return false;
+    const full = await loadFullChatAsync(chatId);
+    if (!full) return false;
+    const entry = Object.assign({}, full, { title: clean.slice(0, 60), customTitle: true, updatedAt: Date.now() });
+    if (ns.AIChatStore && typeof ns.AIChatStore.saveChat === 'function') {
+      await ns.AIChatStore.saveChat(entry);
+      cachedChatsList = await ns.AIChatStore.listChats();
+      return true;
+    }
+    try {
+      const list = await loadSavedChatsAsync();
+      const idx = list.findIndex((c) => c.id === chatId);
+      if (idx >= 0) {
+        list[idx] = entry;
+        window.localStorage?.setItem?.(CHATS_STORAGE_KEY, JSON.stringify(list));
+        cachedChatsList = list;
+        return true;
+      }
+    } catch (_) {}
+    return false;
   }
 
   async function deleteSavedChat(chatId) {
@@ -272,11 +299,24 @@ window.MatInteractiva = window.MatInteractiva || {};
     return 'MateTic IA Instantánea' + freeTag;
   }
 
+  function getModelCompactLabel() {
+    const llm = ns.Native && ns.Native.LLM;
+    const freeTag = getPrefs().aiFreeModeUnlocked ? ' 🔓' : '';
+    if (llm && typeof llm.isModelLoaded === 'function' && llm.isModelLoaded()) {
+      const id = String(llm.getLoadedModelId?.() || '');
+      if (id.includes('abliterated')) return 'Libre' + freeTag;
+      if (id.includes('math')) return 'Cálculo' + freeTag;
+      if (id.includes('deepseek')) return 'Razonamiento' + freeTag;
+      if (id.includes('0.5b')) return 'Ligera' + freeTag;
+      if (id.includes('1.5b')) return 'Media' + freeTag;
+      if (id.includes('3b')) return 'Avanzada' + freeTag;
+      return 'Local' + freeTag;
+    }
+    return 'Instantánea' + freeTag;
+  }
+
   function getOptionsPillLabel() {
-    const effMap = { rapido: '⚡ Rápido', equilibrado: '⚖️ Equilibrado', profundo: '🧠 Profundo' };
-    const lenMap = { corta: ' · Corta', media: '', larga: ' · Larga' };
-    const modeTag = currentMode === 'conceptual' ? ' · Conceptual' : '';
-    return `${effMap[currentEffort] || '⚖️ Equilibrado'}${lenMap[currentLength] || ''}${modeTag}`;
+    return 'Ajustes';
   }
 
   function getSuggestedPrompts() {
@@ -298,45 +338,121 @@ window.MatInteractiva = window.MatInteractiva || {};
     return { quote: 'Pienso, luego existo; y en matemáticas, todo problema complejo se divide en partes simples.', author: 'René Descartes', area: 'Geometría Analítica' };
   }
 
-  function buildStarLogoSvg(gradSuffix, size = 38) {
-    return `
-      <svg class="matetic-ai-star-svg" viewBox="0 0 40 40" width="${size}" height="${size}" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="matetic-ai-bg-${gradSuffix}" x1="3" y1="3" x2="37" y2="37" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#2563eb" />
-            <stop offset="52%" stop-color="#4f46e5" />
-            <stop offset="100%" stop-color="#06b6d4" />
-          </linearGradient>
-          <linearGradient id="matetic-ai-star-${gradSuffix}" x1="12" y1="8" x2="29" y2="32" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#ffffff" />
-            <stop offset="60%" stop-color="#e0f2fe" />
-            <stop offset="100%" stop-color="#bae6fd" />
-          </linearGradient>
-        </defs>
-        <rect x="2" y="2" width="36" height="36" rx="11" fill="url(#matetic-ai-bg-${gradSuffix})" />
-        <rect x="2.75" y="2.75" width="34.5" height="34.5" rx="10.25" stroke="rgba(255,255,255,0.28)" stroke-width="1" />
-        <ellipse cx="20" cy="20" rx="14.5" ry="6.2" transform="rotate(-32 20 20)" stroke="rgba(186,230,253,0.48)" stroke-width="1.35" />
-        <path d="M20 7.5C21.1 14.2 25.8 18.9 32.5 20C25.8 21.1 21.1 25.8 20 32.5C18.9 25.8 14.2 21.1 7.5 20C14.2 18.9 18.9 14.2 20 7.5Z" fill="url(#matetic-ai-star-${gradSuffix})" />
-      </svg>
-    `;
+  function buildAiStarImg(size = 28, extraClass = '') {
+    const px = Math.max(16, Math.round(Number(size) || 28));
+    const cls = extraClass ? `ai-star-img ${extraClass}` : 'ai-star-img';
+    return `<img src="icons/matetic-ai-star.png" alt="" class="${cls}" width="${px}" height="${px}" decoding="async" />`;
+  }
+
+  function getAiConnectionStatus(downloadState) {
+    if (downloadState && downloadState.status === 'downloading') {
+      return { stateClass: 'is-downloading', label: `Descargando ${downloadState.percent || 0}%` };
+    }
+    if (activeGeneration) {
+      return { stateClass: 'is-loading', label: 'Respondiendo…' };
+    }
+    const llm = ns.Native && ns.Native.LLM;
+    if (llm && typeof llm.isModelLoaded === 'function' && llm.isModelLoaded()) {
+      return { stateClass: 'is-ready', label: 'Modelo activo' };
+    }
+    if (ns.AIOrchestrator && typeof ns.AIOrchestrator.ask === 'function') {
+      return { stateClass: 'is-ready', label: 'Listo' };
+    }
+    return { stateClass: 'is-error', label: 'No disponible' };
+  }
+
+  const CHATS_DRAWER_ICON_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6A2.5 2.5 0 0 1 16.5 15H11l-4 3.5V15H7.5A2.5 2.5 0 0 1 5 12.5z"/><line x1="9" y1="8.2" x2="15" y2="8.2"/><line x1="9" y1="11.2" x2="13" y2="11.2"/></svg>';
+  const MATH_SIGMA_SVG = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5H7l6.5 7L7 19h11"/></svg>';
+  const CAMERA_ICON_SVG = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h2l1.4-2h4.2l1.4 2h2A2.5 2.5 0 0 1 20 8.5v9A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.2"/></svg>';
+  const COPY_ICON_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg>';
+  const CHECK_ICON_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  const REPEAT_ICON_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>';
+  const EDIT_ICON_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4z"/></svg>';
+
+  function toLatexFragment(expr) {
+    let s = String(expr || '').trim();
+    s = s.replace(/\*\*/g, '^')
+      .replace(/sqrt\(([^)]+)\)/gi, '\\sqrt{$1}')
+      .replace(/\bsin\(/gi, '\\sin(')
+      .replace(/\bcos\(/gi, '\\cos(')
+      .replace(/\btan\(/gi, '\\tan(')
+      .replace(/\bln\(/gi, '\\ln(')
+      .replace(/\bpi\b/gi, '\\pi')
+      .replace(/<=/g, '\\le ')
+      .replace(/>=/g, '\\ge ')
+      .replace(/\s*\*\s*/g, '\\cdot ');
+    s = s.replace(/\^\(([^)]+)\)/g, '^{$1}');
+    return s;
+  }
+
+  function formatSuggestionChipHtml(promptText) {
+    const raw = String(promptText || '').trim();
+    if (!raw) return '';
+    let rich = raw;
+    const matM = raw.match(/^\[\[\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]\s*,\s*\[\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]\]$/);
+    if (/Determinante de \[\[/.test(raw)) {
+      const m = raw.match(/Determinante de \[\[\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]\s*,\s*\[\s*([^,\]]+)\s*,\s*([^\]]+)\s*\]\]/i);
+      if (m) rich = `Determinante $\\begin{pmatrix}${m[1]} & ${m[2]} \\\\ ${m[3]} & ${m[4]}\\end{pmatrix}$`;
+    } else if (/^Integral de ([^\s]+) a ([^\s]+) de (.+)$/i.test(raw)) {
+      const m = raw.match(/^Integral de ([^\s]+) a ([^\s]+) de (.+)$/i);
+      const a = m[1].toLowerCase() === 'pi' ? '\\pi' : m[1];
+      const b = m[2].toLowerCase() === 'pi' ? '\\pi' : m[2];
+      rich = `$\\int_{${a}}^{${b}} (${toLatexFragment(m[3])})\\,dx$`;
+    } else if (/^Integral de (.+)$/i.test(raw)) {
+      const m = raw.match(/^Integral de (.+)$/i);
+      rich = `$\\int (${toLatexFragment(m[1])})\\,dx$`;
+    } else if (/^L[ií]mite cuando x tiende a ([^\s]+) de (.+)$/i.test(raw)) {
+      const m = raw.match(/^L[ií]mite cuando x tiende a ([^\s]+) de (.+)$/i);
+      const t = /infinito/i.test(m[1]) ? '\\infty' : m[1];
+      rich = `$\\lim_{x \\to ${t}} ${toLatexFragment(m[2])}$`;
+    } else if (/^Combinaciones de (\d+) en (\d+)$/i.test(raw)) {
+      const m = raw.match(/^Combinaciones de (\d+) en (\d+)$/i);
+      rich = `Combinaciones $\\binom{${m[1]}}{${m[2]}}$`;
+    } else if (/^Simplifica ra[ií]z de (\d+)$/i.test(raw)) {
+      const m = raw.match(/^Simplifica ra[ií]z de (\d+)$/i);
+      rich = `Simplifica $\\sqrt{${m[1]}}$`;
+    } else if (/^(Segunda |Tercera )?Derivada de (.+)$/i.test(raw)) {
+      const m = raw.match(/^(Segunda |Tercera )?Derivada de (.+)$/i);
+      const ord = /segunda/i.test(m[1] || '') ? '^2' : (/tercera/i.test(m[1] || '') ? '^3' : '');
+      const cleanExpr = m[2].replace(/\s+paso a paso$/i, '');
+      rich = `$\\frac{d${ord}}{dx${ord}}(${toLatexFragment(cleanExpr)})$`;
+    } else if (/^Recta tangente a (.+?) en x\s*=\s*([^\s?]+)$/i.test(raw)) {
+      const m = raw.match(/^Recta tangente a (.+?) en x\s*=\s*([^\s?]+)$/i);
+      rich = `Recta tangente a $${toLatexFragment(m[1])}$ en $x = ${m[2]}$`;
+    } else if (/^Sistema (.+?) y (.+)$/i.test(raw)) {
+      const m = raw.match(/^Sistema (.+?) y (.+)$/i);
+      rich = `Sistema $${toLatexFragment(m[1])}$ y $${toLatexFragment(m[2])}$`;
+    } else if (/^(Distancia|Pendiente|Punto medio) entre (\([^)]+\)) y (\([^)]+\))$/i.test(raw)) {
+      const m = raw.match(/^(Distancia|Pendiente|Punto medio) entre (\([^)]+\)) y (\([^)]+\))$/i);
+      rich = `${m[1]} entre $${m[2]}$ y $${m[3]}$`;
+    } else if (/^(Resuelve|Factoriza|Inecuaci[oó]n|Racionaliza|Completa el cuadrado de) (.+)$/i.test(raw)) {
+      const m = raw.match(/^(Resuelve|Factoriza|Inecuaci[oó]n|Racionaliza|Completa el cuadrado de) (.+)$/i);
+      rich = `${m[1]} $${toLatexFragment(m[2])}$`;
+    } else if (/^¿Cu[aá]nto vale ([^?]+)\?$/i.test(raw)) {
+      const m = raw.match(/^¿Cu[aá]nto vale ([^?]+)\?$/i);
+      rich = `¿Cuánto vale $${toLatexFragment(m[1])}$?`;
+    } else if (!matM && /\S+\^[0-9({]/.test(raw)) {
+      rich = raw.replace(/\b[a-zA-Z0-9()]+\^[0-9({][a-zA-Z0-9()+\-*/^{}]*/g, (seg) => `$${toLatexFragment(seg)}$`);
+    }
+    return renderRich(rich);
   }
 
   function buildEmptyStateMarkup() {
     const suggestions = getSuggestedPrompts();
     const qObj = getWelcomeQuote();
     return `
-      <div class="ai-chat-empty">
-        <div class="ai-empty-star is-animated" aria-hidden="true">${buildStarLogoSvg('empty', 58)}</div>
-        <strong>¿Qué resolvemos hoy?</strong>
-        <p>Escribe tu duda, adjunta una foto con <strong>📷</strong> o arma fórmulas con <strong>∑</strong>.</p>
+      <div class="ai-chat-empty ai-v5-welcome">
+        <div class="ai-empty-star" aria-hidden="true">${buildAiStarImg(44, 'ai-welcome-star')}</div>
+        <strong>¿Qué vamos a resolver hoy?</strong>
+        <p>Escribe tu duda matemática, adjunta una foto o arma fórmulas con el editor.</p>
         ${qObj ? `
           <blockquote class="ai-welcome-quote">
             <span>«${escapeHtml(qObj.quote)}»</span>
             <footer>— ${escapeHtml(qObj.author)} · <em>${escapeHtml(qObj.area)}</em></footer>
           </blockquote>
         ` : ''}
-        <div class="ai-suggestions-row" aria-label="Ejemplos de consulta rápida">
-          ${suggestions.map((s) => `<button type="button" class="ai-suggestion-chip" data-ai-suggest="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join('')}
+        <div class="ai-suggestions-row ai-v5-suggestions-grid" aria-label="Ejemplos de consulta rápida">
+          ${suggestions.map((s) => `<button type="button" class="ai-suggestion-chip" data-ai-suggest="${escapeHtml(s)}">${formatSuggestionChipHtml(s)}</button>`).join('')}
         </div>
       </div>
     `;
@@ -376,13 +492,13 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (native && llmLoaded) {
       text = `<strong>${escapeHtml(getModelShortLabel())} activa:</strong> funcionando 100 % sin conexión.`;
     } else if (native && llmAvailable) {
-      text = '<strong>Visión de Imágenes Activada</strong> y modelos locales listos para descargar o activar.';
+      text = '<strong>MateTic IA Instantánea</strong> activa y modelos locales listos para descargar.';
     } else if (native) {
       text = '<strong>App instalada:</strong> MateTic IA Instantánea lista sin conexión.';
     } else if (isIos) {
       text = '<strong>Aviso iPhone/iPad:</strong> aquí funciona MateTic IA Instantánea sin conexión.';
     } else {
-      text = '<strong>Versión web:</strong> aquí funciona MateTic IA Instantánea; los modelos descargables y Visión de Imágenes están en la app Android.';
+      text = '<strong>Versión web:</strong> aquí funciona MateTic IA Instantánea; los modelos descargables están en la app Android.';
     }
     return `<div class="ai-platform-notice" id="ai-platform-notice" role="note">ℹ️ ${text}</div>`;
   }
@@ -393,10 +509,17 @@ window.MatInteractiva = window.MatInteractiva || {};
         ${buildPlatformNoticeMarkup()}
         <div class="ai-models-panel-head">
           <div>
-            <strong>🧠 Modelos de MateTic IA</strong>
+            <strong>Modelos de IA</strong>
             <span class="ai-models-hw-line" id="ai-models-hw-line">Detectando hardware del dispositivo…</span>
           </div>
-          <button type="button" class="btn btn-glass btn-sm ai-icon-btn" id="btn-ai-models-close" aria-label="Cerrar panel de modelos">✕</button>
+        </div>
+        <div class="ai-models-toolbar">
+          <input type="search" id="ai-models-search" class="ws-input-control ai-panel-search" placeholder="Buscar modelo…" aria-label="Buscar modelo de IA" />
+          <div class="ai-models-filters" id="ai-models-filters" role="group" aria-label="Filtrar modelos">
+            <button type="button" class="ai-filter-chip is-active" data-ai-model-filter="todos">Todos</button>
+            <button type="button" class="ai-filter-chip" data-ai-model-filter="incluidos">Incluidos</button>
+            <button type="button" class="ai-filter-chip" data-ai-model-filter="descargables">Descargables</button>
+          </div>
         </div>
         <div class="ai-models-list" id="ai-models-list"></div>
       </section>
@@ -408,7 +531,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       <section class="ai-chats-panel ai-popover-sheet" id="ai-chats-panel" aria-label="Historial de chats guardados" hidden>
         <div class="ai-models-panel-head">
           <div>
-            <strong>💬 Chats guardados</strong>
+            <strong>💬 Tus conversaciones</strong>
             <span class="ai-models-hw-line" id="ai-chats-storage-line">Guardados en tu dispositivo</span>
           </div>
           <div class="ai-chats-head-btns">
@@ -416,9 +539,12 @@ window.MatInteractiva = window.MatInteractiva || {};
             <button type="button" class="btn btn-glass btn-sm ai-icon-btn" id="btn-ai-chats-close" aria-label="Cerrar historial de chats">✕</button>
           </div>
         </div>
+        <div class="ai-chats-search-wrap" id="ai-chats-search-wrap" hidden>
+          <input type="search" id="ai-chats-search" class="ws-input-control ai-panel-search" placeholder="Buscar conversación…" aria-label="Buscar en tus conversaciones" />
+        </div>
         <div class="ai-chats-list" id="ai-chats-list"></div>
         <div class="ai-chats-footer">
-          <button type="button" class="btn btn-outline btn-sm" id="btn-ai-delete-all-chats">🗑️ Borrar todos los chats</button>
+          <button type="button" class="btn btn-outline btn-sm ai-delete-all-subtle" id="btn-ai-delete-all-chats">🗑️ Borrar todos los chats</button>
         </div>
       </section>
     `;
@@ -492,107 +618,121 @@ window.MatInteractiva = window.MatInteractiva || {};
     currentLength = getSavedLength();
     return `
       ${buildModelsPanelMarkup()}
-      ${buildChatsPanelMarkup()}
 
-      <div class="ai-activate-banner" id="ai-activate-banner" hidden>
-        <span class="ai-activate-banner-text" id="ai-activate-banner-text">Modelo descargado (inactivo)</span>
-        <div class="ai-activate-banner-actions">
-          <button type="button" class="btn btn-primary btn-sm" id="btn-ai-quick-activate">▶ Activar</button>
-          <button type="button" class="btn btn-glass btn-sm" id="btn-ai-dismiss-activate" aria-label="Ocultar aviso">✕</button>
-        </div>
-      </div>
+      <div class="ai-v5-studio-grid">
+        <div class="ai-chats-scrim" id="ai-chats-scrim" hidden></div>
+        ${buildChatsPanelMarkup()}
 
-      <div class="ai-chat-thread" id="ai-chat-thread" aria-live="polite">
-        ${buildEmptyStateMarkup()}
-      </div>
-
-      <div class="ai-gemini-dock">
-        <div class="ai-options-popover ai-popover-sheet" id="ai-options-popover" role="dialog" aria-label="Opciones de estilo, pensamiento y longitud" hidden>
-          <div class="ai-opt-group">
-            <span class="ai-opt-label">Estilo de respuesta</span>
-            <div class="ai-mode-switch" role="group" aria-label="Modo de respuesta de MateTic AI">
-              <button type="button" class="settings-seg-btn ${currentMode === 'structured' ? 'is-active' : ''}" data-ai-mode="structured" aria-pressed="${currentMode === 'structured'}">📐 Paso a paso</button>
-              <button type="button" class="settings-seg-btn ${currentMode === 'conceptual' ? 'is-active' : ''}" data-ai-mode="conceptual" aria-pressed="${currentMode === 'conceptual'}">💡 Conceptual</button>
+        <div class="ai-v5-main-col" id="ai-v5-main-col">
+          <div class="ai-activate-banner" id="ai-activate-banner" hidden>
+            <span class="ai-activate-banner-text" id="ai-activate-banner-text">Modelo descargado (inactivo)</span>
+            <div class="ai-activate-banner-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-ai-quick-activate">▶ Activar</button>
+              <button type="button" class="btn btn-glass btn-sm" id="btn-ai-dismiss-activate" aria-label="Ocultar aviso">✕</button>
             </div>
           </div>
-          <div class="ai-opt-group">
-            <span class="ai-opt-label">Nivel de pensamiento</span>
-            <div class="ai-effort-switch" role="group" aria-label="Nivel de pensamiento de MateTic AI">
-              <button type="button" class="settings-seg-btn ${currentEffort === 'rapido' ? 'is-active' : ''}" data-ai-effort="rapido" aria-pressed="${currentEffort === 'rapido'}">⚡ Rápido</button>
-              <button type="button" class="settings-seg-btn ${currentEffort === 'equilibrado' ? 'is-active' : ''}" data-ai-effort="equilibrado" aria-pressed="${currentEffort === 'equilibrado'}">⚖️ Equilibrado</button>
-              <button type="button" class="settings-seg-btn ${currentEffort === 'profundo' ? 'is-active' : ''}" data-ai-effort="profundo" aria-pressed="${currentEffort === 'profundo'}">🧠 Profundo</button>
-            </div>
-          </div>
-          <div class="ai-opt-group">
-            <span class="ai-opt-label">Longitud de respuesta</span>
-            <div class="ai-length-switch" role="group" aria-label="Longitud de respuesta de MateTic AI">
-              <button type="button" class="settings-seg-btn ${currentLength === 'corta' ? 'is-active' : ''}" data-ai-length="corta" aria-pressed="${currentLength === 'corta'}">✂️ Corta</button>
-              <button type="button" class="settings-seg-btn ${currentLength === 'media' ? 'is-active' : ''}" data-ai-length="media" aria-pressed="${currentLength === 'media'}">📄 Media</button>
-              <button type="button" class="settings-seg-btn ${currentLength === 'larga' ? 'is-active' : ''}" data-ai-length="larga" aria-pressed="${currentLength === 'larga'}">📚 Larga</button>
-            </div>
-          </div>
-        </div>
 
-        <div class="ai-photo-source-popover ai-popover-sheet" id="ai-photo-source-popover" role="dialog" aria-label="Elegir origen de la foto" hidden>
-          <button type="button" class="ai-photo-source-btn" id="btn-ai-photo-camera">📸 Tomar foto con cámara</button>
-          <button type="button" class="ai-photo-source-btn" id="btn-ai-photo-gallery">🖼️ Subir desde galería / archivos</button>
-        </div>
+          <div class="ai-chat-thread" id="ai-chat-thread" aria-live="polite">
+            ${buildEmptyStateMarkup()}
+          </div>
 
-        <section class="ai-math-composer-panel ai-math-sheet ai-popover-sheet" id="ai-math-composer-panel" aria-label="Teclado matemático para MateTic AI" hidden>
-          <div class="ai-math-sheet-sticky">
-            <div class="ai-math-sheet-head">
-              <div class="ai-math-kb-notice" id="ai-math-kb-notice">
-                <strong>Editor visual:</strong> arma tu fórmula y toca <em>Usar en chat</em>.
+          <div class="ai-gemini-dock" id="ai-gemini-dock">
+            <div class="ai-options-popover ai-popover-sheet" id="ai-options-popover" role="dialog" aria-label="Opciones de estilo, pensamiento y longitud" hidden>
+              <div class="ai-opt-group">
+                <span class="ai-opt-label">Estilo de respuesta</span>
+                <div class="ai-mode-switch" role="group" aria-label="Modo de respuesta de MateTic AI">
+                  <button type="button" class="settings-seg-btn ${currentMode === 'structured' ? 'is-active' : ''}" data-ai-mode="structured" aria-pressed="${currentMode === 'structured'}">📐 Paso a paso</button>
+                  <button type="button" class="settings-seg-btn ${currentMode === 'conceptual' ? 'is-active' : ''}" data-ai-mode="conceptual" aria-pressed="${currentMode === 'conceptual'}">💡 Conceptual</button>
+                </div>
               </div>
-              <button type="button" class="btn btn-glass btn-sm ai-icon-btn" id="btn-ai-math-close" aria-label="Cerrar teclado matemático">✕</button>
-            </div>
-            <div class="ai-math-compose-row">
-              <div class="ai-math-field-mount" id="ai-math-field-mount"></div>
-              <div class="ai-math-inline-preview">
-                <div class="ai-math-preview-visual" id="ai-math-preview-visual" hidden></div>
-                <span class="ai-math-preview-label">Texto:</span>
-                <code class="ai-math-preview-text" id="ai-math-preview-text">—</code>
+              <div class="ai-opt-group">
+                <span class="ai-opt-label">Nivel de pensamiento</span>
+                <div class="ai-effort-switch" role="group" aria-label="Nivel de pensamiento de MateTic AI">
+                  <button type="button" class="settings-seg-btn ${currentEffort === 'rapido' ? 'is-active' : ''}" data-ai-effort="rapido" aria-pressed="${currentEffort === 'rapido'}">⚡ Rápido</button>
+                  <button type="button" class="settings-seg-btn ${currentEffort === 'equilibrado' ? 'is-active' : ''}" data-ai-effort="equilibrado" aria-pressed="${currentEffort === 'equilibrado'}">⚖️ Equilibrado</button>
+                  <button type="button" class="settings-seg-btn ${currentEffort === 'profundo' ? 'is-active' : ''}" data-ai-effort="profundo" aria-pressed="${currentEffort === 'profundo'}">🧠 Profundo</button>
+                </div>
               </div>
-              <div class="ai-math-compose-btns">
-                <button type="button" class="btn btn-primary btn-sm" id="btn-ai-math-insert">Usar en chat</button>
-                <button type="button" class="btn btn-glass btn-sm" id="btn-ai-math-clear" title="Limpiar ecuación" aria-label="Limpiar ecuación">⌫</button>
+              <div class="ai-opt-group">
+                <span class="ai-opt-label">Longitud de respuesta</span>
+                <div class="ai-length-switch" role="group" aria-label="Longitud de respuesta de MateTic AI">
+                  <button type="button" class="settings-seg-btn ${currentLength === 'corta' ? 'is-active' : ''}" data-ai-length="corta" aria-pressed="${currentLength === 'corta'}">✂️ Corta</button>
+                  <button type="button" class="settings-seg-btn ${currentLength === 'media' ? 'is-active' : ''}" data-ai-length="media" aria-pressed="${currentLength === 'media'}">📄 Media</button>
+                  <button type="button" class="settings-seg-btn ${currentLength === 'larga' ? 'is-active' : ''}" data-ai-length="larga" aria-pressed="${currentLength === 'larga'}">📚 Larga</button>
+                </div>
               </div>
             </div>
-          </div>
-          <div class="ai-math-visual-kb" id="ai-math-visual-kb"></div>
-        </section>
 
-        <form class="ai-composer-card" id="ai-assistant-form">
-          <input type="file" id="ai-image-file-input" accept="image/*" hidden />
-          <input type="file" id="ai-image-camera-input" accept="image/*" capture="environment" hidden />
-          <div class="ai-image-preview-chip" id="ai-image-preview-chip" hidden>
-            <img id="ai-image-preview-thumb" alt="Vista previa adjunta (toca para inspeccionar)" title="Toca para inspeccionar imagen" />
-            <span class="ai-image-preview-status" id="ai-image-preview-status">🔍 Leyendo imagen…</span>
-            <button type="button" class="btn btn-glass btn-sm" id="btn-ai-remove-image" aria-label="Quitar imagen">✕</button>
-          </div>
-          <textarea
-            id="ai-assistant-input"
-            rows="1"
-            class="ws-input-control ai-assistant-input"
-            placeholder="Pregunta a MateTic AI..."
-            autocomplete="off"
-            aria-label="Escribe tu consulta matemática para MateTic AI">${escapeHtml(initialQuery)}</textarea>
-          <div class="ai-composer-bar">
-            <div class="ai-composer-left">
-              <button type="button" class="btn btn-outline btn-sm ai-math-kb-toggle" id="btn-ai-toggle-math-kb" aria-expanded="false" aria-controls="ai-math-composer-panel" title="Teclado matemático">
-                ∑
-              </button>
-              <button type="button" class="btn btn-outline btn-sm ai-attach-img-btn" id="btn-ai-attach-image" aria-expanded="false" aria-controls="ai-photo-source-popover" title="Tomar foto o subir imagen" aria-label="Tomar foto o subir imagen">
-                📷
-              </button>
-              <button type="button" class="ai-options-pill-btn" id="btn-ai-toggle-options" aria-expanded="false" aria-controls="ai-options-popover" title="Estilo, pensamiento y longitud">
-                <span id="ai-options-pill-label">${escapeHtml(getOptionsPillLabel())}</span>
-                <span aria-hidden="true">▾</span>
-              </button>
+            <div class="ai-photo-source-popover ai-popover-sheet" id="ai-photo-source-popover" role="dialog" aria-label="Elegir origen de la foto" hidden>
+              <button type="button" class="ai-photo-source-btn" id="btn-ai-photo-camera">📸 Tomar foto con cámara</button>
+              <button type="button" class="ai-photo-source-btn" id="btn-ai-photo-gallery">🖼️ Subir desde galería / archivos</button>
             </div>
-            <button type="submit" class="btn btn-primary ai-send-btn" id="btn-ai-send" title="Enviar consulta" aria-label="Enviar consulta">↑</button>
+
+            <section class="ai-math-composer-panel ai-math-sheet ai-popover-sheet" id="ai-math-composer-panel" aria-label="Teclado matemático para MateTic AI" hidden>
+              <div class="ai-math-sheet-sticky">
+                <div class="ai-math-sheet-head">
+                  <div class="ai-math-kb-notice" id="ai-math-kb-notice">
+                    <strong>Editor matemático:</strong> arma tu fórmula y toca <em>Usar en chat</em>.
+                  </div>
+                  <div class="ai-math-sheet-actions">
+                    <button type="button" class="btn btn-outline btn-sm ai-math-expand-btn" id="btn-ai-math-expand" aria-pressed="false" title="Ampliar editor matemático">⛶ Ampliar</button>
+                    <button type="button" class="btn btn-glass btn-sm ai-icon-btn" id="btn-ai-math-close" aria-label="Cerrar teclado matemático">✕</button>
+                  </div>
+                </div>
+                <div class="ai-math-compose-row">
+                  <div class="ai-math-field-mount" id="ai-math-field-mount"></div>
+                  <div class="ai-math-inline-preview">
+                    <div class="ai-math-preview-visual" id="ai-math-preview-visual" hidden></div>
+                    <span class="ai-math-preview-label">Texto:</span>
+                    <code class="ai-math-preview-text" id="ai-math-preview-text">—</code>
+                  </div>
+                  <div class="ai-math-compose-btns">
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-ai-math-insert">Usar en chat</button>
+                    <button type="button" class="btn btn-glass btn-sm" id="btn-ai-math-clear" title="Limpiar ecuación" aria-label="Limpiar ecuación">⌫</button>
+                  </div>
+                </div>
+              </div>
+              <div class="ai-math-visual-kb" id="ai-math-visual-kb"></div>
+            </section>
+
+            <form class="ai-composer-card" id="ai-assistant-form">
+              <input type="file" id="ai-image-file-input" accept="image/*" hidden />
+              <input type="file" id="ai-image-camera-input" accept="image/*" capture="environment" hidden />
+              <div class="ai-image-preview-chip" id="ai-image-preview-chip" hidden>
+                <img id="ai-image-preview-thumb" alt="Vista previa adjunta (toca para inspeccionar)" title="Toca para inspeccionar imagen" />
+                <span class="ai-image-preview-status" id="ai-image-preview-status">🔍 Leyendo imagen…</span>
+                <button type="button" class="btn btn-glass btn-sm" id="btn-ai-remove-image" aria-label="Quitar imagen">✕</button>
+              </div>
+              <textarea
+                id="ai-assistant-input"
+                rows="1"
+                class="ws-input-control ai-assistant-input"
+                placeholder="Pregunta a MateTic AI..."
+                autocomplete="off"
+                aria-label="Escribe tu consulta matemática para MateTic AI">${escapeHtml(initialQuery)}</textarea>
+              <div class="ai-composer-bar">
+                <div class="ai-composer-left">
+                  <button type="button" class="btn btn-outline btn-sm ai-math-kb-toggle" id="btn-ai-toggle-math-kb" aria-expanded="false" aria-controls="ai-math-composer-panel" title="Editor de expresiones matemáticas" aria-label="Editor de expresiones matemáticas">
+                    ${MATH_SIGMA_SVG}
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm ai-attach-img-btn" id="btn-ai-attach-image" aria-expanded="false" aria-controls="ai-photo-source-popover" title="Tomar foto o subir imagen" aria-label="Tomar foto o subir imagen">
+                    ${CAMERA_ICON_SVG}
+                  </button>
+                  <button type="button" class="ai-options-pill-btn" id="btn-ai-toggle-options" aria-expanded="false" aria-controls="ai-options-popover" title="Ajustes de respuesta de MateTic AI">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+                      <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+                      <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+                      <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+                    </svg>
+                    <span id="ai-options-pill-label">Ajustes</span>
+                  </button>
+                </div>
+                <button type="submit" class="btn btn-primary ai-send-btn" id="btn-ai-send" title="Enviar consulta" aria-label="Enviar consulta">↑</button>
+              </div>
+            </form>
           </div>
-        </form>
+        </div>
       </div>
     `;
   }
@@ -611,6 +751,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const modelsListEl = root.querySelector('#ai-models-list');
     const modelsHwEl = root.querySelector('#ai-models-hw-line');
     const chatsPanel = root.querySelector('#ai-chats-panel');
+    const chatsScrim = root.querySelector('#ai-chats-scrim');
     const chatsToggleBtn = root.querySelector('#btn-ai-toggle-chats');
     const chatsListEl = root.querySelector('#ai-chats-list');
     const chatsStorageLine = root.querySelector('#ai-chats-storage-line');
@@ -664,7 +805,30 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     function syncModelPillLabel() {
       const lbl = root.querySelector('#ai-model-pill-label');
-      if (lbl) lbl.textContent = getModelShortLabel();
+      if (lbl) lbl.textContent = getModelCompactLabel();
+      const dot = root.querySelector('#ai-topbar-status-dot');
+      if (dot) {
+        const st = getAiConnectionStatus(downloadState);
+        dot.className = `ai-live-dot ${st.stateClass}`;
+        dot.title = st.label;
+      }
+      const dlBadge = root.querySelector('#ai-topbar-download-badge');
+      if (dlBadge) {
+        if (downloadState && downloadState.status === 'downloading') {
+          dlBadge.textContent = `⬇️ ${downloadState.percent || 0}%`;
+          dlBadge.hidden = false;
+        } else {
+          dlBadge.hidden = true;
+        }
+      }
+    }
+
+    function scrollThreadIfNearBottom(force = false) {
+      if (!threadEl) return;
+      const dist = threadEl.scrollHeight - threadEl.scrollTop - threadEl.clientHeight;
+      if (force || dist < 96) {
+        threadEl.scrollTop = threadEl.scrollHeight;
+      }
     }
 
     function syncOptionsPillLabel() {
@@ -689,9 +853,37 @@ window.MatInteractiva = window.MatInteractiva || {};
       { key: 'math', panel: mathPanel, trigger: mathToggleBtn }
     ];
 
+    const syncTopbarNewChatVisibility = () => {
+      const topNewBtn = root.querySelector('#btn-ai-topbar-new-chat');
+      if (topNewBtn) topNewBtn.hidden = false;
+    };
+
+    function setChatsDrawerOpen(open) {
+      if (!chatsPanel) return;
+      if (open) {
+        chatsPanel.hidden = false;
+        if (chatsScrim) chatsScrim.hidden = false;
+        requestAnimationFrame(() => chatsPanel.classList.add('is-open'));
+        chatsToggleBtn?.classList?.add('is-active');
+        chatsToggleBtn?.setAttribute('aria-expanded', 'true');
+        renderChatsPanel();
+      } else {
+        chatsPanel.classList.remove('is-open');
+        chatsPanel.hidden = true;
+        if (chatsScrim) chatsScrim.hidden = true;
+        chatsToggleBtn?.classList?.remove('is-active');
+        chatsToggleBtn?.setAttribute('aria-expanded', 'false');
+      }
+      syncTopbarNewChatVisibility();
+    }
+
     function closeAllPopovers(exceptKey = null) {
       for (const p of popovers) {
         if (p.key === exceptKey) continue;
+        if (p.key === 'chats') {
+          setChatsDrawerOpen(false);
+          continue;
+        }
         if (p.panel && !p.panel.hidden) {
           p.panel.hidden = true;
           if (p.key === 'info') {
@@ -733,6 +925,9 @@ window.MatInteractiva = window.MatInteractiva || {};
           if (inputEl) inputEl.value = '';
           submitQuery(q);
         });
+      });
+      threadEl.querySelector('[data-ai-open-catalog]')?.addEventListener('click', () => {
+        modelsToggleBtn?.click();
       });
     }
 
@@ -786,7 +981,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
     }
 
-    function showAiDeleteConfirm({ title, message, confirmLabel = 'Eliminar permanentemente', onConfirm }) {
+    function showAiDeleteConfirm({ title, message, confirmLabel = 'Eliminar permanentemente', icon = '⚠️', neutral = false, onConfirm }) {
       if (typeof document === 'undefined' || !document.body) return;
       document.getElementById('ai-delete-confirm-overlay')?.remove();
       const overlay = document.createElement('div');
@@ -796,11 +991,11 @@ window.MatInteractiva = window.MatInteractiva || {};
       overlay.setAttribute('aria-modal', 'true');
       overlay.innerHTML = `
         <div class="ai-confirm-card">
-          <h3>⚠️ ${escapeHtml(title)}</h3>
+          <h3>${icon ? `${escapeHtml(icon)} ` : ''}${escapeHtml(title)}</h3>
           <p>${escapeHtml(message)}</p>
           <div class="ai-confirm-actions">
             <button type="button" class="btn btn-outline btn-sm" id="btn-ai-confirm-cancel">Cancelar</button>
-            <button type="button" class="btn btn-danger-outline btn-sm" id="btn-ai-confirm-ok">${escapeHtml(confirmLabel)}</button>
+            <button type="button" class="btn ${neutral ? 'btn-primary' : 'btn-danger-outline'} btn-sm" id="btn-ai-confirm-ok">${escapeHtml(confirmLabel)}</button>
           </div>
         </div>
       `;
@@ -844,6 +1039,13 @@ window.MatInteractiva = window.MatInteractiva || {};
       let liveStreamEl = null;
       msgs.forEach((item) => {
         if (item && item.pending) {
+          const row = document.createElement('div');
+          row.className = 'ai-assistant-msg-row is-thinking';
+          row.setAttribute('data-ai-role', 'assistant');
+          const avatar = document.createElement('div');
+          avatar.className = 'ai-msg-avatar';
+          avatar.setAttribute('aria-hidden', 'true');
+          avatar.innerHTML = buildAiStarImg(28, 'ai-star-spin');
           const thinkingBubble = document.createElement('div');
           thinkingBubble.className = 'ai-chat-bubble is-assistant is-thinking';
           const liveText = (activeGeneration && activeGeneration.chatId === activeChatId && activeGeneration.partialText)
@@ -856,7 +1058,9 @@ window.MatInteractiva = window.MatInteractiva || {};
             </div>
             <div class="ai-bubble-text ai-stream-live">${liveText ? renderRichParagraphs(liveText) : ''}</div>
           `;
-          threadEl.appendChild(thinkingBubble);
+          row.appendChild(avatar);
+          row.appendChild(thinkingBubble);
+          threadEl.appendChild(row);
           liveBubble = thinkingBubble;
           liveStreamEl = thinkingBubble.querySelector('.ai-stream-live');
         } else {
@@ -873,6 +1077,12 @@ window.MatInteractiva = window.MatInteractiva || {};
       threadEl.scrollTop = threadEl.scrollHeight;
     }
 
+    const chatsSearchWrap = root.querySelector('#ai-chats-search-wrap');
+    const chatsSearchInput = root.querySelector('#ai-chats-search');
+    let chatsSearchQuery = '';
+    let modelsSearchQuery = '';
+    let modelsFilterMode = 'todos';
+
     async function renderChatsPanel() {
       if (!chatsListEl) return;
       const list = await loadSavedChatsAsync();
@@ -882,22 +1092,44 @@ window.MatInteractiva = window.MatInteractiva || {};
           ? `${stats.count} ${stats.count === 1 ? 'chat' : 'chats'}${stats.imageCount ? ` · ${stats.imageCount} fotos` : ''} · ~${stats.totalKb} KB en tu dispositivo`
           : 'Sin chats guardados (0 KB)';
       }
+      if (chatsSearchWrap) {
+        chatsSearchWrap.hidden = list.length < 3;
+      }
       if (!list.length) {
         chatsListEl.innerHTML = '<p class="ai-chats-empty">Aún no tienes chats guardados. Tus conversaciones y fotos aparecerán aquí.</p>';
         return;
       }
-      chatsListEl.innerHTML = list.map((c) => {
+      const qLower = chatsSearchQuery.trim().toLowerCase();
+      const filtered = qLower
+        ? list.filter((c) => {
+            const title = String(c.title || '').toLowerCase();
+            const lastMsg = Array.isArray(c.messages) && c.messages.length ? String(c.messages[c.messages.length - 1]?.content || '').toLowerCase() : '';
+            return title.includes(qLower) || lastMsg.includes(qLower);
+          })
+        : list;
+      if (!filtered.length) {
+        chatsListEl.innerHTML = '<p class="ai-chats-empty">Ninguna conversación coincide con tu búsqueda.</p>';
+        return;
+      }
+      chatsListEl.innerHTML = filtered.map((c) => {
         const isCurrent = c.id === activeChatId;
         const isLive = Boolean(activeGeneration && activeGeneration.chatId === c.id);
-        const msgCount = Array.isArray(c.messages) ? c.messages.length : 0;
-        const imgCount = Array.isArray(c.messages) ? c.messages.filter((m) => m && (m.imageId || m.imageDataUrl)).length : 0;
+        const msgs = Array.isArray(c.messages) ? c.messages : [];
+        const msgCount = msgs.length;
+        const imgCount = msgs.filter((m) => m && (m.imageId || m.imageDataUrl)).length;
+        const lastRaw = msgs.length ? String(msgs[msgs.length - 1]?.displayText || msgs[msgs.length - 1]?.content || '').replace(/\s+/g, ' ').trim() : '';
+        const preview = lastRaw.length > 68 ? lastRaw.slice(0, 67) + '…' : lastRaw;
         return `
           <div class="ai-chat-item ${isCurrent ? 'is-current' : ''}">
             <button type="button" class="ai-chat-item-open" data-ai-open-chat="${escapeHtml(c.id)}">
               <strong class="ai-chat-item-title">${escapeHtml(c.title || 'Conversación')}${isLive ? ' <span class="ai-chat-item-live-badge">⏳ Respondiendo…</span>' : ''}</strong>
+              ${preview ? `<span class="ai-chat-item-preview">${escapeHtml(preview)}</span>` : ''}
               <span class="ai-chat-item-meta">${escapeHtml(formatChatDate(c.updatedAt))} · ${msgCount} mensajes${imgCount ? ` · 📷 ${imgCount}` : ''}</span>
             </button>
-            <button type="button" class="btn btn-glass btn-sm ai-icon-btn" data-ai-delete-chat="${escapeHtml(c.id)}" title="Borrar este chat" aria-label="Borrar este chat">🗑️</button>
+            <div class="ai-chat-item-actions">
+              <button type="button" class="btn btn-glass btn-sm ai-icon-btn" data-ai-rename-chat="${escapeHtml(c.id)}" title="Renombrar chat" aria-label="Renombrar chat">✎</button>
+              <button type="button" class="btn btn-glass btn-sm ai-icon-btn" data-ai-delete-chat="${escapeHtml(c.id)}" title="Borrar este chat" aria-label="Borrar este chat">🗑️</button>
+            </div>
           </div>
         `;
       }).join('');
@@ -912,6 +1144,23 @@ window.MatInteractiva = window.MatInteractiva || {};
           chatHistory = Array.isArray(found.messages) ? found.messages.slice() : [];
           renderThreadFromHistory(chatHistory);
           closeAllPopovers();
+        });
+      });
+
+      chatsListEl.querySelectorAll('[data-ai-rename-chat]').forEach((btn) => {
+        btn.addEventListener('click', async (ev) => {
+          ev.stopPropagation();
+          const id = btn.getAttribute('data-ai-rename-chat');
+          const item = list.find((c) => c.id === id);
+          if (!id || !item) return;
+          ns.Haptics?.light?.();
+          const nextTitle = typeof window !== 'undefined' && typeof window.prompt === 'function'
+            ? window.prompt('Nuevo título para la conversación:', item.title || '')
+            : null;
+          if (nextTitle && nextTitle.trim()) {
+            await renameSavedChat(id, nextTitle);
+            renderChatsPanel();
+          }
         });
       });
 
@@ -936,10 +1185,33 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
     }
 
+    chatsSearchInput?.addEventListener('input', () => {
+      chatsSearchQuery = chatsSearchInput.value || '';
+      renderChatsPanel();
+    });
+
+    function requestFreshChat() {
+      if (!chatHistory || !chatHistory.length) {
+        resetToFreshChat();
+        closeAllPopovers();
+        return;
+      }
+      showAiDeleteConfirm({
+        title: '¿Quieres reiniciar este chat?',
+        message: 'Se abrirá una conversación nueva. Tu conversación actual quedará guardada en tus chats anteriores.',
+        confirmLabel: 'Sí, reiniciar chat',
+        icon: '💬',
+        neutral: true,
+        onConfirm: () => {
+          resetToFreshChat();
+          closeAllPopovers();
+        }
+      });
+    }
+
     root.querySelector('#btn-ai-new-chat')?.addEventListener('click', () => {
       ns.Haptics?.light?.();
-      resetToFreshChat();
-      closeAllPopovers();
+      requestFreshChat();
     });
 
     root.querySelector('#btn-ai-delete-all-chats')?.addEventListener('click', () => {
@@ -956,17 +1228,15 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
     });
 
-    root.querySelector('#btn-ai-chats-close')?.addEventListener('click', () => closeAllPopovers());
+    root.querySelector('#btn-ai-chats-close')?.addEventListener('click', () => setChatsDrawerOpen(false));
+    chatsScrim?.addEventListener('click', () => setChatsDrawerOpen(false));
 
     chatsToggleBtn?.addEventListener('click', () => {
       if (!chatsPanel) return;
       ns.Haptics?.light?.();
       const willOpen = chatsPanel.hidden;
       closeAllPopovers(willOpen ? 'chats' : null);
-      chatsPanel.hidden = !willOpen;
-      chatsToggleBtn.classList.toggle('is-active', willOpen);
-      chatsToggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-      if (willOpen) renderChatsPanel();
+      setChatsDrawerOpen(willOpen);
     });
 
     async function refreshActivateBanner() {
@@ -1043,6 +1313,22 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
     }
 
+    const modelsSearchInput = root.querySelector('#ai-models-search');
+    const modelsFilterBtns = root.querySelectorAll('[data-ai-model-filter]');
+
+    modelsSearchInput?.addEventListener('input', () => {
+      modelsSearchQuery = modelsSearchInput.value || '';
+      renderModelsPanel();
+    });
+    modelsFilterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        modelsFilterMode = btn.getAttribute('data-ai-model-filter') || 'todos';
+        modelsFilterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        ns.Haptics?.light?.();
+        renderModelsPanel();
+      });
+    });
+
     async function renderModelsPanel() {
       if (!modelsListEl || !modelsHwEl) return;
       const nativeLlm = ns.Native && ns.Native.LLM;
@@ -1050,56 +1336,61 @@ window.MatInteractiva = window.MatInteractiva || {};
       const catalog = (orch && Array.isArray(orch.MODEL_CATALOG)) ? orch.MODEL_CATALOG : [];
       const freeUnlocked = Boolean(getPrefs().aiFreeModeUnlocked);
       const visibleCatalog = catalog.filter((m) => !m.devOnly || freeUnlocked);
+      const searchQ = modelsSearchQuery.trim().toLowerCase();
+      const matchesFilter = (name, desc, isBuiltin) => {
+        if (modelsFilterMode === 'incluidos' && !isBuiltin) return false;
+        if (modelsFilterMode === 'descargables' && isBuiltin) return false;
+        if (!searchQ) return true;
+        return `${name} ${desc}`.toLowerCase().includes(searchQ);
+      };
 
-      const motorCardHtml = `
+      const motorCardHtml = matchesFilter('MateTic IA Instantánea', 'cálculo simbólico exacto derivadas integrales límites álgebra enciclopedia predeterminado', true) ? `
         <article class="ai-model-card ${!(nativeLlm && nativeLlm.isModelLoaded?.()) ? 'is-loaded' : ''}">
           <div class="ai-model-card-head">
             <div class="ai-model-title-col">
-              <strong>⚡ MateTic IA Instantánea (0 MB)</strong>
+              <strong>⚡ MateTic IA Instantánea</strong>
               <div class="ai-model-badges">
-                <span class="ai-meta-pill">Incluida · 0 MB</span>
+                <span class="ai-meta-pill">Modelo predeterminado · 0 MB</span>
                 ${!(nativeLlm && nativeLlm.isModelLoaded?.()) ? '<span class="ai-status-dot-pill"><span class="ai-live-dot"></span>Activa</span>' : ''}
               </div>
             </div>
           </div>
-          <p class="ai-model-desc"><strong>Para qué sirve:</strong> cálculo simbólico exacto (derivadas, integrales, límites, álgebra) y enciclopedia al instante.</p>
+          <p class="ai-model-desc">Cálculo simbólico exacto (derivadas, integrales, límites, álgebra) y enciclopedia al instante.</p>
           ${nativeLlm && nativeLlm.isModelLoaded?.() ? '<div class="ai-model-actions"><button type="button" class="btn btn-outline btn-sm" id="btn-ai-use-deterministic">▶ Usar MateTic IA Instantánea</button></div>' : ''}
         </article>
-        <article class="ai-model-card ${isNativeAvailable ? 'is-loaded' : ''}">
-          <div class="ai-model-card-head">
-            <div class="ai-model-title-col">
-              <strong>👁️ ${isNativeAvailable ? 'Visión de Imágenes Activada' : 'Visión de Imágenes'}</strong>
-              <div class="ai-model-badges">
-                <span class="ai-meta-pill">${isNativeAvailable ? 'Incluida sin internet' : 'Disponible en APK Android'}</span>
-              </div>
-            </div>
-            <button type="button" class="ai-model-info-btn" data-ai-model-origin="vision" title="Información del motor de imágenes" aria-label="Información del motor de imágenes">!</button>
-          </div>
-          <p class="ai-model-origin-note" data-ai-origin-note="vision" hidden>La lectura de imágenes se basa en Google ML Kit sin conexión, adaptado por MateTic para reconocer ecuaciones y texto matemático.</p>
-          <p class="ai-model-desc"><strong>Para qué sirve:</strong> analiza fotos de cuadernos, libros o capturas con <strong>📷</strong> para leer el problema y resolverlo.</p>
-        </article>
-      `;
+      ` : '';
+      const builtinHtml = motorCardHtml;
 
-      if (!isNativeAvailable) {
-        modelsHwEl.textContent = 'Disponible en la app Android (todo sin conexión)';
-        modelsListEl.innerHTML = motorCardHtml + visibleCatalog.map((m) => `
+      const builtinSection = builtinHtml ? `<div class="ai-models-section-title">Incluidos (sin descarga)</div>${builtinHtml}` : '';
+      const fastCatalog = visibleCatalog.filter((m) => String(m.id || '').includes('0.5b') || String(m.id || '').includes('1.5b'));
+      const specCatalog = visibleCatalog.filter((m) => !fastCatalog.includes(m));
+      const renderWebCard = (m) => `
           <article class="ai-model-card">
             <div class="ai-model-card-head">
               <div class="ai-model-title-col">
                 <strong>${escapeHtml(m.name)}</strong>
                 <div class="ai-model-badges">
-                  ${m.devOnly ? '<span class="ai-meta-pill is-profile">🔓 Exclusivo Modo Libre</span>' : ''}
-                  <span class="ai-meta-pill">${escapeHtml(m.specialty || m.tierLabel)}</span>
+                  ${m.devOnly ? '<span class="ai-meta-pill is-profile">🔓 Libre</span>' : ''}
                   <span class="ai-meta-pill">${escapeHtml(m.approxSizeLabel)}</span>
-                  <span class="ai-meta-pill">Mín. ${m.minRamGb} GB RAM</span>
                 </div>
               </div>
-              <button type="button" class="ai-model-info-btn" data-ai-model-origin="${escapeHtml(m.id)}" title="Información del modelo base" aria-label="Información del modelo base">!</button>
+              <button type="button" class="ai-model-info-btn" data-ai-model-origin="${escapeHtml(m.id)}" title="Detalles técnicos" aria-label="Detalles técnicos">!</button>
             </div>
-            <p class="ai-model-origin-note" data-ai-origin-note="${escapeHtml(m.id)}" hidden>${escapeHtml(m.baseInfo || '')}</p>
-            <p class="ai-model-desc"><strong>Para qué sirve:</strong> ${escapeHtml(m.bestFor || m.description)}</p>
+            <p class="ai-model-desc">${escapeHtml(m.bestFor || m.description)}</p>
+            <p class="ai-model-origin-note" data-ai-origin-note="${escapeHtml(m.id)}" hidden>${escapeHtml(m.baseInfo || '')}${m.minRamGb ? ` · RAM mín.: ${m.minRamGb} GB` : ''}</p>
           </article>
-        `).join('');
+      `;
+
+      if (!isNativeAvailable) {
+        modelsHwEl.textContent = 'Disponible en la app Android (todo sin conexión)';
+        const fastWeb = fastCatalog.filter((m) => matchesFilter(m.name, `${m.specialty || ''} ${m.bestFor || ''} ${m.description || ''}`, false));
+        const specWeb = specCatalog.filter((m) => matchesFilter(m.name, `${m.specialty || ''} ${m.bestFor || ''} ${m.description || ''}`, false));
+        const fastHtml = fastWeb.length ? `<div class="ai-models-section-title">Rápidos y recomendados</div>${fastWeb.map(renderWebCard).join('')}` : '';
+        const specHtml = specWeb.length ? `<div class="ai-models-section-title">Especializados</div>${specWeb.map(renderWebCard).join('')}` : '';
+        modelsListEl.innerHTML = builtinSection + fastHtml + specHtml;
+        if (!modelsListEl.innerHTML.trim()) {
+          modelsListEl.innerHTML = '<p class="ai-chats-empty">Ningún modelo coincide con tu búsqueda o filtro.</p>';
+        }
         bindOriginButtons();
         return;
       }
@@ -1112,14 +1403,16 @@ window.MatInteractiva = window.MatInteractiva || {};
       const rawModels = Array.isArray(caps.models) && caps.models.length ? caps.models : catalog;
       const models = rawModels.filter((m) => {
         const meta = catalog.find((c) => c.id === m.id) || m;
-        return (!m.devOnly && !meta.devOnly) || freeUnlocked;
+        if (!((!m.devOnly && !meta.devOnly) || freeUnlocked)) return false;
+        return matchesFilter(meta.name || m.name, `${meta.specialty || ''} ${meta.bestFor || ''} ${meta.description || ''}`, false);
       });
-      modelsListEl.innerHTML = motorCardHtml + models.map((m) => {
+      modelsListEl.innerHTML = builtinHtml + models.map((m) => {
         const meta = catalog.find((c) => c.id === m.id) || m;
         const isDownloading = downloadState.modelId === m.id && downloadState.status === 'downloading';
         const isLoaded = Boolean(m.loaded || (caps.loadedModelId && caps.loadedModelId === m.id));
         const isInstalled = Boolean(m.installed);
         const sizeLbl = m.sizeBytes ? formatBytesLabel(m.sizeBytes) : (meta.approxSizeLabel || formatBytesLabel(m.expectedBytes));
+        const statusLabel = isDownloading ? 'Descargando…' : isLoaded ? 'Activa' : isInstalled ? 'Descargado' : 'Disponible';
 
         return `
           <article class="ai-model-card ${isLoaded ? 'is-loaded' : ''}">
@@ -1127,17 +1420,26 @@ window.MatInteractiva = window.MatInteractiva || {};
               <div class="ai-model-title-col">
                 <strong>${escapeHtml(meta.name || m.name)}</strong>
                 <div class="ai-model-badges">
-                  ${(m.devOnly || meta.devOnly) ? '<span class="ai-meta-pill is-profile">🔓 Exclusivo Modo Libre</span>' : ''}
-                  <span class="ai-meta-pill">${escapeHtml(meta.specialty || meta.tierLabel || m.tierLabel || '')}</span>
-                  <span class="ai-meta-pill">${escapeHtml(sizeLbl)}</span>
+                  ${(m.devOnly || meta.devOnly) ? '<span class="ai-meta-pill is-profile">🔓 Modo Libre</span>' : ''}
+                  ${isLoaded
+                    ? '<span class="ai-status-dot-pill"><span class="ai-live-dot"></span>Activa</span>'
+                    : `<span class="ai-meta-pill">${escapeHtml(statusLabel)}</span>`
+                  }
                   ${m.recommended ? '<span class="ai-meta-pill is-profile">★ Recomendada</span>' : ''}
-                  ${isLoaded ? '<span class="ai-status-dot-pill"><span class="ai-live-dot"></span>Activa</span>' : ''}
                 </div>
               </div>
               <button type="button" class="ai-model-info-btn" data-ai-model-origin="${escapeHtml(m.id)}" title="Información del modelo base" aria-label="Información del modelo base">!</button>
             </div>
+            <p class="ai-model-desc">${escapeHtml(meta.bestFor || meta.description || '')}</p>
+            <details class="ai-model-tech-details">
+              <summary>Detalles técnicos (${escapeHtml(sizeLbl)})</summary>
+              <div class="ai-model-tech-body">
+                <span><strong>Especialidad:</strong> ${escapeHtml(meta.specialty || meta.tierLabel || m.tierLabel || '')}</span>
+                <span><strong>Tamaño:</strong> ${escapeHtml(sizeLbl)}${meta.minRamGb ? ` · <strong>RAM mín.:</strong> ${meta.minRamGb} GB` : ''}</span>
+                ${meta.baseInfo ? `<span>${escapeHtml(meta.baseInfo)}</span>` : ''}
+              </div>
+            </details>
             <p class="ai-model-origin-note" data-ai-origin-note="${escapeHtml(m.id)}" hidden>${escapeHtml(meta.baseInfo || '')}</p>
-            <p class="ai-model-desc"><strong>Para qué sirve:</strong> ${escapeHtml(meta.bestFor || meta.description || '')}</p>
             ${isDownloading ? `
               <div class="ai-model-progress">
                 <div class="progress-track"><div class="progress-fill" style="width:${downloadState.percent}%"></div></div>
@@ -1154,12 +1456,15 @@ window.MatInteractiva = window.MatInteractiva || {};
                 }
                 <button type="button" class="btn btn-glass btn-sm" data-ai-model-delete="${escapeHtml(m.id)}">🗑️ Borrar</button>
               ` : `
-                <button type="button" class="btn btn-primary btn-sm" data-ai-model-install="${escapeHtml(m.id)}">⬇️ Descargar (${escapeHtml(sizeLbl)})</button>
+                <button type="button" class="btn btn-primary btn-sm" data-ai-model-install="${escapeHtml(m.id)}" ${downloadState.status === 'downloading' ? 'disabled' : ''}>⬇️ Descargar (${escapeHtml(sizeLbl)})</button>
               `}
             </div>
           </article>
         `;
       }).join('');
+      if (!modelsListEl.innerHTML.trim()) {
+        modelsListEl.innerHTML = '<p class="ai-chats-empty">Ningún modelo coincide con tu búsqueda o filtro.</p>';
+      }
 
       bindOriginButtons();
 
@@ -1173,9 +1478,11 @@ window.MatInteractiva = window.MatInteractiva || {};
       modelsListEl.querySelectorAll('[data-ai-model-install]').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const id = btn.getAttribute('data-ai-model-install');
-          if (!id) return;
+          if (!id || downloadState.status === 'downloading') return;
+          btn.disabled = true;
           ns.Haptics?.confirm?.();
           downloadState = { modelId: id, percent: 0, status: 'downloading', downloadedBytes: 0, totalBytes: 0 };
+          syncModelPillLabel();
           renderModelsPanel();
           unsubProgress();
           unsubProgress = nativeLlm.onDownloadProgress((ev) => {
@@ -1249,13 +1556,20 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
 
       modelsListEl.querySelectorAll('[data-ai-model-delete]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
+        btn.addEventListener('click', () => {
           const id = btn.getAttribute('data-ai-model-delete');
           if (!id) return;
           ns.Haptics?.light?.();
-          await nativeLlm.deleteModel(id);
-          renderModelsPanel();
-          refreshActivateBanner();
+          showAiDeleteConfirm({
+            title: 'Eliminar modelo local',
+            message: 'Se eliminará este modelo de tu dispositivo para liberar espacio. Podrás volver a descargarlo cuando lo necesites.',
+            confirmLabel: 'Sí, eliminar modelo',
+            onConfirm: async () => {
+              await nativeLlm.deleteModel(id);
+              renderModelsPanel();
+              refreshActivateBanner();
+            }
+          });
         });
       });
     }
@@ -1493,7 +1807,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           </div>
         ` : ''}
         <div class="ai-bubble-actions">
-          <button type="button" class="ai-msg-action-btn" data-ai-copy-msg="true">📋 Copiar</button>
+          <button type="button" class="ai-msg-action-btn ai-msg-icon-btn" data-ai-copy-msg="true" title="Copiar respuesta" aria-label="Copiar respuesta">${COPY_ICON_SVG}</button>
           ${entry.sourceQuery ? '<button type="button" class="ai-msg-action-btn" data-ai-deepen-msg="true">🧠 Profundizar</button>' : ''}
           ${toolSug && toolLabels[toolSug] && typeof ns.openTool === 'function' ? `
             <button type="button" class="ai-msg-action-btn" data-ai-jump-tool="${escapeHtml(toolSug)}">${toolLabels[toolSug]}</button>
@@ -1516,8 +1830,9 @@ window.MatInteractiva = window.MatInteractiva || {};
         const plain = [entry.content, ...steps].filter(Boolean).join('\n');
         try { navigator.clipboard?.writeText?.(plain); } catch (_) {}
         ns.Haptics?.light?.();
-        btn.textContent = '✓ Copiado';
-        setTimeout(() => { btn.textContent = '📋 Copiar'; }, 1600);
+        btn.innerHTML = CHECK_ICON_SVG;
+        btn.classList.add('is-copied');
+        setTimeout(() => { btn.innerHTML = COPY_ICON_SVG; btn.classList.remove('is-copied'); }, 1600);
       });
 
       bubble.querySelector('[data-ai-deepen-msg]')?.addEventListener('click', () => {
@@ -1554,9 +1869,9 @@ window.MatInteractiva = window.MatInteractiva || {};
           ${entry.imageDataUrl ? `<img class="ai-user-msg-img" src="${entry.imageDataUrl}" alt="Imagen enviada (toca para inspeccionar)" title="Toca para inspeccionar imagen" />` : ''}
           <div class="ai-chat-bubble is-user">${escapeHtml(displayLabel)}</div>
           <div class="ai-user-actions">
-            <button type="button" class="ai-user-action-btn" data-ai-copy-user="true">📋 Copiar</button>
-            <button type="button" class="ai-user-action-btn" data-ai-repeat-user="true">↻ Repetir</button>
-            <button type="button" class="ai-user-action-btn" data-ai-edit-user="true">✎ Editar</button>
+            <button type="button" class="ai-user-action-btn ai-msg-icon-btn" data-ai-copy-user="true" title="Copiar mensaje" aria-label="Copiar mensaje">${COPY_ICON_SVG}</button>
+            <button type="button" class="ai-user-action-btn ai-msg-icon-btn" data-ai-repeat-user="true" title="Repetir consulta" aria-label="Repetir consulta">${REPEAT_ICON_SVG}</button>
+            <button type="button" class="ai-user-action-btn ai-msg-icon-btn" data-ai-edit-user="true" title="Editar mensaje" aria-label="Editar mensaje">${EDIT_ICON_SVG}</button>
           </div>
         `;
         wrap.querySelector('.ai-user-msg-img')?.addEventListener('click', () => {
@@ -1567,8 +1882,9 @@ window.MatInteractiva = window.MatInteractiva || {};
           const btn = ev.currentTarget;
           try { navigator.clipboard?.writeText?.(displayLabel); } catch (_) {}
           ns.Haptics?.light?.();
-          btn.textContent = '✓ Copiado';
-          setTimeout(() => { btn.textContent = '📋 Copiar'; }, 1500);
+          btn.innerHTML = CHECK_ICON_SVG;
+          btn.classList.add('is-copied');
+          setTimeout(() => { btn.innerHTML = COPY_ICON_SVG; btn.classList.remove('is-copied'); }, 1500);
         });
         wrap.querySelector('[data-ai-repeat-user]')?.addEventListener('click', () => {
           if (activeGeneration) return;
@@ -1587,10 +1903,19 @@ window.MatInteractiva = window.MatInteractiva || {};
         return wrap;
       }
 
+      const row = document.createElement('div');
+      row.className = 'ai-assistant-msg-row';
+      row.setAttribute('data-ai-role', 'assistant');
+      const avatar = document.createElement('div');
+      avatar.className = 'ai-msg-avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      avatar.innerHTML = buildAiStarImg(28, 'ai-star-spin');
       const bubble = document.createElement('div');
       populateAssistantBubble(bubble, entry);
-      threadEl.appendChild(bubble);
-      threadEl.scrollTop = threadEl.scrollHeight;
+      row.appendChild(avatar);
+      row.appendChild(bubble);
+      threadEl.appendChild(row);
+      scrollThreadIfNearBottom(true);
       return bubble;
     }
 
@@ -1665,6 +1990,13 @@ window.MatInteractiva = window.MatInteractiva || {};
       chatHistory = targetMessages;
 
       appendBubble(userEntry);
+      const row = document.createElement('div');
+      row.className = 'ai-assistant-msg-row is-thinking';
+      row.setAttribute('data-ai-role', 'assistant');
+      const avatar = document.createElement('div');
+      avatar.className = 'ai-msg-avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      avatar.innerHTML = buildAiStarImg(28, 'ai-star-spin');
       const thinkingBubble = document.createElement('div');
       thinkingBubble.className = 'ai-chat-bubble is-assistant is-thinking';
       thinkingBubble.innerHTML = `
@@ -1674,9 +2006,25 @@ window.MatInteractiva = window.MatInteractiva || {};
         </div>
         <div class="ai-bubble-text ai-stream-live"></div>
       `;
-      threadEl.appendChild(thinkingBubble);
-      threadEl.scrollTop = threadEl.scrollHeight;
+      row.appendChild(avatar);
+      row.appendChild(thinkingBubble);
+      threadEl.appendChild(row);
+      scrollThreadIfNearBottom(true);
       const streamLiveEl = thinkingBubble.querySelector('.ai-stream-live');
+
+      let streamRafId = null;
+      let pendingStreamRender = null;
+      const flushStreamRender = () => {
+        streamRafId = null;
+        if (!pendingStreamRender) return;
+        const textToRender = pendingStreamRender;
+        pendingStreamRender = null;
+        if (mountedSurface && mountedSurface.chatId === targetChatId && mountedSurface.streamLiveEl) {
+          mountedSurface.streamLiveEl.innerHTML = renderRichParagraphs(textToRender);
+          scrollThreadIfNearBottom(false);
+          ns.Haptics?.triggerAiTypeTick?.();
+        }
+      };
 
       activeGeneration = {
         chatId: targetChatId,
@@ -1714,10 +2062,11 @@ window.MatInteractiva = window.MatInteractiva || {};
                 lastStreamSaveAt = nowMs;
                 persistChatRecord(targetChatId, targetMessages);
               }
-              if (mountedSurface && mountedSurface.chatId === targetChatId && mountedSurface.streamLiveEl) {
-                mountedSurface.streamLiveEl.innerHTML = renderRichParagraphs(partialText);
-                if (mountedSurface.threadEl) mountedSurface.threadEl.scrollTop = mountedSurface.threadEl.scrollHeight;
-                ns.Haptics?.triggerAiTypeTick?.();
+              pendingStreamRender = partialText;
+              if (typeof requestAnimationFrame === 'function') {
+                if (!streamRafId) streamRafId = requestAnimationFrame(flushStreamRender);
+              } else {
+                flushStreamRender();
               }
             }
           });
@@ -1776,22 +2125,26 @@ window.MatInteractiva = window.MatInteractiva || {};
 
       await persistChatRecord(targetChatId, targetMessages);
 
+      if (streamRafId && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(streamRafId);
+        streamRafId = null;
+      }
       if (mountedSurface && mountedSurface.chatId === targetChatId) {
         chatHistory = targetMessages;
         mountedSurface.setSendButtonState?.(false);
+        syncModelPillLabel();
         if (!lastStreamText && !wasAborted && !finalEntry.blocked) {
           ns.Haptics?.triggerAiTypeTick?.();
         }
         if (mountedSurface.thinkingBubble) {
+          mountedSurface.thinkingBubble.closest?.('.ai-assistant-msg-row')?.classList?.remove('is-thinking');
           mountedSurface.populateAssistantBubble?.(mountedSurface.thinkingBubble, finalEntry);
           mountedSurface.thinkingBubble = null;
           mountedSurface.streamLiveEl = null;
         } else {
           mountedSurface.appendBubble?.(finalEntry);
         }
-        if (mountedSurface.threadEl) {
-          mountedSurface.threadEl.scrollTop = mountedSurface.threadEl.scrollHeight;
-        }
+        scrollThreadIfNearBottom(false);
       }
     }
 
@@ -1833,9 +2186,11 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (mathPreviewVisual) {
         if (!cleanCas) {
           mathPreviewVisual.innerHTML = '';
+          mathPreviewVisual.hidden = true;
         } else {
           const tex = meta.latex || (ns.MathInput?.casStringToLatex ? ns.MathInput.casStringToLatex(cleanCas) : cleanCas);
           mathPreviewVisual.innerHTML = ns.MathRenderer?.renderMath ? ns.MathRenderer.renderMath(tex, false) : tex;
+          mathPreviewVisual.hidden = false;
         }
       }
     }
@@ -1856,12 +2211,29 @@ window.MatInteractiva = window.MatInteractiva || {};
       }
     }
 
+    const mathExpandBtn = root.querySelector('#btn-ai-math-expand');
+    const setMathExpanded = (expanded) => {
+      if (!mathPanel) return;
+      mathPanel.classList.toggle('is-expanded', Boolean(expanded));
+      if (mathExpandBtn) {
+        mathExpandBtn.setAttribute('aria-pressed', expanded ? 'true' : 'false');
+        mathExpandBtn.textContent = expanded ? '⤡ Reducir' : '⛶ Ampliar';
+      }
+    };
+
+    mathExpandBtn?.addEventListener('click', () => {
+      if (!mathPanel) return;
+      ns.Haptics?.light?.();
+      setMathExpanded(!mathPanel.classList.contains('is-expanded'));
+    });
+
     mathToggleBtn?.addEventListener('click', () => {
       if (!mathPanel) return;
       ns.Haptics?.light?.();
       const willOpen = mathPanel.hidden;
       closeAllPopovers(willOpen ? 'math' : null);
       mathPanel.hidden = !willOpen;
+      if (!willOpen) setMathExpanded(false);
       mathToggleBtn.classList.toggle('is-active', willOpen);
       mathToggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
       if (willOpen) {
@@ -1872,7 +2244,10 @@ window.MatInteractiva = window.MatInteractiva || {};
       }
     });
 
-    root.querySelector('#btn-ai-math-close')?.addEventListener('click', () => closeAllPopovers());
+    root.querySelector('#btn-ai-math-close')?.addEventListener('click', () => {
+      setMathExpanded(false);
+      closeAllPopovers();
+    });
 
     root.querySelector('#btn-ai-math-insert')?.addEventListener('click', () => {
       const casVal = mathCtrl ? String(mathCtrl.getCasValue() || '').trim() : '';
@@ -1906,6 +2281,20 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     refreshActivateBanner();
     loadSavedChatsAsync();
+    syncTopbarNewChatVisibility();
+
+    root.querySelector('#btn-ai-topbar-new-chat')?.addEventListener('click', () => {
+      ns.Haptics?.light?.();
+      requestFreshChat();
+    });
+    bindEmptySuggestionChips();
+
+    const onVisualViewportResize = () => {
+      if (!window.visualViewport) return;
+      const kb = Math.max(0, Math.round(window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop));
+      root.style.setProperty('--v5-kb-offset', `${kb}px`);
+    };
+    window.visualViewport?.addEventListener?.('resize', onVisualViewportResize);
 
     return {
       inputEl,
@@ -1919,6 +2308,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         }
         unsubProgress();
         document.removeEventListener('pointerdown', onOutsidePointerDown, true);
+        window.visualViewport?.removeEventListener?.('resize', onVisualViewportResize);
       }
     };
   }
@@ -1958,16 +2348,20 @@ window.MatInteractiva = window.MatInteractiva || {};
       <div class="matetic-ia-window matetic-ai-assistant-window">
         <div class="ai-assistant-header ai-gemini-topbar">
           <div class="ai-assistant-title-wrap">
-            <button type="button" class="btn btn-outline btn-sm ai-icon-btn" id="btn-ai-toggle-chats" aria-expanded="false" aria-controls="ai-chats-panel" title="Chats guardados" aria-label="Chats guardados">💬</button>
+            <button type="button" class="btn btn-outline btn-sm ai-icon-btn v5-ai-chats-btn" id="btn-ai-toggle-chats" aria-expanded="false" aria-controls="ai-chats-panel" title="Tus conversaciones" aria-label="Tus conversaciones">
+              ${CHATS_DRAWER_ICON_SVG}
+            </button>
             <button type="button" class="ai-model-pill-btn" id="btn-ai-toggle-models" aria-expanded="false" aria-controls="ai-models-panel" title="Cambiar o descargar modelo">
-              <span class="ai-live-dot" aria-hidden="true"></span>
-              <span class="ai-topbar-brand" id="matetic-ai-assistant-title">MateTic IA</span>
+              <span class="ai-live-dot ${escapeHtml(getAiConnectionStatus().stateClass)}" id="ai-topbar-status-dot" aria-hidden="true" title="${escapeHtml(getAiConnectionStatus().label)}"></span>
+              <span class="ai-topbar-brand" id="matetic-ai-assistant-title">AI</span>
               <span class="ai-topbar-sep" aria-hidden="true">·</span>
-              <span id="ai-model-pill-label">${escapeHtml(getModelShortLabel())}</span>
+              <span id="ai-model-pill-label">${escapeHtml(getModelCompactLabel())}</span>
               <span aria-hidden="true">▾</span>
             </button>
           </div>
           <div class="ai-header-actions">
+            <span class="ai-topbar-download-badge" id="ai-topbar-download-badge" hidden>⬇️ 0%</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-topbar-new-chat" title="Iniciar nuevo chat">+ Nuevo</button>
             <button type="button" class="btn btn-glass btn-sm ai-icon-btn" id="btn-ai-assistant-close" aria-label="Cerrar MateTic AI">✕</button>
           </div>
         </div>
@@ -2051,16 +2445,21 @@ window.MatInteractiva = window.MatInteractiva || {};
       <section class="ai-studio-shell">
         <header class="ai-assistant-header ai-gemini-topbar">
           <div class="ai-assistant-title-wrap">
-            <button type="button" class="btn btn-outline btn-sm ai-icon-btn" id="btn-ai-toggle-chats" aria-expanded="false" aria-controls="ai-chats-panel" title="Chats guardados" aria-label="Chats guardados">💬</button>
+            <button type="button" class="btn btn-outline btn-sm ai-icon-btn v5-ai-chats-btn" id="btn-ai-toggle-chats" aria-expanded="false" aria-controls="ai-chats-panel" title="Tus conversaciones" aria-label="Tus conversaciones">
+              ${CHATS_DRAWER_ICON_SVG}
+            </button>
             <button type="button" class="ai-model-pill-btn" id="btn-ai-toggle-models" aria-expanded="false" aria-controls="ai-models-panel" title="Cambiar o descargar modelo">
-              <span class="ai-live-dot" aria-hidden="true"></span>
-              <span class="ai-topbar-brand">MateTic IA</span>
+              <span class="ai-live-dot ${escapeHtml(getAiConnectionStatus().stateClass)}" id="ai-topbar-status-dot" aria-hidden="true" title="${escapeHtml(getAiConnectionStatus().label)}"></span>
+              <span class="ai-topbar-brand">AI</span>
               <span class="ai-topbar-sep" aria-hidden="true">·</span>
-              <span id="ai-model-pill-label">${escapeHtml(getModelShortLabel())}</span>
+              <span id="ai-model-pill-label">${escapeHtml(getModelCompactLabel())}</span>
               <span aria-hidden="true">▾</span>
             </button>
           </div>
-          <div class="ai-header-actions"></div>
+          <div class="ai-header-actions">
+            <span class="ai-topbar-download-badge" id="ai-topbar-download-badge" hidden>⬇️ 0%</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-topbar-new-chat" title="Iniciar nuevo chat">+ Nuevo</button>
+          </div>
         </header>
         ${buildWelcomeGuideMarkup()}
         <section class="ai-studio-workspace">
@@ -2125,7 +2524,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       freeRow.hidden = !prefs.aiFreeModeUnlocked;
     }
     const pillLbl = document.getElementById('ai-model-pill-label');
-    if (pillLbl) pillLbl.textContent = getModelShortLabel();
+    if (pillLbl) pillLbl.textContent = getModelCompactLabel();
   }
 
   function bindAiSettingsControls() {

@@ -187,7 +187,6 @@ window.MatInteractiva = window.MatInteractiva || {};
             <button class="btn btn-outline btn-sm" data-preset="exp(0.5*x)">Exponencial</button>
             <button class="btn btn-outline btn-sm" data-preset="4 - x^2">Parábola</button>
             <button class="btn btn-outline btn-sm" data-preset="(x^2 - 1)/(x^2 + 1)">Racional</button>
-            <button type="button" class="btn btn-outline btn-sm ai-trigger-btn" data-open-matetic-ai="true" data-ai-view="graficador">✨ MateTic AI</button>
           </div>
         </div>
       </div>

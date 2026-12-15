@@ -123,9 +123,12 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
               return `
                 <section class="duo-unit-card" style="--module-color: ${entry.color}">
                   <header class="duo-unit-head">
-                    <div>
-                      <span class="duo-unit-kicker">Unidad ${uIdx + 1} · ${entry.blockLabel}</span>
-                      <h3 class="duo-unit-title">${entry.symbol} ${entry.name}</h3>
+                    <div class="duo-unit-head-left">
+                      <span class="module-map-symbol has-artwork" aria-hidden="true">${ns.ToolArtwork?.getSubjectEmblem ? ns.ToolArtwork.getSubjectEmblem(entry.id, 38) : entry.symbol}</span>
+                      <div>
+                        <span class="duo-unit-kicker">Unidad ${uIdx + 1} · ${entry.blockLabel}</span>
+                        <h3 class="duo-unit-title">${entry.name}</h3>
+                      </div>
                     </div>
                     <span class="duo-unit-pct">${entry.stats.percentage || 0}% dominio</span>
                   </header>
@@ -166,7 +169,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                 <header class="index-tree-chapter-head">
                   <div class="index-tree-chapter-title-wrap">
                     <span class="index-tree-num">${sIdx + 1}.</span>
-                    <span class="index-tree-symbol" aria-hidden="true">${entry.symbol}</span>
+                    <span class="index-tree-symbol has-artwork" aria-hidden="true">${ns.ToolArtwork?.getSubjectMiniIcon ? ns.ToolArtwork.getSubjectMiniIcon(entry.id) : entry.symbol}</span>
                     <h3 class="index-tree-chapter-title">${entry.name}</h3>
                     <span class="map-meta-pill">${plural(entry.topics.length, 'tema', 'temas')} · ${entry.stats.percentage || 0}%</span>
                   </div>
@@ -203,7 +206,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
             ${filtered.map((entry) => `
               <article class="index-compact-card" style="--module-color: ${entry.color}">
                 <div class="index-compact-card-head">
-                  <span class="module-map-symbol index-compact-symbol" aria-hidden="true">${entry.symbol}</span>
+                  <span class="module-map-symbol index-compact-symbol has-artwork" aria-hidden="true">${ns.ToolArtwork?.getSubjectEmblem ? ns.ToolArtwork.getSubjectEmblem(entry.id, 38) : entry.symbol}</span>
                   <div class="index-compact-titles">
                     <strong>${entry.name}</strong>
                     <small>${plural(entry.topics.length, 'tema', 'temas')} · ${entry.stats.percentage || 0}% avance</small>
@@ -257,7 +260,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                         <summary class="module-map-summary">
                           <div class="module-map-summary-top">
                             <div class="module-map-summary-left">
-                              <div class="module-map-symbol" aria-hidden="true">${entry.symbol}</div>
+                              <div class="module-map-symbol has-artwork" aria-hidden="true">${ns.ToolArtwork?.getSubjectEmblem ? ns.ToolArtwork.getSubjectEmblem(entry.id, 40) : entry.symbol}</div>
                               <div class="module-map-title-group">
                                 <div class="module-map-title">${entry.name}</div>
                                 <div class="module-map-block">${entry.blockLabel}</div>
@@ -358,22 +361,35 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         </section>
       ` : ''}
 
-      <!-- Banner de Bienvenida -->
-      <section class="hero-banner">
-        <div class="hero-content">
-          <div class="hero-badge">
-            <span class="hero-badge-chip">${stats.rank.badge} Nivel ${levelInfo.level} · ${stats.rank.title}</span>
-            <span class="hero-badge-chip">🔥 Racha: ${stats.streakDays} ${stats.streakDays === 1 ? 'día' : 'días'}</span>
-            <span class="hero-badge-chip">🛡️ ×${stats.streakFreezes ?? 1}</span>
+      <!-- Banner de Bienvenida Desplegable (Cuadro Morado + Símbolos y Onda Animados) -->
+      <details class="hero-banner v5-hero-bento v5-hero-collapsible" id="v5-hero-collapsible" ${isCompactViewport ? '' : 'open'}>
+        <summary class="v5-hero-summary">
+          <div class="v5-hero-float-symbols" aria-hidden="true">
+            <svg class="v5-hero-wave-svg" viewBox="0 0 600 120" preserveAspectRatio="none">
+              <path d="M0,64 C100,14 200,114 300,64 C400,14 500,114 600,64" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2.5"/>
+              <path d="M0,78 C120,28 240,118 360,68 C460,28 540,98 600,58" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1.6"/>
+            </svg>
+            <span>∫</span><span>π</span><span>∑</span><span>√</span><span>∞</span><span>∂</span><span>Δ</span><span>θ</span>
           </div>
-          <h1 class="hero-title">Bienvenido a ${getAppName()}</h1>
+          <div class="v5-hero-summary-top">
+            <div class="hero-badge">
+              <span class="hero-badge-chip">${stats.rank.badge} Nivel ${levelInfo.level} · ${stats.rank.title}</span>
+              <span class="hero-badge-chip">🔥 ${stats.streakDays} ${stats.streakDays === 1 ? 'día' : 'días'}</span>
+            </div>
+            <span class="v5-hero-toggle-pill" aria-hidden="true">
+              <span class="v5-hero-toggle-open">Ver accesos ▾</span>
+              <span class="v5-hero-toggle-close">Ocultar ▴</span>
+            </span>
+          </div>
+          <h1 class="hero-title">Tu estudio matemático, en un solo lugar</h1>
+        </summary>
+        <div class="hero-content v5-hero-primary v5-hero-collapsible-body">
           <p class="hero-description">
-            Estudia desde Expresiones Formales y Aritmética hasta Cálculo eligiendo tu método (${totalMethodsCount} formas de resolver),
-            con modo de práctica diaria, motor simbólico, graficador, PrepMat, formularios y cuadernos imprimibles.
+            ${totalMethodsCount} métodos paso a paso, práctica diaria, simulador PrepMat, gráficas interactivas e IA local sin conexión.
           </p>
           <div class="hero-actions">
             <div class="hero-primary-row">
-              <button type="button" class="btn btn-white" id="btn-hero-daily-practice">
+              <button type="button" class="btn btn-white v5-hero-cta-main" id="btn-hero-daily-practice">
                 ⚡ Práctica Diaria (3 min)
               </button>
               <button type="button" class="btn btn-glass" id="btn-hero-continue">
@@ -409,7 +425,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
             </details>
           </div>
         </div>
-      </section>
+      </details>
 
       <!-- Centro de Progreso Diario (Meta Diaria + Nivel + Misiones + Actividad 7 días) -->
       <section class="content-card duo-dashboard-hub" aria-label="Progreso diario y misiones matemáticas">
@@ -665,7 +681,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
             </div>
             <div class="concept-box dash-tool-box" data-dash-tool="cuaderno" data-dash-tool-tab="milimetrica">
               <div class="dash-tool-head">
-                <span class="dash-tool-icon" aria-hidden="true">📐</span>
+                <span class="dash-tool-icon" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('milimetrica') : '📐'}</span>
                 <div class="concept-box-title">Hojas Milimétricas</div>
               </div>
               <div class="concept-box-body">Carta, A4 y Oficio con 5 plantillas técnicas de cuadrícula.</div>
@@ -673,7 +689,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
             </div>
             <div class="concept-box dash-tool-box" data-dash-tool="cuaderno" data-dash-tool-tab="procedimiento">
               <div class="dash-tool-head">
-                <span class="dash-tool-icon" aria-hidden="true">📋</span>
+                <span class="dash-tool-icon" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('procedimiento') : '📋'}</span>
                 <div class="concept-box-title">Hoja de Procedimiento</div>
               </div>
               <div class="concept-box-body">Plantilla paso a paso con datos, fórmulas, desarrollo y verificación.</div>
@@ -681,7 +697,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
             </div>
             <div class="concept-box dash-tool-box" data-dash-tool="cuaderno" data-dash-tool-tab="hojas">
               <div class="dash-tool-head">
-                <span class="dash-tool-icon" aria-hidden="true">🗒️</span>
+                <span class="dash-tool-icon" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('hojas') : '🗒️'}</span>
                 <div class="concept-box-title">Hojas Raya / Cuadrícula</div>
               </div>
               <div class="concept-box-body">Hojas imprimibles personalizables con raya o cuadro y encabezado propio.</div>

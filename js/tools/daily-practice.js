@@ -201,11 +201,11 @@ window.MatInteractiva = window.MatInteractiva || {};
         <section class="subject-header-card dp-hero-card">
           <div class="subject-header-top">
             <div class="subject-header-title-wrap">
-              <div class="subject-header-symbol" style="background: linear-gradient(135deg, #059669, #10B981);">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('practica-diaria', 48) : '⚡'}</div>
+              <div class="subject-header-symbol has-artwork">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('practica-diaria', 48) : '⚡'}</div>
               <div>
-                <h1 class="subject-header-title">Modo Práctica Diaria</h1>
+                <h1 class="subject-header-title">Práctica Diaria</h1>
                 <p class="subject-header-desc">
-                  Entrena con sesiones enfocadas de 3 a 5 minutos eligiendo materia, tema específico (Aritmética, Álgebra, Factorización, Racionalización, Cálculo…) y nivel de dificultad.
+                  Resuelve ${dpState.sessionLength} reactivos en sesiones cortas para mantener tu progreso al día.
                 </p>
               </div>
             </div>
@@ -230,9 +230,19 @@ window.MatInteractiva = window.MatInteractiva || {};
         <div class="dp-lobby-layout">
           <div class="dp-lobby-main">
             <section class="content-card dp-config-card">
+          <div class="dp-start-hero-bar">
+            <div class="dp-start-hero-info">
+              <strong>Listo para practicar</strong>
+              <span>${dpState.mode === 'errores' ? 'Repaso de errores' : dpState.mode === 'materia' ? 'Por materia o tema' : 'Reto mixto'} · ${dpState.sessionLength} reactivos · ${matchingCount} disponibles</span>
+            </div>
+            <button type="button" class="btn btn-primary dp-start-btn" id="btn-dp-start">
+              ▶ Comenzar práctica
+            </button>
+          </div>
+
           <div class="dp-config-section-head">
-            <h2>1. Atajos rápidos de materia o tema</h2>
-            <span class="dp-available-pill">${matchingCount} reactivos disponibles</span>
+            <h2>1. Atajo rápido de tema</h2>
+            <span class="dp-available-pill">${matchingCount} reactivos</span>
           </div>
           <div class="dp-quick-presets" role="group" aria-label="Atajos rápidos de tema">
             ${QUICK_TOPIC_PRESETS.map((p) => {
@@ -355,15 +365,6 @@ window.MatInteractiva = window.MatInteractiva || {};
           </div>
 
           </details>
-
-          <div class="dp-start-row">
-            <button type="button" class="btn btn-primary dp-start-btn" id="btn-dp-start">
-              🚀 Comenzar Práctica Diaria →
-            </button>
-            <button type="button" class="btn btn-outline btn-sm ai-trigger-btn" data-open-matetic-ai="true" data-ai-view="practica-diaria">
-              ✨ Preguntar a MateTic AI
-            </button>
-          </div>
             </section>
           </div>
 

@@ -223,6 +223,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   function renderCalculatorView(container, options = {}) {
     removeFloatingSheet();
     calcState.fnPanelOpen = false;
+    const isCompactModal = Boolean(options && options.compactModal);
     const isExamLockdown = Boolean(
       (options && options.examLockdown) ||
       (typeof document !== 'undefined' && document.body && document.body.classList.contains('exam-lockdown-active'))
@@ -230,7 +231,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const history = (ns.Storage && ns.Storage.getState().calcHistory) || [];
 
     container.innerHTML = `
-      <div class="subject-header-card">
+      <div class="subject-header-card v5-calc-header-card" ${isCompactModal ? 'hidden' : ''}>
         <div class="subject-header-top">
           <div class="subject-title-group">
             <div class="subject-big-icon">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('calculadora', 48) : '🧮'}</div>
@@ -241,15 +242,16 @@ window.MatInteractiva = window.MatInteractiva || {};
                 : 'Trigonometría en grados (DEG / °) o radianes (RAD), logaritmos, factoriales, potencias, catálogo de funciones e historial editable.'}</p>
             </div>
           </div>
+          ${isCompactModal ? '' : `
           <div class="calc-mode-switch">
             <button type="button" class="btn ${calcState.angleMode === 'DEG' ? 'btn-primary' : 'btn-outline'} btn-sm" id="btn-mode-deg">Modo DEG (Grados)</button>
             <button type="button" class="btn ${calcState.angleMode === 'RAD' ? 'btn-primary' : 'btn-outline'} btn-sm" id="btn-mode-rad">Modo RAD (Radianes)</button>
-            ${isExamLockdown ? '' : '<button type="button" class="btn btn-outline btn-sm ai-trigger-btn" data-open-matetic-ai="true" data-ai-view="calculadora">✨ MateTic AI</button>'}
           </div>
+          `}
         </div>
       </div>
 
-      <div class="calc-layout">
+      <div class="calc-layout ${isCompactModal ? 'is-compact-modal' : ''}">
         <div class="calculator-body">
           <div class="calc-screen">
             <div class="calc-screen-top">
@@ -269,73 +271,92 @@ window.MatInteractiva = window.MatInteractiva || {};
             <div class="calc-result-line ${calcState.isError ? 'is-error' : ''}" id="calc-result-display" aria-live="polite">${calcState.result}</div>
           </div>
 
-          <!-- Barra de utilidades y acceso al catálogo de funciones -->
+          <!-- Barra de utilidades y acceso al catálogo de funciones / historial desplegable -->
           <div class="calc-tools-bar">
-            <span class="calc-cursor-hint">Edita en la posición del cursor o abre el catálogo:</span>
-            <button
-              type="button"
-              class="btn btn-outline btn-sm calc-fn-toggle-btn"
-              id="btn-toggle-fn-panel"
-              aria-expanded="false">
-              ƒ(x) Funciones ▾
-            </button>
+            ${isCompactModal ? `
+              <div class="calc-compact-angle-group" role="group" aria-label="Modo angular">
+                <button type="button" class="btn ${calcState.angleMode === 'DEG' ? 'btn-primary' : 'btn-outline'} btn-sm" id="btn-mode-deg">DEG</button>
+                <button type="button" class="btn ${calcState.angleMode === 'RAD' ? 'btn-primary' : 'btn-outline'} btn-sm" id="btn-mode-rad">RAD</button>
+              </div>
+            ` : '<span class="calc-cursor-hint">Edita en la posición del cursor o abre el catálogo:</span>'}
+            <div class="calc-tools-btns">
+              ${isCompactModal ? `
+                <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-quick-history" aria-expanded="false">🕒 Historial ▾</button>
+              ` : ''}
+              <button
+                type="button"
+                class="btn btn-outline btn-sm calc-fn-toggle-btn"
+                id="btn-toggle-fn-panel"
+                aria-expanded="false">
+                ƒ(x) Funciones ▾
+              </button>
+            </div>
           </div>
 
           <!-- Panel de funciones en escritorio -->
           <div class="calc-fn-panel" id="calc-fn-desktop-panel" hidden></div>
 
-          <!-- Fila de Memoria y Grados -->
-          <div class="calc-memory-row">
-            <button type="button" class="calc-key fn-key" data-mem="MC" title="Limpiar memoria">MC</button>
-            <button type="button" class="calc-key fn-key" data-mem="MR" title="Insertar valor en memoria">MR</button>
-            <button type="button" class="calc-key fn-key" data-mem="M+" title="Sumar resultado a memoria">M+</button>
-            <button type="button" class="calc-key fn-key" data-mem="M-" title="Restar resultado a memoria">M−</button>
-            <button type="button" class="calc-key fn-key" data-insert="ans" title="Insertar último resultado">ANS</button>
-            <button type="button" class="calc-key fn-key" data-insert="°" title="Símbolo de grados sexagesimales">°</button>
-          </div>
+          <!-- Panel Científico y Memoria (plegable en móvil/modal, abierto en tablet/escritorio) -->
+          <details class="calc-sci-drawer" id="calc-sci-drawer" ${!isCompactModal && (typeof window === 'undefined' || window.innerWidth >= 768) ? 'open' : ''}>
+            <summary class="calc-sci-drawer-summary">
+              <span>🔬 Funciones científicas y memoria</span>
+              <span class="calc-sci-chevron" aria-hidden="true">▾</span>
+            </summary>
+            <div class="calc-sci-drawer-body">
+              <div class="calc-memory-row">
+                <button type="button" class="calc-key fn-key" data-mem="MC" title="Limpiar memoria">MC</button>
+                <button type="button" class="calc-key fn-key" data-mem="MR" title="Insertar valor en memoria">MR</button>
+                <button type="button" class="calc-key fn-key" data-mem="M+" title="Sumar resultado a memoria">M+</button>
+                <button type="button" class="calc-key fn-key" data-mem="M-" title="Restar resultado a memoria">M−</button>
+                <button type="button" class="calc-key fn-key" data-insert="ans" title="Insertar último resultado">ANS</button>
+                <button type="button" class="calc-key fn-key" data-insert="°" title="Símbolo de grados sexagesimales">°</button>
+              </div>
+              <div class="calc-sci-grid">
+                <button type="button" class="calc-key fn-key" data-insert="sin(">sen</button>
+                <button type="button" class="calc-key fn-key" data-insert="cos(">cos</button>
+                <button type="button" class="calc-key fn-key" data-insert="tan(">tan</button>
+                <button type="button" class="calc-key fn-key" data-insert="pi">π</button>
+                <button type="button" class="calc-key fn-key" data-insert="e">e</button>
+                <button type="button" class="calc-key fn-key" data-insert="asin(">arcsen</button>
+                <button type="button" class="calc-key fn-key" data-insert="acos(">arccos</button>
+                <button type="button" class="calc-key fn-key" data-insert="atan(">arctg</button>
+                <button type="button" class="calc-key fn-key" data-insert="^2">x²</button>
+                <button type="button" class="calc-key fn-key" data-insert="^">xʸ</button>
+                <button type="button" class="calc-key fn-key" data-insert="sqrt(">√x</button>
+                <button type="button" class="calc-key fn-key" data-insert="ln(">ln</button>
+                <button type="button" class="calc-key fn-key" data-insert="log(">log₁₀</button>
+                <button type="button" class="calc-key fn-key" data-insert="!">n!</button>
+                <button type="button" class="calc-key fn-key" data-insert="abs(">|x|</button>
+              </div>
+            </div>
+          </details>
 
-          <!-- Teclado Científico Completo -->
-          <div class="calc-keypad-grid">
-            <button type="button" class="calc-key fn-key" data-insert="sin(">sen</button>
-            <button type="button" class="calc-key fn-key" data-insert="cos(">cos</button>
-            <button type="button" class="calc-key fn-key" data-insert="tan(">tan</button>
-            <button type="button" class="calc-key fn-key" data-insert="pi">π</button>
-            <button type="button" class="calc-key fn-key" data-insert="e">e</button>
+          <!-- Teclado Esencial Siempre Visible (4 columnas ergonómicas en móvil) -->
+          <div class="calc-keypad-grid calc-essential-grid">
             <button type="button" class="calc-key danger-key" data-action="clear">AC</button>
-
-            <button type="button" class="calc-key fn-key" data-insert="asin(">arcsen</button>
-            <button type="button" class="calc-key fn-key" data-insert="acos(">arccos</button>
-            <button type="button" class="calc-key fn-key" data-insert="atan(">arctg</button>
             <button type="button" class="calc-key fn-key" data-insert="(">(</button>
             <button type="button" class="calc-key fn-key" data-insert=")">)</button>
             <button type="button" class="calc-key danger-key" data-action="backspace" title="Borrar token o carácter anterior">⌫</button>
 
-            <button type="button" class="calc-key fn-key" data-insert="^2">x²</button>
-            <button type="button" class="calc-key fn-key" data-insert="^">xʸ</button>
-            <button type="button" class="calc-key fn-key" data-insert="sqrt(">√x</button>
             <button type="button" class="calc-key num-key" data-insert="7">7</button>
             <button type="button" class="calc-key num-key" data-insert="8">8</button>
             <button type="button" class="calc-key num-key" data-insert="9">9</button>
+            <button type="button" class="calc-key op-key" data-insert="/">÷</button>
 
-            <button type="button" class="calc-key fn-key" data-insert="ln(">ln</button>
-            <button type="button" class="calc-key fn-key" data-insert="log(">log₁₀</button>
-            <button type="button" class="calc-key fn-key" data-insert="!">n!</button>
             <button type="button" class="calc-key num-key" data-insert="4">4</button>
             <button type="button" class="calc-key num-key" data-insert="5">5</button>
             <button type="button" class="calc-key num-key" data-insert="6">6</button>
-
-            <button type="button" class="calc-key fn-key" data-insert="abs(">|x|</button>
             <button type="button" class="calc-key op-key" data-insert="*">×</button>
-            <button type="button" class="calc-key op-key" data-insert="/">÷</button>
+
             <button type="button" class="calc-key num-key" data-insert="1">1</button>
             <button type="button" class="calc-key num-key" data-insert="2">2</button>
             <button type="button" class="calc-key num-key" data-insert="3">3</button>
-
-            <button type="button" class="calc-key op-key" data-insert="+">+</button>
             <button type="button" class="calc-key op-key" data-insert="-">−</button>
+
             <button type="button" class="calc-key num-key" data-insert="0">0</button>
             <button type="button" class="calc-key num-key" data-insert=".">.</button>
             <button type="button" class="calc-key equal-key" data-action="evaluate">=</button>
+            <button type="button" class="calc-key op-key" data-insert="+">+</button>
           </div>
 
           <details class="precision-notice no-print">
@@ -351,7 +372,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         </div>
 
         <!-- Historial de Cálculos -->
-        <div class="calc-history-card">
+        <div class="calc-history-card" id="calc-history-card" ${isCompactModal ? 'hidden' : ''}>
           <div class="calc-history-header">
             <h3 class="calc-history-title">Historial de Cálculos</h3>
             <button type="button" class="btn btn-outline btn-sm" id="btn-clear-calc-hist">Limpiar</button>
@@ -367,6 +388,16 @@ window.MatInteractiva = window.MatInteractiva || {};
     calcState.cursorStart = calcState.expression.length;
     calcState.cursorEnd = calcState.expression.length;
     bindCalculatorEvents(container);
+    const quickHistBtn = container.querySelector('#btn-toggle-quick-history');
+    const histCard = container.querySelector('#calc-history-card');
+    quickHistBtn?.addEventListener('click', () => {
+      if (!histCard) return;
+      const open = histCard.hidden;
+      histCard.hidden = !open;
+      quickHistBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      quickHistBtn.classList.toggle('btn-primary', open);
+      quickHistBtn.classList.toggle('btn-outline', !open);
+    });
   }
 
   function renderHistoryItems(history) {
