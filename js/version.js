@@ -10,12 +10,29 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '4.0.0';
+  const APP_VERSION = '4.0.1';
   const APP_RELEASE_DATE = '2026-12-15';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '4.0.1',
+      date: '2026-12-15',
+      items: [
+        'Editor matemático ampliable en MateTic AI posicionado limpiamente debajo de la barra superior para poder reducirlo siempre sin quedar cubierto',
+        'Teclado matemático visual más compacto y cómodo en pantallas pequeñas',
+        'Interfaz de Ajustes más amplia con desplegables cómodos y menos abrumadores',
+        'Botones cuadrados de Plan de Estudio ajustados sin desbordes incluso con tipografía Serif',
+        'Controles segmentados adaptables en Ajustes (incluyendo Estilo de sonido IA y Tema visual) sin columnas vacías ni recortes',
+        'Etiqueta Avanz. en Plan Básico/Medio y títulos de materias alineados en una sola línea sin desbordamientos',
+        'Aviso de confirmación antes de salir en la app Android (APK) al presionar retroceder en la pantalla principal',
+        'Cuaderno imprimible 100 % en KaTeX, sin desbordamientos y con impresión limpia en blanco',
+        'Renderizado matemático KaTeX automático en todos los temas, resúmenes y esquemas visuales (incluyendo Cálculo y los 54 temas)',
+        'Aviso permanente semitransparente tras cada respuesta de MateTic AI y aviso dinámico de profundidad y precisión según pensamiento y longitud',
+        'Compilación y optimización completa del paquete Android (MateTic 4.0.1 APK)'
+      ]
+    },
     {
       version: '4.0.0',
       date: '2026-12-15',

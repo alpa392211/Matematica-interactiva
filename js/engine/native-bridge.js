@@ -229,6 +229,22 @@ window.MatInteractiva = window.MatInteractiva || {};
   let idleUnloadTimerId = null;
   const IDLE_UNLOAD_DELAY_MS = 10 * 60 * 1000;
 
+  function exitApp() {
+    const app = getPlugin('App');
+    if (!isNative() || !app) return false;
+    try {
+      if (typeof app.exitApp === 'function') {
+        app.exitApp();
+        return true;
+      }
+      if (typeof app.minimizeApp === 'function') {
+        app.minimizeApp();
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
   function bindAppLifecycle() {
     const app = getPlugin('App');
     if (!isNative() || !app || typeof app.addListener !== 'function') return false;
@@ -553,6 +569,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     sendImmediateNotification,
     nativeVibrate,
     bindAppLifecycle,
+    exitApp,
     LLM,
     Updater,
     DAILY_NOTIFICATION_ID

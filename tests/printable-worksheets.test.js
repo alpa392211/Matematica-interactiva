@@ -67,12 +67,15 @@ test('WorksheetEngine genera series reproducibles de 30 ejercicios con pasos at�
     assert.equal(pool.exercises.length, 30, `Materia ${subjId}: debe generar 30 ejercicios`);
     for (const ex of pool.exercises) {
       const tag = `${subjId}#${ex.index}(${ex.templateId})`;
+      assertStrictRichKatex(ex.title, `${tag}.title`, katex, mathRenderer);
+      assertStrictRichKatex(ex.topicTitle, `${tag}.topicTitle`, katex, mathRenderer);
       assertStrictRichKatex(ex.statement, `${tag}.statement`, katex, mathRenderer);
       assertStrictRichKatex(ex.finalAnswer, `${tag}.finalAnswer`, katex, mathRenderer);
       assertStrictRichKatex(ex.verification, `${tag}.verification`, katex, mathRenderer);
       assert.ok(Array.isArray(ex.givenData) && ex.givenData.length >= 1, `${tag}: falta givenData`);
       ex.givenData.forEach((g, gi) => assertStrictRichKatex(g, `${tag}.givenData[${gi}]`, katex, mathRenderer));
       assert.ok(typeof ex.primaryMethodName === 'string' && ex.primaryMethodName.trim().length > 2, `${tag}: falta primaryMethodName`);
+      assertStrictRichKatex(ex.primaryMethodName, `${tag}.primaryMethodName`, katex, mathRenderer);
       assert.ok(Array.isArray(ex.alternativeMethods) && ex.alternativeMethods.length >= 1, `${tag}: debe incluir >= 1 método alternativo en alternativeMethods`);
       assert.match(ex.finalAnswer, /\\therefore|∴/, `${tag}.finalAnswer debe usar notación formal de conclusión (\\therefore)`);
       assert.ok(Array.isArray(ex.detailedSteps) && ex.detailedSteps.length >= 4, `${tag}: se requieren >= 4 pasos atómicos (tiene ${ex.detailedSteps.length})`);
@@ -90,6 +93,7 @@ test('WorksheetEngine genera series reproducibles de 30 ejercicios con pasos at�
       }
       for (const [amIdx, am] of ex.alternativeMethods.entries()) {
         assert.ok(typeof am.methodName === 'string' && am.methodName.trim().length > 2, `${tag}.alt[${amIdx}]: falta methodName`);
+        assertStrictRichKatex(am.methodName, `${tag}.alt[${amIdx}].methodName`, katex, mathRenderer);
         assert.ok(Array.isArray(am.steps) && am.steps.length >= 2, `${tag}.alt[${amIdx}]: debe tener >= 2 pasos`);
         if (am.whenToUse) assertStrictRichKatex(am.whenToUse, `${tag}.alt[${amIdx}].whenToUse`, katex, mathRenderer);
         am.steps.forEach((sText, si) => {

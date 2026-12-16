@@ -3685,9 +3685,9 @@ window.MatInteractiva = window.MatInteractiva || {};
             { x: 2.5, y: 3.0, color: PAL.danger, label: 'b', dx: 16, dy: -8 }
           ],
           annotations: [
-            { x: 1.4, y: 4.5, text: 'f_sup(x)', color: PAL.primary },
-            { x: 3.4, y: 2.5, text: 'g_inf(x)', color: PAL.teal },
-            { x: 3.1, y: 0.6, text: 'A = ∫ₐᵇ [f_sup − g_inf] dx', color: PAL.warning }
+            { x: 1.4, y: 4.5, text: 'f(x) superior', color: PAL.primary },
+            { x: 3.4, y: 2.5, text: 'g(x) inferior', color: PAL.teal },
+            { x: 3.1, y: 0.6, text: 'A = ∫ₐᵇ [f(x) − g(x)] dx', color: PAL.warning }
           ]
         }),
         caption: 'Halla primero las intersecciones igualando f(x) = g(x) para obtener los límites a y b; luego integra siempre (curva superior − curva inferior).'
@@ -4728,28 +4728,33 @@ window.MatInteractiva = window.MatInteractiva || {};
     const showLabButton = Boolean(o.showLabButton);
     const legendItems = Array.isArray(spec.legend) ? spec.legend : [];
 
+    const renderRichOrEsc = (str) => (ns.MathRenderer && typeof ns.MathRenderer.formatRichText === 'function')
+      ? ns.MathRenderer.formatRichText(esc(str))
+      : esc(str);
+
     const legendHtml = legendItems.length ? `
       <div class="theory-visual-legend" aria-label="Leyenda del diagrama">
         ${legendItems.map((item) => `
           <span class="theory-visual-legend-chip">
             <span class="theory-visual-swatch" style="background:${esc(item.color || PAL.primary)};" aria-hidden="true"></span>
-            <span>${esc(item.label)}</span>
+            <span>${renderRichOrEsc(item.label)}</span>
           </span>
         `).join('')}
       </div>
     ` : '';
 
-    const safeTitle = esc(spec.title || 'Visualización explicativa');
+    const safeTitleAttr = esc(spec.title || 'Visualización explicativa');
+    const safeTitleHtml = renderRichOrEsc(spec.title || 'Visualización explicativa');
 
     return `
       <figure class="theory-visual-figure${variantClass}" data-visual-id="${esc(spec.id || 'visual')}" data-visual-kind="${esc(spec.kind || 'diagram')}">
         <div class="theory-visual-head">
           <div class="theory-visual-head-meta">
             <span class="theory-visual-badge">${esc(spec.badge || 'Esquema visual')}</span>
-            <strong class="theory-visual-title">${safeTitle}</strong>
+            <strong class="theory-visual-title">${safeTitleHtml}</strong>
           </div>
           <div class="theory-visual-actions">
-            <button type="button" class="btn btn-outline btn-sm theory-visual-zoom-btn" data-zoom-visual="true" aria-label="Ampliar figura: ${safeTitle}">
+            <button type="button" class="btn btn-outline btn-sm theory-visual-zoom-btn" data-zoom-visual="true" aria-label="Ampliar figura: ${safeTitleAttr}">
               🔍 Ampliar
             </button>
             ${showLabButton ? `
@@ -4759,11 +4764,11 @@ window.MatInteractiva = window.MatInteractiva || {};
             ` : ''}
           </div>
         </div>
-        <div class="theory-visual-svg-wrap" data-zoom-visual="true" role="button" tabindex="0" title="Toca para ampliar la figura" aria-label="Ampliar diagrama: ${safeTitle}">
+        <div class="theory-visual-svg-wrap" data-zoom-visual="true" role="button" tabindex="0" title="Toca para ampliar la figura" aria-label="Ampliar diagrama: ${safeTitleAttr}">
           ${spec.svg}
         </div>
         ${legendHtml}
-        ${spec.caption ? `<figcaption class="theory-visual-caption">${esc(spec.caption)}</figcaption>` : ''}
+        ${spec.caption ? `<figcaption class="theory-visual-caption">${renderRichOrEsc(spec.caption)}</figcaption>` : ''}
       </figure>
     `.trim();
   }

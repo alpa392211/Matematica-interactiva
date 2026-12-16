@@ -1061,10 +1061,185 @@ window.MatInteractiva = window.MatInteractiva || {};
     };
   }
 
+  const UNICODE_SUP_MAP = {
+    '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4',
+    '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9',
+    '⁺': '+', '⁻': '-', 'ⁿ': 'n', 'ˣ': 'x', 'ʸ': 'y', 'ⁱ': 'i'
+  };
+
+  const UNICODE_SUB_MAP = {
+    '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4',
+    '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9',
+    'ₐ': 'a', 'ₑ': 'e', 'ₒ': 'o', 'ₓ': 'x', 'ᵢ': 'i',
+    'ₙ': 'n', 'ⱼ': 'j', 'ₖ': 'k', 'ᵧ': 'y'
+  };
+
+  /**
+   * Convierte una expresión matemática escrita con Unicode o notación plana
+   * (ej. `[f_sup(x) − g_inf(x)] dx`, `x² + y² = r²`, `x → a⁺`) a LaTeX válido para KaTeX.
+   */
+  function unicodeMathToLatex(expr) {
+    let s = String(expr || '').trim();
+    if (!s) return '';
+
+    // Superíndices Unicode consecutivos (incl. fracciones como ⁻¹/²)
+    s = s.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣʸⁱ]+(?:\/[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?)/g, function (_, sup) {
+      const mapped = sup.split('').map((ch) => UNICODE_SUP_MAP[ch] || ch).join('');
+      return '^{' + mapped + '}';
+    });
+
+    // Subíndices Unicode consecutivos
+    s = s.replace(/([₀₁₂₃₄₅₆₇₈₉ₐₑₒₓᵢₙⱼₖᵧ]+)/g, function (_, sub) {
+      const mapped = sub.split('').map((ch) => UNICODE_SUB_MAP[ch] || ch).join('');
+      return '_{' + mapped + '}';
+    });
+
+    // Subíndices textuales comunes como f_sup, g_inf, m_t, m_n, x_0
+    s = s.replace(/\b([a-zA-Z])_([a-zA-Z]{2,}|[a-zA-Z0-9])\b/g, function (_, base, sub) {
+      return sub.length > 1 ? `${base}_{\\text{${sub}}}` : `${base}_{${sub}}`;
+    });
+
+    // Raíces √(expr) o √x / √2
+    s = s.replace(/√\s*\(([^()]+)\)/g, '\\sqrt{$1}');
+    s = s.replace(/√\s*([a-zA-Z0-9]+)/g, '\\sqrt{$1}');
+    s = s.replace(/√/g, '\\sqrt{}');
+
+    // Fracciones diferenciales y simples
+    s = s.replace(/\b(d|∂)([a-zA-Z])\/(d|∂)([a-zA-Z])\b/g, (_, d1, v1, d2, v2) => {
+      const n = (d1 === '∂' ? '\\partial ' : 'd') + v1;
+      const den = (d2 === '∂' ? '\\partial ' : 'd') + v2;
+      return `\\frac{${n}}{${den}}`;
+    });
+    s = convertBalancedParenFractions(s);
+
+    // Operadores y funciones estándar
+    s = s
+      .replace(/\bsen\b/g, '\\operatorname{sen}')
+      .replace(/\b(cos|tan|cot|sec|csc|ln|log|lim|det|exp)\b/g, '\\$1')
+      .replace(/\b(Dom|Ran|MCD|MCM)\b/g, '\\operatorname{$1}');
+
+    // Símbolos Unicode -> LaTeX
+    const symReplacements = [
+      [/−/g, '-'],
+      [/·/g, ' \\cdot '],
+      [/×/g, ' \\times '],
+      [/÷/g, ' \\div '],
+      [/±/g, ' \\pm '],
+      [/∓/g, ' \\mp '],
+      [/≤/g, ' \\le '],
+      [/≥/g, ' \\ge '],
+      [/≠/g, ' \\ne '],
+      [/≈/g, ' \\approx '],
+      [/≡/g, ' \\equiv '],
+      [/⇒/g, ' \\Rightarrow '],
+      [/⇔/g, ' \\Leftrightarrow '],
+      [/↔/g, ' \\leftrightarrow '],
+      [/→/g, ' \\to '],
+      [/←/g, ' \\leftarrow '],
+      [/∴/g, ' \\therefore '],
+      [/∵/g, ' \\because '],
+      [/■/g, ' \\blacksquare '],
+      [/∞/g, ' \\infty '],
+      [/π/g, ' \\pi '],
+      [/θ/g, ' \\theta '],
+      [/φ/g, ' \\varphi '],
+      [/Δ/g, ' \\Delta '],
+      [/λ/g, ' \\lambda '],
+      [/α/g, ' \\alpha '],
+      [/β/g, ' \\beta '],
+      [/γ/g, ' \\gamma '],
+      [/σ/g, ' \\sigma '],
+      [/μ/g, ' \\mu '],
+      [/κ/g, ' \\kappa '],
+      [/ω/g, ' \\omega '],
+      [/ε/g, ' \\varepsilon '],
+      [/δ/g, ' \\delta '],
+      [/∇/g, ' \\nabla '],
+      [/∂/g, ' \\partial '],
+      [/∀/g, ' \\forall '],
+      [/∃/g, ' \\exists '],
+      [/∈/g, ' \\in '],
+      [/∉/g, ' \\notin '],
+      [/⊂/g, ' \\subset '],
+      [/⊆/g, ' \\subseteq '],
+      [/∪/g, ' \\cup '],
+      [/∩/g, ' \\cap '],
+      [/∅/g, ' \\emptyset '],
+      [/ℕ/g, ' \\mathbb{N} '],
+      [/ℤ/g, ' \\mathbb{Z} '],
+      [/ℚ/g, ' \\mathbb{Q} '],
+      [/ℝ/g, ' \\mathbb{R} '],
+      [/ℂ/g, ' \\mathbb{C} '],
+      [/½/g, ' \\frac{1}{2} '],
+      [/⅓/g, ' \\frac{1}{3} '],
+      [/¼/g, ' \\frac{1}{4} '],
+      [/¾/g, ' \\frac{3}{4} '],
+      [/∫/g, ' \\int '],
+      [/∑/g, ' \\sum ']
+    ];
+    for (const [re, rep] of symReplacements) {
+      s = s.replace(re, rep);
+    }
+
+    // Limpiar espacios múltiples
+    return s.replace(/\s{2,}/g, ' ').trim();
+  }
+
+  // Tokenizador único para promover expresiones matemáticas planas en prosa (fuera de $...$ / HTML)
+  const PLAIN_MATH_SEGMENT_RE = new RegExp([
+    // 1. Expresiones entre corchetes con diferenciales o funciones: [f_sup(x) − g_inf(x)] dx, [f(x) - g(x)]
+    '\\[[a-zA-Z0-9_\\\'\\(\\)\\s+\\-−·*\\/]+\\](?:\\s*d[a-zA-Z])?',
+    // 2. Ecuaciones, relaciones o flechas de límite compactas (sin palabras largas de español)
+    '(?:[a-zA-Z](?:_[a-zA-Z0-9]+|[₀₁₂₃₄₅₆₇₈₉ₐₑₒₓᵢₙⱼₖᵧ]+|\')?(?:\\([^()\\n]{1,22}\\))?|[⁰¹²³⁴⁵⁶⁷⁸⁹]+|[Δ∇∂ℕℤℚℝℂθπλσμκ∞])(?:\\s*[+\\-−·×÷]\\s*[a-zA-Z0-9_⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉′\'\\(\\)√½⅓¼¾]+)*\\s*(?:=|≠|≤|≥|≈|≡|→|∈|∉|⊂|⊆)\\s*[a-zA-Z0-9_⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣʸⁱ₀₁₂₃₄₅₆₇₈₉ₐₑₒₓᵢₙⱼₖᵧ′\'\\(\\)\\[\\]\\{\\}|√½⅓¼¾Δ∇∂ℕℤℚℝℂθπλσμκ∞+\\-−·×÷\\/]+(?:(?:,\\s*|\\s*[+\\-−·×÷]\\s*)[a-zA-Z0-9_⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣʸⁱ₀₁₂₃₄₅₆₇₈₉ₐₑₒₓᵢₙⱼₖᵧ′\'\\(\\)\\[\\]\\{\\}|√½⅓¼¾Δ∇∂ℕℤℚℝℂθπλσμκ∞+\\-−·×÷\\/]+)*(?=[\\s.,;:!?)]|$)',
+    // 3. Diferenciales / derivadas tipo dy/dx, dx/dy, dA, dy dx
+    '\\b(?:d|∂)[a-zA-Z]\\/(?:d|∂)[a-zA-Z]\\b',
+    // 4. Intervalos con ∞, π o ∪/∩: (-∞, -1) ∪ [2, ∞), [0, 2π)
+    '[\\(\\[]\\s*[-+−]?[0-9a-zA-Zπ∞]+\\s*,\\s*[-+−]?[0-9a-zA-Zπ∞]+\\s*[\\)\\]](?:\\s*[∪∩]\\s*[\\(\\[]\\s*[-+−]?[0-9a-zA-Zπ∞]+\\s*,\\s*[-+−]?[0-9a-zA-Zπ∞]+\\s*[\\)\\]])?',
+    // 5. Llamadas matemáticas tipo f(x), f'(x₀), f_sup(x), sen(x)/x, ln(A·B), P(x₀, f(x₀)), MCD(24, 36)
+    '(?:\\b(?:sen|cos|tan|cot|sec|csc|ln|log|lim|det|exp|Dom|Ran|MCD|MCM)|\\b[a-zA-Z](?:_[a-zA-Z0-9]+|[₀₁₂₃₄₅₆₇₈₉ₐₑₒₓᵢₙⱼₖᵧ]+|\'){0,2})\\([^()\\n]{1,28}\\)(?:\\s*\\/\\s*(?:\\([^()\\n]{1,20}\\)|[a-zA-Z0-9]+))?',
+    // 6. Términos con potencias, raíces, subíndices o dimensiones (x², x⁻¹/², √(x+9), √2, 2×2, ±p/q)
+    '(?:\\(?[−\\-]?[a-zA-Z0-9√]+(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣʸⁱ]+(?:\\/[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?|[₀₁₂₃₄₅₆₇₈₉ₐₑₒₓᵢₙⱼₖᵧ]+)\\)?(?:\\s*[+\\-−∓·×]\\s*[a-zA-Z0-9√⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣʸⁱ₀₁₂₃₄₅₆₇₈₉]+)*)',
+    '√\\([^()\\n]{1,24}\\)|√[a-zA-Z0-9]+',
+    '\\b\\d+\\s*[×]\\s*\\d+\\b',
+    '±[a-zA-Z0-9]+\\/[a-zA-Z0-9]+',
+    // 7. Símbolos matemáticos Unicode sueltos
+    '[ℕℤℚℝℂ][⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]*|[⇒⇔↔∴∵→≠≤≥≈≡±∓∞∀∃∈∉⊂⊆∪∩■Δ∇∂πθφλσμκ]'
+  ].join('|'), 'g');
+
+  function promotePlainMathInProse(prose, hasKatex) {
+    if (!prose || typeof prose !== 'string') return prose;
+    // Rápido short-circuit si no hay ningún indicio matemático en el fragmento
+    if (!/[=≠≤≥≈≡→⇒⇔↔∴∵∀∃∈∉⊂⊆∪∩■∞√±∓×÷∂∇∫∑Δθπλσμκ⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣʸⁱ₀₁₂₃₄₅₆₇₈₉ₐₑₒₓᵢₙⱼₖᵧℕℤℚℝℂ½⅓¼¾()\[\]\/^_]/.test(prose)) {
+      return prose;
+    }
+    return prose.replace(PLAIN_MATH_SEGMENT_RE, function (match) {
+      const trimmed = match.trim();
+      if (!trimmed) return match;
+      // Evitar falsos positivos si contiene palabras comunes en español (3+ letras seguidas distintas de sen/cos/tan/cot/sec/csc/log/lim/det/exp/Dom/Ran/MCD/MCM/sup/inf)
+      const wordCheck = trimmed.replace(/(?:^|[^a-zA-Z])(sen|cos|tan|cot|sec|csc|ln|log|lim|det|exp|Dom|Ran|MCD|MCM|sup|inf)(?=$|[^a-zA-Z])/g, '');
+      if (/[a-zA-ZáéíóúñÁÉÍÓÚÑ]{3,}/.test(wordCheck)) {
+        return match;
+      }
+      const latex = unicodeMathToLatex(trimmed);
+      if (!latex) return match;
+      if (hasKatex) {
+        try {
+          window.katex.renderToString(latex, { displayMode: false, throwOnError: true, strict: false, trust: true });
+        } catch (_) {
+          return match;
+        }
+      }
+      const leading = match.slice(0, match.indexOf(trimmed));
+      const trailing = match.slice(match.indexOf(trimmed) + trimmed.length);
+      return `${leading}$${latex}$${trailing}`;
+    });
+  }
+
   /**
    * Procesa un texto pedagógico reemplazando:
    * - $$...$$ por bloques matemáticos centrados (.math-block)
    * - $...$ por expresiones matemáticas en línea (.math-inline)
+   * - Expresiones matemáticas planas/Unicode en prosa por KaTeX en línea
    * - **...** por negritas semánticas (<strong>...</strong>)
    * - `...` por código/expresión destacada (<code>...</code>)
    */
@@ -1076,7 +1251,12 @@ window.MatInteractiva = window.MatInteractiva || {};
     const cached = lruGet(richTextCache, cacheKey);
     if (cached !== undefined) return cached;
 
-    let out = raw;
+    // Promover expresiones matemáticas planas solo fuera de $$...$$, $...$, `...` y etiquetas HTML <...>
+    const parts = raw.split(/(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|`[^`]+`|<[^>]+>)/g);
+    let out = parts.map((part, idx) => {
+      if (!part || idx % 2 === 1) return part;
+      return promotePlainMathInProse(part, hasKatex);
+    }).join('');
 
     // 1. Bloques matemáticos $$...$$
     out = out.replace(/\$\$([\s\S]+?)\$\$/g, function (_, mathContent) {

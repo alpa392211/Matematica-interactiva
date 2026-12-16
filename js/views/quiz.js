@@ -45,7 +45,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         <div class="quiz-header-row">
           <div>
             <div class="didactic-step-badge"><span>🏆</span> Evaluación Final del Tema (${topic.quiz.length} preguntas)</div>
-            <h2 class="dash-formulas-title">🏆 Evaluación de Comprobación: ${topic.title}</h2>
+            <h2 class="dash-formulas-title">🏆 Evaluación de Comprobación: ${Comp.rich(topic.title)}</h2>
             <p class="difficulty-subtitle">
               Responde las preguntas conceptuales y de método para certificar tu dominio del tema.
             </p>

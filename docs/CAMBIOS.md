@@ -5,6 +5,19 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 > **Nota de marca**: A partir de la Fase 15 el proyecto se llama **MateTic** (*Matemáticas Interactivas*, desarrollado por **ALPA Studio**). Las entradas históricas ya escritas en `docs/CAMBIOS.md` y `docs/CAMBIOS_CONTENIDO.md` conservan la denominación previa al cambio de nombre.
 
 ---
+## v4.0.1 — Editor matemático ampliable bajo barra superior y Ajustes sin desbordamientos
+- **Qué cambió**:
+  - En `css/v5-redesign.css`, `#ai-math-composer-panel.is-expanded` ahora se posiciona debajo de `.top-header` (`top: calc(74px + env(safe-area-inset-top, 0px))`) en la vista principal de IA (y `z-index: 10050` dentro del modal), evitando que la barra superior tape `⤡ Reducir` o `✕`, además de compactar el teclado visual móvil.
+  - Ampliado `#settings-modal .sheet-modal-window` (`92dvh`, `max-height: 96dvh`) y tarjetas internas; `#settings-study-plan-pills [data-settings-plan]` usa `clamp(0.68rem, 2.7vw, 0.8rem)` sin desbordes en Serif; y `.settings-segmented:not(#settings-study-plan-pills)` usa `flex` adaptable para repartir 2 o 3 opciones sin recortes.
+  - Corregido `.topics-bar .topic-selector-btn .topic-extra-badge` (`Avanz.`) y `.subject-title-text` en `css/v5-redesign.css` para que no se partan ni recorten en móvil, y `.matetic-ai-assistant-window > #ai-models-panel` debajo de `.ai-gemini-topbar`.
+  - Añadido diálogo de confirmación `¿Salir de MateTic?` exclusivo de la app Android empaquetada (`ns.Native.isNative()`) en `js/engine/native-bridge.js` (`exitApp`) y `js/app.js` (`handleNativeBack`).
+  - Cuaderno Imprimible (`js/engine/worksheet-engine.js`, `js/tools/printable-worksheets.js`, `css/print.css`): convertidas todas las expresiones de texto plano en títulos, temas y métodos a KaTeX, divididos dos enunciados anchos en `direct-derivada-polinomio` y `direct-conica-vertice-foco`, garantizada impresión en blanco puro (`#FFFFFF`) incluso desde Modo Oscuro y eliminados desbordamientos en cuadrículas `6/hoja`, `8/hoja` y Solucionario.
+  - Promoción automática de notación matemática plana/Unicode a KaTeX en `js/engine/math-renderer.js` (`unicodeMathToLatex` + `promotePlainMathInProse`), `js/tools/theory-visuals.js` y `js/views/*.js` para los 54 temas y 108+ esquemas visuales (incluyendo `[f_sup(x) − g_inf(x)] dx`, `s(t)`, `v(t)`, `a(t)` en `calc-1`).
+  - MateTic AI (`js/tools/ai-assistant-ui.js`, `css/v5-redesign.css`): agregado aviso permanente semitransparente `.ai-response-disclaimer` tras cada respuesta y aviso dinámico `.ai-options-precision-note` según nivel de pensamiento y longitud.
+  - Actualizada la versión a `4.0.1` en `js/version.js`, `package.json`, `android/app/build.gradle` (`versionCode 40001`), `MateTicUpdaterPlugin.java` y `js/precache-manifest.js`.
+- **Archivos**: `css/print.css`, `css/v5-redesign.css`, `js/app.js`, `js/engine/math-renderer.js`, `js/engine/native-bridge.js`, `js/engine/worksheet-engine.js`, `js/tools/ai-assistant-ui.js`, `js/tools/printable-worksheets.js`, `js/tools/theory-visuals.js`, `js/views/dashboard.js`, `js/views/quiz.js`, `js/views/subject.js`, `js/views/topic-practice.js`, `js/views/topic-theory.js`, `js/version.js`, `package.json`, `android/app/build.gradle`, `android/app/src/main/java/com/alpastudio/matetic/MateTicUpdaterPlugin.java`, `js/precache-manifest.js`, `tests/printable-worksheets.test.js`, `tests/smart-search-and-ai-ui.test.js`, `docs/CAMBIOS.md`.
+
+---
 ## v4.0.0 — Gran rediseño visual MateTic v4, MateTic AI optimizada y lanzamiento APK
 - **Qué cambió**:
   - Barra superior simplificada ocultando `#btn-header-back` y `#header-breadcrumb` en `index.html`, `js/app.js` y `css/v5-redesign.css`.

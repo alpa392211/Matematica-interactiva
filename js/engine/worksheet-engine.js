@@ -503,7 +503,7 @@ window.MatInteractiva = window.MatInteractiva || {};
                 ]
               },
               {
-                methodName: 'Método 3: Derivada nula dx/dy = 0 en el vértice',
+                methodName: 'Método 3: Derivada nula $\\frac{dx}{dy} = 0$ en el vértice',
                 whenToUse: 'Alternativa analítica para parábolas horizontales donde la tangente en el vértice es vertical.',
                 steps: [
                   `Despejamos $x(y) = \\frac{1}{${fourP}}\\left(y^2${sTerm(E, 'y')}${sTerm(F)}\\right)$ y derivamos respecto a $y$: $\\frac{dx}{dy} = \\frac{2y ${sTerm(E)}}{${fourP}}$.`,
@@ -665,7 +665,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Análisis asintótico despejando y (comportamiento cuando |x| → ∞)',
+              methodName: 'Método 2: Análisis asintótico despejando $y$ ($|x| \\to \\infty$)',
               whenToUse: 'Demuestra rigurosamente por qué la curva se acerca a esas dos rectas en el infinito.',
               steps: [
                 `Despejamos $y - ${parenNum(k)}$: $\\frac{${shiftSq('y', k)}}{${b * b}} = \\frac{${shiftSq('x', h)}}{${a * a}} - 1 \\implies y - ${parenNum(k)} = \\pm ${slopeTex}|${shiftExpr('x', h)}|\\sqrt{1 - \\frac{${a * a}}{${shiftSq('x', h)}}}$.`,
@@ -675,7 +675,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               ]
             },
             {
-              methodName: 'Método 3: Rectángulo auxiliar (caja guía de 2a × 2b)',
+              methodName: 'Método 3: Rectángulo auxiliar (caja guía de $2a \\times 2b$)',
               whenToUse: 'El método favorito para trazar la hipérbola a mano en papel milimétrico.',
               steps: [
                 `Trazamos el rectángulo centrado en $C(${h}, ${k})$ de semiancho $a = ${a}$ y semialto $b = ${b}$, cuyas esquinas son $(${h}\\pm ${a}, ${k}\\pm ${b})$.`,
@@ -717,7 +717,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         return {
           title: 'Clasificación de una cónica rotada por el discriminante y ángulo de rotación',
           needsPlane: false,
-          primaryMethodName: 'Método 1: Invariante discriminante I = B² - 4AC y ángulo de rotación',
+          primaryMethodName: 'Método 1: Invariante discriminante $I = B^2 - 4AC$ y ángulo de rotación',
           statement: `Clasifica la cónica $${eq}$ mediante el indicador $I = B^2 - 4AC$ y determina el valor exacto de $\\cot(2\\theta)$ necesario para eliminar el término mixto $xy$.`,
           givenData: [
             `Ecuación de 2.º grado: $${eq}$`,
@@ -751,7 +751,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Matriz simétrica de la forma cuadrática y determinante det(M)',
+              methodName: 'Método 2: Matriz simétrica de la forma cuadrática y $\\det(M)$',
               whenToUse: 'Enfoque de Álgebra Lineal que conecta cónicas rotadas con diagonalización ortogonal y eigenvalores.',
               steps: [
                 `Asociamos la parte cuadrática con la matriz simétrica $M = \\begin{pmatrix} A & B/2 \\\\ B/2 & C \\end{pmatrix} = \\begin{pmatrix} ${c.A} & ${halfB} \\\\ ${halfB} & ${c.C} \\end{pmatrix}$.`,
@@ -909,7 +909,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Vector gradiente ∇F(x₀, y₀) y regla de desdoblamiento',
+              methodName: 'Método 2: Vector gradiente $\\nabla F(x_0, y_0)$ y regla de desdoblamiento',
               whenToUse: 'El método más corto para cualquier curva de nivel $F(x, y) = 0$ y especialmente para cónicas.',
               steps: [
                 `Definimos $F(x, y) = ${k === 1 ? 'x^2 + y^2' : `x^2 + ${k}y^2`} - ${R} = 0$ y calculamos su gradiente: $\\nabla F(x, y) = \\langle 2x,\\; ${2 * k}y \\rangle \\implies \\nabla F(${x0}, ${y0}) = \\langle ${2 * x0},\\; ${2 * k * y0} \\rangle$.`,
@@ -1007,7 +1007,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               ]
             },
             {
-              methodName: 'Método 3: Eliminación del parámetro t para derivar y(x) explícitamente',
+              methodName: 'Método 3: Eliminación del parámetro $t$ para derivar $y(x)$ explícitamente',
               whenToUse: 'Útil cuando es sencillo despejar $t$ en función de $x$ en la rama $t > 0$.',
               steps: [
                 `Como $t = ${t0} > 0$, despejamos $t = \\sqrt{x - ${a}} = (x - ${a})^{1/2} \\implies y(x) = ${b === 1 ? '' : b}(x - ${a})^{3/2} - ${3 * b}(x - ${a})^{1/2}$.`,
@@ -1038,7 +1038,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         return {
           title: 'Derivada por Regla de la Cadena y evaluación puntual',
           needsPlane: false,
-          primaryMethodName: 'Método 1: Regla de la Cadena (composición g(u(x)))',
+          primaryMethodName: 'Método 1: Regla de la Cadena (composición $g(u(x))$)',
           statement: `Deriva la función compuesta $f(x) = (${a}x ${sTerm(b)})^{${n}}$ paso a paso mediante la Regla de la Cadena y calcula $f'(${x0})$.`,
           givenData: [
             `Función compuesta: $f(x) = (${a}x ${sTerm(b)})^{${n}}$`,
@@ -1343,7 +1343,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         return {
           title: 'Área exacta encerrada por una cardioide en coordenadas polares',
           needsPlane: true,
-          primaryMethodName: 'Método 1: Integral polar en [0, 2π] con identidad de ángulo medio',
+          primaryMethodName: 'Método 1: Integral polar en $[0, 2\\pi]$ con identidad de ángulo medio',
           statement: `Calcula el área exacta encerrada por la cardioide polar $r = ${a}(1 + \\cos\\theta)$ en el intervalo $\\theta \\in [0, 2\\pi]$.`,
           givenData: [
             `Curva polar: $r(\\theta) = ${a}(1 + \\cos\\theta)$`,
@@ -1377,7 +1377,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Simetría respecto al eje polar (integrar en [0, π] y duplicar)',
+              methodName: 'Método 2: Simetría respecto al eje polar (integrar en $[0, \\pi]$ y duplicar)',
               whenToUse: 'Simplifica el intervalo de evaluación y evita confusiones con bucles dobles en curvas polares simétricas.',
               steps: [
                 `Como $\\cos(-\\theta) = \\cos\\theta$, la cardioide es simétrica respecto al eje polar $\\implies A = 2\\cdot\\frac{1}{2}\\int_{0}^{\\pi} ${a * a}(1 + \\cos\\theta)^2\\,d\\theta = ${a * a}\\int_{0}^{\\pi}\\left(\\frac{3}{2} + 2\\cos\\theta + \\frac{1}{2}\\cos 2\\theta\\right)d\\theta$.`,
@@ -1386,7 +1386,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               ]
             },
             {
-              methodName: 'Método 3: Identidad de ángulo mitad 1 + cos θ = 2 cos²(θ/2) y fórmula de Wallis',
+              methodName: 'Método 3: Identidad $1 + \\cos\\theta = 2\\cos^2(\\theta/2)$ y fórmula de Wallis',
               whenToUse: 'Elegante y compacto: transforma toda la integral en una sola potencia de coseno.',
               steps: [
                 `Reescribimos $r(\\theta) = ${2 * a}\\cos^2(\\theta/2) \\implies A = \\frac{1}{2}\\int_{0}^{2\\pi} ${4 * a * a}\\cos^4(\\theta/2)\\,d\\theta$.`,
@@ -1468,7 +1468,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               ]
             },
             {
-              methodName: 'Método 3: Fórmula de residuo Cᵢ = P(rᵢ) / Q\'(rᵢ)',
+              methodName: 'Método 3: Fórmula de residuo $C_i = \\frac{P(r_i)}{Q\'(r_i)}$',
               whenToUse: 'Atajo analítico rapidísimo para polos simples $Q(r_i) = 0$ sin expandir el numerador.',
               steps: [
                 `Definimos $P(x) = ${numStr}$ y $Q(x) = ${denStr} \\implies Q'(x) = 2x ${sTerm(denB)}$.`,
@@ -1488,7 +1488,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       id: 'lim-indet-factor',
       subjectId: 'limites',
       topicId: 'lim-2',
-      topicTitle: 'Límites 0/0 por Factorización',
+      topicTitle: 'Límites $\\frac{0}{0}$ por Factorización',
       level: 'basico',
       build(rng) {
         const a = rInt(rng, 2, 7);
@@ -1499,7 +1499,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         const num = `x^2${sTerm(coefX, 'x')}${sTerm(cTerm)}`;
         const ans = fracLatex(a + b, 2 * a);
         return {
-          title: 'Límite indeterminado 0/0 por factorización y cancelación',
+          title: 'Límite indeterminado $\\frac{0}{0}$ por factorización y cancelación',
           needsPlane: false,
           primaryMethodName: 'Método 1: Factorización algebraica y cancelación de (x - a)',
           statement: `Evalúa paso a paso el límite $$\\lim_{x \\to ${a}} \\frac{${num}}{x^2 - ${a * a}}$$`,
@@ -1535,7 +1535,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: "Método 2: Regla de L'Hôpital (forma 0/0)",
+              methodName: "Método 2: Regla de L'Hôpital (forma $\\frac{0}{0}$)",
               whenToUse: 'Excelente cuando ya conoces derivadas o cuando factorizar un polinomio de grado alto resulta laborioso.',
               steps: [
                 `Verificamos la hipótesis $0/0$: $P(${a}) = 0$ y $Q(${a}) = 0 \\implies$ aplica la Regla de L'Hôpital.`,
@@ -1545,7 +1545,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               ]
             },
             {
-              methodName: 'Método 3: Cambio de variable h = x - a (llevando el límite a 0)',
+              methodName: 'Método 3: Cambio de variable $h = x - a$ (llevando el límite a $0$)',
               whenToUse: 'Útil para aislar el factor problemático $h$ sin necesidad de adivinar raíces por tanteo.',
               steps: [
                 `Sea $h = x - ${a} \\iff x = ${a} + h$, con $h \\to 0$.`,
@@ -1572,7 +1572,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         // lim_{x->0} (e^{kx} - 1 - kx) / (m x^2) = k^2 / (2m)
         const ans = fracLatex(k * k, 2 * m);
         return {
-          title: "Doble aplicación de la Regla de L'Hôpital (forma 0/0)",
+          title: "Doble aplicación de la Regla de L'Hôpital (forma $\\frac{0}{0}$)",
           needsPlane: false,
           primaryMethodName: "Método 1: Doble aplicación de la Regla de L'Hôpital",
           statement: `Calcula el límite exacto $$\\lim_{x \\to 0} \\frac{e^{${k}x} - 1 - ${k}x}{${m === 1 ? '' : m}x^2}$$ justificando cada aplicación de la Regla de L'Hôpital.`,
@@ -1608,7 +1608,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Desarrollo en Serie de Maclaurin (Taylor en x = 0)',
+              methodName: 'Método 2: Desarrollo en Serie de Maclaurin (Taylor en $x = 0$)',
               whenToUse: 'Más rápido que derivar varias veces cuando aparecen exponenciales, senos o cosenos cerca de $x = 0$.',
               steps: [
                 `Expandimos $e^{${k}x} = 1 + ${k}x + \\frac{(${k}x)^2}{2!} + \\frac{(${k}x)^3}{3!} + \\cdots = 1 + ${k}x + \\frac{${k * k}}{2}x^2 + O(x^3)$.`,
@@ -1618,7 +1618,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               ]
             },
             {
-              methodName: 'Método 3: Cambio de variable u = kx hacia el límite fundamental',
+              methodName: 'Método 3: Cambio de variable $u = kx$ hacia el límite fundamental',
               whenToUse: 'Reduce cualquier parámetro $k$ a la forma canónica $\\lim_{u\\to 0}\\frac{e^u - 1 - u}{u^2} = \\frac{1}{2}$.',
               steps: [
                 `Sea $u = ${k}x \\iff x = \\frac{u}{${k}}$ (si $x \\to 0 \\implies u \\to 0$), de modo que $x^2 = \\frac{u^2}{${k * k}}$.`,
@@ -1762,7 +1762,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Superficie de nivel F(x, y, z) = 0 y vector normal 3D ∇F',
+              methodName: 'Método 2: Superficie de nivel $F(x, y, z) = 0$ y vector normal 3D $\\nabla F$',
               whenToUse: 'Generaliza el plano tangente a cualquier superficie implícita (esferas, elipsoides, hiperboloides).',
               steps: [
                 `Definimos $F(x, y, z) = ${a === 1 ? '' : a}x^2 + ${b === 1 ? '' : b}y^2 - z = 0$ $\\implies \\nabla F(x, y, z) = \\langle ${2 * a}x,\\; ${2 * b}y,\\; -1 \\rangle$.`,
@@ -1772,7 +1772,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               ]
             },
             {
-              methodName: 'Método 3: Diferencial total dz = fₓ dx + fᵧ dy (linealización)',
+              methodName: 'Método 3: Diferencial total $dz = f_x\\,dx + f_y\\,dy$ (linealización)',
               whenToUse: 'Útil en aproximación numérica local para estimar $\\Delta z$ cerca de $(x_0, y_0)$.',
               steps: [
                 `Con $\\Delta x = x - ${x0}$ y $\\Delta y = y - ${y0}$, el diferencial total es $dz = ${fx0}\\Delta x + ${fy0}\\Delta y$.`,
@@ -1803,7 +1803,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         return {
           title: 'Convergencia y suma exacta de una serie geométrica infinita',
           needsPlane: false,
-          primaryMethodName: 'Método 1: Fórmula cerrada de la serie geométrica S = a / (1 - r)',
+          primaryMethodName: 'Método 1: Fórmula cerrada de la serie geométrica $S = \\frac{a}{1 - r}$',
           statement: `Determina si la serie infinita $$\\sum_{n=0}^{\\infty} ${a}\\left(${rTex}\\right)^n$$ converge o diverge; en caso de converger, halla su suma exacta $S$.`,
           givenData: [
             `Serie geométrica $\\sum_{n=0}^{\\infty} a\\,r^n$ con primer término $a = ${a}$ y razón $r = ${rTex}$`,
@@ -1837,7 +1837,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Límite de la suma parcial S_N (cancelación telescópica)',
+              methodName: 'Método 2: Límite de la suma parcial $S_N$ (cancelación telescópica)',
               whenToUse: 'Demuestra el resultado desde la definición formal de convergencia de series ($S = \\lim_{N\\to\\infty} S_N$).',
               steps: [
                 `Sea $S_N = \\sum_{n=0}^{N} ${a}\\left(${rTex}\\right)^n$; al multiplicar por $r = ${rTex}$ y restar: $(1 - ${rTex})S_N = ${a}\\left[1 - \\left(${rTex}\\right)^{N+1}\\right]$.`,
@@ -1847,7 +1847,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               ]
             },
             {
-              methodName: 'Método 3: Ecuación de autosimilitud (S = a + rS)',
+              methodName: 'Método 3: Ecuación de autosimilitud ($S = a + rS$)',
               whenToUse: 'Rápido y elegante una vez verificada la convergencia $|r| < 1$.',
               steps: [
                 `Como $|r| = ${rTex} < 1$, la suma $S$ existe y es finita; separamos el término $n = 0$: $S = ${a} + ${rTex}\\sum_{m=0}^{\\infty} ${a}\\left(${rTex}\\right)^m = ${a} + ${rTex}S$.`,
@@ -1889,7 +1889,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         return {
           title: 'Ecuación cuadrática resuelta por fórmula general paso a paso',
           needsPlane: false,
-          primaryMethodName: 'Método 1: Fórmula General (discriminante Δ = b² - 4ac)',
+          primaryMethodName: 'Método 1: Fórmula General (discriminante $\\Delta = b^2 - 4ac$)',
           statement: `Resuelve la ecuación cuadrática $${eq}$ aplicando la fórmula general y comprueba ambas raíces.`,
           givenData: [
             `Ecuación: $${eq}$`,
@@ -1923,7 +1923,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Factorización directa (x - r₁)(x - r₂) = 0',
+              methodName: 'Método 2: Factorización directa $(x - r_1)(x - r_2) = 0$',
               whenToUse: 'El método más rápido cuando $a = 1$ y existen dos enteros que suman $b$ y multiplican $c$.',
               steps: [
                 `Buscamos dos enteros cuya suma sea $b = ${B}$ y su producto sea $c = ${C}$: ellos son $${-hi}$ y $${-lo}$.`,
@@ -2006,7 +2006,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Análisis gráfico de la parábola y = x² + bx + c',
+              methodName: 'Método 2: Análisis gráfico de la parábola $y = x^2 + bx + c$',
               whenToUse: 'El más visual y veloz: evita construir tablas completas recordando la concavidad.',
               steps: [
                 `Como $a = 1 > 0$, la parábola $y = x^2${sTerm(B, 'x')}${sTerm(C)}$ abre hacia arriba y corta al eje $x$ en $x_1 = ${r1}$ y $x_2 = ${r2}$.`,
@@ -2035,7 +2035,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       id: 'alg-sistema-2x2',
       subjectId: 'algebra',
       topicId: 'alg-3',
-      topicTitle: 'Sistemas de Ecuaciones 2×2',
+      topicTitle: 'Sistemas de Ecuaciones $2\\times 2$',
       level: 'basico',
       build(rng) {
         const x = rInt(rng, -4, 5);
@@ -2052,7 +2052,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         const detX = c1 * b2 - b1 * c2;
         const detY = a1 * c2 - c1 * a2;
         return {
-          title: 'Sistema lineal 2×2 por reducción y comprobación',
+          title: 'Sistema lineal $2\\times 2$ por reducción y comprobación',
           needsPlane: true,
           primaryMethodName: 'Método 1: Reducción (Suma y Resta)',
           statement: `Resuelve el sistema de ecuaciones lineales $$\\begin{cases} ${eq1} \\\\ ${eq2} \\end{cases}$$ por el método de reducción (suma y resta).`,
@@ -2098,7 +2098,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               ]
             },
             {
-              methodName: 'Método 3: Regla de Cramer (determinantes Δ, Δₓ, Δᵧ)',
+              methodName: 'Método 3: Regla de Cramer (determinantes $\\Delta, \\Delta_x, \\Delta_y$)',
               whenToUse: 'Ideal para verificar solución única con determinantes y generalizar a sistemas con parámetros.',
               steps: [
                 `Calculamos $\\Delta = \\begin{vmatrix} ${a1} & ${b1} \\\\ ${a2} & ${b2} \\end{vmatrix} = ${a1 * b2} - (${b1 * a2}) = ${det} \\neq 0 \\implies$ solución única.`,
@@ -2500,7 +2500,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       id: 'lin-vectores-cruz-plano',
       subjectId: 'algebra-lineal',
       topicId: 'lin-1',
-      topicTitle: 'Vectores en ℝ³, Producto Cruz y Plano',
+      topicTitle: 'Vectores en $\\mathbb{R}^3$, Producto Cruz y Plano',
       level: 'avanzado',
       build(rng) {
         const u1 = rInt(rng, 1, 3);
@@ -2517,9 +2517,9 @@ window.MatInteractiva = window.MatInteractiva || {};
         const uNormSq = u1 * u1 + u2 * u2 + u3 * u3;
         const vNormSq = v1 * v1 + v2 * v2 + v3 * v3;
         return {
-          title: 'Producto punto, producto cruz y área del paralelogramo en ℝ³',
+          title: 'Producto punto, producto cruz y área del paralelogramo en $\\mathbb{R}^3$',
           needsPlane: false,
-          primaryMethodName: 'Método 1: Determinante 3×3 por cofactores y norma euclidiana',
+          primaryMethodName: 'Método 1: Determinante $3\\times 3$ por cofactores y norma euclidiana',
           statement: `Dados los vectores $\\vec{u} = \\langle ${u1}, ${u2}, ${u3} \\rangle$ y $\\vec{v} = \\langle ${v1}, ${v2}, ${v3} \\rangle$ en $\\mathbb{R}^3$, calcula: (a) $\\vec{u} \\cdot \\vec{v}$, (b) $\\vec{u} \\times \\vec{v}$, y (c) el área del paralelogramo que forman.`,
           givenData: [
             `$\\vec{u} = \\langle ${u1}, ${u2}, ${u3} \\rangle$, $\\vec{v} = \\langle ${v1}, ${v2}, ${v3} \\rangle$`,
@@ -2597,7 +2597,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         const tr = a + d;
         const invMatTex = `\\begin{pmatrix} ${fracLatex(d, det)} & ${fracLatex(-b, det)} \\\\ ${fracLatex(-c, det)} & ${fracLatex(a, det)} \\end{pmatrix}`;
         return {
-          title: 'Determinante e inversa exacta de una matriz 2×2',
+          title: 'Determinante e inversa exacta de una matriz $2\\times 2$',
           needsPlane: false,
           primaryMethodName: 'Método 1: Fórmula de la matriz adjunta y determinante',
           statement: `Calcula el determinante y la matriz inversa $A^{-1}$ de $$A = \\begin{pmatrix} ${a} & ${b} \\\\ ${c} & ${d} \\end{pmatrix}$$ verificando que $A \\cdot A^{-1} = I_2$.`,
@@ -2633,7 +2633,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Eliminación de Gauss-Jordan sobre la matriz aumentada [A | I₂]',
+              methodName: 'Método 2: Eliminación de Gauss-Jordan sobre $[A \\mid I_2]$',
               whenToUse: 'Método algorítmico universal que escala a matrices $3\\times 3$ o mayores sin calcular determinantes ni cofactores.',
               steps: [
                 `Formamos $\\left(\\begin{array}{cc|cc} ${a} & ${b} & 1 & 0 \\\\ ${c} & ${d} & 0 & 1 \\end{array}\\right)$ y aplicamos $F_2 \\leftarrow ${a}F_2 - ${c}F_1$ $\\implies \\left(\\begin{array}{cc|cc} ${a} & ${b} & 1 & 0 \\\\ 0 & ${det} & ${-c} & ${a} \\end{array}\\right)$.`,
@@ -2677,7 +2677,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         return {
           title: 'Media, mediana, rango y varianza poblacional de un conjunto de datos',
           needsPlane: false,
-          primaryMethodName: 'Método 1: Definición directa con desviaciones cuadráticas (xᵢ - μ)²',
+          primaryMethodName: 'Método 1: Definición directa con desviaciones cuadráticas $(x_i - \\mu)^2$',
           statement: `Dado el conjunto de 5 calificaciones ordenadas $\\{${data.join(', ')}\\}$, calcula paso a paso la media aritmética $\\mu$, la mediana, el rango y la varianza poblacional $\\sigma^2$.`,
           givenData: [
             `Datos ($N = 5$): $${data.join(',\\; ')}$`,
@@ -2711,7 +2711,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Fórmula computacional (atajo de varianza σ² = E[X²] - μ²)',
+              methodName: 'Método 2: Fórmula computacional ($\\sigma^2 = E[X^2] - \\mu^2$)',
               whenToUse: 'Muy usada en estadística y hojas de cálculo porque no requiere restar $\\mu$ a cada dato antes de elevar al cuadrado.',
               steps: [
                 `Sumamos los cuadrados de los datos: $\\sum x_i^2 = ${data.map((v) => `${v}^2`).join(' + ')} = ${sumX2}$.`,
@@ -2720,7 +2720,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               ]
             },
             {
-              methodName: 'Método 3: Cambio de origen (codificación uᵢ = xᵢ - c)',
+              methodName: 'Método 3: Cambio de origen (codificación $u_i = x_i - c$)',
               whenToUse: 'Simplifica muchísimo el cálculo mental cuando los datos son números grandes agrupados alrededor de un centro.',
               steps: [
                 `Restamos el dato central $c = ${m}$ a cada valor: $u_i = x_i - ${m} \\implies u = \\{-${d2}, -${d1}, 0, ${d1}, ${d2}\\}$.`,
@@ -2909,9 +2909,9 @@ window.MatInteractiva = window.MatInteractiva || {};
           ? fracLatex(1, ypp)
           : `\\frac{(${base})^{3/2}}{${ypp}}`;
         return {
-          title: 'Curvatura κ y radio de curvatura R de una parábola',
+          title: 'Curvatura $\\kappa$ y radio de curvatura $R$ de una parábola',
           needsPlane: true,
-          primaryMethodName: "Método 1: Fórmula explícita κ(x) = |y''| / (1 + (y')²)^(3/2)",
+          primaryMethodName: "Método 1: Fórmula explícita $\\kappa(x) = \\frac{|y''|}{(1 + (y')^2)^{3/2}}$",
           statement: `Para la parábola $y = ${a === 1 ? '' : a}x^2$, calcula la **curvatura** $\\kappa$ y el **radio de curvatura** $R = \\frac{1}{\\kappa}$ en el punto donde $x_0 = ${x0}$.`,
           givenData: [
             `Curva: $y(x) = ${a === 1 ? '' : a}x^2$ en $x_0 = ${x0}$`,
@@ -2945,7 +2945,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Parametrización vectorial r(t) y producto cruz en ℝ³',
+              methodName: 'Método 2: Parametrización vectorial $\\vec{r}(t)$ y producto cruz en $\\mathbb{R}^3$',
               whenToUse: 'Fórmula universal de geometría diferencial que funciona tanto en el plano como en curvas espaciales 3D.',
               steps: [
                 `Parametrizamos $\\vec{r}(t) = \\langle t,\\; ${a === 1 ? '' : a}t^2,\\; 0 \\rangle \\implies \\vec{r}'(t) = \\langle 1,\\; ${2 * a}t,\\; 0 \\rangle$ y $\\vec{r}''(t) = \\langle 0,\\; ${2 * a},\\; 0 \\rangle$.`,
@@ -2955,7 +2955,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               ]
             },
             {
-              methodName: 'Método 3: Tasa de giro del ángulo tangente (κ = |dφ/ds|)',
+              methodName: 'Método 3: Tasa de giro del ángulo tangente ($\\kappa = \\left|\\frac{d\\varphi}{ds}\\right|$)',
               whenToUse: 'Ilustra la definición intrínseca de curvatura como cambio angular por unidad de longitud de arco.',
               steps: [
                 `De $\\tan\\phi = y'(x) = ${2 * a}x$ derivamos: $\\sec^2\\phi\\,\\frac{d\\phi}{dx} = ${2 * a} \\implies \\frac{d\\phi}{dx} = \\frac{${2 * a}}{1 + (${2 * a}x)^2}$.`,
@@ -2984,7 +2984,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         return {
           title: 'Longitud de arco exacta de una curva semicúbica',
           needsPlane: true,
-          primaryMethodName: 'Método 1: Sustitución lineal u = 1 + x con cambio de límites',
+          primaryMethodName: 'Método 1: Sustitución lineal $u = 1 + x$ con cambio de límites',
           statement: `Calcula la **longitud de arco** exacta de la curva $y = \\frac{2}{3}x^{3/2}$ desde $x = 0$ hasta $x = ${b}$.`,
           givenData: [
             `Curva: $y(x) = \\frac{2}{3}x^{3/2}$ en $[0, ${b}]$`,
@@ -3018,7 +3018,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Sustitución racionalizante w = √(1 + x)',
+              methodName: 'Método 2: Sustitución racionalizante $w = \\sqrt{1 + x}$',
               whenToUse: 'Elimina por completo las potencias fraccionarias convirtiendo la integral en un polinomio puro.',
               steps: [
                 `Sea $w = \\sqrt{1 + x} \\iff w^2 = 1 + x \\implies dx = 2w\\,dw$; cuando $x = 0 \\implies w = 1$ y cuando $x = ${b} \\implies w = \\sqrt{${b + 1}} = ${s}$.`,
@@ -3095,7 +3095,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               ]
             },
             {
-              methodName: 'Método 3: Coeficientes indeterminados (ansatz F(x) = (Ax + B)e^(kx))',
+              methodName: 'Método 3: Coeficientes indeterminados ($F(x) = (Ax + B)e^{kx}$)',
               whenToUse: 'Muy útil en ecuaciones diferenciales: propone la forma estructural de la primitiva y despeja $A, B$ derivando.',
               steps: [
                 `Proponemos $F(x) = (Ax + B)e^{${k}x} \\implies F'(x) = \\big(${k}Ax + (A + ${k}B)\\big)e^{${k}x}$.`,
@@ -3125,7 +3125,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         return {
           title: 'Área exacta encerrada entre una parábola y una recta',
           needsPlane: true,
-          primaryMethodName: 'Método 1: Integral definida de la diferencia vertical f_sup(x) - f_inf(x)',
+          primaryMethodName: 'Método 1: Integral definida de $f_{\\text{sup}}(x) - f_{\\text{inf}}(x)$',
           statement: `Calcula el área exacta de la región encerrada entre la parábola $y = ${topEq}$ y la recta $y = x$.`,
           givenData: [
             `Curvas: $f(x) = ${topEq}$ y $g(x) = x$`,
@@ -3274,9 +3274,9 @@ window.MatInteractiva = window.MatInteractiva || {};
         const Dx = c1 * b2 - b1 * c2;
         const Dy = a1 * c2 - c1 * a2;
         return {
-          title: 'Resolución de sistema lineal 2×2 por Regla de Cramer',
+          title: 'Resolución de sistema lineal $2\\times 2$ por Regla de Cramer',
           needsPlane: false,
-          primaryMethodName: 'Método 1: Regla de Cramer (determinantes Δ, Δₓ, Δᵧ)',
+          primaryMethodName: 'Método 1: Regla de Cramer (determinantes $\\Delta, \\Delta_x, \\Delta_y$)',
           statement: `Resuelve mediante la **Regla de Cramer** el sistema $$\\begin{cases} ${a1}x + ${b1}y = ${c1} \\\\ ${a2}x + ${b2}y = ${c2} \\end{cases}$$ calculando explícitamente $\\Delta$, $\\Delta_x$ y $\\Delta_y$.`,
           givenData: [
             `Matriz de coeficientes $A = \\begin{pmatrix} ${a1} & ${b1} \\\\ ${a2} & ${b2} \\end{pmatrix}$, vector $\\vec{b} = \\begin{pmatrix} ${c1} \\\\ ${c2} \\end{pmatrix}$`,
@@ -3310,7 +3310,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Método matricial con matriz inversa (X = A⁻¹ b)',
+              methodName: 'Método 2: Método matricial con matriz inversa ($X = A^{-1} b$)',
               whenToUse: 'Excelente cuando resolverás el mismo sistema $A\\vec{x} = \\vec{b}$ para múltiples vectores $\\vec{b}$.',
               steps: [
                 `Con $\\det(A) = ${D} \\neq 0 \\implies$ existe $A^{-1} = \\frac{1}{${D}}\\begin{pmatrix} ${b2} & ${-b1} \\\\ ${-a2} & ${a1} \\end{pmatrix}$.`,
@@ -3398,7 +3398,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               ]
             },
             {
-              methodName: 'Método 3: Simetría de éxitos y fracasos (k caras ⇔ n - k cruces)',
+              methodName: 'Método 3: Simetría de éxitos y fracasos ($k$ caras $\\iff n - k$ cruces)',
               whenToUse: 'Simplifica el coeficiente binomial cuando $k > n/2$ usando $\\binom{n}{k} = \\binom{n}{n - k}$.',
               steps: [
                 `Como $p = 1 - p = \\frac{1}{2}$, obtener $k = ${k}$ caras equivale a obtener $n - k = ${n - k}$ cruces $\\iff P(X = ${k}) = P(X = ${n - k})$.`,
@@ -3436,7 +3436,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           title: 'Derivada directa $f\'(x)$ y evaluación $f\'(x_0)$',
           needsPlane: false,
           primaryMethodName: 'Método 1: Reglas directas de linealidad y potencia',
-          statement: `$$f(x) = ${fExpr} \\implies \\text{Calcula } f'(x) \\text{ y } f'(${x0}).$$`,
+          statement: `$$f(x) = ${fExpr}$$ Calcula $f'(x)$ y $f'(${x0})$.`,
           givenData: [
             `Función polinomial: $f(x) = ${fExpr}$`,
             `Regla de la potencia: $\\frac{d}{dx}(k x^n) = k n x^{n-1}$ y $\\frac{d}{dx}(C) = 0$`
@@ -3469,7 +3469,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Esquema de Horner (evaluación anidada de f\'(x₀))',
+              methodName: 'Método 2: Esquema de Horner (evaluación anidada de $f\'(x_0)$)',
               whenToUse: 'Minimiza multiplicaciones y errores de signo al evaluar polinomios en enteros negativos.',
               steps: [
                 `Reescribimos $f'(x) = ${fpExpr}$ en forma anidada de Horner: $f'(x) = (${3 * a}x ${sTerm(2 * b)})x ${sTerm(c)}$.`,
@@ -3478,7 +3478,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               ]
             },
             {
-              methodName: 'Método 3: Definición por cociente incremental (límite cuando h → 0)',
+              methodName: 'Método 3: Definición por cociente incremental ($h \\to 0$)',
               whenToUse: 'Fundamental para comprender y demostrar el origen de la regla de la potencia desde primeros principios.',
               steps: [
                 `Expandimos $f(x+h) - f(x) = h\\big(${3 * a}x^2 ${sTerm(2 * b, 'x')} ${sTerm(c)} + (${3 * a}x ${sTerm(b)})h + ${a}h^2\\big)$.`,
@@ -3505,7 +3505,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         const ans = fracLatex(1, 2 * k);
         return {
           style: 'directo',
-          title: 'Límite 0/0 directo por racionalización',
+          title: 'Límite $\\frac{0}{0}$ directo por racionalización',
           needsPlane: false,
           primaryMethodName: 'Método 1: Racionalización por el conjugado',
           statement: `$$\\lim_{x \\to ${a}} \\frac{\\sqrt{x} - ${k}}{x - ${a}} = \\text{?}$$`,
@@ -3550,7 +3550,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               ]
             },
             {
-              methodName: "Método 3: Regla de L'Hôpital / Interpretación como derivada de √x",
+              methodName: "Método 3: Regla de L'Hôpital / Derivada de $\\sqrt{x}$",
               whenToUse: 'Instantáneo si ya dominas derivadas: el límite es literalmente la definición de $f\'(a)$ para $f(x) = \\sqrt{x}$.',
               steps: [
                 `Al comprobar la forma $0/0 \\implies$ aplicamos L'Hôpital derivando arriba y abajo: $\\lim_{x \\to ${a}} \\frac{\\frac{1}{2\\sqrt{x}}}{1} = \\frac{1}{2\\sqrt{${a}}} = \\frac{1}{2(${k})} = ${ans}$.`,
@@ -3631,7 +3631,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               ]
             },
             {
-              methodName: 'Método 3: Regla de Simpson 1/3 (exacta para polinomios de grado ≤ 3)',
+              methodName: 'Método 3: Regla de Simpson $\\frac{1}{3}$ (exacta para grado $\\le 3$)',
               whenToUse: 'Integración numérica que resulta 100% exacta para cuadráticas y cúbicas sin hallar antiderivadas.',
               steps: [
                 `Evaluamos $f$ en los extremos y el punto medio $m = ${fracLatex(upper, 2)}$: $f(0) = ${f0}$, $f\\left(${fracLatex(upper, 2)}\\right) = ${fMidTex}$ y $f(${upper}) = ${fU}$.`,
@@ -3663,7 +3663,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           title: 'Parámetro $p$, foco $F$ y directriz directos desde forma ordinaria',
           needsPlane: true,
           primaryMethodName: 'Método 1: Lectura directa de la forma ordinaria',
-          statement: `$$${eq} \\implies \\text{Halla } V,\\; p,\\; F \\text{ y la directriz.}$$`,
+          statement: `$$${eq}$$ Halla $V$, $p$, $F$ y la directriz.`,
           givenData: [
             `Ecuación ordinaria vertical: $${eq}$`,
             `Comparación directa con $(x - h)^2 = 4p(y - k)$`
@@ -3696,7 +3696,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Traslación de ejes al origen (X = x - h, Y = y - k)',
+              methodName: 'Método 2: Traslación de ejes al origen ($X = x - h,\\; Y = y - k$)',
               whenToUse: 'Evita confusiones de signos trabajando primero en el origen $(0,0)$ y regresando al final.',
               steps: [
                 `Definimos $X = ${shiftExpr('x', h)}$ y $Y = ${shiftExpr('y', k)} \\iff X^2 = ${4 * p}Y$ (vértice $V'(0, 0)$ y $p = ${p}$).`,
@@ -3706,7 +3706,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               ]
             },
             {
-              methodName: 'Método 3: Forma funcional vértice y = a(x - h)² + k',
+              methodName: 'Método 3: Forma funcional vértice $y = a(x - h)^2 + k$',
               whenToUse: 'Conecta la geometría analítica con funciones cuadráticas de Álgebra y Cálculo usando $p = \\frac{1}{4a}$.',
               steps: [
                 `Despejamos $y$: $y = ${aQuad}${shiftSq('x', h)} ${sTerm(k)}$ $\\implies$ coeficiente principal $a = ${aQuad}$ y vértice $V(${h}, ${k})$.`,
@@ -3741,9 +3741,9 @@ window.MatInteractiva = window.MatInteractiva || {};
         const rhsVal = a * xSol + b;
         return {
           style: 'directo',
-          title: 'Resolución formal con cadena de conectores (⇔, ⇒, ∵, ∴, ■)',
+          title: 'Resolución formal con cadena de conectores ($\\iff, \\implies, \\because, \\therefore, \\blacksquare$)',
           needsPlane: false,
-          primaryMethodName: 'Método 1: Cadena formal de equivalencias lógicas (⇔)',
+          primaryMethodName: 'Método 1: Cadena formal de equivalencias lógicas ($\\iff$)',
           statement: `Resuelve la ecuación $${lhs} = ${rhs}$ escribiendo cada paso con **conectores lógicos formales** ($\\iff$, $\\implies$, $\\because$, $\\therefore$, $\\blacksquare$) sin encadenar signos «$=$» falsos.`,
           givenData: [
             `Ecuación lineal en $\\mathbb{R}$: $${lhs} = ${rhs}$`,
@@ -3828,9 +3828,9 @@ window.MatInteractiva = window.MatInteractiva || {};
         const midExpr = (r1 + r2) === 0 ? 'x' : ((r1 + r2) > 0 ? `x - ${midTex}` : `x + ${fracLatex(-(r1 + r2), 2)}`);
         return {
           style: 'directo',
-          title: 'Cadena de equivalencias en inecuaciones con cuantificadores (⇔, ∀, ∈)',
+          title: 'Cadena de equivalencias en inecuaciones ($\\iff, \\forall, \\in$)',
           needsPlane: false,
-          primaryMethodName: 'Método 1: Cadena de equivalencias lógicas con cuantificadores (⇔, ∀, ∈)',
+          primaryMethodName: 'Método 1: Cadena de equivalencias lógicas ($\\iff, \\forall, \\in$)',
           statement: `Resuelve la inecuación $${polyK} ${op} 0$ mediante una **cadena formal de equivalencias** empleando $\\iff$, $\\because$, $\\forall$, $\\in$, $\\therefore$ y $\\blacksquare$.`,
           givenData: [
             `Inecuación dada: $${polyK} ${op} 0$ con $x \\in \\mathbb{R}$`,
@@ -3971,7 +3971,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Sistema lineal 2×2 igualando partes real e imaginaria',
+              methodName: 'Método 2: Sistema lineal $2\\times 2$ igualando partes real e imaginaria',
               whenToUse: 'Útil para comprender la división compleja como la operación inversa de la multiplicación sin memorizar fórmulas.',
               steps: [
                 `Buscamos $z = x + yi$ tal que $(x + yi)(${z2Tex}) = ${z1Tex} \\iff (${sTerm(c, 'x', true)}${sTerm(-d, 'y')}) + (${sTerm(d, 'x', true)}${sTerm(c, 'y')})i = ${z1Tex}$.`,
@@ -4062,7 +4062,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Reescritura exponencial directa b^{LHS} = b^{RHS} y cambio t = x - k > 0',
+              methodName: 'Método 2: Reescritura exponencial $b^{\\text{LHS}} = b^{\\text{RHS}}$ y $t = x - k > 0$',
               whenToUse: 'Evita arrastrar signos negativos y mantiene la condición de positividad $t > 0$ explícita desde el inicio.',
               steps: [
                 `Definimos $t = ${arg2} > 0 \\implies ${arg1} = t + ${diffUV} > 0$.`,
@@ -4192,7 +4192,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         }
         return {
           style: 'directo',
-          title: 'Resolución de ecuación trigonométrica exacta en [0, 2π)',
+          title: 'Resolución de ecuación trigonométrica exacta en $[0, 2\\pi)$',
           needsPlane: false,
           primaryMethodName: 'Método 1: Despeje trigonométrico, ángulo de referencia y cuadrantes',
           statement: `Halla todas las soluciones exactas en el intervalo $[0, 2\\pi)$ de la ecuación trigonométrica: $$${eqTex}$$`,
@@ -4229,7 +4229,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Verificación geométrica en la circunferencia unitaria (x² + y² = 1)',
+              methodName: 'Método 2: Verificación en la circunferencia unitaria ($x^2 + y^2 = 1$)',
               whenToUse: 'Excelente para visualizar por qué existen exactamente dos soluciones en $[0, 2\\pi)$ y comprobar sus signos sin memorizar reglas.',
               steps: [
                 `En la circunferencia unitaria $x^2 + y^2 = 1$, la condición $${cfg.fn} \\theta = ${cfg.valTex}$ corresponde a intersectar con la recta $${cfg.coordHint}$.`,
@@ -4280,7 +4280,7 @@ window.MatInteractiva = window.MatInteractiva || {};
             style: 'directo',
             title: 'Polinomio de Maclaurin de grado 3 y aproximación numérica',
             needsPlane: false,
-            primaryMethodName: 'Método 1: Fórmula del polinomio de Taylor / Maclaurin en a = 0',
+            primaryMethodName: 'Método 1: Fórmula del polinomio de Taylor / Maclaurin en $a = 0$',
             statement: `Obtén el polinomio de Maclaurin de grado $3$, $P_3(x)$, para $f(x) = e^{${kTex}}$ y úsalo para aproximar $f(${h}) = e^{${khStr}}$ (con signo $\\approx$).`,
             givenData: [
               `Función: $f(x) = e^{${kTex}}$; centro de expansión: $a = 0$ (Maclaurin)`,
@@ -4315,7 +4315,7 @@ window.MatInteractiva = window.MatInteractiva || {};
             ],
             alternativeMethods: [
               {
-                methodName: 'Método 2: Comparación con la aproximación lineal L(x) (recta tangente)',
+                methodName: 'Método 2: Comparación con la aproximación lineal $L(x)$ (recta tangente)',
                 whenToUse: 'Permite cuantificar cuánto mejora el polinomio cúbico $P_3(x)$ respecto a la linealización clásica $L(x) = f(0) + f\'(0)x$.',
                 steps: [
                   `La aproximación lineal (Taylor de grado 1) es $L(x) = ${linTex} \\implies L(${h}) = ${linVal.toFixed(6)}$.`,
@@ -4351,7 +4351,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           const errLin = Math.abs(exactVal - linVal);
           return {
             style: 'directo',
-            title: 'Polinomio de Taylor de grado 2 para √x y aproximación de raíz',
+            title: 'Polinomio de Taylor de grado 2 para $\\sqrt{x}$ y aproximación de raíz',
             needsPlane: false,
             primaryMethodName: 'Método 1: Polinomio de Taylor de orden 2 centrado en un cuadrado perfecto',
             statement: `Construye el polinomio de Taylor de grado $2$, $P_2(x)$, para $f(x) = \\sqrt{x}$ centrado en $a = ${a}$ y utilízalo para aproximar $\\sqrt{${x0}}$.`,
@@ -4388,7 +4388,7 @@ window.MatInteractiva = window.MatInteractiva || {};
             ],
             alternativeMethods: [
               {
-                methodName: 'Método 2: Comparación con la aproximación lineal L(x) (diferenciales)',
+                methodName: 'Método 2: Comparación con la aproximación lineal $L(x)$ (diferenciales)',
                 whenToUse: 'Muestra por qué la recta tangente sobreestima $\\sqrt{x}$ ($\\because f\'\'(x) < 0$, cóncava hacia abajo) y cómo $P_2$ corrige esa sobreestimación.',
                 steps: [
                   `La linealización es $L(x) = ${linTex} \\implies L(${x0}) = ${linFrac} \\approx ${linVal.toFixed(6)}$.`,
@@ -4541,7 +4541,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Fórmula con derivadas parciales dy/dx = -Fₓ / Fᵧ (Teorema de la Función Implícita)',
+              methodName: 'Método 2: Derivadas parciales $\\frac{dy}{dx} = -\\frac{F_x}{F_y}$ (Función Implícita)',
               whenToUse: 'Atajo directo de cálculo multivariable: además, el gradiente $\\nabla F(x_0, y_0)$ apunta exactamente en la dirección de la recta normal.',
               steps: [
                 `Definimos $F(x, y) = ${sTerm(a, 'x^2', true)}${sTerm(b, 'xy')}${sTerm(c, 'y^2')}${sTerm(-C)} = 0$ y hallamos sus derivadas parciales: $F_x = ${fxExpr}$ y $F_y = ${fyExpr}$.`,
@@ -4573,7 +4573,7 @@ window.MatInteractiva = window.MatInteractiva || {};
             style: 'directo',
             title: 'Integral impropia de primera especie: análisis de divergencia (p = 1)',
             needsPlane: false,
-            primaryMethodName: 'Método 1: Definición formal con límite impropio b → ∞',
+            primaryMethodName: 'Método 1: Definición formal con límite impropio $b \\to \\infty$',
             statement: `Determina si la integral impropia converge o diverge; en caso de converger, calcula su valor exacto: $$\\int_{${a}}^{\\infty} \\frac{${k}}{x}\\,dx$$`,
             givenData: [
               `Integral impropia de primera especie con límite superior $+\\infty$ y $a = ${a} > 0$`,
@@ -4627,7 +4627,7 @@ window.MatInteractiva = window.MatInteractiva || {};
             style: 'directo',
             title: 'Integral impropia de primera especie: divergencia con p = 1/2',
             needsPlane: false,
-            primaryMethodName: 'Método 1: Definición formal con límite impropio b → ∞',
+            primaryMethodName: 'Método 1: Definición formal con límite impropio $b \\to \\infty$',
             statement: `Determina si la integral impropia converge o diverge; si converge, halla su valor exacto: $$\\int_{${a}}^{\\infty} \\frac{${k}}{\\sqrt{x}}\\,dx$$`,
             givenData: [
               `Integrando: $\\frac{${k}}{\\sqrt{x}} = ${k}x^{-1/2}$ sobre $[${a}, \\infty)$`,
@@ -4685,9 +4685,9 @@ window.MatInteractiva = window.MatInteractiva || {};
         const antiderB = pm1 === 1 ? 'b' : `${pm1}b^{${pm1}}`;
         return {
           style: 'directo',
-          title: `Integral impropia convergente de primera especie (p = ${p})`,
+          title: `Integral impropia convergente de primera especie ($p = ${p}$)`,
           needsPlane: false,
-          primaryMethodName: 'Método 1: Definición formal con límite impropio b → ∞',
+          primaryMethodName: 'Método 1: Definición formal con límite impropio $b \\to \\infty$',
           statement: `Determina si la integral impropia converge o diverge; en caso de converger, calcula su valor exacto: $$\\int_{${a}}^{\\infty} \\frac{${k}}{x^{${p}}}\\,dx$$`,
           givenData: [
             `Integral impropia sobre $[${a}, \\infty)$ con integrando $${k}x^{-${p}}$ ($p = ${p} > 1$)`,
@@ -4755,9 +4755,9 @@ window.MatInteractiva = window.MatInteractiva || {};
         const qCircleTex = qCircleCoef === '1' ? '\\pi' : `${qCircleCoef}\\pi`;
         return {
           style: 'directo',
-          title: 'Integral definida por sustitución trigonométrica x = a sen θ',
+          title: 'Integral definida por sustitución trigonométrica $x = a\\operatorname{sen}\\theta$',
           needsPlane: false,
-          primaryMethodName: 'Método 1: Sustitución trigonométrica x = a sen θ con cambio de límites',
+          primaryMethodName: 'Método 1: Sustitución trigonométrica $x = a\\operatorname{sen}\\theta$ con cambio de límites',
           statement: `Calcula el valor exacto de la integral definida usando **sustitución trigonométrica**: $$\\int_{0}^{${a}} ${kLead}\\sqrt{${a2} - x^2}\\,dx$$`,
           givenData: [
             `Radical de la forma $\\sqrt{a^2 - x^2}$ con $a = ${a}$ ($a^2 = ${a2}$)`,
@@ -4804,7 +4804,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               ]
             },
             {
-              methodName: 'Método 3: Fórmula de antiderivada por partes de √(a² - x²)',
+              methodName: 'Método 3: Fórmula de antiderivada por partes de $\\sqrt{a^2 - x^2}$',
               whenToUse: 'Útil cuando ya conoces la antiderivada estándar $\\int \\sqrt{a^2 - x^2}\\,dx = \\frac{1}{2}\\left(x\\sqrt{a^2-x^2} + a^2\\operatorname{arcsen}\\frac{x}{a}\\right) + C$.',
               steps: [
                 `Evaluamos directamente en los límites originales: $I = ${fracLatex(k, 2)}\\left[x\\sqrt{${a2} - x^2} + ${a2 === 1 ? '' : a2}\\operatorname{arcsen}\\left(\\frac{x}{${a}}\\right)\\right]_{0}^{${a}}$.`,
@@ -4848,7 +4848,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         const opR1Elim = u > 0 ? `R_1 \\leftarrow R_1 - ${u === 1 ? '' : u}R_2` : `R_1 \\leftarrow R_1 + ${Math.abs(u) === 1 ? '' : Math.abs(u)}R_2`;
         return {
           style: 'directo',
-          title: 'Sistema lineal 2×2 por eliminación de Gauss-Jordan (matriz aumentada a RREF)',
+          title: 'Sistema lineal $2\\times 2$ por eliminación de Gauss-Jordan (RREF)',
           needsPlane: false,
           primaryMethodName: 'Método 1: Reducción de matriz aumentada [A | B] a forma escalonada reducida (RREF)',
           statement: `Resuelve el siguiente sistema lineal aplicando **eliminación de Gauss-Jordan** sobre su matriz aumentada hasta llegar a la forma escalonada reducida $[I \\mid X]$: $$\\begin{cases} ${eq1} \\\\ ${eq2} \\end{cases}$$`,
@@ -4888,7 +4888,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           ],
           alternativeMethods: [
             {
-              methodName: 'Método 2: Matriz inversa X = A⁻¹B',
+              methodName: 'Método 2: Matriz inversa $X = A^{-1}B$',
               whenToUse: 'Muy eficiente cuando debes resolver el mismo sistema para varios vectores $B$ distintos.',
               steps: [
                 `Calculamos el determinante: $\\det(A) = (${a11})(${a22}) - (${a12})(${a21}) = ${a11 * a22} - (${a12 * a21}) = ${det} \\neq 0 \\implies A$ es invertible.`,
@@ -4930,9 +4930,9 @@ window.MatInteractiva = window.MatInteractiva || {};
         const v1y = 1;
         return {
           style: 'directo',
-          title: 'Polinomio característico y eigenvalores de una matriz 2×2',
+          title: 'Polinomio característico y eigenvalores de una matriz $2\\times 2$',
           needsPlane: false,
-          primaryMethodName: 'Método 1: Ecuación característica det(A - λI) = 0',
+          primaryMethodName: 'Método 1: Ecuación característica $\\det(A - \\lambda I) = 0$',
           statement: `Calcula el **polinomio característico** y todos los **eigenvalores** (valores propios) de la matriz: $$A = \\begin{pmatrix} ${a} & ${b} \\\\ ${c} & ${d} \\end{pmatrix}$$`,
           givenData: [
             `Matriz cuadrada $2 \\times 2$: $A = \\begin{pmatrix} ${a} & ${b} \\\\ ${c} & ${d} \\end{pmatrix}$`,
@@ -5020,7 +5020,7 @@ window.MatInteractiva = window.MatInteractiva || {};
             style: 'aplicado',
             title: 'Distribución normal, estandarización Z y regla empírica (68–95–99.7%)',
             needsPlane: false,
-            primaryMethodName: 'Método 1: Estandarización Z = (X - μ)/σ y Regla Empírica 68–95–99.7%',
+            primaryMethodName: 'Método 1: Estandarización $Z = \\frac{X - \\mu}{\\sigma}$ y Regla Empírica 68–95–99.7%',
             statement: `Supón que ${ctx.noun} siguen una distribución normal $X \\sim N(\\mu = ${mu},\\; \\sigma^2 = ${sigma}^2)$ en ${ctx.unit}. Calcula el puntaje estandarizado $Z$ para $x = ${xVal}$ y estima con la **regla empírica** la probabilidad $P(X ${relSym} ${xVal})$ de que un valor elegido al azar ${relWord} $${xVal}$ ${ctx.unit}.`,
             givenData: [
               `Distribución: $X \\sim N(\\mu, \\sigma^2)$ con media $\\mu = ${mu}$ ${ctx.unit} y desviación estándar $\\sigma = ${sigma}$ ${ctx.unit}`,
@@ -5788,16 +5788,19 @@ window.MatInteractiva = window.MatInteractiva || {};
     const title = (options.customTitle && String(options.customTitle).trim()) || 'Hoja Estructurada de Procedimiento Paso a Paso';
     const showHeader = options.showStudentHeader !== false;
 
+    const fmtSym = (sym, tex) => (ns.MathRenderer && typeof ns.MathRenderer.formatRichText === 'function')
+      ? ns.MathRenderer.formatRichText(`$${tex}$`)
+      : sym;
     const notationStripHtml = `
       <div class="ws-proc-notation-strip" aria-label="Referencia rápida de conectores matemáticos formales">
         <strong>Conectores formales:</strong>
-        <span>⇒ entonces</span> ·
-        <span>⇔ si y solo si</span> ·
-        <span>∴ por lo tanto</span> ·
-        <span>∵ porque</span> ·
-        <span>→ tiende a</span> ·
-        <span>≈ aprox.</span> ·
-        <span>■ fin</span>
+        <span>${fmtSym('⇒', '\\implies')} entonces</span> ·
+        <span>${fmtSym('⇔', '\\iff')} si y solo si</span> ·
+        <span>${fmtSym('∴', '\\therefore')} por lo tanto</span> ·
+        <span>${fmtSym('∵', '\\because')} porque</span> ·
+        <span>${fmtSym('→', '\\to')} tiende a</span> ·
+        <span>${fmtSym('≈', '\\approx')} aprox.</span> ·
+        <span>${fmtSym('■', '\\blacksquare')} fin</span>
       </div>
     `;
 

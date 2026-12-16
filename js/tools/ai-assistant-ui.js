@@ -41,6 +41,24 @@ window.MatInteractiva = window.MatInteractiva || {};
   let currentEffort = getSavedEffort();
   let currentLength = getSavedLength();
 
+  function getDepthPrecisionNotice(effort, responseLength) {
+    const eff = effort || 'equilibrado';
+    const len = responseLength || 'media';
+    if (eff === 'rapido' && len === 'corta') {
+      return 'Modo rápido y corto: prioriza la velocidad sobre el razonamiento profundo, con mayor margen de error. Usa Profundo y Larga para tareas complejas.';
+    }
+    if (eff === 'rapido') {
+      return 'Menos pensamiento equivale a respuestas más rápidas, pero con mayor margen de error. Usa Profundo para problemas complejos.';
+    }
+    if (len === 'corta') {
+      return 'A menor longitud y tiempo de análisis, mayor probabilidad de error. Usa el modo Larga para tareas complejas.';
+    }
+    if (eff === 'profundo') {
+      return 'Modo profundo: dedica mayor análisis para máxima precisión en ejercicios complejos.';
+    }
+    return 'Modo equilibrado: balancea velocidad y precisión. Para tareas complejas, elige Profundo y Larga.';
+  }
+
   function escapeHtml(str) {
     return String(str ?? '')
       .replace(/&/g, '&amp;')
@@ -660,6 +678,9 @@ window.MatInteractiva = window.MatInteractiva || {};
                   <button type="button" class="settings-seg-btn ${currentLength === 'media' ? 'is-active' : ''}" data-ai-length="media" aria-pressed="${currentLength === 'media'}">📄 Media</button>
                   <button type="button" class="settings-seg-btn ${currentLength === 'larga' ? 'is-active' : ''}" data-ai-length="larga" aria-pressed="${currentLength === 'larga'}">📚 Larga</button>
                 </div>
+              </div>
+              <div class="ai-options-precision-note ${currentEffort === 'rapido' || currentLength === 'corta' ? 'is-caution' : ''}" id="ai-options-precision-note" role="status" aria-live="polite">
+                ${escapeHtml(getDepthPrecisionNotice(currentEffort, currentLength))}
               </div>
             </div>
 
@@ -1623,6 +1644,13 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
     });
 
+    const syncPrecisionNotice = () => {
+      const noteEl = root.querySelector('#ai-options-precision-note');
+      if (!noteEl) return;
+      noteEl.textContent = getDepthPrecisionNotice(currentEffort, currentLength);
+      noteEl.classList.toggle('is-caution', currentEffort === 'rapido' || currentLength === 'corta');
+    };
+
     const syncEffortButtons = () => {
       root.querySelectorAll('[data-ai-effort]').forEach((b) => {
         const active = b.getAttribute('data-ai-effort') === currentEffort;
@@ -1630,6 +1658,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
       syncOptionsPillLabel();
+      syncPrecisionNotice();
     };
 
     root.querySelectorAll('[data-ai-effort]').forEach((btn) => {
@@ -1648,6 +1677,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
       syncOptionsPillLabel();
+      syncPrecisionNotice();
     };
 
     root.querySelectorAll('[data-ai-length]').forEach((btn) => {
@@ -1815,6 +1845,10 @@ window.MatInteractiva = window.MatInteractiva || {};
           ${entry.topicJump && entry.topicJump.subjectId && entry.topicJump.topicId && ns.App && typeof ns.App.openSubject === 'function' ? `
             <button type="button" class="ai-msg-action-btn" data-ai-jump-topic="true">📖 Ir a: ${escapeHtml(entry.topicJump.title || 'Tema')}</button>
           ` : ''}
+        </div>
+        <div class="ai-response-disclaimer" role="note">
+          <span class="ai-disclaimer-general">La inteligencia artificial puede cometer errores, verifica la información importante.</span>
+          <span class="ai-disclaimer-dynamic">${escapeHtml(getDepthPrecisionNotice(entry.effort || currentEffort, entry.responseLength || currentLength))}</span>
         </div>
       `;
 
@@ -2088,6 +2122,8 @@ window.MatInteractiva = window.MatInteractiva || {};
         finalEntry = {
           role: 'assistant',
           blocked: false,
+          effort: usedEffort,
+          responseLength: usedLength,
           content: stoppedText,
           steps: [],
           toolSug: null,
@@ -2107,6 +2143,8 @@ window.MatInteractiva = window.MatInteractiva || {};
         finalEntry = {
           role: 'assistant',
           blocked: false,
+          effort: usedEffort,
+          responseLength: usedLength,
           content: res.answerText || '',
           steps: (res.structured && Array.isArray(res.structured.pasos)) ? res.structured.pasos : [],
           toolSug: res.structured && res.structured.sugerencia_herramienta,

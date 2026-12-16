@@ -20,7 +20,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       <article class="approach-card is-focused-method" data-method-id="${ap.id}">
         <div class="approach-card-head">
           <div class="approach-head-meta">
-            <span class="approach-badge">${ap.badge || `Método ${aIdx + 1}`}</span>
+            <span class="approach-badge">${Comp.rich(ap.badge || `Método ${aIdx + 1}`)}</span>
             ${hasSolver ? `
               <button type="button" class="btn btn-outline btn-sm method-open-solver-btn" data-open-solver-method="${ap.solverMethodId}">
                 🧭 Practicar en Solucionador
@@ -242,7 +242,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       <div class="lesson-nav-footer">
         <span class="lesson-nav-hint">
           ${activeMethodObj
-            ? `Continúa viendo ejemplos y practicando ejercicios enfocados en <strong>${activeMethodObj.badge.replace(/^Forma\s+\d+\s*·\s*/i, '')}</strong>.`
+            ? `Continúa viendo ejemplos y practicando ejercicios enfocados en <strong>${Comp.rich(activeMethodObj.badge.replace(/^Forma\s+\d+\s*·\s*/i, ''))}</strong>.`
             : 'Continúa con Ejemplos resueltos paso a paso o practica con los Ejercicios interactivos.'}
         </span>
         <div class="lesson-nav-actions">
@@ -306,7 +306,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                   ${theorems.map((thm, tIdx) => `
                     <article class="theorem-card">
                       <div class="theorem-header">
-                        <span class="theorem-badge">${thm.badge || 'Teorema'}</span>
+                        <span class="theorem-badge">${Comp.rich(thm.badge || 'Teorema')}</span>
                         <strong class="theorem-title">${Comp.rich(thm.title)}</strong>
                       </div>
                       ${thm.hypothesis ? `<div class="theorem-hypothesis"><strong>Hipótesis:</strong> ${Comp.rich(thm.hypothesis)}</div>` : ''}

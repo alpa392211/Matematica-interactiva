@@ -753,7 +753,15 @@
   .fs-module-toc,
   .subject-header-card,
   .learning-tabs,
-  .topics-bar {
+  .topics-bar,
+  #ai-sidebar-drawer,
+  #ai-chats-panel,
+  #matetic-ai-assistant-modal,
+  .v5-app-toast,
+  .app-confirm-backdrop,
+  #settings-modal-backdrop,
+  #updates-modal-backdrop,
+  #study-plan-modal-backdrop {
     display: none !important;
   }
 
@@ -2389,6 +2397,15 @@
   }
 }
 
+.ws-paper-sheet,
+.ws-ex-statement,
+.ws-step-math,
+.ws-manual-item-content {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
 /* Motor @media print específico para Cuaderno Imprimible, Solucionario, Milimétricas, Procedimiento y Hojas */
 @media print {
   .ws-tabs-bar,
@@ -2550,18 +2567,38 @@
   }
 
   .ws-grid-6 .ws-exercise-box {
-    padding: 0.16cm 0.22cm !important;
-    gap: 0.1cm !important;
+    padding: 0.12cm 0.18cm !important;
+    gap: 0.06cm !important;
+  }
+
+  .ws-grid-6 .ws-ex-head {
+    padding-bottom: 0.08cm !important;
+    font-size: 7.4pt !important;
   }
 
   .ws-grid-6 .ws-ex-statement {
-    font-size: 8.6pt !important;
-    line-height: 1.3 !important;
+    font-size: 8pt !important;
+    line-height: 1.24 !important;
+  }
+
+  .ws-grid-6 .ws-ex-methods-hint {
+    font-size: 6.6pt !important;
+    line-height: 1.2 !important;
+    padding: 0.06cm 0.14cm !important;
+  }
+
+  .ws-grid-6 .ws-ex-workspace {
+    min-height: 6mm !important;
+  }
+
+  .ws-grid-6 .ws-ex-answer-line {
+    font-size: 7.2pt !important;
+    padding-top: 0.02cm !important;
   }
 
   .ws-grid-6 .ws-mini-plane-wrap {
-    width: 64px !important;
-    height: 64px !important;
+    width: 58px !important;
+    height: 58px !important;
   }
 
   .ws-grid-8 {
@@ -2570,49 +2607,153 @@
   }
 
   .ws-grid-8 .ws-exercise-box {
-    padding: 0.13cm 0.2cm !important;
-    gap: 0.08cm !important;
+    padding: 0.1cm 0.16cm !important;
+    gap: 0.05cm !important;
+  }
+
+  .ws-grid-8 .ws-ex-head {
+    padding-bottom: 0.06cm !important;
+    font-size: 7pt !important;
   }
 
   .ws-grid-8 .ws-ex-statement {
-    font-size: 7.8pt !important;
-    line-height: 1.25 !important;
+    font-size: 7.4pt !important;
+    line-height: 1.2 !important;
   }
 
   .ws-grid-8 .ws-ex-workspace {
-    min-height: 8mm !important;
+    min-height: 5mm !important;
   }
 
   .ws-grid-8 .ws-ex-answer-line {
-    font-size: 7.2pt !important;
+    font-size: 6.8pt !important;
+    padding-top: 0 !important;
   }
 
   .ws-grid-6 .ws-ex-statement .math-block,
   .ws-grid-8 .ws-ex-statement .math-block {
-    padding: 0.14rem 0.3rem !important;
-    margin: 0.14rem 0 !important;
+    padding: 0.12rem 0.25rem !important;
+    margin: 0.1rem 0 !important;
     overflow: visible !important;
   }
 
   .ws-grid-6 .ws-ex-statement .katex-display,
   .ws-grid-8 .ws-ex-statement .katex-display {
-    margin: 0.1rem 0 !important;
+    margin: 0.06rem 0 !important;
     overflow: visible !important;
   }
 
   .ws-grid-6 .ws-ex-statement .katex {
-    font-size: 0.92em !important;
+    font-size: 0.86em !important;
   }
 
   .ws-grid-8 .ws-ex-statement .katex {
-    font-size: 0.84em !important;
+    font-size: 0.8em !important;
   }
 
   .ws-workarea-grid,
   .ws-workarea-grid-plane,
   .ws-workarea-lined {
+    background-color: #FFFFFF !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  /* Garantizar impresión en blanco puro (#FFFFFF) y cero desbordamientos horizontales/verticales */
+  .ws-paper-sheet,
+  .ws-exercise-box,
+  .ws-solution-card,
+  .ws-atomic-step,
+  .ws-sol-alt-card,
+  .ws-proc-block,
+  .fs-printable-sheet,
+  .fs-formula-card,
+  .ws-meta-tag,
+  .ws-notation-strip,
+  .ws-proc-notation-strip,
+  .ws-ex-style-tag,
+  .ws-ex-lvl,
+  .ws-ex-methods-hint,
+  .ws-sol-problem,
+  .ws-sol-given,
+  .ws-sol-primary-method-bar,
+  .ws-sol-alt-methods,
+  .ws-sol-verify,
+  .ws-sol-final,
+  .ws-step-badge,
+  .ws-step-math,
+  .ws-proc-steps-head,
+  .ws-proc-step-num,
+  .ws-proc-step-just,
+  .ws-proc-final-box,
+  .ws-notebook-header,
+  .ws-paper-sheet .math-inline,
+  .ws-paper-sheet .math-block,
+  .fs-printable-sheet .math-inline,
+  .fs-printable-sheet .math-block {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+
+  .ws-sheet-logo,
+  .ws-ex-num {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+    border: 1.2pt solid #0F172A !important;
+  }
+
+  .ws-meta-tag,
+  .ws-notation-strip,
+  .ws-proc-notation-strip,
+  .ws-ex-style-tag,
+  .ws-ex-lvl,
+  .ws-sol-given,
+  .ws-sol-primary-method-bar,
+  .ws-sol-alt-methods,
+  .ws-sol-final,
+  .ws-step-badge,
+  .ws-proc-steps-head,
+  .ws-proc-final-box,
+  .ws-paper-sheet .math-block,
+  .fs-printable-sheet .math-block {
+    border-color: #94A3B8 !important;
+  }
+
+  .ws-exercise-box,
+  .ws-ex-statement,
+  .ws-ex-methods-hint,
+  .ws-solution-card,
+  .ws-atomic-step,
+  .ws-step-math,
+  .ws-sol-problem,
+  .ws-sol-given,
+  .ws-sol-alt-card,
+  .ws-sol-verify,
+  .ws-sol-final,
+  .fs-formula-card,
+  .fs-formula-equation-box {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow-wrap: break-word !important;
+  }
+
+  .ws-ex-statement .katex-display,
+  .ws-step-math .katex-display,
+  .fs-formula-equation-box .katex-display {
+    max-width: 100% !important;
+    overflow: visible !important;
+    text-align: center !important;
+  }
+
+  .ws-step-math .katex {
+    font-size: 0.88em !important;
+  }
+
+  .ws-sol-grid-2 .ws-step-math .katex {
+    font-size: 0.84em !important;
   }
 
   /* Solucionario siempre expandido al imprimir y máximo 1 o 2 por hoja */

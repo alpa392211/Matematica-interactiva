@@ -120,7 +120,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           <div class="subject-title-group">
             <div class="subject-big-icon ${ns.ToolArtwork?.getSubjectEmblem ? 'has-artwork' : ''}" ${ns.ToolArtwork?.getSubjectEmblem ? '' : `style="background:${subj.color}"`}>${ns.ToolArtwork?.getSubjectEmblem ? ns.ToolArtwork.getSubjectEmblem(subj.id, 54) : subj.symbol}</div>
             <div class="subject-title-text">
-              <h1>${subj.name}: ${topic.title}</h1>
+              <h1>${subj.name}: ${Comp.rich(topic.title)}</h1>
               <p>${Comp.rich(topic.summary)}</p>
             </div>
           </div>
@@ -154,7 +154,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           ${visibleTopicEntries.map(({ topic: t, num, isExtra }) => `
             <button class="topic-selector-btn ${t.id === topic.id ? 'active' : ''} ${isExtra ? 'is-extra-plan-topic' : ''}" data-select-topic="${t.id}">
               <span class="topic-num">${num}</span>
-              <span>${t.title}</span>
+              <span>${Comp.rich(t.title)}</span>
               ${isExtra ? '<span class="topic-extra-badge" title="Tema de un plan más avanzado">Avanz.</span>' : ''}
             </button>
           `).join('')}

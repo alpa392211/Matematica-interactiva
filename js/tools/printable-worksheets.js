@@ -98,6 +98,19 @@ window.MatInteractiva = window.MatInteractiva || {};
       .replace(/"/g, '&quot;');
   }
 
+  function toPlainOptionLabel(str) {
+    return String(str || '')
+      .replace(/\$/g, '')
+      .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '$1/$2')
+      .replace(/\\times\b/g, '×')
+      .replace(/\\mathbb\{R\}\^3/g, 'ℝ³')
+      .replace(/\\mathbb\{R\}/g, 'ℝ')
+      .replace(/\\([a-zA-Z]+)/g, '$1')
+      .replace(/[{}]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   function getLevelLabel(lvl) {
     if (lvl === 'basico') return 'Básico';
     if (lvl === 'intermedio') return 'Intermedio';
@@ -121,7 +134,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       <div class="ws-notation-strip" aria-label="Guía de expresiones y conectores matemáticos formales">
         <span class="ws-notation-strip-title">Notación formal:</span>
         ${legend.map((item) => `
-          <span class="ws-notation-chip"><strong>${escapeHtml(item.symbol)}</strong> ${escapeHtml(item.meaning)}</span>
+          <span class="ws-notation-chip"><strong>${item.latex ? renderRich(`$${item.latex}$`) : escapeHtml(item.symbol)}</strong> ${escapeHtml(item.meaning)}</span>
         `).join('')}
       </div>
     `;
@@ -266,13 +279,13 @@ window.MatInteractiva = window.MatInteractiva || {};
               });
             }
             const methodsHintHtml = (wsState.showMethodHints && methodNames.length && perPage <= 6)
-              ? `<div class="ws-ex-methods-hint"><strong>Métodos:</strong> ${escapeHtml(methodNames.join(' · '))}</div>`
+              ? `<div class="ws-ex-methods-hint"><strong>Métodos:</strong> ${renderRich(methodNames.join(' · '))}</div>`
               : '';
             return `
               <article class="ws-exercise-box">
                 <div class="ws-ex-head">
                   <span class="ws-ex-num">Ejercicio ${ex.index}</span>
-                  <span class="ws-ex-topic">${escapeHtml(ex.topicTitle)}</span>
+                  <span class="ws-ex-topic">${renderRich(escapeHtml(ex.topicTitle))}</span>
                   ${styleBadge}
                   <span class="ws-ex-lvl ws-lvl-${ex.level}">${getLevelLabel(ex.level)}</span>
                 </div>
@@ -282,7 +295,7 @@ window.MatInteractiva = window.MatInteractiva || {};
                   ${showMiniPlane ? `<div class="ws-mini-plane-wrap">${engine.buildMiniPlaneSvg()}</div>` : ''}
                 </div>
                 <div class="ws-ex-answer-line">
-                  <span>∴ Respuesta final:</span>
+                  <span>${renderRich('$\\therefore$')} Respuesta final:</span>
                   <span class="ws-answer-blank"></span>
                 </div>
               </article>
@@ -291,7 +304,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         </div>
         <footer class="ws-sheet-footer">
           <span>${escapeHtml(getAppName())} · Hoja para resolver a lápiz (${perPage}/hoja · ${escapeHtml(sizeSpec.label)})</span>
-          <span>${escapeHtml(wsState.pool.seriesCode)} · Redacta tus pasos con ⇒, ⇔ y concluye con ∴</span>
+          <span>${escapeHtml(wsState.pool.seriesCode)} · ${renderRich('Redacta tus pasos con $\\implies$, $\\iff$ y concluye con $\\therefore$')}</span>
         </footer>
       </section>
     `).join('');
@@ -329,7 +342,7 @@ window.MatInteractiva = window.MatInteractiva || {};
                 <div class="ws-sol-head">
                   <div class="ws-sol-head-left">
                     <span class="ws-ex-num">Solución #${ex.index}</span>
-                    <strong class="ws-sol-title">${escapeHtml(ex.title)}</strong>
+                    <strong class="ws-sol-title">${renderRich(escapeHtml(ex.title))}</strong>
                     ${ex.style === 'directo' ? '<span class="ws-ex-style-tag ws-style-directo">∑ Directo</span>' : ''}
                     <span class="ws-ex-style-tag ws-style-methods">🧭 ${totalMethods} ${totalMethods === 1 ? 'método' : 'métodos'}</span>
                     <span class="ws-ex-lvl ws-lvl-${ex.level}">${getLevelLabel(ex.level)}</span>
@@ -355,8 +368,8 @@ window.MatInteractiva = window.MatInteractiva || {};
 
                   ${ex.primaryMethodName ? `
                     <div class="ws-sol-primary-method-bar">
-                      <strong>🧭 ${escapeHtml(ex.primaryMethodName)}</strong>
-                      <span>Desarrollo paso a paso con conectores formales (⇒, ⇔, ∵, ∴)</span>
+                      <strong>🧭 ${renderRich(escapeHtml(ex.primaryMethodName))}</strong>
+                      <span>${renderRich('Desarrollo paso a paso con conectores formales ($\\implies$, $\\iff$, $\\because$, $\\therefore$)')}</span>
                     </div>
                   ` : ''}
 
@@ -380,7 +393,7 @@ window.MatInteractiva = window.MatInteractiva || {};
                         ${altMethods.map((am) => `
                           <div class="ws-sol-alt-card">
                             <div class="ws-sol-alt-head">
-                              <strong>${escapeHtml(am.methodName)}</strong>
+                              <strong>${renderRich(escapeHtml(am.methodName))}</strong>
                               ${am.whenToUse ? `<span class="ws-sol-alt-when">${renderRich(am.whenToUse)}</span>` : ''}
                             </div>
                             <ol class="ws-sol-alt-steps">
@@ -510,8 +523,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     const q = wsState.selectorSearch.trim().toLowerCase();
     const filtered = wsState.pool.exercises.filter((ex) => {
       if (!q) return true;
-      return ex.title.toLowerCase().includes(q) ||
-        ex.topicTitle.toLowerCase().includes(q) ||
+      return toPlainOptionLabel(ex.title).toLowerCase().includes(q) ||
+        toPlainOptionLabel(ex.topicTitle).toLowerCase().includes(q) ||
         ex.statement.toLowerCase().includes(q) ||
         String(ex.index) === q;
     });
@@ -557,11 +570,11 @@ window.MatInteractiva = window.MatInteractiva || {};
                   <div class="ws-manual-item-content">
                     <div class="ws-manual-item-head">
                       <span class="ws-ex-num">#${ex.index}</span>
-                      <span class="ws-ex-topic">${escapeHtml(ex.topicTitle)}</span>
+                      <span class="ws-ex-topic">${renderRich(escapeHtml(ex.topicTitle))}</span>
                       ${ex.style === 'directo' ? '<span class="ws-ex-style-tag ws-style-directo">∑ Directo</span>' : ''}
                       <span class="ws-ex-lvl ws-lvl-${ex.level}">${getLevelLabel(ex.level)}</span>
                     </div>
-                    <div class="ws-manual-item-title">${escapeHtml(ex.title)}</div>
+                    <div class="ws-manual-item-title">${renderRich(escapeHtml(ex.title))}</div>
                     <div class="ws-manual-item-preview">${renderRich(ex.statement)}</div>
                   </div>
                 </label>
@@ -693,7 +706,7 @@ window.MatInteractiva = window.MatInteractiva || {};
                 <select id="ws-topic-select" class="ws-input-control">
                   <option value="todos" ${wsState.topicId === 'todos' ? 'selected' : ''}>Todos los temas de esta materia</option>
                   ${topicsForSubj.map((t) => `
-                    <option value="${t.id}" ${wsState.topicId === t.id ? 'selected' : ''}>${escapeHtml(t.title)}</option>
+                    <option value="${t.id}" ${wsState.topicId === t.id ? 'selected' : ''}>${escapeHtml(toPlainOptionLabel(t.title))}</option>
                   `).join('')}
                 </select>
               </div>

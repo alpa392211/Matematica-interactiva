@@ -277,4 +277,7 @@ test('AIAssistantUI y botones globales: presentes en index.html y herramientas c
   assert.match(html, /id="apk-download-modal"/);
   assert.match(html, /iPhone \/ iPad \(iOS\)/);
   assert.match(html, /id="settings-row-app-updater"/);
+  assert.match(aiUiCode, /ai-response-disclaimer/);
+  assert.match(aiUiCode, /getDepthPrecisionNotice/);
+  assert.match(aiUiCode, /ai-options-precision-note/);
 });

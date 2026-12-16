@@ -2323,6 +2323,10 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function handleNativeBack() {
+    if (document.getElementById('matetic-ai-assistant-modal')) {
+      ns.AIAssistantUI?.close?.();
+      return true;
+    }
     if (activeDialogStack.length > 0) {
       const topDialog = activeDialogStack[activeDialogStack.length - 1];
       closeAccessibleDialog(topDialog.el);
@@ -2335,6 +2339,20 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
     if (appState.currentView !== 'dashboard') {
       guardNavigation({ view: 'dashboard' }, () => navigateToDashboard(), null);
+      return true;
+    }
+    if (ns.Native && typeof ns.Native.isNative === 'function' && ns.Native.isNative()) {
+      openAppConfirmDialog({
+        title: '¿Salir de MateTic?',
+        message: '¿Seguro que deseas salir de la aplicación o prefieres seguir estudiando?',
+        confirmText: 'Sí, salir',
+        cancelText: 'Seguir en la app',
+        danger: false,
+        onConfirm: () => {
+          ns.Storage?.flush?.();
+          ns.Native?.exitApp?.();
+        }
+      });
       return true;
     }
     return false;

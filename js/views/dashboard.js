@@ -393,7 +393,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                 ⚡ Práctica Diaria (3 min)
               </button>
               <button type="button" class="btn btn-glass" id="btn-hero-continue">
-                ▶ Continuar: ${lastSubj.name} — ${lastTopic.title}
+                ▶ Continuar: ${lastSubj.name} — ${renderRichSafe(lastTopic.title)}
               </button>
             </div>
             <details class="hero-more-menu" id="hero-more-menu">
@@ -520,7 +520,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       <section class="continue-learning-bar" aria-label="Resumen de avance y práctica reciente">
         <div class="continue-learning-info">
           <span class="continue-kicker">Progreso Global ${stats.globalPercentage}% · Último tema visitado</span>
-          <div class="continue-topic-title">${lastSubj.name}: ${lastTopic.title}</div>
+          <div class="continue-topic-title">${lastSubj.name}: ${renderRichSafe(lastTopic.title)}</div>
           <div class="continue-meta-row">
             <span>${stats.studiedTopicsCount}/${stats.totalTopics} temas</span>
             <span>·</span>

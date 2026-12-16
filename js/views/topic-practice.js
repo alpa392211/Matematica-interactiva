@@ -186,7 +186,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                         return `
                           <article class="alt-method-card ${isMatched ? 'is-method-highlighted' : ''}">
                             <div class="alt-method-head">
-                              <span class="alt-method-badge">${am.badge || `Método ${amIdx + 2}`}</span>
+                              <span class="alt-method-badge">${Comp.rich(am.badge || `Método ${amIdx + 2}`)}</span>
                               ${isMatched ? '<span class="method-match-pill">✓ Método activo</span>' : ''}
                               <strong class="alt-method-title">${Comp.rich(am.title)}</strong>
                             </div>
