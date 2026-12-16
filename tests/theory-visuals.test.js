@@ -237,5 +237,34 @@ test('Lightbox #theory-visual-lightbox: bloquea el scroll de fondo y restaura la
   assert.match(layoutCss, /\.study-plan-window,\s*\.matetic-ia-window\s*\{[^}]*touch-action:\s*pan-y\s*!important/, 'layout.css debe garantizar scroll táctil vertical en .study-plan-window y .matetic-ia-window');
 });
 
+test('Regresión v4.1: mapas de métodos sin LaTeX roto, Lightbox conserva HTML KaTeX y Splash ∫π configurado', () => {
+  const ns = loadTheoryVisualsEnv();
+  const TV = ns.TheoryVisuals;
+  for (const subj of ns.Curriculum) {
+    for (const topic of subj.topics) {
+      const visuals = TV.getTopicVisuals(topic, subj);
+      for (const fig of [visuals.hero, ...(visuals.deep || [])]) {
+        assert.doesNotMatch(fig.svg, /_c\^d|\|a\|\{6\}|f_\{sup/, `${fig.id}: no debe contener LaTeX crudo roto en SVG`);
+      }
+    }
+  }
+
+  const topicTheoryCode = fs.readFileSync(path.join(ROOT_DIR, 'js', 'views', 'topic-theory.js'), 'utf8');
+  assert.match(topicTheoryCode, /mTitle\.innerHTML\s*=\s*titleEl/, 'openVisualLightbox debe copiar innerHTML del título para conservar KaTeX');
+  assert.match(topicTheoryCode, /mCaption\.innerHTML\s*=\s*captionEl/, 'openVisualLightbox debe copiar innerHTML de la leyenda para conservar KaTeX');
+
+  const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  assert.match(html, /id="app-splash"/, 'index.html debe incluir #app-splash');
+  assert.match(html, /css\/splash\.css/, 'index.html debe cargar css/splash.css');
+  assert.match(html, /js\/splash\.js/, 'index.html debe cargar js/splash.js');
+  assert.ok(fs.existsSync(path.join(ROOT_DIR, 'css', 'splash.css')));
+  assert.ok(fs.existsSync(path.join(ROOT_DIR, 'js', 'splash.js')));
+
+  const stylesXml = fs.readFileSync(path.join(ROOT_DIR, 'android', 'app', 'src', 'main', 'res', 'values', 'styles.xml'), 'utf8');
+  const colorsXml = fs.readFileSync(path.join(ROOT_DIR, 'android', 'app', 'src', 'main', 'res', 'values', 'colors.xml'), 'utf8');
+  assert.match(colorsXml, /#0B1C4F/i, 'colors.xml debe definir el fondo #0B1C4F');
+  assert.match(stylesXml, /windowSplashScreenBackground/, 'styles.xml debe configurar windowSplashScreenBackground');
+});
+
 
 

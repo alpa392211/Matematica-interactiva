@@ -25,11 +25,65 @@
   <link rel="stylesheet" href="css/study-flow.css" />
   <link rel="stylesheet" href="css/responsive.css" />
   <link rel="stylesheet" href="css/v5-redesign.css" />
+  <link rel="stylesheet" href="css/splash.css" />
   <link rel="stylesheet" href="css/print.css" />
   <script defer src="vendor/katex/katex.min.js"></script>
   <script defer src="vendor/mathlive/mathlive.min.js"></script>
 </head>
 <body>
+  <div id="app-splash" class="splash-overlay" aria-hidden="true">
+    <div class="splash-grid"></div>
+
+    <svg class="splash-waves" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="rgba(180, 225, 255, 0.20)" stroke-width="1.4">
+        <path d="M -80,690 C 180,820 340,620 520,470 C 680,335 820,250 1080,330" />
+        <path d="M -80,712 C 185,840 350,640 530,490 C 690,355 830,275 1080,355" />
+        <path d="M -80,734 C 190,860 360,660 540,510 C 700,375 840,300 1080,380" />
+        <path d="M -80,756 C 195,880 370,680 550,530 C 710,395 850,325 1080,405" />
+        <path d="M -80,778 C 200,900 380,700 560,550 C 720,415 860,350 1080,430" />
+        <path d="M -80,800 C 205,920 390,720 570,570 C 730,435 870,375 1080,455" />
+        <path d="M -80,822 C 210,940 400,740 580,590 C 740,455 880,400 1080,480" />
+      </g>
+    </svg>
+
+    <div class="splash-glow"></div>
+
+    <div class="splash-symbols">
+      <div class="symbol-item symbol-integral">
+        <svg viewBox="0 0 180 360" aria-label="Integral">
+          <defs>
+            <linearGradient id="mathGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FAFCFF" />
+              <stop offset="65%" stop-color="#E0E9F6" />
+              <stop offset="100%" stop-color="#D2D9F0" />
+            </linearGradient>
+          </defs>
+          <text
+            x="50%"
+            y="78%"
+            text-anchor="middle"
+            font-family="'KaTeX_Main', 'STIX Two Math', 'Times New Roman', Georgia, serif"
+            font-size="310"
+            fill="url(#mathGrad)"
+          >∫</text>
+        </svg>
+      </div>
+
+      <div class="symbol-item symbol-pi">
+        <svg viewBox="0 0 240 240" aria-label="Pi">
+          <text
+            x="50%"
+            y="74%"
+            text-anchor="middle"
+            font-family="'KaTeX_Main', 'STIX Two Math', 'Times New Roman', Georgia, serif"
+            font-style="italic"
+            font-size="225"
+            fill="url(#mathGrad)"
+          >π</text>
+        </svg>
+      </div>
+    </div>
+  </div>
   <canvas id="ambient-math-canvas" class="ambient-math-canvas" aria-hidden="true"></canvas>
   <div class="app-layout">
     <!-- Overlay para menú móvil/tablet -->
@@ -1091,6 +1145,7 @@
 
   <!-- Controlador Principal de la Aplicación -->
   <script defer src="js/engine/app-updater.js"></script>
+  <script defer src="js/splash.js"></script>
   <script defer src="js/app.js"></script>
 
   <!-- Botón Flotante Web para Descargar APK (ocultable y solo visible en Web) -->

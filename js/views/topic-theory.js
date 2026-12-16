@@ -837,8 +837,8 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     const mCaption = modal.querySelector('#tv-lightbox-caption');
     const mStage = modal.querySelector('#tv-lightbox-stage');
 
-    if (mBadge) mBadge.textContent = badgeEl ? badgeEl.textContent.trim() : 'Esquema visual';
-    if (mTitle) mTitle.textContent = titleEl ? titleEl.textContent.trim() : 'Visualización ampliada';
+    if (mBadge) mBadge.innerHTML = badgeEl ? badgeEl.innerHTML.trim() : 'Esquema visual';
+    if (mTitle) mTitle.innerHTML = titleEl ? titleEl.innerHTML.trim() : 'Visualización ampliada';
 
     if (mCanvas) {
       const clone = svgEl.cloneNode(true);
@@ -859,10 +859,10 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
 
     if (mCaption) {
       if (captionEl && captionEl.textContent.trim()) {
-        mCaption.textContent = captionEl.textContent.trim();
+        mCaption.innerHTML = captionEl.innerHTML.trim();
         mCaption.hidden = false;
       } else {
-        mCaption.textContent = '';
+        mCaption.innerHTML = '';
         mCaption.hidden = true;
       }
     }

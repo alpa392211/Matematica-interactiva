@@ -3121,6 +3121,21 @@
   .theory-deep-visuals-grid {
     grid-template-columns: 1fr !important;
   }
+
+  .tv-fo-pill,
+  .tv-fo-node {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    border-color: #94A3B8 !important;
+  }
+
+  .tv-fo-header,
+  .tv-fo-text,
+  .tv-fo-node-title,
+  .tv-fo-node-sub,
+  .tv-fo-node-badge {
+    color: #0F172A !important;
+  }
 }
 
 

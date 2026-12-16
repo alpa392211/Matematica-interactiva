@@ -1064,14 +1064,15 @@ window.MatInteractiva = window.MatInteractiva || {};
   const UNICODE_SUP_MAP = {
     '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4',
     '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9',
-    '⁺': '+', '⁻': '-', 'ⁿ': 'n', 'ˣ': 'x', 'ʸ': 'y', 'ⁱ': 'i'
+    '⁺': '+', '⁻': '-', 'ⁿ': 'n', 'ˣ': 'x', 'ʸ': 'y', 'ⁱ': 'i',
+    'ᶜ': 'c'
   };
 
   const UNICODE_SUB_MAP = {
     '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4',
     '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9',
     'ₐ': 'a', 'ₑ': 'e', 'ₒ': 'o', 'ₓ': 'x', 'ᵢ': 'i',
-    'ₙ': 'n', 'ⱼ': 'j', 'ₖ': 'k', 'ᵧ': 'y'
+    'ₙ': 'n', 'ⱼ': 'j', 'ₖ': 'k', 'ᵧ': 'y', 'ᵇ': 'b'
   };
 
   /**
@@ -1082,17 +1083,32 @@ window.MatInteractiva = window.MatInteractiva || {};
     let s = String(expr || '').trim();
     if (!s) return '';
 
+    // Media muestral con barra combinante x̄
+    s = s.replace(/([a-zA-Z])\u0304/g, '\\bar{$1}');
+
+    // Comillas primas Unicode ′ -> '
+    s = s.replace(/′/g, "'");
+
+    // Raíces con índice n-ésimo o cúbico antes de superíndices genéricos
+    s = s.replace(/ⁿ√\s*\(([^()]+)\)/g, '\\sqrt[n]{$1}');
+    s = s.replace(/ⁿ√\s*([a-zA-Z0-9]+)/g, '\\sqrt[n]{$1}');
+    s = s.replace(/∛\s*\(([^()]+)\)/g, '\\sqrt[3]{$1}');
+    s = s.replace(/∛\s*([a-zA-Z0-9]+)/g, '\\sqrt[3]{$1}');
+
     // Superíndices Unicode consecutivos (incl. fracciones como ⁻¹/²)
-    s = s.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣʸⁱ]+(?:\/[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?)/g, function (_, sup) {
+    s = s.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣʸⁱᶜ]+(?:\/[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?)/g, function (_, sup) {
       const mapped = sup.split('').map((ch) => UNICODE_SUP_MAP[ch] || ch).join('');
       return '^{' + mapped + '}';
     });
 
     // Subíndices Unicode consecutivos
-    s = s.replace(/([₀₁₂₃₄₅₆₇₈₉ₐₑₒₓᵢₙⱼₖᵧ]+)/g, function (_, sub) {
+    s = s.replace(/([₀₁₂₃₄₅₆₇₈₉ₐₑₒₓᵢₙⱼₖᵧᵇ]+)/g, function (_, sub) {
       const mapped = sub.split('').map((ch) => UNICODE_SUB_MAP[ch] || ch).join('');
       return '_{' + mapped + '}';
     });
+
+    // Exponentes entre paréntesis como a^(m/n)
+    s = s.replace(/([a-zA-Z0-9\)\}])\^\(([^()]+)\)/g, '$1^{$2}');
 
     // Subíndices textuales comunes como f_sup, g_inf, m_t, m_n, x_0
     s = s.replace(/\b([a-zA-Z])_([a-zA-Z]{2,}|[a-zA-Z0-9])\b/g, function (_, base, sub) {
@@ -1175,7 +1191,10 @@ window.MatInteractiva = window.MatInteractiva || {};
       [/¼/g, ' \\frac{1}{4} '],
       [/¾/g, ' \\frac{3}{4} '],
       [/∫/g, ' \\int '],
-      [/∑/g, ' \\sum ']
+      [/∑/g, ' \\sum '],
+      [/∏/g, ' \\prod '],
+      [/∘/g, ' \\circ '],
+      [/Ω/g, ' \\Omega ']
     ];
     for (const [re, rep] of symReplacements) {
       s = s.replace(re, rep);
@@ -1293,6 +1312,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     inspectExpressionCompleteness,
     algebraicToLatex,
     formatRichText,
+    unicodeMathToLatex,
     parseLatexRecursive,
     clearRenderCache
   };

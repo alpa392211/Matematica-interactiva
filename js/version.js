@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '4.0.1';
+  const APP_VERSION = '4.1.0';
   const APP_RELEASE_DATE = '2026-12-15';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '4.1.0',
+      date: '2026-12-15',
+      items: [
+        'Nuevo Splash Screen animado (∫π) en 5 fases sin salto ni pantalla gris inicial en Android',
+        'Todos los 162 esquemas visuales integrados (54 temas + mapas de métodos) ahora renderizan fórmulas con KaTeX real dentro del diagrama y en el visor ampliado',
+        'Eliminados todos los recortes y desbordamientos en títulos, etiquetas y tarjetas de los esquemas visuales en pantallas móviles',
+        'Resolución Guiada ampliada de 12 a 21 temas organizados en 5 categorías: Límites, Integrales y Área entre Curvas, Inecuaciones, Exponenciales/Logaritmos, Cónicas, Ley de Senos/Cosenos, Sucesiones, Normal/Binomial y Matrices 2×2',
+        'Actualizado el visor Lightbox para conservar tipografía matemática KaTeX en títulos y descripciones al ampliar cualquier diagrama',
+        'Verificación automatizada completa de los 54 temas, la suite simbólica y las pruebas de consistencia PWA/offline',
+        'Compilación y publicación del paquete Android actualizado (MateTic 4.1.0 APK)'
+      ]
+    },
     {
       version: '4.0.1',
       date: '2026-12-15',

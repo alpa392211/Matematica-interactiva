@@ -5,6 +5,15 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 > **Nota de marca**: A partir de la Fase 15 el proyecto se llama **MateTic** (*Matemáticas Interactivas*, desarrollado por **ALPA Studio**). Las entradas históricas ya escritas en `docs/CAMBIOS.md` y `docs/CAMBIOS_CONTENIDO.md` conservan la denominación previa al cambio de nombre.
 
 ---
+## v4.1.0 — Splash Screen animado (∫π), 162 visuales con KaTeX sin recortes y Resolución Guiada ampliada a 21 temas
+- **Qué cambió**:
+  - Implementado Splash Screen animado `∫π` en 5 fases (`css/splash.css`, `js/splash.js`, `index.html`) y eliminado el destello gris nativo en Android (`colors.xml`, `splash_bg.xml`, `splash_transparent_icon.xml`, `styles.xml`, `MainActivity.java`, `capacitor.config.json`) usando fondo `#0B1C4F` y `launchShowDuration: 0`.
+  - Actualizado `js/tools/theory-visuals.js`, `js/engine/math-renderer.js`, `js/views/topic-theory.js`, `css/study-flow.css` y `css/print.css` para que los 162 diagramas SVG (incluidos los 54 Mapas de Métodos) rendericen fórmulas en KaTeX real mediante `<foreignObject>` acotado al `viewBox`, sin recortes de títulos/badges ni LaTeX crudo (`_c^d`, `|a|{6}`, `f_{sup`), y conservando HTML KaTeX dentro del Lightbox.
+  - Ampliada la herramienta **Resolución Guiada** (`js/engine/step-solver.js`, `js/engine/method-registry.js`) de 12 a 21 temas en 5 categorías agregando: Límites paso a paso, Integrales y Área entre curvas, Inecuaciones e Intervalos, Exponenciales y Logaritmos, Geometría Analítica y Cónicas, Ley de Senos y Cosenos, Sucesiones y Series, Estadística/Normal Z y Matrices 2×2.
+  - Ampliadas las pruebas unitarias (`tests/symbolic-engine.test.js`, `tests/theory-visuals.test.js`), regenerado `js/precache-manifest.js` y actualizada la versión a `4.1.0` (`versionCode 40100`).
+- **Archivos**: `android/app/src/main/res/values/colors.xml`, `android/app/src/main/res/drawable/splash_bg.xml`, `android/app/src/main/res/drawable/splash_transparent_icon.xml`, `android/app/src/main/res/values/styles.xml`, `android/app/src/main/java/com/alpastudio/matetic/MainActivity.java`, `capacitor.config.json`, `css/splash.css`, `js/splash.js`, `index.html`, `js/engine/math-renderer.js`, `js/tools/theory-visuals.js`, `js/views/topic-theory.js`, `css/study-flow.css`, `css/print.css`, `js/engine/step-solver.js`, `js/engine/method-registry.js`, `tests/symbolic-engine.test.js`, `tests/theory-visuals.test.js`, `js/version.js`, `package.json`, `android/app/build.gradle`, `android/app/src/main/java/com/alpastudio/matetic/MateTicUpdaterPlugin.java`, `js/precache-manifest.js`, `docs/CAMBIOS.md`.
+
+---
 ## v4.0.1 — Editor matemático ampliable bajo barra superior y Ajustes sin desbordamientos
 - **Qué cambió**:
   - En `css/v5-redesign.css`, `#ai-math-composer-panel.is-expanded` ahora se posiciona debajo de `.top-header` (`top: calc(74px + env(safe-area-inset-top, 0px))`) en la vista principal de IA (y `z-index: 10050` dentro del modal), evitando que la barra superior tape `⤡ Reducir` o `✕`, además de compactar el teclado visual móvil.

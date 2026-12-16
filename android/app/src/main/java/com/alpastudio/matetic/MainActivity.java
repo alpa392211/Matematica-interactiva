@@ -24,8 +24,8 @@ public class MainActivity extends BridgeActivity {
 
         Window window = getWindow();
         if (window != null) {
-            window.setStatusBarColor(Color.parseColor("#0B1120"));
-            window.setNavigationBarColor(Color.parseColor("#0B1120"));
+            window.setStatusBarColor(Color.parseColor("#0B1C4F"));
+            window.setNavigationBarColor(Color.parseColor("#0B1C4F"));
             WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
             if (controller != null) {
                 controller.setAppearanceLightStatusBars(false);
@@ -35,7 +35,7 @@ public class MainActivity extends BridgeActivity {
 
         View rootView = findViewById(android.R.id.content);
         if (rootView != null) {
-            rootView.setBackgroundColor(Color.parseColor("#0B1120"));
+            rootView.setBackgroundColor(Color.parseColor("#0B1C4F"));
             ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, windowInsets) -> {
                 Insets sysBars = windowInsets.getInsets(
                         WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()

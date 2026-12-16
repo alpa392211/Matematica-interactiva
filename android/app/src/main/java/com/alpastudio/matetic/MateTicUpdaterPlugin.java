@@ -47,7 +47,7 @@ public class MateTicUpdaterPlugin extends Plugin {
                 return pi.versionName.trim();
             }
         } catch (Throwable ignored) {}
-        return "4.0.1";
+        return "4.1.0";
     }
 
     private static int compareSemVer(String a, String b) {

@@ -46,9 +46,11 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   const CATEGORIES = [
-    { id: 'calculo', label: '∂ Cálculo y Derivadas' },
-    { id: 'algebra', label: 'x² Álgebra y Polinomios' },
-    { id: 'aritmetica-geometria', label: '÷ Aritmética y Geometría' }
+    { id: 'calculo', label: '∂ Cálculo y Límites' },
+    { id: 'algebra', label: 'x² Álgebra y Funciones' },
+    { id: 'geometria-trig', label: '📐 Geometría y Trigonometría' },
+    { id: 'aritmetica-estadistica', label: '÷ Aritmética y Estadística' },
+    { id: 'algebra-lineal', label: '⊞ Álgebra Lineal' }
   ];
 
   const ENTRIES = [
@@ -402,7 +404,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     /* ======================== ARITMÉTICA Y GEOMETRÍA ======================== */
     {
       id: 'fractions',
-      category: 'aritmetica-geometria',
+      category: 'aritmetica-estadistica',
       label: 'Fracciones',
       badge: '2 Métodos',
       bannerRich: 'Operación fraccionaria $\\frac{a}{b} \\;(\\text{op})\\; \\frac{c}{d}$ por **MCM** o **Método Cruzado («la X»)**.',
@@ -441,7 +443,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     {
       id: 'gcd',
-      category: 'aritmetica-geometria',
+      category: 'aritmetica-estadistica',
       label: 'MCD y MCM',
       badge: 'Factores + Euclides',
       bannerRich: 'Descomposición en factores primos y Algoritmo de Euclides para $\\text{MCD}(a, b)$ y $\\text{MCM}(a, b)$.',
@@ -462,7 +464,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     {
       id: 'triangle',
-      category: 'aritmetica-geometria',
+      category: 'geometria-trig',
       label: 'Pitágoras y Trigonometría',
       badge: 'Triángulo Rectángulo',
       bannerRich: 'Teorema de Pitágoras y razones trigonométricas: $$c = \\sqrt{a^2 + b^2}, \\quad \\tan(\\alpha) = \\frac{a}{b}$$',
@@ -479,6 +481,342 @@ window.MatInteractiva = window.MatInteractiva || {};
         return { 'st-a': String(pair[0]), 'st-b': String(pair[1]) };
       },
       solve: (v) => ns.StepSolver.solveRightTriangle(v['st-a'], v['st-b'])
+    },
+
+    /* ======================== 9 NUEVOS TEMAS GUIADOS ======================== */
+    {
+      id: 'limits-step',
+      category: 'calculo',
+      label: 'Límites Paso a Paso',
+      badge: '3 Métodos',
+      bannerRich: 'Resuelve límites $0/0$ por factorización, límites al infinito $\\infty/\\infty$ o evaluación lateral.',
+      topicIds: ['lim-1', 'lim-2', 'lim-3', 'lim-4'],
+      subMethods: [
+        { id: 'indeterminado-00', label: 'Indeterminado 0/0', hint: 'Factoriza $(x - r)$ y cancela la discontinuidad evitable.' },
+        { id: 'infinito', label: 'Al infinito (∞/∞)', hint: 'Compara grados y divide entre la mayor potencia de $x$.' },
+        { id: 'directo', label: 'Análisis lateral f(x)', hint: 'Evalúa límites laterales $x_0^-$ y $x_0^+$ para cualquier función.' }
+      ],
+      layout: 'grid-3',
+      fields: [
+        { id: 'lm-a', labelRich: 'Coef. $a$ ($x^2$)', ariaLabel: 'Coeficiente a', defaultValue: '1', type: 'math', onlyForSub: 'indeterminado-00' },
+        { id: 'lm-b', labelRich: 'Coef. $b$ ($x$)', ariaLabel: 'Coeficiente b', defaultValue: '-5', type: 'math', onlyForSub: 'indeterminado-00' },
+        { id: 'lm-c', labelRich: 'Término $c$', ariaLabel: 'Término c', defaultValue: '6', type: 'math', onlyForSub: 'indeterminado-00' },
+        { id: 'lm-r', labelRich: 'Punto límite $r$', ariaLabel: 'Punto r', defaultValue: '2', type: 'math', onlyForSub: 'indeterminado-00' },
+        { id: 'lm-a2', labelRich: 'Num. $a_2 x^2$', ariaLabel: 'Coeficiente a2', defaultValue: '3', type: 'math', onlyForSub: 'infinito' },
+        { id: 'lm-a1', labelRich: 'Num. $a_1 x$', ariaLabel: 'Coeficiente a1', defaultValue: '-2', type: 'math', onlyForSub: 'infinito' },
+        { id: 'lm-a0', labelRich: 'Num. $a_0$', ariaLabel: 'Coeficiente a0', defaultValue: '1', type: 'math', onlyForSub: 'infinito' },
+        { id: 'lm-b2', labelRich: 'Den. $b_2 x^2$', ariaLabel: 'Coeficiente b2', defaultValue: '6', type: 'math', onlyForSub: 'infinito' },
+        { id: 'lm-b1', labelRich: 'Den. $b_1 x$', ariaLabel: 'Coeficiente b1', defaultValue: '5', type: 'math', onlyForSub: 'infinito' },
+        { id: 'lm-b0', labelRich: 'Den. $b_0$', ariaLabel: 'Coeficiente b0', defaultValue: '-4', type: 'math', onlyForSub: 'infinito' },
+        { id: 'lm-fn', labelRich: 'Función $f(x)$', ariaLabel: 'Función f(x)', defaultValue: '(x^2 - 1)/(x - 1)', type: 'expr', keyboard: true, onlyForSub: 'directo' },
+        { id: 'lm-x0', labelRich: 'Punto $x_0$', ariaLabel: 'Punto x0', defaultValue: '1', type: 'math', onlyForSub: 'directo' }
+      ],
+      previewLatex: (v, sub) => {
+        if (sub === 'infinito') {
+          return `\\lim_{x \\to \\infty} \\frac{${safeTex(v['lm-a2'], '3')}x^2 ${opTerm(v['lm-a1'] ?? '-2', 'x')} ${opTerm(v['lm-a0'] ?? '1')}}{${safeTex(v['lm-b2'], '6')}x^2 ${opTerm(v['lm-b1'] ?? '5', 'x')} ${opTerm(v['lm-b0'] ?? '-4')}}`;
+        }
+        if (sub === 'directo') {
+          return `\\lim_{x \\to ${safeTex(v['lm-x0'], '1')}} \\left(${safeTex(v['lm-fn'], '\\frac{x^2-1}{x-1}')}\\right)`;
+        }
+        return `\\lim_{x \\to ${safeTex(v['lm-r'], '2')}} \\frac{${safeTex(v['lm-a'], '1')}x^2 ${opTerm(v['lm-b'] ?? '-5', 'x')} ${opTerm(v['lm-c'] ?? '6')}}{x - (${safeTex(v['lm-r'], '2')})}`;
+      },
+      randomize: (sub) => {
+        if (sub === 'infinito') {
+          return { 'lm-a2': String(randInt(1, 5)), 'lm-a1': String(randInt(-4, 4)), 'lm-a0': '1', 'lm-b2': String(randInt(2, 6)), 'lm-b1': '3', 'lm-b0': '-2' };
+        }
+        if (sub === 'directo') {
+          return pickRandom([{ 'lm-fn': '(x^2 - 4)/(x - 2)', 'lm-x0': '2' }, { 'lm-fn': 'sin(x)/x', 'lm-x0': '0' }]);
+        }
+        const r = randInt(1, 5);
+        const k = randInt(-4, 4);
+        return { 'lm-a': '1', 'lm-b': String(k - r), 'lm-c': String(-r * k), 'lm-r': String(r) };
+      },
+      solve: (v, sub) => ns.StepSolver.solveLimitStep(sub || 'indeterminado-00', v)
+    },
+
+    {
+      id: 'integrals-step',
+      category: 'calculo',
+      label: 'Integrales y Área',
+      badge: '3 Métodos',
+      bannerRich: 'Calcula primitivas polinomiales $\\int f(x)\\,dx$, integrales definidas por Barrow y **área entre curvas**.',
+      topicIds: ['int-1', 'int-2', 'int-3', 'calc-1'],
+      subMethods: [
+        { id: 'polinomio-indef', label: 'Indefinida polinomial', hint: 'Aplica linealidad y regla de la potencia $+ C$.' },
+        { id: 'definida-barrow', label: 'Definida (Barrow)', hint: 'Evalúa $F(\\beta) - F(\\alpha)$ paso a paso.' },
+        { id: 'area-curvas', label: 'Área entre curvas', hint: 'Integra $\\left|f(x) - g(x)\\right|$ en $[\\alpha, \\beta]$.' }
+      ],
+      layout: 'grid-3',
+      fields: [
+        { id: 'in-a', labelRich: 'Coef. $a$', ariaLabel: 'Coeficiente a', defaultValue: '4', type: 'math' },
+        { id: 'in-b', labelRich: 'Coef. $b$', ariaLabel: 'Coeficiente b', defaultValue: '-3', type: 'math' },
+        { id: 'in-c', labelRich: 'Coef. $c$', ariaLabel: 'Coeficiente c', defaultValue: '2', type: 'math' },
+        { id: 'in-d', labelRich: 'Const. $d$', ariaLabel: 'Constante d', defaultValue: '-5', type: 'math', onlyForSub: 'polinomio-indef' },
+        { id: 'in-a2', labelRich: '$g(x)$: $a_2$', ariaLabel: 'Coeficiente a2', defaultValue: '1', type: 'math', onlyForSub: 'area-curvas' },
+        { id: 'in-b2', labelRich: '$g(x)$: $b_2$', ariaLabel: 'Coeficiente b2', defaultValue: '0', type: 'math', onlyForSub: 'area-curvas' },
+        { id: 'in-c2', labelRich: '$g(x)$: $c_2$', ariaLabel: 'Coeficiente c2', defaultValue: '0', type: 'math', onlyForSub: 'area-curvas' },
+        { id: 'in-lo', labelRich: 'Límite inf. $\\alpha$', ariaLabel: 'Límite inferior', defaultValue: '0', type: 'math', hideForSub: 'polinomio-indef' },
+        { id: 'in-hi', labelRich: 'Límite sup. $\\beta$', ariaLabel: 'Límite superior', defaultValue: '3', type: 'math', hideForSub: 'polinomio-indef' }
+      ],
+      previewLatex: (v, sub) => {
+        if (sub === 'definida-barrow') {
+          return `\\int_{${safeTex(v['in-lo'], '0')}}^{${safeTex(v['in-hi'], '3')}} \\left(${safeTex(v['in-a'], '4')}x^2 ${opTerm(v['in-b'] ?? '-3', 'x')} ${opTerm(v['in-c'] ?? '2')}\\right)\\,dx`;
+        }
+        if (sub === 'area-curvas') {
+          return `\\int_{${safeTex(v['in-lo'], '0')}}^{${safeTex(v['in-hi'], '3')}} \\left|(${safeTex(v['in-a'], '4')}x^2 ${opTerm(v['in-b'] ?? '-3', 'x')} ${opTerm(v['in-c'] ?? '2')}) - (${safeTex(v['in-a2'], '1')}x^2 ${opTerm(v['in-b2'] ?? '0', 'x')} ${opTerm(v['in-c2'] ?? '0')})\\right|\\,dx`;
+        }
+        return `\\int \\left(${safeTex(v['in-a'], '4')}x^3 ${opTerm(v['in-b'] ?? '-3', 'x^2')} ${opTerm(v['in-c'] ?? '2', 'x')} ${opTerm(v['in-d'] ?? '-5')}\\right)\\,dx`;
+      },
+      randomize: (sub) => {
+        if (sub === 'area-curvas') {
+          return { 'in-a': '0', 'in-b': String(randInt(3, 5)), 'in-c': '0', 'in-a2': '1', 'in-b2': '0', 'in-c2': '0', 'in-lo': '0', 'in-hi': String(randInt(2, 4)) };
+        }
+        return { 'in-a': String(randInt(1, 5)), 'in-b': String(randInt(-4, 4)), 'in-c': String(randInt(-3, 5)), 'in-d': String(randInt(-5, 5)), 'in-lo': '0', 'in-hi': String(randInt(2, 4)) };
+      },
+      solve: (v, sub) => ns.StepSolver.solveIntegralStep(sub || 'polinomio-indef', v)
+    },
+
+    {
+      id: 'inequalities',
+      category: 'algebra',
+      label: 'Inecuaciones e Intervalos',
+      badge: '3 Métodos',
+      bannerRich: 'Resuelve inecuaciones lineales, con **valor absoluto** y cuadráticas con tabla de signos e intervalos.',
+      topicIds: ['alg-3', 'not-1'],
+      subMethods: [
+        { id: 'lineal', label: 'Lineal (ax + b ⋚ cx + d)', hint: 'Recuerda invertir el signo al dividir entre un negativo.' },
+        { id: 'valor-absoluto', label: 'Valor absoluto |ax + b| ⋚ c', hint: 'Desdobla en intersección o unión de intervalos.' },
+        { id: 'cuadratica', label: 'Cuadrática (ax² + bx + c ⋚ 0)', hint: 'Halla raíces críticas y analiza signos por intervalo.' }
+      ],
+      layout: 'grid-3',
+      fields: [
+        { id: 'iq-a', labelRich: 'Coef. $a$', ariaLabel: 'Coeficiente a', defaultValue: '2', type: 'math' },
+        { id: 'iq-b', labelRich: 'Coef. $b$', ariaLabel: 'Coeficiente b', defaultValue: '-5', type: 'math' },
+        { id: 'iq-c', labelRich: 'Valor / Coef. $c$', ariaLabel: 'Coeficiente c', defaultValue: '5', type: 'math' },
+        { id: 'iq-d', labelRich: 'Const. $d$', ariaLabel: 'Constante d', defaultValue: '4', type: 'math', onlyForSub: 'lineal' },
+        { id: 'iq-op', labelRich: 'Signo', ariaLabel: 'Operador de desigualdad', defaultValue: '<=', type: 'select', options: [{ value: '<=', label: '≤ (menor o igual)' }, { value: '<', label: '< (menor que)' }, { value: '>=', label: '≥ (mayor o igual)' }, { value: '>', label: '> (mayor que)' }] }
+      ],
+      previewLatex: (v, sub) => {
+        const opMap = { '<': '<', '<=': '\\le', '>': '>', '>=': '\\ge' };
+        const opT = opMap[v['iq-op'] || '<='] || '\\le';
+        if (sub === 'valor-absoluto') return `\\left|${safeTex(v['iq-a'], '2')}x ${opTerm(v['iq-b'] ?? '-5')}\\right| ${opT} ${safeTex(v['iq-c'], '5')}`;
+        if (sub === 'cuadratica') return `${safeTex(v['iq-a'], '1')}x^2 ${opTerm(v['iq-b'] ?? '-5', 'x')} ${opTerm(v['iq-c'] ?? '6')} ${opT} 0`;
+        return `${safeTex(v['iq-a'], '2')}x ${opTerm(v['iq-b'] ?? '-5')} ${opT} ${safeTex(v['iq-c'], '5')}x ${opTerm(v['iq-d'] ?? '4')}`;
+      },
+      randomize: (sub) => {
+        if (sub === 'cuadratica') {
+          const r1 = randInt(-3, 2);
+          const r2 = randInt(3, 6);
+          return { 'iq-a': '1', 'iq-b': String(-(r1 + r2)), 'iq-c': String(r1 * r2), 'iq-op': pickRandom(['<=', '>=', '<', '>']) };
+        }
+        return { 'iq-a': String(randInt(1, 4)), 'iq-b': String(randInt(-6, 6)), 'iq-c': String(randInt(2, 8)), 'iq-d': String(randInt(-4, 8)), 'iq-op': pickRandom(['<=', '>=', '<', '>']) };
+      },
+      solve: (v, sub) => ns.StepSolver.solveInequality(sub || 'lineal', v)
+    },
+
+    {
+      id: 'exp-log',
+      category: 'algebra',
+      label: 'Exponenciales y Logaritmos',
+      badge: '2 Métodos',
+      bannerRich: 'Despeja ecuaciones exponenciales $a\\cdot b^{kx} = c$ y logarítmicas $\\log_b(mx+n) = k$ con verificación de dominio.',
+      topicIds: ['alg-4', 'func-3'],
+      subMethods: [
+        { id: 'exponencial', label: 'Exponencial (a·b^(kx) = c)', hint: 'Aísla la potencia y aplica $\\ln$ en ambos miembros.' },
+        { id: 'logaritmica', label: 'Logarítmica (log_b(mx+n) = k)', hint: 'Convierte a $mx + n = b^k$ y verifica argumento $> 0$.' }
+      ],
+      layout: 'grid-2',
+      fields: [
+        { id: 'el-a', labelRich: 'Factor $a$', ariaLabel: 'Factor a', defaultValue: '2', type: 'math', onlyForSub: 'exponencial' },
+        { id: 'el-b', labelRich: 'Base $b$', ariaLabel: 'Base b', defaultValue: '3', type: 'math' },
+        { id: 'el-k', labelRich: 'Const. $k$', ariaLabel: 'Constante k', defaultValue: '1', type: 'math' },
+        { id: 'el-c', labelRich: 'Resultado $c$', ariaLabel: 'Resultado c', defaultValue: '54', type: 'math', onlyForSub: 'exponencial' },
+        { id: 'el-m', labelRich: 'Coef. $m$', ariaLabel: 'Coeficiente m', defaultValue: '3', type: 'math', onlyForSub: 'logaritmica' },
+        { id: 'el-n', labelRich: 'Const. $n$', ariaLabel: 'Constante n', defaultValue: '-1', type: 'math', onlyForSub: 'logaritmica' }
+      ],
+      previewLatex: (v, sub) => {
+        if (sub === 'logaritmica') {
+          return `\\log_{${safeTex(v['el-b'], '2')}}\\left(${safeTex(v['el-m'], '3')}x ${opTerm(v['el-n'] ?? '-1')}\\right) = ${safeTex(v['el-k'], '4')}`;
+        }
+        return `${safeTex(v['el-a'], '2')}\\cdot ${safeTex(v['el-b'], '3')}^{${safeTex(v['el-k'], '1')}x} = ${safeTex(v['el-c'], '54')}`;
+      },
+      randomize: (sub) => {
+        if (sub === 'logaritmica') {
+          return pickRandom([{ 'el-b': '2', 'el-m': '3', 'el-n': '-1', 'el-k': '4' }, { 'el-b': '3', 'el-m': '2', 'el-n': '1', 'el-k': '3' }]);
+        }
+        return pickRandom([{ 'el-a': '2', 'el-b': '3', 'el-k': '1', 'el-c': '54' }, { 'el-a': '5', 'el-b': '2', 'el-k': '2', 'el-c': '80' }]);
+      },
+      solve: (v, sub) => ns.StepSolver.solveExpLog(sub || 'exponencial', v)
+    },
+
+    {
+      id: 'analytic-geometry',
+      category: 'geometria-trig',
+      label: 'Geometría Analítica y Cónicas',
+      badge: '3 Métodos',
+      bannerRich: 'Halla ecuaciones de **recta por 2 puntos**, centro/radio de **circunferencia** y foco/directriz de **parábola**.',
+      topicIds: ['geo-2', 'ga-1', 'ga-2', 'ga-3'],
+      subMethods: [
+        { id: 'recta-2pts', label: 'Recta por 2 puntos', hint: 'Pendiente $m$, ecuación $y = mx + b$, distancia y punto medio.' },
+        { id: 'circunferencia', label: 'Circunferencia (completar TCP)', hint: 'Convierte $x^2+y^2+Dx+Ey+F=0$ a $(x-h)^2+(y-k)^2=r^2$.' },
+        { id: 'parabola', label: 'Parábola (Vértice, Foco, Directriz)', hint: 'Lee $V(h,k)$, parámetro $p$, foco $F$ y lado recto.' }
+      ],
+      layout: 'grid-2',
+      fields: [
+        { id: 'ga-x1', labelRich: '$x_1$', ariaLabel: 'x1', defaultValue: '1', type: 'math', onlyForSub: 'recta-2pts' },
+        { id: 'ga-y1', labelRich: '$y_1$', ariaLabel: 'y1', defaultValue: '2', type: 'math', onlyForSub: 'recta-2pts' },
+        { id: 'ga-x2', labelRich: '$x_2$', ariaLabel: 'x2', defaultValue: '5', type: 'math', onlyForSub: 'recta-2pts' },
+        { id: 'ga-y2', labelRich: '$y_2$', ariaLabel: 'y2', defaultValue: '10', type: 'math', onlyForSub: 'recta-2pts' },
+        { id: 'ga-d', labelRich: 'Coef. $D$ ($Dx$)', ariaLabel: 'D', defaultValue: '-6', type: 'math', onlyForSub: 'circunferencia' },
+        { id: 'ga-e', labelRich: 'Coef. $E$ ($Ey$)', ariaLabel: 'E', defaultValue: '4', type: 'math', onlyForSub: 'circunferencia' },
+        { id: 'ga-f', labelRich: 'Término $F$', ariaLabel: 'F', defaultValue: '-3', type: 'math', onlyForSub: 'circunferencia' },
+        { id: 'ga-h', labelRich: 'Vértice $h$', ariaLabel: 'h', defaultValue: '2', type: 'math', onlyForSub: 'parabola' },
+        { id: 'ga-k', labelRich: 'Vértice $k$', ariaLabel: 'k', defaultValue: '-1', type: 'math', onlyForSub: 'parabola' },
+        { id: 'ga-p', labelRich: 'Parámetro $p$', ariaLabel: 'p', defaultValue: '3', type: 'math', onlyForSub: 'parabola' }
+      ],
+      previewLatex: (v, sub) => {
+        if (sub === 'circunferencia') {
+          return `x^2 + y^2 ${opTerm(v['ga-d'] ?? '-6', 'x')} ${opTerm(v['ga-e'] ?? '4', 'y')} ${opTerm(v['ga-f'] ?? '-3')} = 0`;
+        }
+        if (sub === 'parabola') {
+          return `(x - (${safeTex(v['ga-h'], '2')}))^2 = 4(${safeTex(v['ga-p'], '3')})(y - (${safeTex(v['ga-k'], '-1')}))`;
+        }
+        return `P_1(${safeTex(v['ga-x1'], '1')},\\; ${safeTex(v['ga-y1'], '2')}), \\quad P_2(${safeTex(v['ga-x2'], '5')},\\; ${safeTex(v['ga-y2'], '10')})`;
+      },
+      randomize: (sub) => {
+        if (sub === 'circunferencia') return { 'ga-d': String(-2 * randInt(-3, 4)), 'ga-e': String(-2 * randInt(-3, 4)), 'ga-f': String(randInt(-9, 0)) };
+        if (sub === 'parabola') return { 'ga-h': String(randInt(-3, 4)), 'ga-k': String(randInt(-3, 4)), 'ga-p': String(pickRandom([-3, -2, 2, 3, 4])) };
+        return { 'ga-x1': String(randInt(-3, 2)), 'ga-y1': String(randInt(-2, 4)), 'ga-x2': String(randInt(3, 7)), 'ga-y2': String(randInt(5, 11)) };
+      },
+      solve: (v, sub) => ns.StepSolver.solveAnalyticGeometry(sub || 'recta-2pts', v)
+    },
+
+    {
+      id: 'oblique-triangle',
+      category: 'geometria-trig',
+      label: 'Ley de Senos y Cosenos',
+      badge: '3 Métodos',
+      bannerRich: 'Resuelve triángulos oblicuángulos (LAL, LLL, ALA) con **Ley de Cosenos**, **Ley de Senos** y Fórmula de Herón.',
+      topicIds: ['trig-3'],
+      subMethods: [
+        { id: 'ley-cosenos-lal', label: 'Ley de Cosenos (LAL)', hint: 'Dados dos lados $a, b$ y el ángulo comprendido $C$.' },
+        { id: 'ley-cosenos-lll', label: 'Ley de Cosenos (LLL + Herón)', hint: 'Dados los tres lados $a, b, c$.' },
+        { id: 'ley-senos-ala', label: 'Ley de Senos (ALA)', hint: 'Dados un lado $a$ y dos ángulos $A, B$.' }
+      ],
+      layout: 'grid-3',
+      fields: [
+        { id: 'ot-a', labelRich: 'Lado $a$', ariaLabel: 'Lado a', defaultValue: '6', type: 'math' },
+        { id: 'ot-b', labelRich: 'Lado $b$', ariaLabel: 'Lado b', defaultValue: '8', type: 'math', hideForSub: 'ley-senos-ala' },
+        { id: 'ot-c', labelRich: 'Lado $c$', ariaLabel: 'Lado c', defaultValue: '9', type: 'math', onlyForSub: 'ley-cosenos-lll' },
+        { id: 'ot-angC', labelRich: 'Ángulo $C^\\circ$', ariaLabel: 'Ángulo C', defaultValue: '60', type: 'math', onlyForSub: 'ley-cosenos-lal' },
+        { id: 'ot-angA', labelRich: 'Ángulo $A^\\circ$', ariaLabel: 'Ángulo A', defaultValue: '45', type: 'math', onlyForSub: 'ley-senos-ala' },
+        { id: 'ot-angB', labelRich: 'Ángulo $B^\\circ$', ariaLabel: 'Ángulo B', defaultValue: '60', type: 'math', onlyForSub: 'ley-senos-ala' }
+      ],
+      previewLatex: (v, sub) => {
+        if (sub === 'ley-cosenos-lll') return `a=${safeTex(v['ot-a'], '6')},\\; b=${safeTex(v['ot-b'], '8')},\\; c=${safeTex(v['ot-c'], '9')}`;
+        if (sub === 'ley-senos-ala') return `a=${safeTex(v['ot-a'], '10')},\\; A=${safeTex(v['ot-angA'], '45')}^\\circ,\\; B=${safeTex(v['ot-angB'], '60')}^\\circ`;
+        return `a=${safeTex(v['ot-a'], '6')},\\; b=${safeTex(v['ot-b'], '8')},\\; C=${safeTex(v['ot-angC'], '60')}^\\circ`;
+      },
+      randomize: (sub) => {
+        if (sub === 'ley-cosenos-lll') return pickRandom([{ 'ot-a': '7', 'ot-b': '8', 'ot-c': '9' }, { 'ot-a': '5', 'ot-b': '7', 'ot-c': '10' }]);
+        if (sub === 'ley-senos-ala') return pickRandom([{ 'ot-a': '10', 'ot-angA': '45', 'ot-angB': '60' }, { 'ot-a': '12', 'ot-angA': '30', 'ot-angB': '75' }]);
+        return { 'ot-a': String(randInt(5, 10)), 'ot-b': String(randInt(6, 12)), 'ot-angC': String(pickRandom([30, 45, 60, 120])) };
+      },
+      solve: (v, sub) => ns.StepSolver.solveObliqueTriangle(sub || 'ley-cosenos-lal', v)
+    },
+
+    {
+      id: 'sequences',
+      category: 'aritmetica-estadistica',
+      label: 'Sucesiones y Series',
+      badge: 'PA y PG',
+      bannerRich: 'Calcula el término general $a_n$ y la suma $S_n$ en **Progresión Aritmética** y **Progresión Geométrica** ($S_\\infty$).',
+      topicIds: ['arit-3', 'calc-3'],
+      subMethods: [
+        { id: 'aritmetica', label: 'Progresión Aritmética (+d)', hint: '$a_n = a_1 + (n-1)d$ y suma de Gauss.' },
+        { id: 'geometrica', label: 'Progresión Geométrica (×r)', hint: '$a_n = a_1 r^{n-1}$, $S_n$ y serie infinita si $|r| < 1$.' }
+      ],
+      layout: 'grid-3',
+      fields: [
+        { id: 'sq-a1', labelRich: 'Primer término $a_1$', ariaLabel: 'Primer término a1', defaultValue: '3', type: 'math' },
+        { id: 'sq-d', labelRich: 'Diferencia $d$', ariaLabel: 'Diferencia d', defaultValue: '4', type: 'math', onlyForSub: 'aritmetica' },
+        { id: 'sq-r', labelRich: 'Razón $r$', ariaLabel: 'Razón r', defaultValue: '2', type: 'math', onlyForSub: 'geometrica' },
+        { id: 'sq-n', labelRich: 'Posición $n$', ariaLabel: 'Número de términos n', defaultValue: '10', type: 'math' }
+      ],
+      previewLatex: (v, sub) => sub === 'geometrica'
+        ? `a_1 = ${safeTex(v['sq-a1'], '3')}, \\quad r = ${safeTex(v['sq-r'], '2')}, \\quad n = ${safeTex(v['sq-n'], '10')}`
+        : `a_1 = ${safeTex(v['sq-a1'], '3')}, \\quad d = ${safeTex(v['sq-d'], '4')}, \\quad n = ${safeTex(v['sq-n'], '10')}`,
+      randomize: (sub) => sub === 'geometrica'
+        ? { 'sq-a1': String(randInt(2, 6)), 'sq-r': String(pickRandom([2, 3, 0.5])), 'sq-n': String(randInt(5, 9)) }
+        : { 'sq-a1': String(randInt(1, 8)), 'sq-d': String(randInt(2, 7)), 'sq-n': String(randInt(8, 15)) },
+      solve: (v, sub) => ns.StepSolver.solveSequence(sub || 'aritmetica', v)
+    },
+
+    {
+      id: 'stats-prob',
+      category: 'aritmetica-estadistica',
+      label: 'Estadística y Normal Z',
+      badge: '3 Métodos',
+      bannerRich: 'Estandariza puntajes **Normal $Z$**, calcula probabilidades **Binomiales $B(n,p)$** y medidas **Descriptivas**.',
+      topicIds: ['prob-1', 'prob-2', 'prob-3'],
+      subMethods: [
+        { id: 'normal-z', label: 'Distribución Normal (Z)', hint: 'Calcula $Z = (X-\\mu)/\\sigma$ y probabilidad acumulada $\\Phi(Z)$.' },
+        { id: 'binomial', label: 'Distribución Binomial B(n, p)', hint: 'Calcula $P(X=k)$, esperanza $\\mu=np$ y $\\sigma$.' },
+        { id: 'descriptiva', label: 'Media, Mediana y Varianza', hint: 'Analiza 5 datos con desviación muestral $s$ y $\\sigma^2$.' }
+      ],
+      layout: 'grid-3',
+      fields: [
+        { id: 'sp-x', labelRich: 'Dato $X$', ariaLabel: 'Valor X', defaultValue: '85', type: 'math', onlyForSub: 'normal-z' },
+        { id: 'sp-mu', labelRich: 'Media $\\mu$', ariaLabel: 'Media mu', defaultValue: '70', type: 'math', onlyForSub: 'normal-z' },
+        { id: 'sp-sigma', labelRich: 'Desviación $\\sigma$', ariaLabel: 'Desviación sigma', defaultValue: '10', type: 'math', onlyForSub: 'normal-z' },
+        { id: 'sp-n', labelRich: 'Ensayos $n$', ariaLabel: 'Ensayos n', defaultValue: '8', type: 'math', onlyForSub: 'binomial' },
+        { id: 'sp-k', labelRich: 'Éxitos $k$', ariaLabel: 'Éxitos k', defaultValue: '3', type: 'math', onlyForSub: 'binomial' },
+        { id: 'sp-p', labelRich: 'Probabilidad $p$', ariaLabel: 'Probabilidad p', defaultValue: '0.5', type: 'math', onlyForSub: 'binomial' },
+        { id: 'sp-d1', labelRich: '$x_1$', ariaLabel: 'Dato 1', defaultValue: '4', type: 'math', onlyForSub: 'descriptiva' },
+        { id: 'sp-d2', labelRich: '$x_2$', ariaLabel: 'Dato 2', defaultValue: '8', type: 'math', onlyForSub: 'descriptiva' },
+        { id: 'sp-d3', labelRich: '$x_3$', ariaLabel: 'Dato 3', defaultValue: '6', type: 'math', onlyForSub: 'descriptiva' },
+        { id: 'sp-d4', labelRich: '$x_4$', ariaLabel: 'Dato 4', defaultValue: '10', type: 'math', onlyForSub: 'descriptiva' },
+        { id: 'sp-d5', labelRich: '$x_5$', ariaLabel: 'Dato 5', defaultValue: '12', type: 'math', onlyForSub: 'descriptiva' }
+      ],
+      previewLatex: (v, sub) => {
+        if (sub === 'binomial') return `X \\sim B(${safeTex(v['sp-n'], '8')},\\; ${safeTex(v['sp-p'], '0.5')}), \\quad P(X=${safeTex(v['sp-k'], '3')})`;
+        if (sub === 'descriptiva') return `\\{${safeTex(v['sp-d1'], '4')},\\; ${safeTex(v['sp-d2'], '8')},\\; ${safeTex(v['sp-d3'], '6')},\\; ${safeTex(v['sp-d4'], '10')},\\; ${safeTex(v['sp-d5'], '12')}\\}`;
+        return `Z = \\frac{${safeTex(v['sp-x'], '85')} - ${safeTex(v['sp-mu'], '70')}}{${safeTex(v['sp-sigma'], '10')}}`;
+      },
+      randomize: (sub) => {
+        if (sub === 'binomial') return { 'sp-n': String(randInt(6, 12)), 'sp-k': String(randInt(2, 5)), 'sp-p': pickRandom(['0.3', '0.5', '0.6']) };
+        if (sub === 'descriptiva') return { 'sp-d1': String(randInt(2, 8)), 'sp-d2': String(randInt(5, 12)), 'sp-d3': String(randInt(4, 15)), 'sp-d4': String(randInt(8, 18)), 'sp-d5': String(randInt(10, 22)) };
+        return { 'sp-x': String(randInt(60, 95)), 'sp-mu': '70', 'sp-sigma': String(pickRandom([8, 10, 12])) };
+      },
+      solve: (v, sub) => ns.StepSolver.solveStatsProb(sub || 'normal-z', v)
+    },
+
+    {
+      id: 'matrix-2x2',
+      category: 'algebra-lineal',
+      label: 'Matrices 2×2: Inversa y Eigenvalores',
+      badge: '2 Métodos',
+      bannerRich: 'Calcula $\\det(A)$, adjunta, inversa $A^{-1}$ y **valores propios $\\lambda_1, \\lambda_2$** de matrices $2\\times 2$.',
+      topicIds: ['lin-2', 'lin-3'],
+      subMethods: [
+        { id: 'inv-det-2x2', label: 'Determinante e Inversa A⁻¹', hint: 'Verifica $\\det(A) \\neq 0$ y construye $\\frac{1}{\\det A}\\operatorname{adj}(A)$.' },
+        { id: 'eigen-2x2', label: 'Valores propios (Eigenvalores)', hint: 'Resuelve $\\lambda^2 - \\operatorname{tr}(A)\\lambda + \\det(A) = 0$.' }
+      ],
+      layout: 'grid-2',
+      fields: [
+        { id: 'mx-a', labelRich: 'Entrada $a_{11}$', ariaLabel: 'Entrada a11', defaultValue: '4', type: 'math' },
+        { id: 'mx-b', labelRich: 'Entrada $a_{12}$', ariaLabel: 'Entrada a12', defaultValue: '1', type: 'math' },
+        { id: 'mx-c', labelRich: 'Entrada $a_{21}$', ariaLabel: 'Entrada a21', defaultValue: '2', type: 'math' },
+        { id: 'mx-d', labelRich: 'Entrada $a_{22}$', ariaLabel: 'Entrada a22', defaultValue: '3', type: 'math' }
+      ],
+      previewLatex: (v) => `A = \\begin{pmatrix} ${safeTex(v['mx-a'], '4')} & ${safeTex(v['mx-b'], '1')} \\\\ ${safeTex(v['mx-c'], '2')} & ${safeTex(v['mx-d'], '3')} \\end{pmatrix}`,
+      randomize: () => ({
+        'mx-a': String(randInt(1, 6)),
+        'mx-b': String(randInt(-3, 4)),
+        'mx-c': String(randInt(-2, 4)),
+        'mx-d': String(randInt(2, 7))
+      }),
+      solve: (v, sub) => ns.StepSolver.solveMatrix2x2(sub || 'inv-det-2x2', v)
     }
   ];
 

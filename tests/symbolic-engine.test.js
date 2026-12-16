@@ -225,7 +225,8 @@ test('MethodRegistry: todos los solucionadores registrados y sus sub-métodos ej
   const { MethodRegistry: MR } = ns;
 
   const all = MR.list();
-  assert.ok(all.length >= 10, 'MethodRegistry debe registrar >= 10 tipos de problemas interactivos');
+  assert.ok(all.length >= 20, 'MethodRegistry debe registrar >= 20 tipos de problemas interactivos');
+  assert.equal(MR.CATEGORIES.length, 5, 'MethodRegistry debe organizar los temas en 5 categorías');
 
   for (const entry of all) {
     const subs = entry.subMethods && entry.subMethods.length ? entry.subMethods : [{ id: '' }];
@@ -271,4 +272,74 @@ test('Regresión MathLive + español: x^3*sin(x) en ida y vuelta (\\operatorname
     const expected = 2 * Math.cos(x) + 3 / (Math.cos(x) ** 2);
     approxEq(fnEs(x), expected, 1e-6, `derivada 2sen(x)+3tg(x) en x=${x}`);
   }
+});
+
+test('StepSolver ampliado: 9 nuevos solucionadores (límites, integrales, inecuaciones, exp/log, cónicas, oblicuángulos, sucesiones, estadística, matrices)', () => {
+  const { ns, katex } = loadSymbolicEnv();
+  const S = ns.StepSolver;
+
+  // 1. Límites
+  const lim00 = S.solveLimitStep('indeterminado-00', { 'lm-a': 1, 'lm-b': -5, 'lm-c': 6, 'lm-r': 2 });
+  assertSolutionValidKatex(lim00, 'limit 0/0', katex);
+  assert.equal(lim00.finalAnswer, '-1');
+
+  const limInf = S.solveLimitStep('infinito', { 'lm-a2': 3, 'lm-a1': -2, 'lm-a0': 1, 'lm-b2': 6, 'lm-b1': 5, 'lm-b0': -4 });
+  assertSolutionValidKatex(limInf, 'limit inf', katex);
+  assert.equal(limInf.finalAnswer, '1/2');
+
+  // 2. Integrales
+  const intDef = S.solveIntegralStep('definida-barrow', { 'in-a': 3, 'in-b': 0, 'in-c': 0, 'in-lo': 0, 'in-hi': 2 });
+  assertSolutionValidKatex(intDef, 'integral barrow', katex);
+  assert.equal(intDef.finalAnswer, '8');
+
+  const intArea = S.solveIntegralStep('area-curvas', { 'in-a': 0, 'in-b': 4, 'in-c': 0, 'in-a2': 1, 'in-b2': 0, 'in-c2': 0, 'in-lo': 0, 'in-hi': 4 });
+  assertSolutionValidKatex(intArea, 'area entre curvas', katex);
+  approxEq(Number(intArea.finalAnswer), 32 / 3, 1e-4);
+
+  // 3. Inecuaciones
+  const ineqLin = S.solveInequality('lineal', { 'iq-a': 2, 'iq-b': -5, 'iq-c': 5, 'iq-d': 4, 'iq-op': '<=' });
+  assertSolutionValidKatex(ineqLin, 'ineq lineal', katex);
+  assert.equal(ineqLin.finalAnswer, 'x >= -3');
+
+  const ineqAbs = S.solveInequality('valor-absoluto', { 'iq-a': 2, 'iq-b': -3, 'iq-c': 5, 'iq-op': '<=' });
+  assertSolutionValidKatex(ineqAbs, 'ineq abs', katex);
+  assert.equal(ineqAbs.finalAnswer, '[-1, 4]');
+
+  // 4. Exponenciales y logarítmicas
+  const expSol = S.solveExpLog('exponencial', { 'el-a': 2, 'el-b': 3, 'el-k': 1, 'el-c': 54 });
+  assertSolutionValidKatex(expSol, 'exp', katex);
+  approxEq(Number(expSol.finalAnswer), 3, 1e-6);
+
+  const logSol = S.solveExpLog('logaritmica', { 'el-b': 2, 'el-m': 3, 'el-n': -1, 'el-k': 4 });
+  assertSolutionValidKatex(logSol, 'log', katex);
+  approxEq(Number(logSol.finalAnswer), 17 / 3, 1e-4);
+
+  // 5. Geometría analítica
+  const circ = S.solveAnalyticGeometry('circunferencia', { 'ga-d': -6, 'ga-e': 4, 'ga-f': -3 });
+  assertSolutionValidKatex(circ, 'circunferencia', katex);
+  assert.match(circ.finalAnswer, /C\(3, -2\).*r = 4/);
+
+  // 6. Oblicuángulos
+  const ob = S.solveObliqueTriangle('ley-cosenos-lal', { 'ot-a': 3, 'ot-b': 4, 'ot-angC': 90 });
+  assertSolutionValidKatex(ob, 'oblicuangulo', katex);
+  approxEq(Number(ob.finalAnswer), 5, 1e-6);
+
+  // 7. Sucesiones
+  const seq = S.solveSequence('aritmetica', { 'sq-a1': 2, 'sq-d': 3, 'sq-n': 5 });
+  assertSolutionValidKatex(seq, 'sucesion PA', katex);
+  assert.match(seq.finalAnswer, /a_5 = 14/);
+
+  // 8. Estadística
+  const norm = S.solveStatsProb('normal-z', { 'sp-x': 70, 'sp-mu': 70, 'sp-sigma': 10 });
+  assertSolutionValidKatex(norm, 'normal Z', katex);
+  assert.match(norm.finalAnswer, /Z = 0.*0\.5/);
+
+  // 9. Matrices 2x2
+  const matInv = S.solveMatrix2x2('inv-det-2x2', { 'mx-a': 4, 'mx-b': 1, 'mx-c': 2, 'mx-d': 3 });
+  assertSolutionValidKatex(matInv, 'matrix inv', katex);
+  assert.equal(matInv.finalAnswer, 'det = 10');
+
+  const matEig = S.solveMatrix2x2('eigen-2x2', { 'mx-a': 4, 'mx-b': 1, 'mx-c': 2, 'mx-d': 3 });
+  assertSolutionValidKatex(matEig, 'matrix eigen', katex);
+  assert.equal(matEig.finalAnswer, '5, 2');
 });

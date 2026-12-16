@@ -40,9 +40,14 @@ window.MatInteractiva = window.MatInteractiva || {};
   };
 
   let uidCounter = 0;
+  let activeSvgWidth = 560;
   function uid(prefix) {
     uidCounter += 1;
     return `tv-${prefix || 'id'}-${uidCounter}`;
+  }
+
+  function hasKatex() {
+    return typeof window !== 'undefined' && Boolean(window.katex && typeof window.katex.renderToString === 'function');
   }
 
   function esc(str) {
@@ -52,6 +57,143 @@ window.MatInteractiva = window.MatInteractiva || {};
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function escSafeAttr(str) {
+    return esc(latexToReadableUnicode(str));
+  }
+
+  function latexToReadableUnicode(str) {
+    let s = String(str == null ? '' : str)
+      .replace(/\$+/g, '')
+      .replace(/\\text\{([^}]*)\}/g, '$1')
+      .replace(/\\operatorname\{([^}]*)\}/g, '$1')
+      .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '($1)/($2)')
+      .replace(/\\sqrt\[([^\]]+)\]\{([^}]*)\}/g, '$1√($2)')
+      .replace(/\\sqrt\{([^}]*)\}/g, '√($1)')
+      .replace(/\\int_\{?([^}\s^]+)\}?\^\{?([^}\s]+)\}?/g, '∫[$1..$2] ')
+      .replace(/\\int/g, '∫')
+      .replace(/\\sum/g, '∑')
+      .replace(/\\prod/g, '∏')
+      .replace(/\\lim_\{([^}]*)\}/g, 'lím($1) ')
+      .replace(/\\lim/g, 'lím')
+      .replace(/\\alpha/g, 'α')
+      .replace(/\\beta/g, 'β')
+      .replace(/\\gamma/g, 'γ')
+      .replace(/\\delta/g, 'δ')
+      .replace(/\\Delta/g, 'Δ')
+      .replace(/\\theta/g, 'θ')
+      .replace(/\\lambda/g, 'λ')
+      .replace(/\\mu/g, 'μ')
+      .replace(/\\sigma/g, 'σ')
+      .replace(/\\pi/g, 'π')
+      .replace(/\\infty/g, '∞')
+      .replace(/\\neq|\\ne/g, '≠')
+      .replace(/\\leq|\\le/g, '≤')
+      .replace(/\\geq|\\ge/g, '≥')
+      .replace(/\\approx/g, '≈')
+      .replace(/\\equiv/g, '≡')
+      .replace(/\\pm/g, '±')
+      .replace(/\\cdot/g, '·')
+      .replace(/\\times/g, '×')
+      .replace(/\\to|\\rightarrow/g, '→')
+      .replace(/\\Rightarrow/g, '⇒')
+      .replace(/\\Leftrightarrow/g, '⇔')
+      .replace(/\\partial/g, '∂')
+      .replace(/\\nabla/g, '∇')
+      .replace(/\\mathbb\{([A-Z])\}/g, '$1')
+      .replace(/\\,/g, ' ')
+      .replace(/\\;/g, ' ')
+      .replace(/\\!/g, '')
+      .replace(/\\([a-zA-Z]+)/g, '$1')
+      .replace(/_\{([^}]*)\}/g, '_$1')
+      .replace(/\^\{([^}]*)\}/g, '^$1')
+      .replace(/[{}]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return s;
+  }
+
+  function hasMathForSvg(text) {
+    const s = String(text || '');
+    if (!s) return false;
+    if (/\$[^$]+\$/.test(s)) return true;
+    if (/^-?\d+(?:\.\d+)?%?$/.test(s.trim())) return false;
+    if (/^[A-Za-zΩ]$/.test(s.trim())) return false;
+    return /[=≠≤≥≈≡→⇒⇔↔∴∵∀∃∈∉⊂⊆∪∩∞√∛±∓×÷∂∇∫∑∏Δθπλσμκ⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣʸⁱᶜ₀₁₂₃₄₅₆₇₈₉ₐₑₒₓᵢₙⱼₖᵧᵇℕℤℚℝℂ½⅓¼¾^_]|(?:f|g|h|p|q|s|v|a|P|Q|R|T|z|Re|Im)\([^)]+\)|\b(?:sen|cos|tan|cot|sec|csc|ln|log|lim|det|exp|Dom|Ran|MCD|MCM)\b|\b[a-zA-Z]\/[a-zA-Z0-9]\b/.test(s);
+  }
+
+  function renderSvgRichHtml(str) {
+    const raw = String(str == null ? '' : str);
+    if (!raw) return '';
+    if (!hasKatex()) return esc(latexToReadableUnicode(raw));
+
+    const katexOpts = { displayMode: false, output: 'html', throwOnError: true, strict: false, trust: true };
+    const toLatex = (ns.MathRenderer && typeof ns.MathRenderer.unicodeMathToLatex === 'function')
+      ? ns.MathRenderer.unicodeMathToLatex
+      : null;
+
+    const parts = raw.split(/(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$)/g);
+    return parts.map((part, idx) => {
+      if (!part) return '';
+      if (idx % 2 === 1) {
+        const inner = part.replace(/^\$\$?|\$\$?$/g, '').trim();
+        try {
+          return window.katex.renderToString(inner, katexOpts);
+        } catch (_) {
+          return esc(latexToReadableUnicode(inner));
+        }
+      }
+      if (!toLatex || !hasMathForSvg(part)) {
+        return esc(part);
+      }
+      // Si todo el fragmento es una expresión corta/título matemático o contiene tokens matemáticos claros
+      const segRe = /(?:\[[a-zA-Z0-9_'()\s+\-−·*/]+\](?:\s*d[a-zA-Z])?|(?:[a-zA-Z](?:_[a-zA-Z0-9]+|[₀₁₂₃₄₅₆₇₈₉ₐₑₒₓᵢₙⱼₖᵧ]+|'|′)?(?:\([^()\n]{1,22}\))?|[⁰¹²³⁴⁵⁶⁷⁸⁹]+|[Δ∇∂ℕℤℚℝℂθπλσμκ∞])(?:\s*[+\-−·×÷]\s*[a-zA-Z0-9_⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉′'()√∛½⅓¼¾]+)*\s*(?:=|≠|≤|≥|≈|≡|→|⇒|⇔|∈|∉|⊂|⊆)\s*[a-zA-Z0-9_⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣʸⁱᶜ₀₁₂₃₄₅₆₇₈₉ₐₑₒₓᵢₙⱼₖᵧᵇ′'()[\]{}|√∛½⅓¼¾Δ∇∂ℕℤℚℝℂθπλσμκ∞+\-−·×÷/]+(?:(?:,\s*|\s*[+\-−·×÷]\s*)[a-zA-Z0-9_⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣʸⁱᶜ₀₁₂₃₄₅₆₇₈₉ₐₑₒₓᵢₙⱼₖᵧᵇ′'()[\]{}|√∛½⅓¼¾Δ∇∂ℕℤℚℝℂθπλσμκ∞+\-−·×÷/]+)*(?=[\s.,;:!?)]|$)|\b(?:d|∂)[a-zA-Z]\/(?:d|∂)[a-zA-Z]\b|[\(\[]\s*[-+−]?[0-9a-zA-Zπ∞]+\s*,\s*[-+−]?[0-9a-zA-Zπ∞]+\s*[\)\]](?:\s*[∪∩]\s*[\(\[]\s*[-+−]?[0-9a-zA-Zπ∞]+\s*,\s*[-+−]?[0-9a-zA-Zπ∞]+\s*[\)\]])?|(?:\b(?:sen|cos|tan|cot|sec|csc|ln|log|lim|det|exp|Dom|Ran|MCD|MCM)|\b[a-zA-Z](?:_[a-zA-Z0-9]+|[₀₁₂₃₄₅₆₇₈₉ₐₑₒₓᵢₙⱼₖᵧ]+|'|′){0,2})\([^()\n]{1,28}\)(?:\s*\/\s*(?:\([^()\n]{1,20}\)|[a-zA-Z0-9]+))?|(?:\(?[−\-]?[a-zA-Z0-9√∛]+(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣʸⁱᶜ]+(?:\/[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?|[₀₁₂₃₄₅₆₇₈₉ₐₑₒₓᵢₙⱼₖᵧᵇ]+)\)?(?:\s*[+\-−∓·×]\s*[a-zA-Z0-9√∛⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣʸⁱᶜ₀₁₂₃₄₅₆₇₈₉]+)*)|ⁿ?[√∛]\([^()\n]{1,24}\)|ⁿ?[√∛][a-zA-Z0-9]+|\b\d+\s*×\s*\d+\b|±[a-zA-Z0-9]+\/[a-zA-Z0-9]+|[ℕℤℚℝℂ][⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]*|[⇒⇔↔∴∵→≠≤≥≈≡±∓∞∀∃∈∉⊂⊆∪∩■Δ∇∂πθφλσμκ])/g;
+      let last = 0;
+      let res = '';
+      let m;
+      while ((m = segRe.exec(part)) !== null) {
+        if (m.index > last) res += esc(part.slice(last, m.index));
+        const tok = m[0];
+        const trimmed = tok.trim();
+        const wordCheck = trimmed.replace(/(?:^|[^a-zA-Z])(sen|cos|tan|cot|sec|csc|ln|log|lim|det|exp|Dom|Ran|MCD|MCM|sup|inf)(?=$|[^a-zA-Z])/g, '');
+        if (!trimmed || /[a-zA-ZáéíóúñÁÉÍÓÚÑ]{3,}/.test(wordCheck)) {
+          res += esc(tok);
+        } else {
+          const ltx = toLatex(trimmed);
+          let rendered = '';
+          if (ltx) {
+            try {
+              rendered = window.katex.renderToString(ltx, katexOpts);
+            } catch (_) {
+              rendered = '';
+            }
+          }
+          if (rendered) {
+            const lead = tok.slice(0, tok.indexOf(trimmed));
+            const trail = tok.slice(tok.indexOf(trimmed) + trimmed.length);
+            res += esc(lead) + rendered + esc(trail);
+          } else {
+            res += esc(tok);
+          }
+        }
+        last = m.index + tok.length;
+      }
+      if (last < part.length) res += esc(part.slice(last));
+      return res;
+    }).join('');
+  }
+
+  function svgHeader(w, text) {
+    if (!text) return '';
+    if (hasKatex()) {
+      return `<foreignObject x="10" y="3" width="${fmt(w - 20)}" height="32"><div class="tv-fo-wrap" style="font-size:12px;"><div class="tv-fo-header">${renderSvgRichHtml(text)}</div></div></foreignObject>`;
+    }
+    const clean = latexToReadableUnicode(text);
+    const maxW = w - 24;
+    const estW = clean.length * 12.2 * 0.54;
+    const fsz = estW > maxW ? Math.max(9.5, (12.2 * maxW) / estW) : 12.2;
+    return txt(w / 2, 22, clean, { size: fsz, bold: true, color: PAL.text });
   }
 
   function fmt(n) {
@@ -83,34 +225,87 @@ window.MatInteractiva = window.MatInteractiva || {};
   function labelPill(x, y, text, opts) {
     const o = opts || {};
     const rawSize = Number(o.size) || 11.5;
-    const size = rawSize < 11.5 ? Math.max(11.6, rawSize + 0.9) : rawSize;
+    const size = rawSize < 11.5 ? Math.max(11.4, rawSize + 0.6) : rawSize;
     const anchor = o.anchor || 'middle';
     const color = o.color || PAL.text;
-    const str = String(text || '');
-    const estW = Math.max(26, str.length * (size * 0.62) + 12);
-    const estH = size + 7;
+    const rawStr = String(text || '');
+
+    if (hasKatex() && (o.math || hasMathForSvg(rawStr))) {
+      const boxW = Math.min(activeSvgWidth - 12, Math.max(110, rawStr.length * (size * 0.62) + 42));
+      const boxH = Math.max(30, size * 2.35);
+      let fx = x - boxW / 2;
+      if (anchor === 'start') fx = x - 4;
+      if (anchor === 'end') fx = x - boxW + 4;
+      fx = clamp(fx, 4, Math.max(4, activeSvgWidth - boxW - 4));
+      const fy = Math.max(2, y - boxH / 2);
+      const alignCls = anchor === 'start' ? ' is-start' : (anchor === 'end' ? ' is-end' : '');
+      const borderCol = o.stroke || PAL.grid;
+      return `<foreignObject x="${fmt(fx)}" y="${fmt(fy)}" width="${fmt(boxW)}" height="${fmt(boxH)}"><div class="tv-fo-wrap${alignCls}" style="font-size:${fmt(size)}px;"><span class="tv-fo-pill" style="color:${color};border-color:${borderCol};">${renderSvgRichHtml(rawStr)}</span></div></foreignObject>`;
+    }
+
+    const str = latexToReadableUnicode(rawStr);
+    const maxAvail = activeSvgWidth - 12;
+    let adjSize = size;
+    let estW = Math.max(26, str.length * (adjSize * 0.60) + 12);
+    if (estW > maxAvail) {
+      adjSize = Math.max(9.2, (adjSize * maxAvail) / estW);
+      estW = maxAvail;
+    }
+    const estH = adjSize + 7;
     let rx = x - estW / 2;
     if (anchor === 'start') rx = x - 4;
     if (anchor === 'end') rx = x - estW + 4;
+    rx = clamp(rx, 4, Math.max(4, activeSvgWidth - estW - 4));
+    const tx = anchor === 'start' ? rx + 4 : (anchor === 'end' ? rx + estW - 4 : rx + estW / 2);
     const ry = y - estH / 2;
     const font = o.math ? PAL.fontMath : PAL.fontSans;
     const weight = o.bold ? '700' : '600';
     return [
       `<rect x="${fmt(rx)}" y="${fmt(ry)}" width="${fmt(estW)}" height="${fmt(estH)}" rx="5" fill="${PAL.surface}" fill-opacity="0.92" stroke="${o.stroke || PAL.grid}" stroke-width="0.9"/>`,
-      `<text x="${fmt(x)}" y="${fmt(y + size * 0.34)}" text-anchor="${anchor}" fill="${color}" font-family="${font}" font-size="${fmt(size)}" font-weight="${weight}">${esc(str)}</text>`
+      `<text x="${fmt(tx)}" y="${fmt(y + adjSize * 0.34)}" text-anchor="${anchor}" fill="${color}" font-family="${font}" font-size="${fmt(adjSize)}" font-weight="${weight}">${esc(str)}</text>`
     ].join('');
   }
 
   function txt(x, y, text, opts) {
     const o = opts || {};
     const rawSize = Number(o.size) || 12;
-    const size = rawSize < 11 ? Math.max(11.4, rawSize + 1.2) : (rawSize < 12 ? rawSize + 0.5 : rawSize);
+    const size = rawSize < 11 ? Math.max(11.2, rawSize + 0.8) : (rawSize < 12 ? rawSize + 0.4 : rawSize);
     const anchor = o.anchor || 'middle';
     const color = o.color || PAL.text;
+    const rawStr = String(text == null ? '' : text);
+
+    if (hasKatex() && (hasMathForSvg(rawStr) || (o.math && rawStr.trim().length > 2))) {
+      const boxW = Math.min(activeSvgWidth - 12, Math.max(96, rawStr.length * (size * 0.62) + 34));
+      const boxH = Math.max(24, size * 2.15);
+      let fx = x - boxW / 2;
+      if (anchor === 'start') fx = x - 2;
+      if (anchor === 'end') fx = x - boxW + 2;
+      fx = clamp(fx, 4, Math.max(4, activeSvgWidth - boxW - 4));
+      const fy = Math.max(2, y - boxH * 0.62);
+      const alignCls = anchor === 'start' ? ' is-start' : (anchor === 'end' ? ' is-end' : '');
+      const fw = o.bold ? '700' : (o.weight || '500');
+      return `<foreignObject x="${fmt(fx)}" y="${fmt(fy)}" width="${fmt(boxW)}" height="${fmt(boxH)}"><div class="tv-fo-wrap${alignCls}" style="font-size:${fmt(size)}px;font-weight:${fw};color:${color};"><span class="tv-fo-text">${renderSvgRichHtml(rawStr)}</span></div></foreignObject>`;
+    }
+
+    const clean = latexToReadableUnicode(rawStr);
     const font = o.math ? PAL.fontMath : (o.mono ? PAL.fontMono : PAL.fontSans);
     const weight = o.bold ? '700' : (o.weight || '500');
     const style = o.italic ? ' font-style="italic"' : '';
-    return `<text x="${fmt(x)}" y="${fmt(y)}" text-anchor="${anchor}" fill="${color}" font-family="${font}" font-size="${fmt(size)}" font-weight="${weight}"${style}>${esc(text)}</text>`;
+    let adjX = x;
+    let adjSize = size;
+    const estW = clean.length * adjSize * 0.55;
+    if (anchor === 'middle') {
+      if (estW > activeSvgWidth - 12) {
+        adjSize = Math.max(9.2, (adjSize * (activeSvgWidth - 12)) / estW);
+      }
+      const hw = (clean.length * adjSize * 0.55) / 2;
+      adjX = clamp(x, 6 + hw, Math.max(6 + hw, activeSvgWidth - 6 - hw));
+    } else if (anchor === 'start' && x + estW > activeSvgWidth - 6) {
+      adjX = Math.max(6, activeSvgWidth - 6 - estW);
+    } else if (anchor === 'end' && x - estW < 6) {
+      adjX = Math.min(activeSvgWidth - 6, 6 + estW);
+    }
+    return `<text x="${fmt(adjX)}" y="${fmt(y)}" text-anchor="${anchor}" fill="${color}" font-family="${font}" font-size="${fmt(adjSize)}" font-weight="${weight}"${style}>${esc(clean)}</text>`;
   }
 
   function toneColors(tone) {
@@ -131,6 +326,8 @@ window.MatInteractiva = window.MatInteractiva || {};
   function svgCartesianPlot(cfg) {
     const w = cfg.w || 560;
     const h = cfg.h || 290;
+    const prevW = activeSvgWidth;
+    activeSvgWidth = w;
     const pad = cfg.pad || { l: 46, r: 26, t: 24, b: 36 };
     const pw = w - pad.l - pad.r;
     const ph = h - pad.t - pad.b;
@@ -396,8 +593,12 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
 
     // Axis titles
-    parts.push(txt(pad.l + pw + 10, clamp(yAxisZero, pad.t + 12, pad.t + ph - 4) + 4, cfg.xLabel || 'x', { size: 12, color: PAL.text, math: true, italic: true, bold: true }));
-    parts.push(txt(clamp(xAxisZero, pad.l + 10, pad.l + pw - 10), pad.t - 9, cfg.yLabel || 'y', { size: 12, color: PAL.text, math: true, italic: true, bold: true }));
+    const xLbl = String(cfg.xLabel || 'x');
+    const xLblX = xLbl.length > 2 ? pad.l + pw - 2 : pad.l + pw + 8;
+    const xLblAnchor = xLbl.length > 2 ? 'end' : 'start';
+    const xLblY = xLbl.length > 2 ? clamp(yAxisZero, pad.t + 16, pad.t + ph - 10) - 8 : clamp(yAxisZero, pad.t + 12, pad.t + ph - 4) + 4;
+    parts.push(txt(xLblX, xLblY, xLbl, { size: 11.5, color: PAL.text, anchor: xLblAnchor, math: true, italic: xLbl.length <= 2, bold: true }));
+    parts.push(txt(clamp(xAxisZero, pad.l + 10, pad.l + pw - 10), pad.t - 9, cfg.yLabel || 'y', { size: 11.5, color: PAL.text, math: true, italic: true, bold: true }));
 
     // Points (solid or open holes) rendered above axes
     (cfg.points || []).forEach((pt) => {
@@ -445,6 +646,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       }
     });
 
+    activeSvgWidth = prevW;
     return wrapSvg(w, h, cfg.ariaLabel || 'Gráfica cartesiana explicativa', parts.join(''), defs);
   }
 
@@ -454,12 +656,14 @@ window.MatInteractiva = window.MatInteractiva || {};
   function svgNumberLine(cfg) {
     const w = cfg.w || 560;
     const h = cfg.h || 220;
+    const prevW = activeSvgWidth;
+    activeSvgWidth = w;
     const arrId = uid('nl-arr');
     const defs = markerArrow(arrId, PAL.muted);
     const parts = [];
 
     if (cfg.header) {
-      parts.push(txt(w / 2, 22, cfg.header, { size: 12.5, bold: true, color: PAL.text }));
+      parts.push(svgHeader(w, cfg.header));
     }
 
     (cfg.lines || []).forEach((ln) => {
@@ -550,6 +754,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       parts.push(cfg.extra({ w, h }));
     }
 
+    activeSvgWidth = prevW;
     return wrapSvg(w, h, cfg.ariaLabel || 'Diagrama de recta numérica', parts.join(''), defs);
   }
 
@@ -559,13 +764,15 @@ window.MatInteractiva = window.MatInteractiva || {};
   function svgFlowSchema(cfg) {
     const w = cfg.w || 560;
     const h = cfg.h || 260;
+    const prevW = activeSvgWidth;
+    activeSvgWidth = w;
     const arrId = uid('fl-arr');
     const arrPri = uid('fl-pri');
     const defs = markerArrow(arrId, PAL.muted) + markerArrow(arrPri, PAL.primary);
     const parts = [];
 
     if (cfg.header) {
-      parts.push(txt(w / 2, 22, cfg.header, { size: 12.5, bold: true, color: PAL.text }));
+      parts.push(svgHeader(w, cfg.header));
     }
 
     const nodeMap = {};
@@ -612,16 +819,23 @@ window.MatInteractiva = window.MatInteractiva || {};
       const tc = toneColors(nd.tone);
       const rx = nd.rx != null ? nd.rx : 10;
       parts.push(`<rect x="${fmt(nd.x)}" y="${fmt(nd.y)}" width="${fmt(nd.w)}" height="${fmt(nd.h)}" rx="${fmt(rx)}" fill="${tc.fill}" stroke="${tc.stroke}" stroke-width="1.7"/>`);
-      const cx = nd.x + nd.w / 2;
-      if (nd.badge) {
-        parts.push(txt(cx, nd.y + 16, nd.badge, { size: 9.5, bold: true, color: tc.stroke }));
-      }
-      const titleY = nd.badge
-        ? (nd.sub ? nd.y + nd.h * 0.52 : nd.y + nd.h * 0.65)
-        : (nd.sub ? nd.y + nd.h * 0.42 : nd.y + nd.h * 0.56);
-      parts.push(txt(cx, titleY, nd.title, { size: nd.titleSize || 12, bold: true, color: tc.text, math: nd.math }));
-      if (nd.sub) {
-        parts.push(txt(cx, nd.y + nd.h - 11, nd.sub, { size: nd.subSize || 10.2, color: PAL.muted, math: nd.subMath !== false }));
+      if (hasKatex()) {
+        const badgeHtml = nd.badge ? `<div class="tv-fo-node-badge" style="color:${tc.stroke};">${renderSvgRichHtml(nd.badge)}</div>` : '';
+        const titleHtml = `<div class="tv-fo-node-title" style="color:${tc.text};${nd.titleSize ? `font-size:${fmt(nd.titleSize)}px;` : ''}">${renderSvgRichHtml(nd.title)}</div>`;
+        const subHtml = nd.sub ? `<div class="tv-fo-node-sub" style="${nd.subSize ? `font-size:${fmt(nd.subSize)}px;` : ''}">${renderSvgRichHtml(nd.sub)}</div>` : '';
+        parts.push(`<foreignObject x="${fmt(nd.x + 5)}" y="${fmt(nd.y + 5)}" width="${fmt(Math.max(20, nd.w - 10))}" height="${fmt(Math.max(20, nd.h - 10))}"><div class="tv-fo-node">${badgeHtml}${titleHtml}${subHtml}</div></foreignObject>`);
+      } else {
+        const cx = nd.x + nd.w / 2;
+        if (nd.badge) {
+          parts.push(txt(cx, nd.y + 16, clipText(nd.badge, Math.floor((nd.w - 14) / 6)), { size: 9.2, bold: true, color: tc.stroke }));
+        }
+        const titleY = nd.badge
+          ? (nd.sub ? nd.y + nd.h * 0.52 : nd.y + nd.h * 0.65)
+          : (nd.sub ? nd.y + nd.h * 0.42 : nd.y + nd.h * 0.56);
+        parts.push(txt(cx, titleY, clipText(nd.title, Math.floor((nd.w - 14) / 6.6)), { size: nd.titleSize || 11.5, bold: true, color: tc.text, math: nd.math }));
+        if (nd.sub) {
+          parts.push(txt(cx, nd.y + nd.h - 11, clipText(nd.sub, Math.floor((nd.w - 14) / 5.8)), { size: nd.subSize || 9.8, color: PAL.muted, math: nd.subMath !== false }));
+        }
       }
     });
 
@@ -629,6 +843,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       parts.push(cfg.extra({ w, h }));
     }
 
+    activeSvgWidth = prevW;
     return wrapSvg(w, h, cfg.ariaLabel || 'Esquema conceptual matemático', parts.join(''), defs);
   }
 
@@ -638,15 +853,18 @@ window.MatInteractiva = window.MatInteractiva || {};
   function svgGeometryDiagram(cfg) {
     const w = cfg.w || 560;
     const h = cfg.h || 280;
+    const prevW = activeSvgWidth;
+    activeSvgWidth = w;
     const arrId = uid('geo-arr');
     const defs = markerArrow(arrId, PAL.primary) + (cfg.defs || '');
     const parts = [];
     if (cfg.header) {
-      parts.push(txt(w / 2, 22, cfg.header, { size: 12.5, bold: true, color: PAL.text }));
+      parts.push(svgHeader(w, cfg.header));
     }
     if (typeof cfg.render === 'function') {
       parts.push(cfg.render({ w, h, arrId }));
     }
+    activeSvgWidth = prevW;
     return wrapSvg(w, h, cfg.ariaLabel || 'Diagrama geométrico explicativo', parts.join(''), defs);
   }
 
@@ -656,6 +874,8 @@ window.MatInteractiva = window.MatInteractiva || {};
   function svgUnitCircle(cfg) {
     const w = cfg.w || 560;
     const h = cfg.h || 290;
+    const prevW = activeSvgWidth;
+    activeSvgWidth = w;
     const cx = cfg.cx || 180;
     const cy = cfg.cy || 152;
     const r = cfg.r || 96;
@@ -665,7 +885,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const parts = [];
 
     if (cfg.header) {
-      parts.push(txt(w / 2, 20, cfg.header, { size: 12.5, bold: true, color: PAL.text }));
+      parts.push(svgHeader(w, cfg.header));
     }
 
     // Axes
@@ -725,6 +945,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       parts.push(cfg.extra({ w, h, cx, cy, r, px, py, theta }));
     }
 
+    activeSvgWidth = prevW;
     return wrapSvg(w, h, cfg.ariaLabel || 'Círculo unitario trigonométrico', parts.join(''), defs);
   }
 
@@ -736,13 +957,15 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (cfg.polar) {
       const w = cfg.w || 560;
       const h = cfg.h || 290;
+      const prevW = activeSvgWidth;
+      activeSvgWidth = w;
       const cx = cfg.cx || 210;
       const cy = cfg.cy || 152;
       const maxR = cfg.maxR || 105;
       const rings = cfg.rings || 4;
       const parts = [];
 
-      if (cfg.header) parts.push(txt(w / 2, 20, cfg.header, { size: 12.5, bold: true, color: PAL.text }));
+      if (cfg.header) parts.push(svgHeader(w, cfg.header));
 
       // Polar grid
       for (let i = 1; i <= rings; i += 1) {
@@ -780,6 +1003,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (typeof cfg.extra === 'function') {
         parts.push(cfg.extra({ w, h, cx, cy, maxR }));
       }
+      activeSvgWidth = prevW;
       return wrapSvg(w, h, cfg.ariaLabel || 'Diagrama de cónica en coordenadas polares', parts.join(''), '');
     }
     return svgCartesianPlot(cfg);
@@ -791,6 +1015,8 @@ window.MatInteractiva = window.MatInteractiva || {};
   function svgVectorMatrixDiagram(cfg) {
     const w = cfg.w || 560;
     const h = cfg.h || 280;
+    const prevW = activeSvgWidth;
+    activeSvgWidth = w;
     const arrPri = uid('vm-p');
     const arrCyan = uid('vm-c');
     const arrSucc = uid('vm-s');
@@ -807,7 +1033,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     ].join('');
     const parts = [];
     if (cfg.header) {
-      parts.push(txt(w / 2, 22, cfg.header, { size: 12.5, bold: true, color: PAL.text }));
+      parts.push(svgHeader(w, cfg.header));
     }
     if (typeof cfg.render === 'function') {
       parts.push(cfg.render({
@@ -815,6 +1041,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         arrows: { primary: arrPri, cyan: arrCyan, success: arrSucc, warning: arrWarn, danger: arrDang, muted: arrMut }
       }));
     }
+    activeSvgWidth = prevW;
     return wrapSvg(w, h, cfg.ariaLabel || 'Diagrama vectorial y matricial', parts.join(''), defs);
   }
 
@@ -824,15 +1051,18 @@ window.MatInteractiva = window.MatInteractiva || {};
   function svgStatsDiagram(cfg) {
     const w = cfg.w || 560;
     const h = cfg.h || 275;
+    const prevW = activeSvgWidth;
+    activeSvgWidth = w;
     const arrMut = uid('st-m');
     const defs = markerArrow(arrMut, PAL.muted);
     const parts = [];
     if (cfg.header) {
-      parts.push(txt(w / 2, 22, cfg.header, { size: 12.5, bold: true, color: PAL.text }));
+      parts.push(svgHeader(w, cfg.header));
     }
     if (typeof cfg.render === 'function') {
       parts.push(cfg.render({ w, h, arrMut }));
     }
+    activeSvgWidth = prevW;
     return wrapSvg(w, h, cfg.ariaLabel || 'Diagrama estadístico y probabilístico', parts.join(''), defs);
   }
 
@@ -842,6 +1072,8 @@ window.MatInteractiva = window.MatInteractiva || {};
   function svgCalcAdvancedDiagram(cfg) {
     const w = cfg.w || 560;
     const h = cfg.h || 290;
+    const prevW = activeSvgWidth;
+    activeSvgWidth = w;
     const arrPri = uid('ca-p');
     const arrWarn = uid('ca-w');
     const arrCyan = uid('ca-c');
@@ -854,7 +1086,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     ].join('');
     const parts = [];
     if (cfg.header) {
-      parts.push(txt(w / 2, 22, cfg.header, { size: 12.5, bold: true, color: PAL.text }));
+      parts.push(svgHeader(w, cfg.header));
     }
     if (typeof cfg.render === 'function') {
       parts.push(cfg.render({
@@ -862,6 +1094,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         arrows: { primary: arrPri, warning: arrWarn, cyan: arrCyan, muted: arrMut }
       }));
     }
+    activeSvgWidth = prevW;
     return wrapSvg(w, h, cfg.ariaLabel || 'Diagrama de cálculo avanzado', parts.join(''), defs);
   }
 
@@ -1593,8 +1826,8 @@ window.MatInteractiva = window.MatInteractiva || {};
             { x: 2, y: 2, color: PAL.warning, r: 5.5, label: 'P(x₀, y₀)', dx: -44, dy: -10 }
           ],
           annotations: [
-            { x: 3.9, y: 4.6, text: 'Tangente: m_T', color: PAL.success },
-            { x: 4.2, y: 0.55, text: 'Normal: m_N = -1/m_T', color: PAL.danger },
+            { x: 3.9, y: 4.6, text: 'Tangente: $m_T$', color: PAL.success },
+            { x: 4.2, y: 0.55, text: 'Normal: $m_N = -1/m_T$', color: PAL.danger },
             { x: 3.35, y: 2.55, text: 'Δy/Δx', color: PAL.muted, size: 10 },
             { x: 1.85, y: 2.75, text: '90°', color: PAL.warning, size: 10 }
           ]
@@ -2468,7 +2701,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               { from: 'g', to: 'f', primary: true },
               { from: 'f', to: 'out', primary: true }
             ],
-            extra: () => labelPill(280, 178, 'Cuidado: en general (f ∘ g)(x) ≠ (g ∘ f)(x)   ·   Prueba de la recta horizontal verifica inyectividad', { size: 10.2, color: PAL.warning })
+            extra: () => labelPill(280, 178, 'En general (f ∘ g)(x) ≠ (g ∘ f)(x) · Recta horizontal verifica inyectividad', { size: 10, color: PAL.warning })
           }),
           caption: 'Para que x pertenezca al dominio de f ∘ g debe cumplir dos filtros simultáneos: existir en Dom(g) y que el resultado g(x) pertenezca a Dom(f).'
         }
@@ -3482,7 +3715,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               `<polygon points="${x0 + 26},154 ${x0 + 136},154 ${x0 + 136},92" fill="${PAL.surfaceAlt}" stroke="${col}" stroke-width="2"/>`,
               `<path d="M ${x0 + 126} 154 L ${x0 + 126} 144 L ${x0 + 136} 144" fill="none" stroke="${col}" stroke-width="1.2"/>`,
               txt(x0 + 48, 148, 'θ', { size: 11, bold: true, color: col, math: true }),
-              txt(x0 + 146, 126, opp, { size: 9.8, bold: true, color: PAL.text, anchor: 'start', math: true }),
+              txt(x0 + 132, 126, opp, { size: 9.8, bold: true, color: PAL.text, anchor: 'end', math: true }),
               txt(x0 + 82, 169, adj, { size: 9.8, bold: true, color: PAL.text, math: true }),
               txt(x0 + 70, 114, hyp, { size: 9.8, bold: true, color: col, math: true }),
               labelPill(x0 + 83, 212, sub, { size: 10.5, color: col, bold: true, math: true })
@@ -3798,14 +4031,14 @@ window.MatInteractiva = window.MatInteractiva || {};
       hero: {
         id: 'calc-3-hero',
         kind: 'cartesian',
-        badge: 'Sumas Parciales S_N',
+        badge: 'Sumas Parciales $S_N$',
         title: 'Convergencia de ∑ (1/2)ⁿ → 2 frente a la divergencia armónica ∑ 1/n → ∞',
         ariaLabel: 'Sucesión de sumas parciales de serie geométrica tendiendo a la asíntota 2 comparada con la serie armónica que crece sin cota',
         svg: svgCartesianPlot({
           w: 560, h: 285,
           xRange: [0, 11], yRange: [0, 3.6],
           xStep: 2, yStep: 1,
-          xLabel: 'N', yLabel: 'S_N',
+          xLabel: 'N', yLabel: '$S_N$',
           asymptotes: [
             { type: 'h', y: 2, color: PAL.success }
           ],
@@ -3956,7 +4189,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           render: ({ arrows }) => [
             // Left: Type I vertical strip
             `<rect x="18" y="38" width="256" height="214" rx="10" fill="${PAL.surface}" stroke="${PAL.grid}"/>`,
-            txt(146, 58, 'Región Tipo I: ∫ₐᵇ ∫_{g₁(x)}^{g₂(x)} f dy dx', { size: 10.5, bold: true, color: PAL.primaryDeep, math: true }),
+            txt(146, 58, 'Tipo I: $\\int_a^b \\int_{g_1(x)}^{g_2(x)} f\\,dy\\,dx$', { size: 10.5, bold: true, color: PAL.primaryDeep, math: true }),
             `<line x1="42" y1="216" x2="252" y2="216" stroke="${PAL.muted}" stroke-width="1.3"/>`,
             `<line x1="56" y1="226" x2="56" y2="74" stroke="${PAL.muted}" stroke-width="1.3"/>`,
             `<path d="M 78 186 Q 148 158 228 192 L 228 104 Q 152 68 78 122 Z" fill="${PAL.primarySoft}" fill-opacity="0.7" stroke="${PAL.primary}" stroke-width="2"/>`,
@@ -4624,12 +4857,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   const topicVisualsCache = new Map();
 
   function clipText(str, maxLen) {
-    const clean = String(str || '')
-      .replace(/\$+/g, '')
-      .replace(/\\[a-zA-Z]+\{([^}]*)\}/g, '$1')
-      .replace(/\\[a-zA-Z]+/g, '')
-      .replace(/\s+/g, ' ')
-      .trim();
+    const clean = latexToReadableUnicode(str);
     if (clean.length <= maxLen) return clean;
     return clean.slice(0, Math.max(0, maxLen - 1)).trimEnd() + '…';
   }
@@ -4643,61 +4871,67 @@ window.MatInteractiva = window.MatInteractiva || {};
     const m2 = methods[1];
     const m3 = methods[2];
     const mistakes = (topic && topic.theory && Array.isArray(topic.theory.mistakes)) ? topic.theory.mistakes : [];
-    const firstMistake = mistakes[0] ? clipText(mistakes[0].title || mistakes[0].wrong || 'Verifica dominio y signos', 28) : 'Verifica dominio y signos';
+    const firstMistakeRaw = mistakes[0] ? (mistakes[0].title || mistakes[0].wrong || 'Verifica dominio y signos') : 'Verifica dominio y signos';
+    const firstMistake = latexToReadableUnicode(firstMistakeRaw);
 
     const nodes = [
       {
         id: 'mm1',
         x: 16,
-        y: 58,
-        w: 164,
-        h: 102,
+        y: 50,
+        w: 204,
+        h: 176,
         tone: 'primary',
-        badge: m1 ? clipText(m1.badge || 'FORMA 1', 16) : '1. ANALIZAR',
-        title: m1 ? clipText(m1.title, 22) : 'Identifica datos',
-        sub: m1 ? clipText(m1.when || 'Ruta directa', 26) : 'Estructura y dominio'
+        badge: m1 ? (m1.badge || 'FORMA 1') : '1. ANALIZAR',
+        title: m1 ? m1.title : 'Identifica datos',
+        sub: m1 ? (m1.when || 'Ruta directa') : 'Estructura y dominio',
+        math: true
       },
       {
         id: 'mm2',
-        x: 198,
-        y: 58,
-        w: 164,
-        h: 102,
+        x: 238,
+        y: 50,
+        w: 204,
+        h: 176,
         tone: 'cyan',
-        badge: m2 ? clipText(m2.badge || 'FORMA 2', 16) : '2. TRANSFORMAR',
-        title: m2 ? clipText(m2.title, 22) : 'Aplica el método',
-        sub: m2 ? clipText(m2.when || 'Ruta alternativa', 26) : 'Pasos justificados'
+        badge: m2 ? (m2.badge || 'FORMA 2') : '2. TRANSFORMAR',
+        title: m2 ? m2.title : 'Aplica el método',
+        sub: m2 ? (m2.when || 'Ruta alternativa') : 'Pasos justificados',
+        math: true
       },
       {
         id: 'mm3',
-        x: 380,
-        y: 58,
-        w: 164,
-        h: 102,
+        x: 460,
+        y: 50,
+        w: 204,
+        h: 176,
         tone: m3 ? 'success' : 'warning',
-        badge: m3 ? clipText(m3.badge || 'FORMA 3', 16) : '3. PREVENIR',
-        title: m3 ? clipText(m3.title, 22) : 'Evita el error',
-        sub: m3 ? clipText(m3.when || 'Comprobación', 26) : firstMistake
+        badge: m3 ? (m3.badge || 'FORMA 3') : '3. PREVENIR',
+        title: m3 ? m3.title : 'Evita el error',
+        sub: m3 ? (m3.when || 'Comprobación') : firstMistake,
+        math: true
       }
     ];
+
+    const extraCount = methods.length > 3 ? ` (+${methods.length - 3} más abajo)` : '';
 
     return {
       id: `${tId}-deep-methods-map`,
       kind: 'schema',
       badge: `Mapa de Métodos · ${subjName}`,
-      title: `Rutas de resolución y punto crítico en ${clipText(title, 38)}`,
-      ariaLabel: `Mapa visual de rutas de resolución para ${clipText(title, 40)}`,
+      title: `Rutas de resolución y punto crítico en ${title}`,
+      ariaLabel: `Mapa visual de rutas de resolución para ${latexToReadableUnicode(title)}`,
       svg: svgFlowSchema({
-        w: 560,
-        h: 192,
-        header: `Comparativa rápida de enfoques (${methods.length || 1} disponibles)`,
+        w: 680,
+        h: 262,
+        header: `Comparativa rápida de enfoques (${methods.length || 1} disponibles)${extraCount}`,
         nodes,
         edges: [
           { from: 'mm1', to: 'mm2', primary: true },
           { from: 'mm2', to: 'mm3', primary: true }
         ]
       }),
-      caption: `Esquema comparativo de métodos para ${clipText(title, 48)}. Alerta frecuente: ${firstMistake}.`
+      caption: `Esquema comparativo de métodos para ${title}. Alerta frecuente: ${firstMistakeRaw}.`
     };
   }
 
@@ -4705,8 +4939,9 @@ window.MatInteractiva = window.MatInteractiva || {};
     const t = normalizeTopicArg(topic);
     const factory = t.id && VISUAL_CATALOG[t.id];
     if (typeof factory === 'function') {
-      if (topicVisualsCache.has(t.id)) {
-        return topicVisualsCache.get(t.id);
+      const cacheKey = `${t.id}:${hasKatex() ? 'K' : 'P'}`;
+      if (topicVisualsCache.has(cacheKey)) {
+        return topicVisualsCache.get(cacheKey);
       }
       const built = factory(t, subj);
       if (built && Array.isArray(built.deep)) {
@@ -4715,7 +4950,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           built.deep = built.deep.concat([buildTopicMethodMapVisual(t, subj)]);
         }
       }
-      topicVisualsCache.set(t.id, built);
+      topicVisualsCache.set(cacheKey, built);
       return built;
     }
     return buildFallbackVisuals(t, subj);
@@ -4728,9 +4963,13 @@ window.MatInteractiva = window.MatInteractiva || {};
     const showLabButton = Boolean(o.showLabButton);
     const legendItems = Array.isArray(spec.legend) ? spec.legend : [];
 
-    const renderRichOrEsc = (str) => (ns.MathRenderer && typeof ns.MathRenderer.formatRichText === 'function')
-      ? ns.MathRenderer.formatRichText(esc(str))
-      : esc(str);
+    const renderRichOrEsc = (str) => {
+      const s = String(str == null ? '' : str);
+      if (ns.MathRenderer && typeof ns.MathRenderer.formatRichText === 'function') {
+        return ns.MathRenderer.formatRichText(s);
+      }
+      return esc(latexToReadableUnicode(s));
+    };
 
     const legendHtml = legendItems.length ? `
       <div class="theory-visual-legend" aria-label="Leyenda del diagrama">
@@ -4743,14 +4982,14 @@ window.MatInteractiva = window.MatInteractiva || {};
       </div>
     ` : '';
 
-    const safeTitleAttr = esc(spec.title || 'Visualización explicativa');
+    const safeTitleAttr = escSafeAttr(spec.title || 'Visualización explicativa');
     const safeTitleHtml = renderRichOrEsc(spec.title || 'Visualización explicativa');
 
     return `
       <figure class="theory-visual-figure${variantClass}" data-visual-id="${esc(spec.id || 'visual')}" data-visual-kind="${esc(spec.kind || 'diagram')}">
         <div class="theory-visual-head">
           <div class="theory-visual-head-meta">
-            <span class="theory-visual-badge">${esc(spec.badge || 'Esquema visual')}</span>
+            <span class="theory-visual-badge">${renderRichOrEsc(spec.badge || 'Esquema visual')}</span>
             <strong class="theory-visual-title">${safeTitleHtml}</strong>
           </div>
           <div class="theory-visual-actions">
