@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '4.1.6';
+  const APP_VERSION = '4.1.7';
   const APP_RELEASE_DATE = '2026-12-18';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '4.1.7',
+      date: '2026-12-18',
+      items: [
+        'Splash inline en el primer fotograma: CSS crítico completo de #app-splash dentro de <head> para pintarse al instante',
+        'Nuevo fondo nativo bg_splash_gradient.xml (#0B1C4F, #124CA3, #0097FB, #5C2AAB) aplicado a windowBackground y MainActivity para eliminar el parpadeo negro y azul sólido',
+        'WebView transparente en el arranque y splash nativo reducido al mínimo (duración 0 + ocultación en doble rAF)',
+        'Se conservaron intactas las curvas, tiempos y separación lateral originales de los símbolos ∫ y π',
+        'Restaurado el color de fondo del modo claro/oscuro al quitar el color fijo en html/body del CSS crítico',
+        'Índice de lección totalmente fluido (cero reflujo): la barra grande se desplaza con la página y la píldora superior aparece con transición suave',
+        'El menú desplegable de apartados se abre flotando sin empujar ni reacomodar el contenido de la lección'
+      ]
+    },
     {
       version: '4.1.6',
       date: '2026-12-18',

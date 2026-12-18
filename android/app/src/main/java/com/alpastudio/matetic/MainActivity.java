@@ -33,11 +33,11 @@ public class MainActivity extends BridgeActivity {
             }
         }
 
-        try { if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().setBackgroundColor(Color.parseColor("#0B1C4F")); } catch (Exception ignored) {}
+        try { if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().setBackgroundColor(Color.TRANSPARENT); } catch (Exception ignored) {}
 
         View rootView = findViewById(android.R.id.content);
         if (rootView != null) {
-            rootView.setBackgroundColor(Color.parseColor("#0B1C4F"));
+            rootView.setBackgroundResource(R.drawable.bg_splash_gradient);
             ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, windowInsets) -> {
                 Insets sysBars = windowInsets.getInsets(
                         WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()

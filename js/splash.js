@@ -13,6 +13,22 @@ window.MatInteractiva = window.MatInteractiva || {};
     const splash = document.getElementById('app-splash');
     if (!splash) return;
 
+    // Oculta el splash nativo (si existe) en el doble rAF posterior al render de #app-splash
+    const hideNativeSplash = () => {
+      try {
+        const cap = typeof window !== 'undefined' ? window.Capacitor : null;
+        const plugin = cap && cap.Plugins && cap.Plugins.SplashScreen;
+        if (plugin && typeof plugin.hide === 'function') {
+          plugin.hide();
+        }
+      } catch (_) {}
+    };
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => requestAnimationFrame(hideNativeSplash));
+    } else {
+      hideNativeSplash();
+    }
+
     let cleaned = false;
     const cleanup = () => {
       if (cleaned) return;

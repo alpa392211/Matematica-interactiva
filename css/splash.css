@@ -20,7 +20,7 @@
     radial-gradient(circle at 8% 90%,  #1940CC 0%, rgba(25, 64, 204, 0) 58%),
     radial-gradient(circle at 12% 10%, #0B1C4F 0%, rgba(11, 28, 79, 0) 60%),
     linear-gradient(135deg, #0B1C4F 0%, #124CA3 52%, #3A34A8 100%);
-  animation: splashFadeOut 320ms cubic-bezier(0.4, 0, 0.2, 1) 860ms forwards;
+  animation: splashFadeOut 330ms cubic-bezier(0.4, 0, 0.2, 1) 1020ms forwards;
   will-change: opacity, transform;
 }
 
@@ -86,56 +86,56 @@
 }
 
 .symbol-integral {
-  opacity: 1;
-  animation: integralSequence 1050ms linear 0ms forwards;
+  opacity: 0;
+  animation: integralSequence 1200ms linear 0ms forwards;
 }
 
 .symbol-pi {
-  opacity: 1;
-  animation: piSequence 1050ms linear 0ms forwards;
+  opacity: 0;
+  animation: piSequence 1200ms linear 0ms forwards;
 }
 
 @keyframes integralSequence {
   0% {
-    opacity: 0.92;
-    transform: translate3d(-4vmin, 1vmin, 0) scale(0.94);
+    opacity: 0;
+    transform: translate3d(-14vmin, 6vmin, 0) scale(0.78);
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
-  30% {
+  37.5% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
     animation-timing-function: ease-in-out;
   }
-  68% {
+  70.8% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1.03);
+    transform: translate3d(0, 0, 0) scale(1.02);
     animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.35);
   }
   100% {
     opacity: 0;
-    transform: translate3d(-38vw, 0, 0) scale(1.08);
+    transform: translate3d(-40vw, 0, 0) scale(1.08);
   }
 }
 
 @keyframes piSequence {
   0% {
-    opacity: 0.92;
-    transform: translate3d(4vmin, -1vmin, 0) scale(0.94);
+    opacity: 0;
+    transform: translate3d(14vmin, -6vmin, 0) scale(0.78);
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
-  30% {
+  37.5% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
     animation-timing-function: ease-in-out;
   }
-  68% {
+  70.8% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1.03);
+    transform: translate3d(0, 0, 0) scale(1.02);
     animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.35);
   }
   100% {
     opacity: 0;
-    transform: translate3d(38vw, 0, 0) scale(1.08);
+    transform: translate3d(40vw, 0, 0) scale(1.08);
   }
 }
 
