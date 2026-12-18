@@ -5,7 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="MateTic (Matemáticas Interactivas) - Plataforma educativa especializada en matemáticas desde Aritmética hasta Cálculo Diferencial e Integral." />
   <meta name="theme-color" content="#eef2ff" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#0B1C4F" media="(prefers-color-scheme: dark)" />
+  <style id="critical-splash-css">
+    html, body { background-color: #0B1C4F; }
+    #app-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 92% 8%, #0097FB 0%, rgba(0, 151, 251, 0) 58%),
+        radial-gradient(circle at 90% 94%, #5C2AAB 0%, rgba(92, 42, 171, 0) 56%),
+        radial-gradient(circle at 8% 90%, #1940CC 0%, rgba(25, 64, 204, 0) 58%),
+        linear-gradient(135deg, #0B1C4F 0%, #124CA3 52%, #3A34A8 100%);
+    }
+    #app-splash .splash-symbols { display: flex; align-items: center; justify-content: center; }
+    #app-splash .symbol-integral svg { height: clamp(130px, 34vmin, 260px); width: auto; }
+    #app-splash .symbol-pi svg { height: clamp(88px, 22.5vmin, 175px); width: auto; transform: translateY(4%); }
+  </style>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />

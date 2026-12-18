@@ -255,10 +255,46 @@ window.MatInteractiva = window.MatInteractiva || {};
         const raw = window.localStorage.getItem(STORAGE_KEY);
         if (!raw) return def;
         const parsed = JSON.parse(raw);
-        return Object.assign(def, parsed || {});
+        const data = Object.assign(def, parsed || {});
+        if (this.pruneExpiredExams(data)) {
+          this.saveData(data);
+        }
+        return data;
       } catch (_) {
         return def;
       }
+    },
+
+    pruneExpiredExams(data) {
+      if (!data || !Array.isArray(data.recentExams) || !data.recentExams.length) return false;
+      const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+      const now = Date.now();
+      const before = data.recentExams.length;
+      data.recentExams = data.recentExams.filter((ex) => {
+        if (!ex || !ex.date) return true;
+        const ts = Date.parse(ex.date);
+        if (!Number.isFinite(ts)) return true;
+        return (now - ts) <= MAX_AGE_MS;
+      });
+      return data.recentExams.length !== before;
+    },
+
+    deleteRecentExam(index) {
+      const data = this.getData();
+      if (!Array.isArray(data.recentExams)) return false;
+      const idx = Number(index);
+      if (!Number.isInteger(idx) || idx < 0 || idx >= data.recentExams.length) return false;
+      data.recentExams.splice(idx, 1);
+      this.saveData(data);
+      return true;
+    },
+
+    clearRecentExams() {
+      const data = this.getData();
+      const count = Array.isArray(data.recentExams) ? data.recentExams.length : 0;
+      data.recentExams = [];
+      this.saveData(data);
+      return count;
     },
 
     saveData(data) {
@@ -379,6 +415,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
 
       if (!Array.isArray(data.recentExams)) data.recentExams = [];
+      this.pruneExpiredExams(data);
       data.recentExams.unshift({
         title: summary.title,
         topic: summary.topic,
@@ -7129,8 +7166,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     raf(() => raf(() => el.classList.add('is-visible')));
     setTimeout(() => {
       el.classList.remove('is-visible');
-      setTimeout(() => el.remove(), 320);
-    }, 4200);
+      setTimeout(() => el.remove(), 260);
+    }, 2600);
   }
 
   function syncExamLockdown(active) {
@@ -7385,21 +7422,38 @@ window.MatInteractiva = window.MatInteractiva || {};
       ${(stats.recentExams && stats.recentExams.length) ? `
         <section class="content-card prepmat-history-card">
           <div class="prepmat-history-head">
-            <h2>🕒 Últimos Simulacros en PrepMat</h2>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-pm-clear-seen">
-              ↺ Reiniciar historial anti-repetición
-            </button>
+            <div>
+              <h2>🕒 Últimos Simulacros en PrepMat</h2>
+              <div class="prepmat-history-note">Se eliminan automáticamente cada 30 días</div>
+            </div>
+            <div class="prepmat-history-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-pm-clear-history">
+                🗑 Limpiar historial
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-pm-clear-seen">
+                ↺ Anti-repetición
+              </button>
+            </div>
           </div>
           <div class="prepmat-history-list">
-            ${stats.recentExams.slice(0, 5).map((ex) => `
+            ${stats.recentExams.slice(0, 8).map((ex, idx) => {
+              const dateTxt = ex.date ? (() => {
+                try {
+                  return new Date(ex.date).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+                } catch (_) { return ''; }
+              })() : '';
+              return `
               <div class="prepmat-history-row">
-                <div>
+                <div class="prepmat-history-info">
                   <strong>${ex.title}</strong>
-                  <div class="prepmat-history-sub">${levelLabel(ex.level)} · ${ex.mode === 'simulacro' ? 'Simulacro Oficial' : 'Entrenamiento'} · ⏱ ${formatTimer(ex.elapsedSeconds || 0)}</div>
+                  <div class="prepmat-history-sub">${levelLabel(ex.level)} · ${ex.mode === 'simulacro' ? 'Simulacro Oficial' : 'Entrenamiento'} · ⏱ ${formatTimer(ex.elapsedSeconds || 0)}${dateTxt ? ' · ' + dateTxt : ''}</div>
                 </div>
-                <span class="badge-level ${ex.percentage >= 70 ? 'basico' : 'intermedio'}">${ex.percentage}% (${ex.score}/${ex.total})</span>
-              </div>
-            `).join('')}
+                <div class="prepmat-history-row-end">
+                  <span class="badge-level ${ex.percentage >= 70 ? 'basico' : 'intermedio'}">${ex.percentage}% (${ex.score}/${ex.total})</span>
+                  <button type="button" class="prepmat-history-del-btn" data-pm-del-exam="${idx}" aria-label="Eliminar examen" title="Eliminar examen">✕</button>
+                </div>
+              </div>`;
+            }).join('')}
           </div>
         </section>
       ` : `
@@ -7542,13 +7596,31 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
     });
 
+    container.querySelectorAll('[data-pm-del-exam]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        const idx = Number(btn.getAttribute('data-pm-del-exam'));
+        if (PrepMatStorage.deleteRecentExam(idx)) {
+          renderConfigView(container);
+          showPrepMatNotice('🗑 Examen eliminado', 'info');
+        }
+      });
+    });
+
+    container.querySelector('#btn-pm-clear-history')?.addEventListener('click', () => {
+      haptic('confirm');
+      const count = PrepMatStorage.clearRecentExams();
+      renderConfigView(container);
+      showPrepMatNotice(count > 0 ? '🗑 Historial limpiado (' + count + ')' : '🗑 Historial vacío', 'info');
+    });
+
     container.querySelector('#btn-pm-clear-seen')?.addEventListener('click', () => {
       haptic('confirm');
       const cleared = PrepMatStorage.clearSeenHashes();
       renderConfigView(container);
       showPrepMatNotice(cleared > 0
-        ? '♻️ Motor anti-repetición reiniciado: se liberaron ' + cleared + ' preguntas vistas. Volverán a poder aparecer.'
-        : '♻️ Motor anti-repetición reiniciado. Aún no había preguntas registradas.', 'success');
+        ? '♻️ Reiniciado (' + cleared + ' liberadas)'
+        : '♻️ Memoria reiniciada', 'success');
     });
   }
 
@@ -7577,7 +7649,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     if (ExamEngine.lastRecycled) {
       ExamEngine.lastRecycled = false;
-      showPrepMatNotice('♻️ Ya viste casi todas las preguntas de este filtro: el motor anti-repetición se reinició solo y limpió el historial de preguntas vistas.', 'info');
+      showPrepMatNotice('♻️ Banco renovado', 'info');
     }
 
     uiState.examRemainingSeconds = exam.timeLimitSeconds || 0;

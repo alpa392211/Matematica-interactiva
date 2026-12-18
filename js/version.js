@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '4.1.5';
+  const APP_VERSION = '4.1.6';
   const APP_RELEASE_DATE = '2026-12-18';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '4.1.6',
+      date: '2026-12-18',
+      items: [
+        'Animación de apertura nativa (∫π) en Android mediante AnimatedVectorDrawable para verse desde el primer instante',
+        'CSS crítico inlineado y degradado unificado en el arranque para evitar saltos entre splash nativo y la app',
+        'Índice de lección (Teoría, Ejemplos, Problemas, Exámenes) corregido: ya no corta palabras a la mitad en pantallas pequeñas',
+        'Eliminado el bloque vacío del índice al desplazarse: ahora se encoge suavemente en una píldora arriba y se expande al volver',
+        'Aviso de reinicio anti-repetición de PrepMat rediseñado como píldora compacta y con mensajes cortos',
+        'Historial de exámenes en PrepMat: ahora puedes eliminar exámenes uno por uno o limpiar todo el historial manualmente',
+        'Limpieza automática mensual en PrepMat: los registros de exámenes con más de 30 días se eliminan solos'
+      ]
+    },
     {
       version: '4.1.5',
       date: '2026-12-18',

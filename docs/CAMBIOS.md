@@ -5,6 +5,16 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 > **Nota de marca**: A partir de la Fase 15 el proyecto se llama **MateTic** (*Matemáticas Interactivas*, desarrollado por **ALPA Studio**). Las entradas históricas ya escritas en `docs/CAMBIOS.md` y `docs/CAMBIOS_CONTENIDO.md` conservan la denominación previa al cambio de nombre.
 
 ---
+## v4.1.6 — Splash nativo ∫π, índice sin cortes ni hueco vacío y gestión de historial en PrepMat
+  - Animación de apertura nativa (∫π) en Android mediante AnimatedVectorDrawable para verse desde el primer instante.
+  - CSS crítico inlineado y degradado unificado en el arranque para evitar saltos entre splash nativo y la app.
+  - Índice de lección (Teoría, Ejemplos, Problemas, Exámenes) corregido: ya no corta palabras a la mitad en pantallas pequeñas.
+  - Eliminado el bloque vacío del índice al desplazarse: ahora se encoge suavemente en una píldora arriba y se expande al volver.
+  - Aviso de reinicio anti-repetición de PrepMat rediseñado como píldora compacta y con mensajes cortos.
+  - Historial de exámenes en PrepMat: ahora puedes eliminar exámenes uno por uno o limpiar todo el historial manualmente.
+  - Limpieza automática mensual en PrepMat: los registros de exámenes con más de 30 días se eliminan solos.
+  - Archivos: `android/app/src/main/res/drawable/avd_splash_matetic.xml`, `splash_matetic_icon.xml`, `splash_bg.xml`, `animator/splash_*.xml`, `values/styles.xml`, `values-night/styles.xml`, `index.html`, `css/splash.css`, `css/v5-redesign.css`, `css/tools.css`, `js/views/subject.js`, `js/tools/prepmat.js`.
+
 ## v4.1.5 — Índice de lección suave y motor anti-repetición de PrepMat con aviso
   - Índice de la lección (Teoría, Ejemplos, Problemas, Exámenes) rediseñado: al subir o bajar ya no se expande de golpe ni empuja el contenido.
   - El índice reserva su espacio y aparece/desaparece con un desvanecido suave, sin saltos de pantalla.

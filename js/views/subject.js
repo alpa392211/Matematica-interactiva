@@ -218,7 +218,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       <div class="learning-tabs-dock" id="learning-tabs-dock">
         <button type="button" class="learning-tabs-pull-tab" id="btn-learning-tabs-toggle" aria-expanded="true" aria-controls="learning-tabs-list" data-active-tab="${appState.activeTab}">
           <span class="learning-tabs-pull-current" id="learning-tabs-pull-current"></span>
-          <span class="learning-tabs-pull-action" id="learning-tabs-pull-action">Cambiar apartado ▾</span>
+          <span class="learning-tabs-pull-action" id="learning-tabs-pull-action">Cambiar ▾</span>
         </button>
         <div class="learning-tabs" id="learning-tabs-list" role="tablist" aria-label="Secciones de la lección">
           <button type="button" class="learning-tab-btn is-tab-teoria ${appState.activeTab === 'teoria' ? 'active' : ''}" data-tab="teoria" role="tab" aria-selected="${appState.activeTab === 'teoria' ? 'true' : 'false'}">
@@ -392,28 +392,18 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         pullBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
       }
       if (pullActionEl) {
-        pullActionEl.textContent = expanded ? '▴ Comprimir' : 'Cambiar apartado ▾';
+        pullActionEl.textContent = expanded ? '▴ Cerrar' : 'Cambiar ▾';
       }
     }
 
     syncTabsPullSummary();
 
-    // Reserva la altura del indice para que colapsar/expandir no empuje el contenido
-    const measureTabsHeight = () => {
-      if (!tabsDock || tabsDock.classList.contains('is-dock-collapsed')) return;
-      const el = tabsDock.querySelector('.hscroll-shell.is-learning-tabs') || tabsDock.querySelector('.learning-tabs');
-      const h = el ? Math.ceil(el.getBoundingClientRect().height) : 0;
-      if (h > 0) tabsDock.style.setProperty('--lt-h', h + 'px');
-    };
+    if (tabsDock) {
+      tabsDock.style.removeProperty('--lt-h');
+    }
     if (main._learningTabsResizeCleanup) {
       try { main._learningTabsResizeCleanup(); } catch (_) {}
       main._learningTabsResizeCleanup = null;
-    }
-    if (tabsDock) {
-      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(measureTabsHeight));
-      else measureTabsHeight();
-      window.addEventListener('resize', measureTabsHeight, { passive: true });
-      main._learningTabsResizeCleanup = () => window.removeEventListener('resize', measureTabsHeight);
     }
 
     if (main._learningTabsObserver) {
@@ -437,16 +427,9 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
               setDockExpanded(false);
             }
           } else {
-            const wasCollapsed = tabsDock.classList.contains('is-dock-collapsed');
             tabsDock.classList.remove('is-dock-collapsed');
+            tabsDock.classList.remove('is-dock-returning');
             setDockExpanded(false);
-            if (wasCollapsed) {
-              tabsDock.classList.remove('is-dock-returning');
-              void tabsDock.offsetWidth;
-              tabsDock.classList.add('is-dock-returning');
-              if (tabsDock._returnTimer) clearTimeout(tabsDock._returnTimer);
-              tabsDock._returnTimer = setTimeout(() => { tabsDock.classList.remove('is-dock-returning'); }, 360);
-            }
             if (pullBtn) pullBtn.setAttribute('aria-expanded', 'true');
           }
         }, { threshold: 0, rootMargin: '-88px 0px 0px 0px' });
