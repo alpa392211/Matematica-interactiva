@@ -5,6 +5,16 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 > **Nota de marca**: A partir de la Fase 15 el proyecto se llama **MateTic** (*Matemáticas Interactivas*, desarrollado por **ALPA Studio**). Las entradas históricas ya escritas en `docs/CAMBIOS.md` y `docs/CAMBIOS_CONTENIDO.md` conservan la denominación previa al cambio de nombre.
 
 ---
+## v4.1.4 — Arranque limpio, notificaciones fiables y Simulacro Oficial más limpio
+  - Arranque más limpio en Android: se eliminó el bloque negro entre el splash y la app, con el mismo azul en tema claro y oscuro.
+  - Notificaciones diarias fiables en la APK: se reprograman solas al abrir la app y quedan programadas 14 días con frases variadas.
+  - Se añadieron los permisos de alarma exacta y de reinicio para que el aviso llegue aunque la app esté cerrada.
+  - Los avisos del sistema ya no muestran código LaTeX crudo y usan un ícono monocromático propio.
+  - Aviso de apoyo Ko-fi corregido: entra con animación suave, no gasta el aviso del día si estaba oculto y no aparece sobre el splash, menús ni exámenes.
+  - Simulacro Oficial más limpio: se oculta el cambio de tema y el botón Salir pasa a la cabecera superior.
+  - En pantallas táctiles se oculta la pista de teclas de PrepMat para dar más espacio al reactivo.
+  - Archivos: `android/.../styles.xml`, `values-night/styles.xml`, `MainActivity.java`, `AndroidManifest.xml`, `native-bridge.js`, `notifications.js`, `app.js`, `prepmat.js`, `tools.css`, `v5-redesign.css`, `index.html`.
+
 ## v4.1.0 — Splash Screen animado (∫π), 162 visuales con KaTeX sin recortes y Resolución Guiada ampliada a 21 temas
 - **Qué cambió**:
   - Implementado Splash Screen animado `∫π` en 5 fases (`css/splash.css`, `js/splash.js`, `index.html`) y eliminado el destello gris nativo en Android (`colors.xml`, `splash_bg.xml`, `splash_transparent_icon.xml`, `styles.xml`, `MainActivity.java`, `capacitor.config.json`) usando fondo `#0B1C4F` y `launchShowDuration: 0`.

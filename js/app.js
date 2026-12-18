@@ -1768,7 +1768,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
     ns.KofiReminder?.scheduleToast?.({
       delayMs: 4500,
-      canShow: () => !isWelcomeTourActive() && activeDialogStack.length === 0 && !hasActivePrepMatExam() && !hasActiveSubjectQuiz() && !document.body.classList.contains('has-expanded-graph') && !document.getElementById('study-plan-modal'),
+      canShow: () => !isWelcomeTourActive() && activeDialogStack.length === 0 && !hasActivePrepMatExam() && !hasActiveSubjectQuiz() && !document.body.classList.contains('has-expanded-graph') && !document.getElementById('study-plan-modal') && !document.getElementById('app-splash') && !document.body.classList.contains('exam-lockdown-active') && !document.body.classList.contains('has-open-overlay') && !document.querySelector('.ai-assistant-composer:focus-within, #app-sidebar.is-open, #app-sidebar.open'),
       onPrefsChanged: syncPreferenceSwitches,
       haptic
     });

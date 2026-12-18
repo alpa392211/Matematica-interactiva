@@ -369,7 +369,6 @@ button.is-loading,
   left: 20px;
   right: auto;
   bottom: 20px;
-  transform: none;
 }
 
 @media (min-width: 1025px) {
@@ -377,18 +376,16 @@ button.is-loading,
     left: calc(var(--sidebar-width) + 20px);
     right: auto;
     bottom: 20px;
-    transform: none;
   }
 }
 
 @media (max-width: 767px) {
   .kofi-daily-toast {
     left: 12px;
-    right: 82px;
+    right: 72px;
     bottom: max(18px, calc(env(safe-area-inset-bottom) + 14px));
     width: auto;
     max-width: 340px;
-    transform: none;
   }
 }
 
@@ -1495,11 +1492,7 @@ html.has-open-overlay .web-apk-download-fab {
 }
 
 /* En alturas muy reducidas (landscape móvil <= 460px) evitar toast flotante sobre botones */
-@media (max-height: 460px) {
-  .kofi-daily-toast {
-    display: none !important; /* Justificación: en alturas <= 460px no hay espacio vertical seguro; Apoyar sigue visible en menú lateral */
-  }
-}
+/* Ko-fi en alturas reducidas: lo controla canShow() en JS */
 
 /* Mapa mental vertical en móvil sin min-width horizontal heredado */
 .diag-mindmap-svg.is-vertical-mobile {
@@ -1513,11 +1506,10 @@ html.has-open-overlay .web-apk-download-fab {
 @media (max-width: 767px) {
   html body .kofi-daily-toast {
     left: 12px;
-    right: 82px;
+    right: 72px;
     bottom: max(18px, calc(env(safe-area-inset-bottom) + 14px));
     width: auto;
     max-width: 340px;
-    transform: none;
   }
 }
 

@@ -33,6 +33,8 @@ public class MainActivity extends BridgeActivity {
             }
         }
 
+        try { if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().setBackgroundColor(Color.parseColor("#0B1C4F")); } catch (Exception ignored) {}
+
         View rootView = findViewById(android.R.id.content);
         if (rootView != null) {
             rootView.setBackgroundColor(Color.parseColor("#0B1C4F"));

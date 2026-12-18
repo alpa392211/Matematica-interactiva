@@ -146,7 +146,7 @@ window.MatInteractiva = window.MatInteractiva || {};
    * Programa (o reprograma) una notificación diaria nativa a hh:mm.
    * @returns {Promise<boolean>} true si quedó programada de forma nativa.
    */
-  async function scheduleDailyNotification({ hour = 8, minute = 0, title, body } = {}) {
+  async function scheduleDailyNotification({ hour = 8, minute = 0, title, body, queue } = {}) {
     if (!hasNativeNotifications()) return false;
     const ln = getPlugin('LocalNotifications');
     try {
@@ -157,19 +157,40 @@ window.MatInteractiva = window.MatInteractiva || {};
       await ensureNotificationChannel(ln);
       await cancelDailyNotification();
       const safeBody = body || 'Dedica 10 minutos a las matemáticas hoy y cuida tu racha.';
-      await ln.schedule({
-        notifications: [{
-          id: DAILY_NOTIFICATION_ID,
-          title: title || '☀️ Buenos días · MateTic',
-          body: safeBody,
-          largeBody: safeBody,
-          channelId: ALERT_CHANNEL_ID,
-          foreground: true,
-          schedule: { on: { hour, minute }, repeats: true, allowWhileIdle: true }
-        }]
-      });
+      const notifications = [{
+        id: DAILY_NOTIFICATION_ID,
+        title: title || '☀️ Buenos días · MateTic',
+        body: safeBody,
+        largeBody: safeBody,
+        channelId: ALERT_CHANNEL_ID,
+        smallIcon: 'ic_stat_matetic',
+        schedule: { on: { hour, minute }, repeats: true, allowWhileIdle: true }
+      }];
+      if (Array.isArray(queue) && queue.length) {
+        // Cola de 14 días con frases variadas; reemplaza a la repetitiva para no duplicar
+        notifications.length = 0;
+        const now = new Date();
+        queue.forEach((q, i) => {
+          const at = new Date();
+          at.setDate(at.getDate() + i);
+          at.setHours(hour, minute, 0, 0);
+          if (at <= now) return;
+          const b = (q && q.body) || safeBody;
+          notifications.push({
+            id: DAILY_NOTIFICATION_ID + 1 + i,
+            title: (q && q.title) || title || '☀️ Buenos días · MateTic',
+            body: b,
+            largeBody: b,
+            channelId: ALERT_CHANNEL_ID,
+            smallIcon: 'ic_stat_matetic',
+            schedule: { at, allowWhileIdle: true }
+          });
+        });
+      }
+      await ln.schedule({ notifications });
       return true;
-    } catch (_) {
+    } catch (err) {
+      try { console.warn('[MateTic] No se pudo programar la notificación nativa', err); } catch (_) {}
       return false;
     }
   }
@@ -178,7 +199,9 @@ window.MatInteractiva = window.MatInteractiva || {};
     const ln = getPlugin('LocalNotifications');
     if (!ln || typeof ln.cancel !== 'function') return false;
     try {
-      await ln.cancel({ notifications: [{ id: DAILY_NOTIFICATION_ID }] });
+      const ids = [];
+      for (let i = 0; i <= 15; i++) ids.push({ id: DAILY_NOTIFICATION_ID + i });
+      await ln.cancel({ notifications: ids });
       return true;
     } catch (_) {
       return false;

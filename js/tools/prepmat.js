@@ -7106,6 +7106,17 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (typeof document === 'undefined' || !document.body) return;
     const on = Boolean(active);
     document.body.classList.toggle('exam-lockdown-active', on);
+    const headerExit = document.getElementById('btn-header-exit-exam');
+    if (headerExit) {
+      headerExit.hidden = !on;
+      if (!headerExit.dataset.bound) {
+        headerExit.dataset.bound = '1';
+        headerExit.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          document.getElementById('btn-pm-exit-exam')?.click();
+        });
+      }
+    }
     if (on) {
       try { ns.AIAssistantUI?.close?.(); } catch (_) {}
       try { ns.App?.closeMobileSidebar?.(); } catch (_) {}

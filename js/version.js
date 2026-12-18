@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '4.1.0';
-  const APP_RELEASE_DATE = '2026-12-15';
+  const APP_VERSION = '4.1.4';
+  const APP_RELEASE_DATE = '2026-12-18';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '4.1.4',
+      date: '2026-12-18',
+      items: [
+        'Arranque más limpio en Android: se eliminó el bloque negro entre el splash y la app, con el mismo azul en tema claro y oscuro',
+        'Notificaciones diarias fiables en la APK: se reprograman solas al abrir la app y quedan programadas 14 días con frases variadas',
+        'Se añadieron los permisos de alarma exacta y de reinicio para que el aviso llegue aunque la app esté cerrada',
+        'Los avisos del sistema ya no muestran código LaTeX crudo y usan un ícono monocromático propio',
+        'Aviso de apoyo Ko-fi corregido: entra con animación suave, no gasta el aviso del día si estaba oculto y no aparece sobre el splash, menús ni exámenes',
+        'Simulacro Oficial más limpio: se oculta el cambio de tema y el botón Salir pasa a la cabecera superior',
+        'En pantallas táctiles se oculta la pista de teclas de PrepMat para dar más espacio al reactivo'
+      ]
+    },
     {
       version: '4.1.0',
       date: '2026-12-15',

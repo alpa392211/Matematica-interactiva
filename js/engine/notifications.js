@@ -372,7 +372,14 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (!cfg.enabled) return Promise.resolve(false);
     const { hour, minute } = parseMorningTime(cfg.time);
     const msg = getDailyMessage();
-    return ns.Native.scheduleDailyNotification({ hour, minute, title: msg && msg.title, body: msg && String(msg.body || '').replace(/\$/g, '') });
+    const queue = [];
+    for (let i = 0; i < 14; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() + i);
+      const m = getDailyMessage(getTodayKey(d), cfg.style);
+      queue.push({ title: m && m.title, body: stripLatexForSystemNotif((m && m.body) || '') });
+    }
+    return ns.Native.scheduleDailyNotification({ hour, minute, title: msg && msg.title, body: stripLatexForSystemNotif((msg && msg.body) || ''), queue });
   }
 
   async function setEnabled(enabled) {
@@ -390,7 +397,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
     if (nextVal) {
       registerPeriodicSyncIfAvailable();
-      syncNativeDailyNotification();
+      await syncNativeDailyNotification().catch(() => false);
       scheduleNextMorningCheck();
     } else {
       if (scheduledTimer) {
@@ -515,6 +522,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (shouldShowMorningBannerToday(now)) {
       const msg = getDailyMessage(getTodayKey(now), cfg.style);
       showSystemNotification(msg);
+      try { markDeliveredToday(now); } catch (_) {}
       if (typeof onBannerDue === 'function') onBannerDue(msg);
       return;
     }
@@ -532,10 +540,12 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function initMorningScheduler(onBannerDue) {
+    syncNativeDailyNotification().catch(() => false);
     scheduleNextMorningCheck(onBannerDue);
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
+          syncNativeDailyNotification().catch(() => false);
           scheduleNextMorningCheck(onBannerDue);
         }
       });
@@ -696,7 +706,6 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (existing && typeof existing.remove === 'function') existing.remove();
 
     const msg = getKofiMessageForDate(now);
-    markKofiShownToday(now);
 
     const toast = document.createElement('aside');
     toast.id = 'kofi-daily-toast';
@@ -766,10 +775,25 @@ window.MatInteractiva = window.MatInteractiva || {};
     document.body.appendChild(toast);
     kofiToastEl = toast;
 
-    if (typeof requestAnimationFrame === 'function') {
-      requestAnimationFrame(() => toast.classList.add('is-visible'));
-    } else {
+    const reveal = () => {
       toast.classList.add('is-visible');
+      let visible = true;
+      try {
+        const cs = window.getComputedStyle(toast);
+        visible = cs.display !== 'none' && cs.visibility !== 'hidden';
+      } catch (_) {}
+      if (visible) {
+        markKofiShownToday(now);
+      } else {
+        toast.remove();
+        if (kofiToastEl === toast) kofiToastEl = null;
+        kofiPendingOpts = opts;
+      }
+    };
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => requestAnimationFrame(reveal));
+    } else {
+      reveal();
     }
 
     armAutoHide();
@@ -786,7 +810,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const delayMs = typeof opts.delayMs === 'number' && opts.delayMs >= 0 ? opts.delayMs : 4500;
     kofiScheduleTimer = setTimeout(() => {
       kofiScheduleTimer = null;
-      if (showKofiToast(opts)) {
+      if (showKofiToast({ ...opts, now: new Date() })) {
         kofiPendingOpts = null;
       }
     }, delayMs);

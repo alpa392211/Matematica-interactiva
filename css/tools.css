@@ -4223,6 +4223,7 @@ body.exam-lockdown-active #btn-floating-open-quick-calc,
 body.exam-lockdown-active #btn-floating-open-sidebar,
 body.exam-lockdown-active #header-streak-pill,
 body.exam-lockdown-active #header-xp-pill,
+body.exam-lockdown-active #btn-theme-toggle,
 body.exam-lockdown-active #btn-floating-matetic-ai,
 body.exam-lockdown-active [data-open-matetic-ai] {
   display: none !important;
@@ -4393,3 +4394,8 @@ html[data-theme="dark"] .diag-detail-stage.is-ok { color: #6ee7b7; }
 
 
 
+
+/* v4.2.0: Salir del simulacro vive en la cabecera global */
+body.exam-lockdown-active .prepmat-exam-timers #btn-pm-exit-exam { display: none !important; }
+.header-exit-exam-btn[hidden] { display: none !important; }
+@media (pointer: coarse) { .prepmat-kbd-hint { display: none !important; } }
