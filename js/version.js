@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '4.1.4';
+  const APP_VERSION = '4.1.5';
   const APP_RELEASE_DATE = '2026-12-18';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '4.1.5',
+      date: '2026-12-18',
+      items: [
+        'Índice de la lección (Teoría, Ejemplos, Problemas, Exámenes) rediseñado: al subir o bajar ya no se expande de golpe ni empuja el contenido',
+        'El índice reserva su espacio y aparece/desaparece con un desvanecido suave, sin saltos de pantalla',
+        'El menú «Cambiar apartado» ahora se despliega como un panel flotante sobre el contenido',
+        'El botón «Reiniciar historial anti-repetición» de PrepMat ahora muestra un aviso con cuántas preguntas se liberaron',
+        'Si el banco se agota para un filtro, PrepMat reinicia solo el motor anti-repetición, limpia el historial de vistas y te lo avisa',
+        'El aviso de PrepMat es accesible (lector de pantalla) y respeta la opción de reducir animaciones',
+        'Se mantienen las correcciones de arranque, notificaciones, Ko-fi y Simulacro Oficial de la versión anterior'
+      ]
+    },
     {
       version: '4.1.4',
       date: '2026-12-18',

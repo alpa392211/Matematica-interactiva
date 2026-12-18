@@ -291,8 +291,10 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     clearSeenHashes() {
       const data = this.getData();
+      const cleared = Array.isArray(data.seenHashes) ? data.seenHashes.length : 0;
       data.seenHashes = [];
       this.saveData(data);
+      return cleared;
     },
 
     getErrorBank() {
@@ -6579,6 +6581,9 @@ window.MatInteractiva = window.MatInteractiva || {};
         : (profile ? 'exam' : 'none');
 
       const seenSet = PrepMatStorage.loadSeenSet();
+      const originalSeen = new Set(seenSet);
+      let recycledSeen = false;
+      this.lastRecycled = false;
       const usedStatements = new Set();
       const newHashes = [];
 
@@ -6676,6 +6681,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               const norm = this.normalizeStatement(cand.question);
               const hash = this.hashStatement(cand.question);
               if (!usedStatements.has(norm) && (allowSeen || !seenSet.has(hash))) {
+                if (originalSeen.has(hash)) recycledSeen = true;
                 usedStatements.add(norm);
                 seenSet.add(hash);
                 newHashes.push(hash);
@@ -6695,6 +6701,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               const norm = this.normalizeStatement(generated.question);
               const hash = this.hashStatement(generated.question);
               if (!usedStatements.has(norm) && (allowSeen || !seenSet.has(hash))) {
+                if (originalSeen.has(hash)) recycledSeen = true;
                 usedStatements.add(norm);
                 seenSet.add(hash);
                 newHashes.push(hash);
@@ -6723,6 +6730,11 @@ window.MatInteractiva = window.MatInteractiva || {};
             : (topicMeta ? topicMeta.name : 'Examen Temático'));
       }
 
+      if (recycledSeen) {
+        // El banco se agotó para este filtro: se limpia la memoria y se reinicia con lo recién usado
+        this.lastRecycled = true;
+        PrepMatStorage.clearSeenHashes();
+      }
       PrepMatStorage.markSeenHashes(newHashes);
 
       const qLimit = Number(options.questionTimeLimitSeconds) || 90;
@@ -7100,6 +7112,25 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (calc === 'scientific') return '🧮 Calculadora científica habilitada';
     if (calc === 'basic') return '🔢 Calculadora básica sugerida';
     return '✍️ Resolución analítica sin calculadora';
+  }
+
+  function showPrepMatNotice(message, kind) {
+    if (typeof document === 'undefined' || !document.body) return;
+    const old = document.getElementById('prepmat-notice');
+    if (old) old.remove();
+    const el = document.createElement('div');
+    el.id = 'prepmat-notice';
+    el.className = 'prepmat-notice no-print' + (kind ? ' is-' + kind : '');
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.textContent = message;
+    document.body.appendChild(el);
+    const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn) => setTimeout(fn, 16);
+    raf(() => raf(() => el.classList.add('is-visible')));
+    setTimeout(() => {
+      el.classList.remove('is-visible');
+      setTimeout(() => el.remove(), 320);
+    }, 4200);
   }
 
   function syncExamLockdown(active) {
@@ -7513,8 +7544,11 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     container.querySelector('#btn-pm-clear-seen')?.addEventListener('click', () => {
       haptic('confirm');
-      PrepMatStorage.clearSeenHashes();
+      const cleared = PrepMatStorage.clearSeenHashes();
       renderConfigView(container);
+      showPrepMatNotice(cleared > 0
+        ? '♻️ Motor anti-repetición reiniciado: se liberaron ' + cleared + ' preguntas vistas. Volverán a poder aparecer.'
+        : '♻️ Motor anti-repetición reiniciado. Aún no había preguntas registradas.', 'success');
     });
   }
 
@@ -7539,6 +7573,11 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (!exam || !exam.questions || !exam.questions.length) {
       renderConfigView(container);
       return;
+    }
+
+    if (ExamEngine.lastRecycled) {
+      ExamEngine.lastRecycled = false;
+      showPrepMatNotice('♻️ Ya viste casi todas las preguntas de este filtro: el motor anti-repetición se reinició solo y limpió el historial de preguntas vistas.', 'info');
     }
 
     uiState.examRemainingSeconds = exam.timeLimitSeconds || 0;

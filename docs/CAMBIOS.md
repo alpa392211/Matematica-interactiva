@@ -5,6 +5,16 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 > **Nota de marca**: A partir de la Fase 15 el proyecto se llama **MateTic** (*Matemáticas Interactivas*, desarrollado por **ALPA Studio**). Las entradas históricas ya escritas en `docs/CAMBIOS.md` y `docs/CAMBIOS_CONTENIDO.md` conservan la denominación previa al cambio de nombre.
 
 ---
+## v4.1.5 — Índice de lección suave y motor anti-repetición de PrepMat con aviso
+  - Índice de la lección (Teoría, Ejemplos, Problemas, Exámenes) rediseñado: al subir o bajar ya no se expande de golpe ni empuja el contenido.
+  - El índice reserva su espacio y aparece/desaparece con un desvanecido suave, sin saltos de pantalla.
+  - El menú «Cambiar apartado» ahora se despliega como un panel flotante sobre el contenido.
+  - El botón «Reiniciar historial anti-repetición» de PrepMat ahora muestra un aviso con cuántas preguntas se liberaron.
+  - Si el banco se agota para un filtro, PrepMat reinicia solo el motor anti-repetición, limpia el historial de vistas y te lo avisa.
+  - El aviso de PrepMat es accesible (lector de pantalla) y respeta la opción de reducir animaciones.
+  - Se mantienen las correcciones de arranque, notificaciones, Ko-fi y Simulacro Oficial de la versión anterior.
+  - Archivos: `css/v5-redesign.css`, `js/views/subject.js`, `js/tools/prepmat.js`, `css/tools.css`.
+
 ## v4.1.4 — Arranque limpio, notificaciones fiables y Simulacro Oficial más limpio
   - Arranque más limpio en Android: se eliminó el bloque negro entre el splash y la app, con el mismo azul en tema claro y oscuro.
   - Notificaciones diarias fiables en la APK: se reprograman solas al abrir la app y quedan programadas 14 días con frases variadas.

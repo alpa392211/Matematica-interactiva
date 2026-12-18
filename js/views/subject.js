@@ -398,6 +398,24 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
 
     syncTabsPullSummary();
 
+    // Reserva la altura del indice para que colapsar/expandir no empuje el contenido
+    const measureTabsHeight = () => {
+      if (!tabsDock || tabsDock.classList.contains('is-dock-collapsed')) return;
+      const el = tabsDock.querySelector('.hscroll-shell.is-learning-tabs') || tabsDock.querySelector('.learning-tabs');
+      const h = el ? Math.ceil(el.getBoundingClientRect().height) : 0;
+      if (h > 0) tabsDock.style.setProperty('--lt-h', h + 'px');
+    };
+    if (main._learningTabsResizeCleanup) {
+      try { main._learningTabsResizeCleanup(); } catch (_) {}
+      main._learningTabsResizeCleanup = null;
+    }
+    if (tabsDock) {
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(measureTabsHeight));
+      else measureTabsHeight();
+      window.addEventListener('resize', measureTabsHeight, { passive: true });
+      main._learningTabsResizeCleanup = () => window.removeEventListener('resize', measureTabsHeight);
+    }
+
     if (main._learningTabsObserver) {
       try { main._learningTabsObserver.disconnect(); } catch (_) {}
       main._learningTabsObserver = null;

@@ -2181,3 +2181,79 @@ html.has-open-overlay .web-apk-download-fab {
   background: color-mix(in srgb, #f59e0b 11%, transparent);
   border-color: color-mix(in srgb, #f59e0b 38%, var(--border-light));
 }
+
+/* ==========================================================================
+   Indice de lecciones (Teoria / Ejemplos / Problemas / Examenes):
+   el dock reserva su altura, asi al colapsar o expandir NUNCA empuja el contenido.
+   ========================================================================== */
+.learning-tabs-dock {
+  display: block;
+  height: var(--lt-h, auto);
+  pointer-events: none;
+  contain: layout;
+}
+.learning-tabs-dock > * { pointer-events: auto; }
+
+.learning-tabs-dock > .learning-tabs,
+.learning-tabs-dock > .hscroll-shell.is-learning-tabs {
+  transition: opacity 240ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+  transform-origin: top center;
+  will-change: opacity, transform;
+}
+.learning-tabs-dock > .learning-tabs { display: grid; }
+.learning-tabs-dock > .hscroll-shell.is-learning-tabs { display: block; }
+
+.learning-tabs-dock.is-dock-collapsed:not(.is-dock-expanded) > .learning-tabs,
+.learning-tabs-dock.is-dock-collapsed:not(.is-dock-expanded) > .hscroll-shell.is-learning-tabs,
+.learning-tabs-dock.is-dock-collapsed.is-dock-expanded > .learning-tabs,
+.learning-tabs-dock.is-dock-collapsed.is-dock-expanded > .hscroll-shell.is-learning-tabs {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  animation: none;
+}
+.learning-tabs-dock.is-dock-collapsed:not(.is-dock-expanded) > .learning-tabs,
+.learning-tabs-dock.is-dock-collapsed:not(.is-dock-expanded) > .hscroll-shell.is-learning-tabs {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-6px) scale(0.985);
+  transition: opacity 180ms ease, transform 220ms ease, visibility 0s linear 220ms;
+}
+.learning-tabs-dock.is-dock-collapsed.is-dock-expanded > .learning-tabs,
+.learning-tabs-dock.is-dock-collapsed.is-dock-expanded > .hscroll-shell.is-learning-tabs {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  top: 2.9rem;
+  box-shadow: var(--shadow-lg);
+}
+
+.learning-tabs-dock > .learning-tabs-pull-tab {
+  display: inline-flex;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  animation: none;
+  transition: opacity 220ms ease, visibility 0s linear 220ms, border-color 180ms ease, box-shadow 180ms ease;
+}
+.learning-tabs-dock.is-dock-collapsed > .learning-tabs-pull-tab {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  animation: none;
+  transition: opacity 240ms ease 60ms, visibility 0s, border-color 180ms ease, box-shadow 180ms ease;
+}
+.learning-tabs-dock.is-dock-returning > .learning-tabs,
+.learning-tabs-dock.is-dock-returning > .hscroll-shell.is-learning-tabs { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .learning-tabs-dock > *,
+  .learning-tabs-dock > .learning-tabs-pull-tab { transition: none !important; }
+}
