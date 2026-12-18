@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '4.1.7';
+  const APP_VERSION = '4.1.8';
   const APP_RELEASE_DATE = '2026-12-18';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '4.1.8',
+      date: '2026-12-18',
+      items: [
+        'Píldora del índice de lección corregida: ahora siempre queda exactamente centrada al bajar (inmune a :hover o toque en móvil)',
+        'Se corrigió el desplazamiento hacia la derecha que ocurría al anular translateX(-50%) en pantallas táctiles',
+        'Al volver a subir, la pastilla se expande suavemente desde el centro hasta el bloque completo de las 4 pestañas',
+        'Los 4 apartados (Teoría, Ejemplos, Problemas y Exámenes) aparecen juntos y legibles sin cortes de palabra',
+        'El menú desplegable al tocar la píldora también se abre perfectamente centrado sobre el contenido',
+        'Actualización incremental consecutiva respecto a la versión anterior sin saltos adicionales de numeración',
+        'Verificación completa de consistencia de versión, recursos offline y pruebas matemáticas'
+      ]
+    },
     {
       version: '4.1.7',
       date: '2026-12-18',

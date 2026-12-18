@@ -5,6 +5,16 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 > **Nota de marca**: A partir de la Fase 15 el proyecto se llama **MateTic** (*Matemáticas Interactivas*, desarrollado por **ALPA Studio**). Las entradas históricas ya escritas en `docs/CAMBIOS.md` y `docs/CAMBIOS_CONTENIDO.md` conservan la denominación previa al cambio de nombre.
 
 ---
+## v4.1.8 — Píldora del índice siempre centrada y expansión fluida hacia las 4 pestañas
+  - Píldora del índice de lección corregida: ahora siempre queda exactamente centrada al bajar (inmune a :hover o toque en móvil).
+  - Se corrigió el desplazamiento hacia la derecha que ocurría al anular translateX(-50%) en pantallas táctiles.
+  - Al volver a subir, la pastilla se expande suavemente desde el centro hasta el bloque completo de las 4 pestañas.
+  - Los 4 apartados (Teoría, Ejemplos, Problemas y Exámenes) aparecen juntos y legibles sin cortes de palabra.
+  - El menú desplegable al tocar la píldora también se abre perfectamente centrado sobre el contenido.
+  - Actualización incremental consecutiva respecto a la versión anterior sin saltos adicionales de numeración.
+  - Verificación completa de consistencia de versión, recursos offline y pruebas matemáticas.
+  - Archivos: `css/v5-redesign.css`, `js/views/subject.js`.
+
 ## v4.1.7 — Arranque sin parpadeo, tema claro/oscuro restaurado e índice sin reflujo
   - Splash inline en el primer fotograma: CSS crítico completo de #app-splash dentro de <head> para pintarse al instante.
   - Nuevo fondo nativo bg_splash_gradient.xml (#0B1C4F, #124CA3, #0097FB, #5C2AAB) aplicado a windowBackground y MainActivity para eliminar el parpadeo negro y azul sólido.

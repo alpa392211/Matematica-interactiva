@@ -2184,10 +2184,10 @@ html.has-open-overlay .web-apk-download-fab {
 
 /* ==========================================================================
    Indice de lecciones (Teoria / Ejemplos / Problemas / Examenes):
-   - Zero reflow al hacer scroll: la barra completa fluye normalmente con la
-     pagina y al pasar arriba aparece una pildora fija (solo transform/opacity).
-   - Al tocar la pildora se despliega un panel flotante sin empujar el texto.
-   - Sin cortes de palabra a la mitad en movil.
+   - Pildora siempre centrada (left:0; right:0; margin-inline:auto).
+   - Nunca se desplaza a la derecha por :hover ni por transform.
+   - Al volver arriba, la pildora se expande hacia el bloque de 4 pestanas
+     mientras los 4 apartados aparecen fluidos y sin cortes de palabra.
    ========================================================================== */
 .learning-tabs-dock {
   position: static;
@@ -2204,25 +2204,34 @@ html.has-open-overlay .web-apk-download-fab {
   position: static;
   width: 100%;
   opacity: 1;
-  transform: none;
+  transform: translateY(0) scale(1);
+  transform-origin: top center;
   max-height: none;
   overflow: visible;
   animation: none;
-  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* En estado colapsado, la barra sigue en su flujo natural arriba (sin salto) */
+/* Al bajar, la barra grande permanece en su flujo natural y se atenua suavemente */
 .learning-tabs-dock.is-dock-collapsed:not(.is-dock-expanded) > .learning-tabs,
 .learning-tabs-dock.is-dock-collapsed:not(.is-dock-expanded) > .hscroll-shell.is-learning-tabs {
-  opacity: 0.25;
+  opacity: 0;
   pointer-events: none;
-  transform: none;
+  transform: translateY(-6px) scaleX(0.86) scaleY(0.92);
   max-height: none;
   visibility: visible;
   overflow: visible;
 }
 
-/* Al tocar la pildora flotante, la barra se abre como panel fijo sobre el contenido */
+/* Al volver arriba, las 4 pestanas se expanden suavemente desde el centro */
+.learning-tabs-dock.is-dock-returning > .learning-tabs,
+.learning-tabs-dock.is-dock-returning > .hscroll-shell.is-learning-tabs {
+  animation: learningTabsExpandIn 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Al tocar la pildora centrada, el panel de 4 pestanas se expande centrado debajo */
 .learning-tabs-dock.is-dock-collapsed.is-dock-expanded > .learning-tabs,
 .learning-tabs-dock.is-dock-collapsed.is-dock-expanded > .hscroll-shell.is-learning-tabs {
   position: fixed;
@@ -2231,35 +2240,39 @@ html.has-open-overlay .web-apk-download-fab {
   right: 12px;
   width: auto;
   max-width: 720px;
-  margin: 0 auto;
+  margin-left: auto;
+  margin-right: auto;
   z-index: 46;
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
   transform: translateY(0) scale(1);
+  transform-origin: top center;
   max-height: none;
   overflow: visible;
   box-shadow: var(--shadow-lg);
-  animation: learningTabsDropIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: learningTabsExpandIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes learningTabsDropIn {
+@keyframes learningTabsExpandIn {
   from {
-    opacity: 0;
-    transform: translateY(-8px) scale(0.97);
+    opacity: 0.2;
+    transform: translateY(-10px) scaleX(0.72) scaleY(0.88);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0) scaleX(1) scaleY(1);
   }
 }
 
-/* Pildora flotante compacta: solo GPU transform + opacity, sin cambios de altura */
+/* Pildora flotante centrada con margin-inline:auto (inmune a :hover/transform) */
 .learning-tabs-dock > .learning-tabs-pull-tab {
   position: fixed;
   top: calc(var(--header-height) + 0.55rem + env(safe-area-inset-top, 0px));
-  left: 50%;
-  right: auto;
+  left: 0;
+  right: 0;
+  margin-left: auto;
+  margin-right: auto;
   translate: none;
   z-index: 47;
   display: inline-flex;
@@ -2271,33 +2284,37 @@ html.has-open-overlay .web-apk-download-fab {
   min-height: 38px;
   max-height: none;
   padding: 0.34rem 0.92rem;
-  margin: 0;
   border-width: 1.5px;
   overflow: hidden;
   white-space: nowrap;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translate(-50%, -14px) scale(0.92);
+  transform: translateY(6px) scaleX(1.18) scaleY(0.92);
   transform-origin: top center;
   animation: none;
   will-change: transform, opacity;
   transition:
     opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 180ms ease,
     box-shadow 180ms ease,
-    visibility 0s linear 300ms;
+    visibility 0s linear 320ms;
+}
+
+.learning-tabs-dock > .learning-tabs-pull-tab:hover,
+.learning-tabs-dock > .learning-tabs-pull-tab:focus-visible {
+  transform: translateY(-1px) scale(1);
 }
 
 .learning-tabs-dock.is-dock-collapsed > .learning-tabs-pull-tab {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transform: translate(-50%, 0) scale(1);
+  transform: translateY(0) scaleX(1) scaleY(1);
   transition:
     opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 180ms ease,
     box-shadow 180ms ease,
     visibility 0s linear 0s;
@@ -2309,11 +2326,6 @@ html.has-open-overlay .web-apk-download-fab {
   flex-shrink: 0;
   word-break: keep-all;
   overflow-wrap: normal;
-}
-
-.learning-tabs-dock.is-dock-returning > .learning-tabs,
-.learning-tabs-dock.is-dock-returning > .hscroll-shell.is-learning-tabs {
-  animation: none;
 }
 
 /* Evita que las etiquetas de Teoria / Ejemplos / Problemas / Examenes se partan a la mitad */

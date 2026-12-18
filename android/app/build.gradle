@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "com.alpastudio.matetic"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 40107
-        versionName "4.1.7"
+        versionCode 40108
+        versionName "4.1.8"
         ndk {
             abiFilters "arm64-v8a"
         }

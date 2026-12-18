@@ -427,9 +427,14 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
               setDockExpanded(false);
             }
           } else {
+            const wasCollapsed = tabsDock.classList.contains('is-dock-collapsed');
             tabsDock.classList.remove('is-dock-collapsed');
-            tabsDock.classList.remove('is-dock-returning');
             setDockExpanded(false);
+            if (wasCollapsed) {
+              tabsDock.classList.add('is-dock-returning');
+              if (tabsDock._returnTimer) clearTimeout(tabsDock._returnTimer);
+              tabsDock._returnTimer = setTimeout(() => { tabsDock.classList.remove('is-dock-returning'); }, 360);
+            }
             if (pullBtn) pullBtn.setAttribute('aria-expanded', 'true');
           }
         }, { threshold: 0, rootMargin: '-88px 0px 0px 0px' });
