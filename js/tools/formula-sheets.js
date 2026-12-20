@@ -3051,7 +3051,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       <section class="content-card fs-controls-panel no-print">
         <div class="fs-controls-top-row">
           <!-- Selector de las 2 Modalidades -->
-          <div class="fs-modality-switch" role="tablist" aria-label="Modalidad de visualización del formulario">
+          <div class="fs-modality-switch lg-liquid-group" role="tablist" aria-label="Modalidad de visualización del formulario">
+            <span class="lg-liquid-glider" aria-hidden="true"></span>
             <button
               type="button"
               role="tab"
@@ -3090,7 +3091,8 @@ window.MatInteractiva = window.MatInteractiva || {};
 
         <!-- Barra de Estudio: Filtros por tipo/favoritas, Modo Repaso (Flashcards) y Tamaño de Papel -->
         <div class="fs-study-toolbar">
-          <div class="fs-kind-filter-group" role="group" aria-label="Filtrar por tipo de ficha">
+          <div class="fs-kind-filter-group lg-liquid-group" role="group" aria-label="Filtrar por tipo de ficha">
+            <span class="lg-liquid-glider" aria-hidden="true"></span>
             <button
               type="button"
               class="fs-filter-pill ${sheetState.kindFilter === 'all' ? 'active' : ''}"
@@ -3195,6 +3197,53 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
   }
 
+  function syncFormulaGliders(container, animate) {
+    const syncFn = ns.Views?.Components?.syncLiquidGlider;
+    if (typeof syncFn !== 'function' || !container) return;
+    const modSwitch = container.querySelector('.fs-modality-switch.lg-liquid-group');
+    if (modSwitch) syncFn(modSwitch, '.fs-modality-btn.active', '.lg-liquid-glider', animate);
+    const kindGroup = container.querySelector('.fs-kind-filter-group.lg-liquid-group');
+    if (kindGroup) syncFn(kindGroup, '.fs-filter-pill.active', '.lg-liquid-glider', animate);
+  }
+
+  function syncFormulaControlsAndRefresh(container, animateGlider = true) {
+    const prevScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
+    const activeModObj = FORMULA_SHEETS_DATA.find(m => m.id === sheetState.selectedSubjectId) || FORMULA_SHEETS_DATA[0];
+
+    container.querySelectorAll('[data-fs-modality]').forEach(b => {
+      const isAct = b.getAttribute('data-fs-modality') === sheetState.modality;
+      b.classList.toggle('active', isAct);
+      b.setAttribute('aria-selected', isAct ? 'true' : 'false');
+    });
+    container.querySelectorAll('[data-fs-kind-filter]').forEach(pill => {
+      const isAct = pill.getAttribute('data-fs-kind-filter') === sheetState.kindFilter;
+      pill.classList.toggle('active', isAct);
+      pill.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+    });
+    container.querySelectorAll('[data-fs-select-subj]').forEach(pill => {
+      const isAct = sheetState.modality === 'single' && pill.getAttribute('data-fs-select-subj') === sheetState.selectedSubjectId;
+      pill.classList.toggle('active', isAct);
+    });
+    const desktopLbl = container.querySelector('.fs-selector-label-desktop');
+    if (desktopLbl) {
+      desktopLbl.textContent = sheetState.modality === 'single'
+        ? 'Selecciona el módulo académico cuyo formulario deseas consultar o imprimir:'
+        : 'Vista de Compendio General activa (toca cualquier módulo para filtrar solo ese tema):';
+    }
+    const mobileLbl = container.querySelector('.fs-selector-label-mobile');
+    if (mobileLbl) {
+      mobileLbl.textContent = sheetState.modality === 'single'
+        ? `📚 Módulo: ${activeModObj.moduleNumber}. ${activeModObj.shortName} (cambiar módulo)`
+        : '📚 Compendio general (filtrar por módulo)';
+    }
+    syncFormulaGliders(container, animateGlider);
+    refreshDocumentMount(container);
+    if (typeof window !== 'undefined') {
+      window.scrollTo(0, prevScrollY);
+      requestAnimationFrame(() => window.scrollTo(0, prevScrollY));
+    }
+  }
+
   function refreshDocumentMount(container) {
     const mount = container.querySelector('#fs-document-mount');
     if (!mount) return;
@@ -3214,7 +3263,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (target.closest('#btn-fs-favs-all-modules')) {
         sheetState.modality = 'all';
         sheetState.kindFilter = 'favorites';
-        renderFormulaSheetsView(container);
+        syncFormulaControlsAndRefresh(container, true);
         return;
       }
 
@@ -3222,7 +3271,9 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (target.closest('#btn-fs-clear-search-empty')) {
         sheetState.searchQuery = '';
         sheetState.kindFilter = 'all';
-        renderFormulaSheetsView(container);
+        const searchInp = container.querySelector('#fs-search-input');
+        if (searchInp) searchInp.value = '';
+        syncFormulaControlsAndRefresh(container, true);
         return;
       }
 
@@ -3383,7 +3434,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       btn.addEventListener('click', () => {
         const mode = btn.getAttribute('data-fs-modality');
         sheetState.modality = mode === 'all' ? 'all' : 'single';
-        renderFormulaSheetsView(container);
+        syncFormulaControlsAndRefresh(container, true);
       });
     });
 
@@ -3394,17 +3445,13 @@ window.MatInteractiva = window.MatInteractiva || {};
         sheetState.kindFilter = ['all', 'formula', 'method', 'favorites'].includes(nextFilter)
           ? nextFilter
           : 'all';
-        container.querySelectorAll('[data-fs-kind-filter]').forEach(pill => {
-          const isAct = pill.getAttribute('data-fs-kind-filter') === sheetState.kindFilter;
-          pill.classList.toggle('active', isAct);
-          pill.setAttribute('aria-pressed', isAct ? 'true' : 'false');
-        });
-        refreshDocumentMount(container);
+        syncFormulaControlsAndRefresh(container, true);
       });
     });
 
     // Modo Repaso / Flashcards toggle
     container.querySelector('#btn-fs-flashcard-toggle')?.addEventListener('click', () => {
+      const prevScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
       sheetState.flashcardMode = !sheetState.flashcardMode;
       sheetState.revealedCards = new Set();
       const toggleBtn = container.querySelector('#btn-fs-flashcard-toggle');
@@ -3416,10 +3463,15 @@ window.MatInteractiva = window.MatInteractiva || {};
           : '🧠 Modo Repaso / Flashcards';
       }
       refreshDocumentMount(container);
+      if (typeof window !== 'undefined') {
+        window.scrollTo(0, prevScrollY);
+        requestAnimationFrame(() => window.scrollTo(0, prevScrollY));
+      }
     });
 
     // Selector desplegable de tamaño de papel (Carta, A4, Oficio)
     container.querySelector('#fs-page-size-select')?.addEventListener('change', (ev) => {
+      const prevScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
       const sizeId = ev.target.value;
       if (!LOCAL_PAGE_SIZES[sizeId]) return;
       sheetState.pageSize = sizeId;
@@ -3430,6 +3482,10 @@ window.MatInteractiva = window.MatInteractiva || {};
         printBtn.setAttribute('title', `Imprimir o guardar como PDF en tamaño ${spec.shortLabel}`);
       }
       refreshDocumentMount(container);
+      if (typeof window !== 'undefined') {
+        window.scrollTo(0, prevScrollY);
+        requestAnimationFrame(() => window.scrollTo(0, prevScrollY));
+      }
     });
 
     // Selección de uno de los 13 módulos
@@ -3438,7 +3494,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         const subjId = btn.getAttribute('data-fs-select-subj');
         sheetState.modality = 'single';
         sheetState.selectedSubjectId = subjId;
-        renderFormulaSheetsView(container);
+        syncFormulaControlsAndRefresh(container, true);
       });
     });
 
@@ -3454,6 +3510,11 @@ window.MatInteractiva = window.MatInteractiva || {};
     });
 
     bindDocumentInternalEvents(container);
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => syncFormulaGliders(container, false));
+    } else {
+      syncFormulaGliders(container, false);
+    }
   }
 
   ns.FormulaSheetsTool = {

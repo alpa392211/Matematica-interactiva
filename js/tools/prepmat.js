@@ -7710,17 +7710,18 @@ window.MatInteractiva = window.MatInteractiva || {};
           <span class="dp-advanced-chevron" aria-hidden="true">▾</span>
         </summary>
         <div class="prepmat-special-body">
-          <div class="pm-custom-chips" role="group" aria-label="Ramas a incluir">
+          <div class="pm-custom-grid" role="group" aria-label="Ramas a incluir">
             ${TOPICS.map((t) => {
               const selected = uiState.customTopics.includes(t.id);
               const w = Number(uiState.customWeights[t.id]) === 2 ? 2 : 1;
               return `
-                <div class="pm-custom-chip-wrap ${selected ? 'is-selected' : ''}">
-                  <button type="button" class="pm-custom-chip ${selected ? 'is-selected' : ''}" data-pm-custom-topic="${t.id}" aria-pressed="${selected ? 'true' : 'false'}">
-                    <span>${t.icon}</span>
-                    <span>${t.shortName}</span>
+                <div class="pm-custom-card ${selected ? 'is-selected' : ''}">
+                  <button type="button" class="pm-custom-card-main" data-pm-custom-topic="${t.id}" aria-pressed="${selected ? 'true' : 'false'}">
+                    <span class="pm-custom-icon" aria-hidden="true">${t.icon}</span>
+                    <span class="pm-custom-name">${t.shortName}</span>
+                    <span class="pm-custom-check" aria-hidden="true">${selected ? '✓' : '+'}</span>
                   </button>
-                  ${selected ? `<button type="button" class="pm-weight-btn" data-pm-custom-weight="${t.id}" title="Cambiar peso en el examen">${w}×</button>` : ''}
+                  ${selected ? `<button type="button" class="pm-weight-btn" data-pm-custom-weight="${t.id}" title="Cambiar peso en el examen">Peso ${w}×</button>` : ''}
                 </div>
               `;
             }).join('')}
@@ -7930,7 +7931,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         const id = btn.getAttribute('data-pm-custom-weight');
         const nextW = Number(uiState.customWeights[id]) === 2 ? 1 : 2;
         uiState.customWeights[id] = nextW;
-        btn.textContent = `${nextW}×`;
+        btn.textContent = `Peso ${nextW}×`;
       });
     });
 
@@ -8265,12 +8266,13 @@ window.MatInteractiva = window.MatInteractiva || {};
 
         ${qType === 'open' ? `
           <div class="prepmat-open-box">
-            <label class="prepmat-control-title" for="pm-open-answer-input">✍️ Escribe tu resultado (ej. 3/4, 2x+1, sqrt(2))</label>
-            <div class="prepmat-open-input-row">
-              <div id="pm-open-math-mount" class="prepmat-open-mount" data-placeholder="Escribe tu respuesta matemática..."></div>
-              <button type="button" class="btn btn-outline btn-sm" id="btn-pm-open-vkb" title="Mostrar teclado matemático">⌨️ Teclado</button>
+            <label class="prepmat-control-title" for="pm-open-answer-input">Escribe tu resultado matemático ${renderRich('(ej. $\\frac{3}{4}$, $2x+1$, $\\sqrt{2}$)')}</label>
+            <div id="pm-open-math-mount" class="prepmat-open-mount" data-placeholder="Escribe tu respuesta matemática..."></div>
+            <div class="prepmat-open-controls-bar">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-pm-open-vkb" aria-expanded="false">⌨️ Teclado Matemático</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-pm-open-expand" aria-pressed="false">⤢ Ampliar campo</button>
             </div>
-            <div id="pm-open-vkb-drawer" class="prepmat-open-vkb" hidden></div>
+            <div id="pm-open-vkb-drawer" class="prepmat-open-vkb exercise-vkb-drawer is-collapsed"></div>
           </div>
         ` : (qType === 'order_steps' ? `
           <div class="prepmat-order-list" id="pm-order-list" role="list" aria-label="Pasos a ordenar">
@@ -8393,6 +8395,13 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (qType === 'open') {
       const mountEl = container.querySelector('#pm-open-math-mount');
       const submitBtn = container.querySelector('#btn-pm-submit-opt');
+      const expandBtn = container.querySelector('#btn-pm-open-expand');
+      expandBtn?.addEventListener('click', () => {
+        haptic('light');
+        const expanded = mountEl ? mountEl.classList.toggle('is-expanded') : false;
+        expandBtn.setAttribute('aria-pressed', expanded ? 'true' : 'false');
+        expandBtn.textContent = expanded ? '⤡ Reducir campo' : '⤢ Ampliar campo';
+      });
       const syncOpenDraft = (val) => {
         uiState.openAnswerDraft = String(val || '');
         if (submitBtn) submitBtn.disabled = !uiState.openAnswerDraft.trim();
@@ -8401,17 +8410,41 @@ window.MatInteractiva = window.MatInteractiva || {};
         let ctrl = null;
         if (ns.MathInput && typeof ns.MathInput.createMathFieldController === 'function') {
           ctrl = ns.MathInput.createMathFieldController(mountEl, {
-            initialValue: uiState.openAnswerDraft || '',
-            disabled: isLocked,
+            id: 'pm-open-mf',
+            fallbackInputId: 'pm-open-answer-input',
+            initialCasValue: uiState.openAnswerDraft || '',
+            placeholder: 'Escribe tu respuesta matemática...',
+            compact: false,
+            hideNativeToggle: true,
+            disableNativeKeyboard: true,
+            disableMenu: true,
             onChange: (val) => syncOpenDraft(val),
             onSubmit: () => container.querySelector('#btn-pm-submit-opt')?.click()
           });
           const vkbDrawer = container.querySelector('#pm-open-vkb-drawer');
           const vkbBtn = container.querySelector('#btn-pm-open-vkb');
           if (vkbBtn && vkbDrawer && typeof ns.MathInput.renderVisualKeyboard === 'function') {
-            ns.MathInput.renderVisualKeyboard(vkbDrawer, () => ctrl, { compact: true });
+            const setVkbOpen = (nextOpen) => {
+              vkbDrawer.classList.toggle('is-open', nextOpen);
+              vkbDrawer.classList.toggle('is-collapsed', !nextOpen);
+              vkbBtn.classList.toggle('active', nextOpen);
+              vkbBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+              vkbBtn.textContent = nextOpen ? '⌨️ Ocultar Teclado' : '⌨️ Teclado Matemático';
+              if (nextOpen) {
+                ctrl?.focus?.();
+                setTimeout(() => { try { window.dispatchEvent(new Event('resize')); } catch (_) {} }, 60);
+              }
+            };
+            ns.MathInput.renderVisualKeyboard(vkbDrawer, () => ctrl, {
+              collapsible: true,
+              initialCategory: 'basicas',
+              title: 'Teclado Matemático (6 Categorías)',
+              onClose: () => setVkbOpen(false)
+            });
+            vkbBtn.addEventListener('mousedown', (ev) => ev.preventDefault());
             vkbBtn.addEventListener('click', () => {
-              vkbDrawer.hidden = !vkbDrawer.hidden;
+              haptic('light');
+              setVkbOpen(!vkbDrawer.classList.contains('is-open'));
             });
           } else if (vkbBtn) {
             vkbBtn.hidden = true;

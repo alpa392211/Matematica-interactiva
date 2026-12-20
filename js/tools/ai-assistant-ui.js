@@ -303,7 +303,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   function getModelShortLabel() {
     const llm = ns.Native && ns.Native.LLM;
-    const freeTag = getPrefs().aiFreeModeUnlocked ? ' 🔓' : '';
+    const freeTag = getPrefs().aiFreeModeUnlocked ? ' · Libre' : '';
     if (llm && typeof llm.isModelLoaded === 'function' && llm.isModelLoaded()) {
       const id = String(llm.getLoadedModelId?.() || '');
       if (id.includes('abliterated')) return 'MateTic IA Libre' + freeTag;
@@ -319,7 +319,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   function getModelCompactLabel() {
     const llm = ns.Native && ns.Native.LLM;
-    const freeTag = getPrefs().aiFreeModeUnlocked ? ' 🔓' : '';
+    const freeTag = getPrefs().aiFreeModeUnlocked ? ' · Libre' : '';
     if (llm && typeof llm.isModelLoaded === 'function' && llm.isModelLoaded()) {
       const id = String(llm.getLoadedModelId?.() || '');
       if (id.includes('abliterated')) return 'Libre' + freeTag;
@@ -386,6 +386,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   const CHECK_ICON_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
   const REPEAT_ICON_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>';
   const EDIT_ICON_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4z"/></svg>';
+  const TRASH_ICON_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6"/><path d="M19 6l-1 13.5A1.5 1.5 0 0 1 16.5 21h-9A1.5 1.5 0 0 1 6 19.5L5 6"/></svg>';
 
   function toLatexFragment(expr) {
     let s = String(expr || '').trim();
@@ -482,7 +483,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     return `
       <div class="ai-how-it-works-box ai-popover-sheet" id="ai-how-it-works-box">
         <div class="ai-how-it-works-head">
-          <strong>✨ Bienvenido a MateTic AI</strong>
+          <strong>Bienvenido a MateTic AI</strong>
         </div>
         <div class="ai-how-it-works-body">
           <ul>
@@ -492,7 +493,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           </ul>
           <div class="ai-how-it-works-links">
             <button type="button" class="btn btn-primary btn-sm" id="btn-ai-welcome-accept">Entendido</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-open-legal">⚖️ Aviso Legal</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-open-legal">Aviso Legal</button>
           </div>
         </div>
       </div>
@@ -518,7 +519,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     } else {
       text = '<strong>Versión web:</strong> aquí funciona MateTic IA Instantánea; los modelos descargables están en la app Android.';
     }
-    return `<div class="ai-platform-notice" id="ai-platform-notice" role="note">ℹ️ ${text}</div>`;
+    return `<div class="ai-platform-notice" id="ai-platform-notice" role="note">${text}</div>`;
   }
 
   function buildModelsPanelMarkup() {
@@ -533,7 +534,8 @@ window.MatInteractiva = window.MatInteractiva || {};
         </div>
         <div class="ai-models-toolbar">
           <input type="search" id="ai-models-search" class="ws-input-control ai-panel-search" placeholder="Buscar modelo…" aria-label="Buscar modelo de IA" />
-          <div class="ai-models-filters" id="ai-models-filters" role="group" aria-label="Filtrar modelos">
+          <div class="ai-models-filters lg-liquid-group" id="ai-models-filters" role="group" aria-label="Filtrar modelos">
+            <span class="lg-liquid-glider" aria-hidden="true"></span>
             <button type="button" class="ai-filter-chip is-active" data-ai-model-filter="todos">Todos</button>
             <button type="button" class="ai-filter-chip" data-ai-model-filter="incluidos">Incluidos</button>
             <button type="button" class="ai-filter-chip" data-ai-model-filter="descargables">Descargables</button>
@@ -549,7 +551,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       <section class="ai-chats-panel ai-popover-sheet" id="ai-chats-panel" aria-label="Historial de chats guardados" hidden>
         <div class="ai-models-panel-head">
           <div>
-            <strong>💬 Tus conversaciones</strong>
+            <strong>Tus conversaciones</strong>
             <span class="ai-models-hw-line" id="ai-chats-storage-line">Guardados en tu dispositivo</span>
           </div>
           <div class="ai-chats-head-btns">
@@ -562,7 +564,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         </div>
         <div class="ai-chats-list" id="ai-chats-list"></div>
         <div class="ai-chats-footer">
-          <button type="button" class="btn btn-outline btn-sm ai-delete-all-subtle" id="btn-ai-delete-all-chats">🗑️ Borrar todos los chats</button>
+          <button type="button" class="btn btn-outline btn-sm ai-delete-all-subtle" id="btn-ai-delete-all-chats">Borrar todos los chats</button>
         </div>
       </section>
     `;
@@ -650,15 +652,6 @@ window.MatInteractiva = window.MatInteractiva || {};
             </div>
           </div>
 
-          <div class="ai-bg-generation-banner" id="ai-bg-generation-banner" role="status" aria-live="polite" hidden>
-            <span class="ai-bg-gen-text" id="ai-bg-gen-text">✍️ Otro chat sigue escribiendo…</span>
-            <div class="ai-bg-gen-actions">
-              <button type="button" class="btn btn-primary btn-sm" id="btn-ai-bg-view">Ver chat</button>
-              <button type="button" class="btn btn-outline btn-sm" id="btn-ai-bg-stop">■ Detener</button>
-              <button type="button" class="btn btn-glass btn-sm" id="btn-ai-bg-dismiss" aria-label="Ocultar aviso" hidden>✕</button>
-            </div>
-          </div>
-
           <div class="ai-chat-thread" id="ai-chat-thread" aria-live="polite">
             ${buildEmptyStateMarkup()}
           </div>
@@ -667,25 +660,28 @@ window.MatInteractiva = window.MatInteractiva || {};
             <div class="ai-options-popover ai-popover-sheet" id="ai-options-popover" role="dialog" aria-label="Opciones de estilo, pensamiento y longitud" hidden>
               <div class="ai-opt-group">
                 <span class="ai-opt-label">Estilo de respuesta</span>
-                <div class="ai-mode-switch" role="group" aria-label="Modo de respuesta de MateTic AI">
-                  <button type="button" class="settings-seg-btn ${currentMode === 'structured' ? 'is-active' : ''}" data-ai-mode="structured" aria-pressed="${currentMode === 'structured'}">📐 Paso a paso</button>
-                  <button type="button" class="settings-seg-btn ${currentMode === 'conceptual' ? 'is-active' : ''}" data-ai-mode="conceptual" aria-pressed="${currentMode === 'conceptual'}">💡 Conceptual</button>
+                <div class="ai-mode-switch lg-liquid-group" role="group" aria-label="Modo de respuesta de MateTic AI">
+                  <span class="lg-liquid-glider" aria-hidden="true"></span>
+                  <button type="button" class="settings-seg-btn ${currentMode === 'structured' ? 'is-active' : ''}" data-ai-mode="structured" aria-pressed="${currentMode === 'structured'}">Paso a paso</button>
+                  <button type="button" class="settings-seg-btn ${currentMode === 'conceptual' ? 'is-active' : ''}" data-ai-mode="conceptual" aria-pressed="${currentMode === 'conceptual'}">Conceptual</button>
                 </div>
               </div>
               <div class="ai-opt-group">
                 <span class="ai-opt-label">Nivel de pensamiento</span>
-                <div class="ai-effort-switch" role="group" aria-label="Nivel de pensamiento de MateTic AI">
-                  <button type="button" class="settings-seg-btn ${currentEffort === 'rapido' ? 'is-active' : ''}" data-ai-effort="rapido" aria-pressed="${currentEffort === 'rapido'}">⚡ Rápido</button>
-                  <button type="button" class="settings-seg-btn ${currentEffort === 'equilibrado' ? 'is-active' : ''}" data-ai-effort="equilibrado" aria-pressed="${currentEffort === 'equilibrado'}">⚖️ Equilibrado</button>
-                  <button type="button" class="settings-seg-btn ${currentEffort === 'profundo' ? 'is-active' : ''}" data-ai-effort="profundo" aria-pressed="${currentEffort === 'profundo'}">🧠 Profundo</button>
+                <div class="ai-effort-switch lg-liquid-group" role="group" aria-label="Nivel de pensamiento de MateTic AI">
+                  <span class="lg-liquid-glider" aria-hidden="true"></span>
+                  <button type="button" class="settings-seg-btn ${currentEffort === 'rapido' ? 'is-active' : ''}" data-ai-effort="rapido" aria-pressed="${currentEffort === 'rapido'}">Rápido</button>
+                  <button type="button" class="settings-seg-btn ${currentEffort === 'equilibrado' ? 'is-active' : ''}" data-ai-effort="equilibrado" aria-pressed="${currentEffort === 'equilibrado'}">Equilibrado</button>
+                  <button type="button" class="settings-seg-btn ${currentEffort === 'profundo' ? 'is-active' : ''}" data-ai-effort="profundo" aria-pressed="${currentEffort === 'profundo'}">Profundo</button>
                 </div>
               </div>
               <div class="ai-opt-group">
                 <span class="ai-opt-label">Longitud de respuesta</span>
-                <div class="ai-length-switch" role="group" aria-label="Longitud de respuesta de MateTic AI">
-                  <button type="button" class="settings-seg-btn ${currentLength === 'corta' ? 'is-active' : ''}" data-ai-length="corta" aria-pressed="${currentLength === 'corta'}">✂️ Corta</button>
-                  <button type="button" class="settings-seg-btn ${currentLength === 'media' ? 'is-active' : ''}" data-ai-length="media" aria-pressed="${currentLength === 'media'}">📄 Media</button>
-                  <button type="button" class="settings-seg-btn ${currentLength === 'larga' ? 'is-active' : ''}" data-ai-length="larga" aria-pressed="${currentLength === 'larga'}">📚 Larga</button>
+                <div class="ai-length-switch lg-liquid-group" role="group" aria-label="Longitud de respuesta de MateTic AI">
+                  <span class="lg-liquid-glider" aria-hidden="true"></span>
+                  <button type="button" class="settings-seg-btn ${currentLength === 'corta' ? 'is-active' : ''}" data-ai-length="corta" aria-pressed="${currentLength === 'corta'}">Corta</button>
+                  <button type="button" class="settings-seg-btn ${currentLength === 'media' ? 'is-active' : ''}" data-ai-length="media" aria-pressed="${currentLength === 'media'}">Media</button>
+                  <button type="button" class="settings-seg-btn ${currentLength === 'larga' ? 'is-active' : ''}" data-ai-length="larga" aria-pressed="${currentLength === 'larga'}">Larga</button>
                 </div>
               </div>
               <div class="ai-options-precision-note ${currentEffort === 'rapido' || currentLength === 'corta' ? 'is-caution' : ''}" id="ai-options-precision-note" role="status" aria-live="polite">
@@ -694,8 +690,8 @@ window.MatInteractiva = window.MatInteractiva || {};
             </div>
 
             <div class="ai-photo-source-popover ai-popover-sheet" id="ai-photo-source-popover" role="dialog" aria-label="Elegir origen de la foto" hidden>
-              <button type="button" class="ai-photo-source-btn" id="btn-ai-photo-camera">📸 Tomar foto con cámara</button>
-              <button type="button" class="ai-photo-source-btn" id="btn-ai-photo-gallery">🖼️ Subir desde galería / archivos</button>
+              <button type="button" class="ai-photo-source-btn" id="btn-ai-photo-camera">Tomar foto con cámara</button>
+              <button type="button" class="ai-photo-source-btn" id="btn-ai-photo-gallery">Subir desde galería o archivos</button>
             </div>
 
             <section class="ai-math-composer-panel ai-math-sheet ai-popover-sheet" id="ai-math-composer-panel" aria-label="Teclado matemático para MateTic AI" hidden>
@@ -705,7 +701,7 @@ window.MatInteractiva = window.MatInteractiva || {};
                     <strong>Editor matemático:</strong> arma tu fórmula y toca <em>Usar en chat</em>.
                   </div>
                   <div class="ai-math-sheet-actions">
-                    <button type="button" class="btn btn-outline btn-sm ai-math-expand-btn" id="btn-ai-math-expand" aria-pressed="false" title="Ampliar editor matemático">⛶ Ampliar</button>
+                    <button type="button" class="btn btn-outline btn-sm ai-math-expand-btn" id="btn-ai-math-expand" aria-pressed="false" title="Ampliar editor matemático">Ampliar</button>
                     <button type="button" class="btn btn-glass btn-sm ai-icon-btn" id="btn-ai-math-close" aria-label="Cerrar teclado matemático">✕</button>
                   </div>
                 </div>
@@ -730,7 +726,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               <input type="file" id="ai-image-camera-input" accept="image/*" capture="environment" hidden />
               <div class="ai-image-preview-chip" id="ai-image-preview-chip" hidden>
                 <img id="ai-image-preview-thumb" alt="Vista previa adjunta (toca para inspeccionar)" title="Toca para inspeccionar imagen" />
-                <span class="ai-image-preview-status" id="ai-image-preview-status">🔍 Leyendo imagen…</span>
+                <span class="ai-image-preview-status" id="ai-image-preview-status">Leyendo imagen…</span>
                 <button type="button" class="btn btn-glass btn-sm" id="btn-ai-remove-image" aria-label="Quitar imagen">✕</button>
               </div>
               <textarea
@@ -813,37 +809,11 @@ window.MatInteractiva = window.MatInteractiva || {};
     let activateDismissed = false;
     let pendingImage = null;
 
-    const bgBannerEl = root.querySelector('#ai-bg-generation-banner');
-    const bgBannerTextEl = root.querySelector('#ai-bg-gen-text');
-    const bgBannerViewBtn = root.querySelector('#btn-ai-bg-view');
-    const bgBannerStopBtn = root.querySelector('#btn-ai-bg-stop');
-    const bgBannerDismissBtn = root.querySelector('#btn-ai-bg-dismiss');
-    let completedBgNotice = null;
-
     function syncBackgroundGenBanner() {
-      if (!bgBannerEl || !bgBannerTextEl) return;
-      if (activeGeneration && activeGeneration.chatId !== activeChatId) {
-        completedBgNotice = null;
-        const label = activeGeneration.chatTitle || 'Chat anterior';
-        bgBannerTextEl.textContent = activeGeneration.partialText
-          ? `✍️ «${label}» sigue escribiendo…`
-          : `⏳ «${label}» está pensando…`;
-        bgBannerEl.classList.remove('is-done');
-        bgBannerEl.hidden = false;
-        if (bgBannerStopBtn) bgBannerStopBtn.hidden = false;
-        if (bgBannerDismissBtn) bgBannerDismissBtn.hidden = true;
-        return;
+      // El estado de generación se muestra exclusivamente dentro de la lista de conversaciones (sin banner superior intrusivo).
+      if (chatsPanel && !chatsPanel.hidden) {
+        renderChatsPanel?.();
       }
-      if (completedBgNotice && completedBgNotice.chatId !== activeChatId) {
-        bgBannerTextEl.textContent = `✓ «${completedBgNotice.chatTitle || 'Chat anterior'}» terminó de responder`;
-        bgBannerEl.classList.add('is-done');
-        bgBannerEl.hidden = false;
-        if (bgBannerStopBtn) bgBannerStopBtn.hidden = true;
-        if (bgBannerDismissBtn) bgBannerDismissBtn.hidden = false;
-        return;
-      }
-      bgBannerEl.hidden = true;
-      bgBannerEl.classList.remove('is-done');
     }
 
     function finalizeStoppedGeneration(gen) {
@@ -891,37 +861,6 @@ window.MatInteractiva = window.MatInteractiva || {};
       renderChatsPanel?.();
     }
 
-    bgBannerViewBtn?.addEventListener('click', async () => {
-      const targetId = (activeGeneration && activeGeneration.chatId) || (completedBgNotice && completedBgNotice.chatId);
-      if (!targetId) return;
-      completedBgNotice = null;
-      ns.Haptics?.light?.();
-      if (activeGeneration && activeGeneration.chatId === targetId) {
-        activeChatId = targetId;
-        chatHistory = Array.isArray(activeGeneration.targetMessages) ? activeGeneration.targetMessages.slice() : chatHistory;
-        renderThreadFromHistory(chatHistory);
-        syncBackgroundGenBanner();
-        return;
-      }
-      const found = await loadFullChatAsync(targetId);
-      if (found) {
-        activeChatId = found.id;
-        chatHistory = Array.isArray(found.messages) ? found.messages.slice() : [];
-        renderThreadFromHistory(chatHistory);
-        syncBackgroundGenBanner();
-      }
-    });
-
-    bgBannerStopBtn?.addEventListener('click', () => {
-      ns.Haptics?.light?.();
-      if (activeGeneration) finalizeStoppedGeneration(activeGeneration);
-    });
-
-    bgBannerDismissBtn?.addEventListener('click', () => {
-      completedBgNotice = null;
-      syncBackgroundGenBanner();
-    });
-
     function autoSizeTextarea() {
       if (!inputEl) return;
       inputEl.style.height = 'auto';
@@ -963,7 +902,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       const dlBadge = root.querySelector('#ai-topbar-download-badge');
       if (dlBadge) {
         if (downloadState && downloadState.status === 'downloading') {
-          dlBadge.textContent = `⬇️ ${downloadState.percent || 0}%`;
+          dlBadge.textContent = `Descargando ${downloadState.percent || 0}%`;
           dlBadge.hidden = false;
         } else {
           dlBadge.hidden = true;
@@ -1091,7 +1030,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       box.setAttribute('aria-label', 'Inspeccionar imagen');
       box.innerHTML = `
         <div class="ai-lightbox-topbar">
-          <strong class="ai-lightbox-title">🔍 Inspección de imagen</strong>
+          <strong class="ai-lightbox-title">Inspección de imagen</strong>
           <div class="ai-lightbox-controls">
             <button type="button" class="btn btn-glass btn-sm" id="btn-ai-lb-zoom-out" aria-label="Alejar">−</button>
             <span class="ai-lightbox-zoom-label" id="ai-lb-zoom-lbl">100%</span>
@@ -1129,7 +1068,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
     }
 
-    function showAiDeleteConfirm({ title, message, confirmLabel = 'Eliminar permanentemente', icon = '⚠️', neutral = false, onConfirm }) {
+    function showAiDeleteConfirm({ title, message, confirmLabel = 'Eliminar permanentemente', icon = '', neutral = false, onConfirm }) {
       if (typeof document === 'undefined' || !document.body) return;
       document.getElementById('ai-delete-confirm-overlay')?.remove();
       const overlay = document.createElement('div');
@@ -1273,13 +1212,14 @@ window.MatInteractiva = window.MatInteractiva || {};
         return `
           <div class="ai-chat-item ${isCurrent ? 'is-current' : ''}">
             <button type="button" class="ai-chat-item-open" data-ai-open-chat="${escapeHtml(c.id)}">
-              <strong class="ai-chat-item-title">${escapeHtml(c.title || 'Conversación')}${isLive ? ' <span class="ai-chat-item-live-badge">⏳ Respondiendo…</span>' : ''}</strong>
+              <strong class="ai-chat-item-title">${escapeHtml(c.title || 'Conversación')}</strong>
+              ${isLive ? `<span class="ai-chat-item-generating"><span class="ai-chat-gen-dot" aria-hidden="true"></span>${activeGeneration && activeGeneration.partialText ? 'Escribiendo…' : 'Cargando respuesta…'}</span>` : ''}
               ${preview ? `<span class="ai-chat-item-preview">${escapeHtml(preview)}</span>` : ''}
-              <span class="ai-chat-item-meta">${escapeHtml(formatChatDate(c.updatedAt))} · ${msgCount} mensajes${imgCount ? ` · 📷 ${imgCount}` : ''}</span>
+              <span class="ai-chat-item-meta">${escapeHtml(formatChatDate(c.updatedAt))} · ${msgCount} mensajes${imgCount ? ` · ${imgCount} ${imgCount === 1 ? 'foto' : 'fotos'}` : ''}</span>
             </button>
             <div class="ai-chat-item-actions">
               <button type="button" class="btn btn-glass btn-sm ai-icon-btn" data-ai-rename-chat="${escapeHtml(c.id)}" title="Renombrar chat" aria-label="Renombrar chat">✎</button>
-              <button type="button" class="btn btn-glass btn-sm ai-icon-btn" data-ai-delete-chat="${escapeHtml(c.id)}" title="Borrar este chat" aria-label="Borrar este chat">🗑️</button>
+              <button type="button" class="btn btn-glass btn-sm ai-icon-btn" data-ai-delete-chat="${escapeHtml(c.id)}" title="Borrar este chat" aria-label="Borrar este chat">${TRASH_ICON_SVG}</button>
             </div>
           </div>
         `;
@@ -1356,7 +1296,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         title: '¿Quieres reiniciar este chat?',
         message: 'Se abrirá una conversación nueva. Tu conversación actual quedará guardada en tus chats anteriores.',
         confirmLabel: 'Sí, reiniciar chat',
-        icon: '💬',
+        icon: '',
         neutral: true,
         onConfirm: () => {
           resetToFreshChat();
@@ -1476,10 +1416,16 @@ window.MatInteractiva = window.MatInteractiva || {};
       modelsSearchQuery = modelsSearchInput.value || '';
       renderModelsPanel();
     });
+    const syncAiFilterGlider = (animate) => {
+      const grp = root.querySelector('#ai-models-filters.lg-liquid-group');
+      if (grp) ns.Views?.Components?.syncLiquidGlider?.(grp, '.ai-filter-chip.is-active', '.lg-liquid-glider', animate);
+    };
+
     modelsFilterBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         modelsFilterMode = btn.getAttribute('data-ai-model-filter') || 'todos';
         modelsFilterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        syncAiFilterGlider(true);
         ns.Haptics?.light?.();
         renderModelsPanel();
       });
@@ -1504,7 +1450,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         <article class="ai-model-card ${!(nativeLlm && nativeLlm.isModelLoaded?.()) ? 'is-loaded' : ''}">
           <div class="ai-model-card-head">
             <div class="ai-model-title-col">
-              <strong>⚡ MateTic IA Instantánea</strong>
+              <strong>MateTic IA Instantánea</strong>
               <div class="ai-model-badges">
                 <span class="ai-meta-pill">Modelo predeterminado · 0 MB</span>
                 ${!(nativeLlm && nativeLlm.isModelLoaded?.()) ? '<span class="ai-status-dot-pill"><span class="ai-live-dot"></span>Activa</span>' : ''}
@@ -1512,7 +1458,7 @@ window.MatInteractiva = window.MatInteractiva || {};
             </div>
           </div>
           <p class="ai-model-desc">Cálculo simbólico exacto (derivadas, integrales, límites, álgebra) y enciclopedia al instante.</p>
-          ${nativeLlm && nativeLlm.isModelLoaded?.() ? '<div class="ai-model-actions"><button type="button" class="btn btn-outline btn-sm" id="btn-ai-use-deterministic">▶ Usar MateTic IA Instantánea</button></div>' : ''}
+          ${nativeLlm && nativeLlm.isModelLoaded?.() ? '<div class="ai-model-actions"><button type="button" class="btn btn-outline btn-sm" id="btn-ai-use-deterministic">Usar MateTic IA Instantánea</button></div>' : ''}
         </article>
       ` : '';
       const builtinHtml = motorCardHtml;
@@ -1526,7 +1472,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               <div class="ai-model-title-col">
                 <strong>${escapeHtml(m.name)}</strong>
                 <div class="ai-model-badges">
-                  ${m.devOnly ? '<span class="ai-meta-pill is-profile">🔓 Libre</span>' : ''}
+                  ${m.devOnly ? '<span class="ai-meta-pill is-profile">Libre</span>' : ''}
                   <span class="ai-meta-pill">${escapeHtml(m.approxSizeLabel)}</span>
                 </div>
               </div>
@@ -1576,12 +1522,12 @@ window.MatInteractiva = window.MatInteractiva || {};
               <div class="ai-model-title-col">
                 <strong>${escapeHtml(meta.name || m.name)}</strong>
                 <div class="ai-model-badges">
-                  ${(m.devOnly || meta.devOnly) ? '<span class="ai-meta-pill is-profile">🔓 Modo Libre</span>' : ''}
+                  ${(m.devOnly || meta.devOnly) ? '<span class="ai-meta-pill is-profile">Modo Libre</span>' : ''}
                   ${isLoaded
                     ? '<span class="ai-status-dot-pill"><span class="ai-live-dot"></span>Activa</span>'
                     : `<span class="ai-meta-pill">${escapeHtml(statusLabel)}</span>`
                   }
-                  ${m.recommended ? '<span class="ai-meta-pill is-profile">★ Recomendada</span>' : ''}
+                  ${m.recommended ? '<span class="ai-meta-pill is-profile">Recomendada</span>' : ''}
                 </div>
               </div>
               <button type="button" class="ai-model-info-btn" data-ai-model-origin="${escapeHtml(m.id)}" title="Información del modelo base" aria-label="Información del modelo base">!</button>
@@ -1607,12 +1553,12 @@ window.MatInteractiva = window.MatInteractiva || {};
                 <button type="button" class="btn btn-outline btn-sm" data-ai-model-cancel="${escapeHtml(m.id)}">✕ Cancelar</button>
               ` : isInstalled ? `
                 ${isLoaded
-                  ? `<button type="button" class="btn btn-outline btn-sm" data-ai-model-unload="${escapeHtml(m.id)}">⏹ Liberar RAM</button>`
-                  : `<button type="button" class="btn btn-primary btn-sm" data-ai-model-load="${escapeHtml(m.id)}">▶ Activar</button>`
+                  ? `<button type="button" class="btn btn-outline btn-sm" data-ai-model-unload="${escapeHtml(m.id)}">Liberar RAM</button>`
+                  : `<button type="button" class="btn btn-primary btn-sm" data-ai-model-load="${escapeHtml(m.id)}">Activar</button>`
                 }
-                <button type="button" class="btn btn-glass btn-sm" data-ai-model-delete="${escapeHtml(m.id)}">🗑️ Borrar</button>
+                <button type="button" class="btn btn-glass btn-sm" data-ai-model-delete="${escapeHtml(m.id)}">Borrar</button>
               ` : `
-                <button type="button" class="btn btn-primary btn-sm" data-ai-model-install="${escapeHtml(m.id)}" ${downloadState.status === 'downloading' ? 'disabled' : ''}>⬇️ Descargar (${escapeHtml(sizeLbl)})</button>
+                <button type="button" class="btn btn-primary btn-sm" data-ai-model-install="${escapeHtml(m.id)}" ${downloadState.status === 'downloading' ? 'disabled' : ''}>Descargar (${escapeHtml(sizeLbl)})</button>
               `}
             </div>
           </article>
@@ -1661,7 +1607,7 @@ window.MatInteractiva = window.MatInteractiva || {};
             const fill = modelsListEl.querySelector('.ai-model-progress .progress-fill');
             const lbl = modelsListEl.querySelector('.ai-model-progress span');
             if (fill) fill.style.width = '100%';
-            if (lbl) lbl.textContent = '🧠 Descarga completa. Cargando modelo en memoria…';
+            if (lbl) lbl.textContent = 'Descarga completa. Cargando modelo en memoria…';
             downloadState = { modelId: null, percent: 0, status: 'idle', downloadedBytes: 0, totalBytes: 0 };
             const effProfile = orch?.resolveEffortProfile ? orch.resolveEffortProfile(currentEffort) : { ctxSize: 2048, threads: 4 };
             await nativeLlm.loadModel(id, { ctxSize: effProfile.ctxSize, threads: effProfile.threads });
@@ -1736,6 +1682,14 @@ window.MatInteractiva = window.MatInteractiva || {};
       closeAllPopovers();
     });
 
+    const syncAiOptionsGliders = (animate) => {
+      const syncFn = ns.Views?.Components?.syncLiquidGlider;
+      if (typeof syncFn !== 'function') return;
+      root.querySelectorAll('#ai-options-popover .lg-liquid-group').forEach((grp) => {
+        syncFn(grp, '.settings-seg-btn.is-active', '.lg-liquid-glider', animate);
+      });
+    };
+
     modelsToggleBtn?.addEventListener('click', () => {
       if (!modelsPanel) return;
       ns.Haptics?.light?.();
@@ -1744,7 +1698,10 @@ window.MatInteractiva = window.MatInteractiva || {};
       modelsPanel.hidden = !willOpen;
       modelsToggleBtn.classList.toggle('is-active', willOpen);
       modelsToggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-      if (willOpen) renderModelsPanel();
+      if (willOpen) {
+        renderModelsPanel();
+        requestAnimationFrame(() => syncAiFilterGlider(false));
+      }
     });
 
     root.querySelector('#btn-ai-models-close')?.addEventListener('click', () => closeAllPopovers());
@@ -1757,6 +1714,9 @@ window.MatInteractiva = window.MatInteractiva || {};
       optionsPopover.hidden = !willOpen;
       optionsToggleBtn.classList.toggle('is-active', willOpen);
       optionsToggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      if (willOpen) {
+        requestAnimationFrame(() => syncAiOptionsGliders(false));
+      }
     });
 
     root.querySelector('#btn-ai-open-legal')?.addEventListener('click', () => {
@@ -1775,6 +1735,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           b.classList.toggle('is-active', active);
           b.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
+        syncAiOptionsGliders(true);
         syncOptionsPillLabel();
       });
     });
@@ -1786,12 +1747,13 @@ window.MatInteractiva = window.MatInteractiva || {};
       noteEl.classList.toggle('is-caution', currentEffort === 'rapido' || currentLength === 'corta');
     };
 
-    const syncEffortButtons = () => {
+    const syncEffortButtons = (animate = false) => {
       root.querySelectorAll('[data-ai-effort]').forEach((b) => {
         const active = b.getAttribute('data-ai-effort') === currentEffort;
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
+      syncAiOptionsGliders(animate);
       syncOptionsPillLabel();
       syncPrecisionNotice();
     };
@@ -1801,16 +1763,17 @@ window.MatInteractiva = window.MatInteractiva || {};
         ns.Haptics?.light?.();
         currentEffort = btn.getAttribute('data-ai-effort') || 'equilibrado';
         ns.Preferences?.setPreference?.('aiEffort', currentEffort);
-        syncEffortButtons();
+        syncEffortButtons(true);
       });
     });
 
-    const syncLengthButtons = () => {
+    const syncLengthButtons = (animate = false) => {
       root.querySelectorAll('[data-ai-length]').forEach((b) => {
         const active = b.getAttribute('data-ai-length') === currentLength;
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
+      syncAiOptionsGliders(animate);
       syncOptionsPillLabel();
       syncPrecisionNotice();
     };
@@ -1820,7 +1783,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         ns.Haptics?.light?.();
         currentLength = btn.getAttribute('data-ai-length') || 'media';
         ns.Preferences?.setPreference?.('aiResponseLength', currentLength);
-        syncLengthButtons();
+        syncLengthButtons(true);
       });
     });
 
@@ -1848,7 +1811,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         analyzing: true
       };
       if (imgThumb) imgThumb.src = finalUrl;
-      if (imgStatus) imgStatus.textContent = '🔍 Leyendo imagen…';
+      if (imgStatus) imgStatus.textContent = 'Leyendo imagen…';
       if (imgChip) imgChip.hidden = false;
 
       const nativeLlm = ns.Native && ns.Native.LLM;
@@ -1859,18 +1822,18 @@ window.MatInteractiva = window.MatInteractiva || {};
         if (ocr && ocr.ok && ocr.extractedText) {
           pendingImage.ocrText = String(ocr.extractedText).trim();
           pendingImage.ocrOk = true;
-          if (imgStatus) imgStatus.textContent = '✓ Ecuación/texto detectado';
+          if (imgStatus) imgStatus.textContent = 'Ecuación/texto detectado';
         } else {
           pendingImage.ocrOk = false;
           if (imgStatus) {
             imgStatus.textContent = (ocr && ocr.reason === 'native-only')
-              ? '📷 Visión de imágenes disponible en APK Android'
+              ? 'Visión de imágenes disponible en APK Android'
               : 'Imagen adjunta (toca para inspeccionar)';
           }
         }
       } else {
         pendingImage.analyzing = false;
-        if (imgStatus) imgStatus.textContent = '📷 Imagen lista (toca para inspeccionar)';
+        if (imgStatus) imgStatus.textContent = 'Imagen lista (toca para inspeccionar)';
       }
     }
 
@@ -1943,7 +1906,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (entry.blocked) {
         bubble.className = 'ai-chat-bubble is-assistant is-blocked';
         bubble.innerHTML = `
-          <div class="ai-bubble-title">🛡️ Blindaje Solo-Matemáticas</div>
+          <div class="ai-bubble-title">Solo Matemáticas</div>
           <p class="ai-bubble-text">${escapeHtml(entry.content || 'Solo puedo responder consultas matemáticas.')}</p>
         `;
         return;
@@ -1952,15 +1915,15 @@ window.MatInteractiva = window.MatInteractiva || {};
       const steps = Array.isArray(entry.steps) ? entry.steps : [];
       const toolSug = entry.toolSug;
       const toolLabels = {
-        graficador: '📈 Graficador',
-        solucionador: '🧭 Solucionador',
-        calculadora: '🧮 Calculadora',
-        formularios: '📄 Formularios',
-        'practica-diaria': '⚡ Práctica Diaria'
+        graficador: 'Graficador',
+        solucionador: 'Solucionador',
+        calculadora: 'Calculadora',
+        formularios: 'Formularios',
+        'practica-diaria': 'Práctica Diaria'
       };
       const heading = entry.cannotSolveDirectly
-        ? `ℹ️ Alcance · ${escapeHtml(entry.topicLabel || 'Matemáticas')}`
-        : `✨ ${escapeHtml(entry.topicLabel || 'MateTic AI')}`;
+        ? `Alcance · ${escapeHtml(entry.topicLabel || 'Matemáticas')}`
+        : `${escapeHtml(entry.topicLabel || 'MateTic AI')}`;
       bubble.innerHTML = `
         <div class="ai-bubble-title">${heading}</div>
         <div class="ai-bubble-text">${renderRichParagraphs(entry.content || '')}</div>
@@ -1968,17 +1931,17 @@ window.MatInteractiva = window.MatInteractiva || {};
         ${entry.graphExpr ? `
           <div class="ai-inline-graph-box">
             <canvas class="ai-inline-graph" width="320" height="132" aria-label="Gráfica de ${escapeHtml(entry.graphExpr)}"></canvas>
-            <span class="ai-inline-graph-cap">📈 Vista previa: <code>${escapeHtml(entry.graphExpr)}</code></span>
+            <span class="ai-inline-graph-cap">Vista previa: <code>${escapeHtml(entry.graphExpr)}</code></span>
           </div>
         ` : ''}
         <div class="ai-bubble-actions">
           <button type="button" class="ai-msg-action-btn ai-msg-icon-btn" data-ai-copy-msg="true" title="Copiar respuesta" aria-label="Copiar respuesta">${COPY_ICON_SVG}</button>
-          ${entry.sourceQuery ? '<button type="button" class="ai-msg-action-btn" data-ai-deepen-msg="true">🧠 Profundizar</button>' : ''}
+          ${entry.sourceQuery ? '<button type="button" class="ai-msg-action-btn" data-ai-deepen-msg="true">Profundizar</button>' : ''}
           ${toolSug && toolLabels[toolSug] && typeof ns.openTool === 'function' ? `
             <button type="button" class="ai-msg-action-btn" data-ai-jump-tool="${escapeHtml(toolSug)}">${toolLabels[toolSug]}</button>
           ` : ''}
           ${entry.topicJump && entry.topicJump.subjectId && entry.topicJump.topicId && ns.App && typeof ns.App.openSubject === 'function' ? `
-            <button type="button" class="ai-msg-action-btn" data-ai-jump-topic="true">📖 Ir a: ${escapeHtml(entry.topicJump.title || 'Tema')}</button>
+            <button type="button" class="ai-msg-action-btn" data-ai-jump-topic="true">Ir a: ${escapeHtml(entry.topicJump.title || 'Tema')}</button>
           ` : ''}
         </div>
         <div class="ai-response-disclaimer" role="note">
@@ -2113,7 +2076,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           effectiveQuery = userTyped
             ? `${userTyped}\n\nContenido extraído de la imagen:\n${imgSnapshot.ocrText}`
             : `Analiza y resuelve el problema matemático de esta imagen:\n${imgSnapshot.ocrText}`;
-          if (!displayText) displayText = `📷 Imagen: ${imgSnapshot.ocrText}`;
+          if (!displayText) displayText = `Imagen: ${imgSnapshot.ocrText}`;
         } else if (!userTyped) {
           appendBubble({
             role: 'assistant',
@@ -2344,8 +2307,6 @@ window.MatInteractiva = window.MatInteractiva || {};
           mountedSurface.appendBubble?.(finalEntry);
         }
         scrollThreadIfNearBottom(false);
-      } else if (!wasAborted) {
-        completedBgNotice = { chatId: targetChatId, chatTitle: thisGen.chatTitle };
       }
       syncBackgroundGenBanner();
       renderChatsPanel?.();
@@ -2424,7 +2385,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       mathPanel.classList.toggle('is-expanded', Boolean(expanded));
       if (mathExpandBtn) {
         mathExpandBtn.setAttribute('aria-pressed', expanded ? 'true' : 'false');
-        mathExpandBtn.textContent = expanded ? '⤡ Reducir' : '⛶ Ampliar';
+        mathExpandBtn.textContent = expanded ? 'Reducir' : 'Ampliar';
       }
     };
 
@@ -2567,7 +2528,7 @@ window.MatInteractiva = window.MatInteractiva || {};
             </button>
           </div>
           <div class="ai-header-actions">
-            <span class="ai-topbar-download-badge" id="ai-topbar-download-badge" hidden>⬇️ 0%</span>
+            <span class="ai-topbar-download-badge" id="ai-topbar-download-badge" hidden>0%</span>
             <button type="button" class="btn btn-outline btn-sm" id="btn-ai-topbar-new-chat" title="Iniciar nuevo chat">+ Nuevo</button>
             <button type="button" class="btn btn-glass btn-sm ai-icon-btn" id="btn-ai-assistant-close" aria-label="Cerrar MateTic AI">✕</button>
           </div>
@@ -2664,7 +2625,7 @@ window.MatInteractiva = window.MatInteractiva || {};
             </button>
           </div>
           <div class="ai-header-actions">
-            <span class="ai-topbar-download-badge" id="ai-topbar-download-badge" hidden>⬇️ 0%</span>
+            <span class="ai-topbar-download-badge" id="ai-topbar-download-badge" hidden>0%</span>
             <button type="button" class="btn btn-outline btn-sm" id="btn-ai-topbar-new-chat" title="Iniciar nuevo chat">+ Nuevo</button>
           </div>
         </header>

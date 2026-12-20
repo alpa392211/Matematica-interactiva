@@ -5,6 +5,14 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 > **Nota de marca**: A partir de la Fase 15 el proyecto se llama **MateTic** (*Matemáticas Interactivas*, desarrollado por **ALPA Studio**). Las entradas históricas ya escritas en `docs/CAMBIOS.md` y `docs/CAMBIOS_CONTENIDO.md` conservan la denominación previa al cambio de nombre.
 
 ---
+## v4.2.2 — Liquid Gliders globales, PrepMat MathLive/KaTeX, recarga parcial en imprimibles y MateTic AI minimalista
+  - Corregido el estado de la barra inferior móvil al cancelar el aviso de salida de un tema de estudio: permanece en Estudiar y solo desliza el Liquid Glider tras confirmar.
+  - Extendida la animación deslizante Liquid Glider (`syncLiquidGlider`) a la barra inferior móvil, selectores de MateTic AI (estilo, pensamiento, longitud y filtros de modelos), Cuadernos Imprimibles y Formularios.
+  - PrepMat: expresiones y ejemplos en los nuevos modos envueltos en KaTeX/MathLive; campo de Respuesta Abierta ampliado a todo el ancho con botón expandir/reducir, teclado debajo del campo y desactivación del menú nativo duplicado (Cortar/Copiar/Pegar); incisos y selector multi-rama rediseñados con tarjetas interactivas.
+  - Cuadernos imprimibles, hojas milimétricas, hojas de procedimiento, hojas para imprimir y formularios actualizan en sitio únicamente la vista previa y estados activos conservando exactamente `window.scrollY`.
+  - MateTic AI: eliminado el banner superior `#ai-bg-generation-banner` en chats nuevos (el estado de carga se muestra únicamente en la lista de conversaciones) y simplificados los emojis decorativos de la interfaz.
+  - Archivos: `js/views/components.js`, `css/v5-redesign.css`, `js/engine/math-input.js`, `js/tools/prepmat-modes.js`, `js/tools/prepmat.js`, `css/tools.css`, `js/tools/printable-worksheets.js`, `js/tools/formula-sheets.js`, `js/tools/ai-assistant-ui.js`, `tests/v420-features.test.js`, `js/version.js`, `package.json`, `android/app/build.gradle`, `android/app/src/main/java/com/alpastudio/matetic/MateTicUpdaterPlugin.java`.
+
 ## v4.2.1 — Barra inferior móvil de 3 accesos con animación PrepMat, interruptor en Ajustes y pulido de Filtros
   - Eliminado el botón redundante Menú de la barra inferior móvil (#mobile-bottom-nav), dejando 3 accesos rápidos (Inicio, Estudiar y PrepMat).
   - Añadida animación deslizante Liquid Glider (.mbn-glider) con la misma curva elástica de PrepMat en los botones inferiores.

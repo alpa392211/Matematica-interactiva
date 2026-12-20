@@ -505,27 +505,32 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
   }
 
   let _lastMbnAppState = null;
+  let _lastMbnActiveKey = null;
 
-  function syncMobileBottomNavGlider(nav, animate = false) {
-    if (!nav) return;
-    const glider = nav.querySelector('.mbn-glider');
+  function syncLiquidGlider(groupEl, activeSelector = '.active, .is-active', gliderSelector = '.lg-liquid-glider, .mbn-glider', animate = false) {
+    if (!groupEl) return;
+    const glider = groupEl.querySelector(`:scope > ${gliderSelector}`) || groupEl.querySelector(gliderSelector);
     if (!glider) return;
-    const activeBtn = nav.querySelector('.mbn-item.is-active');
+    const activeBtn = groupEl.querySelector(activeSelector);
     if (!activeBtn || activeBtn.offsetWidth <= 0 || activeBtn.offsetHeight <= 0) {
       glider.classList.remove('is-ready', 'is-liquid-moving');
-      nav.classList.remove('has-glider');
+      groupEl.classList.remove('has-glider');
       return;
     }
     const x = activeBtn.offsetLeft;
     const y = activeBtn.offsetTop;
     const w = activeBtn.offsetWidth;
     const h = activeBtn.offsetHeight;
-    if (!animate) glider.classList.add('is-no-anim');
+    if (!animate) {
+      glider.classList.add('is-no-anim');
+    } else {
+      glider.classList.remove('is-no-anim');
+    }
     glider.style.width = `${w}px`;
     glider.style.height = `${h}px`;
     glider.style.transform = `translate3d(${x}px, ${y}px, 0)`;
     glider.classList.add('is-ready');
-    nav.classList.add('has-glider');
+    groupEl.classList.add('has-glider');
     if (!animate) {
       void glider.offsetWidth;
       glider.classList.remove('is-no-anim');
@@ -534,6 +539,10 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       void glider.offsetWidth;
       glider.classList.add('is-liquid-moving');
     }
+  }
+
+  function syncMobileBottomNavGlider(nav, animate = false) {
+    syncLiquidGlider(nav, '.mbn-item.is-active', '.mbn-glider', animate);
   }
 
   function syncMobileBottomNav(appState) {
@@ -557,6 +566,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       return;
     }
 
+    const wasHidden = nav.hidden;
     nav.hidden = false;
     document.body.classList.add('has-mobile-bottom-nav');
 
@@ -566,15 +576,23 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         ? 'study'
         : (st.activeToolId === 'prepmat' ? 'prepmat' : '');
 
+    const shouldAnimate = Boolean(!wasHidden && _lastMbnActiveKey && activeKey && _lastMbnActiveKey !== activeKey);
+    _lastMbnActiveKey = activeKey;
+
     nav.querySelectorAll('[data-mbn-action]').forEach((btn) => {
       const k = btn.getAttribute('data-mbn-action');
       const on = Boolean(activeKey && k === activeKey);
       btn.classList.toggle('is-active', on);
       btn.setAttribute('aria-current', on ? 'page' : 'false');
     });
-    syncMobileBottomNavGlider(nav, true);
-    if (typeof requestAnimationFrame === 'function') {
-      requestAnimationFrame(() => syncMobileBottomNavGlider(nav, false));
+
+    if (shouldAnimate) {
+      syncMobileBottomNavGlider(nav, true);
+    } else {
+      syncMobileBottomNavGlider(nav, false);
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => syncMobileBottomNavGlider(nav, false));
+      }
     }
   }
 
@@ -622,8 +640,6 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       if (!btn) return;
       const action = btn.getAttribute('data-mbn-action');
       haptic('light');
-      mbn.querySelectorAll('[data-mbn-action]').forEach((b) => b.classList.toggle('is-active', b === btn));
-      syncMobileBottomNavGlider(mbn, true);
       if (action === 'dashboard') guardNavigation({ view: 'dashboard' }, () => navigateToDashboard(), btn);
       else if (action === 'study') {
         const last = getLastVisited() || { subjectId: 'limites', topicId: 'lim-1', tab: 'teoria' };
@@ -682,6 +698,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     centerOnOpen,
     restoreOnClose,
     initCollapsibleViewportUX,
+    syncLiquidGlider,
     syncMobileBottomNav,
     bindTouchDrawerGestures,
     bindMobileNavAndSearch,

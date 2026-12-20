@@ -750,7 +750,8 @@ window.MatInteractiva = window.MatInteractiva || {};
               ${wsState.activeTab === 'ejercicios' ? `
                 <div class="ws-control-group">
                   <span class="ws-control-label">¿Cuántos ejercicios caben por hoja?</span>
-                  <div class="ws-density-pills" role="group" aria-label="Ejercicios por página">
+                  <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Ejercicios por página">
+                    <span class="lg-liquid-glider" aria-hidden="true"></span>
                     ${engine.ALLOWED_EXERCISE_PER_PAGE.map((n) => `
                       <button type="button" class="ws-pill-btn ${wsState.perPage === n ? 'active' : ''}" data-ws-per-page="${n}">
                         ${n} / hoja
@@ -761,7 +762,8 @@ window.MatInteractiva = window.MatInteractiva || {};
 
                 <div class="ws-control-group">
                   <span class="ws-control-label">Estilo del espacio para escribir a lápiz</span>
-                  <div class="ws-density-pills" role="group" aria-label="Estilo del espacio de escritura">
+                  <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Estilo del espacio de escritura">
+                    <span class="lg-liquid-glider" aria-hidden="true"></span>
                     <button type="button" class="ws-pill-btn ${wsState.paperStyle === 'blank' ? 'active' : ''}" data-ws-paper-style="blank">Blanco</button>
                     <button type="button" class="ws-pill-btn ${wsState.paperStyle === 'grid' ? 'active' : ''}" data-ws-paper-style="grid">Cuadrícula</button>
                     <button type="button" class="ws-pill-btn ${wsState.paperStyle === 'lined' ? 'active' : ''}" data-ws-paper-style="lined">Renglones</button>
@@ -771,7 +773,8 @@ window.MatInteractiva = window.MatInteractiva || {};
               ` : `
                 <div class="ws-control-group">
                   <span class="ws-control-label">Ejercicios resueltos por hoja (máx. 2 para máxima legibilidad)</span>
-                  <div class="ws-density-pills" role="group" aria-label="Soluciones por hoja">
+                  <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Soluciones por hoja">
+                    <span class="lg-liquid-glider" aria-hidden="true"></span>
                     <button type="button" class="ws-pill-btn ${wsState.solutionPerPage === 1 ? 'active' : ''}" data-ws-sol-per-page="1">1 por hoja (Ultra amplio)</button>
                     <button type="button" class="ws-pill-btn ${wsState.solutionPerPage === 2 ? 'active' : ''}" data-ws-sol-per-page="2">2 por hoja (Máximo recomendado)</button>
                   </div>
@@ -819,13 +822,14 @@ window.MatInteractiva = window.MatInteractiva || {};
               </div>
 
               <div class="ws-control-group">
-                <label class="ws-control-label" for="ws-page-size-select">Tamaño de hoja (${escapeHtml(sizeSpec.dimsLabel)})</label>
+                <label class="ws-control-label" for="ws-page-size-select">Tamaño de hoja (<span class="ws-page-size-dims">${escapeHtml(sizeSpec.dimsLabel)}</span>)</label>
                 ${renderPageSizeSelectHtml()}
               </div>
 
               <div class="ws-control-group">
                 <span class="ws-control-label">Adaptación de la cuadrícula</span>
-                <div class="ws-density-pills" role="group" aria-label="Cobertura de la cuadrícula milimétrica">
+                <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Cobertura de la cuadrícula milimétrica">
+                  <span class="lg-liquid-glider" aria-hidden="true"></span>
                   <button type="button" class="ws-pill-btn ${wsState.milliCoverage === 'full' ? 'active' : ''}" data-ws-milli-coverage="full">
                     📄 Hoja completa (con margen)
                   </button>
@@ -835,40 +839,37 @@ window.MatInteractiva = window.MatInteractiva || {};
                 </div>
               </div>
 
-              ${wsState.milliCoverage === 'region' ? `
-                <div class="ws-control-group">
-                  <label class="ws-control-label" for="ws-milli-region">Distribución del área milimétrica</label>
-                  <select id="ws-milli-region" class="ws-input-control">
-                    ${engine.MILLIMETER_REGIONS.map((r) => `
-                      <option value="${r.id}" ${wsState.milliRegion === r.id ? 'selected' : ''}>${escapeHtml(r.label)}</option>
-                    `).join('')}
-                  </select>
-                </div>
-              ` : ''}
+              <div class="ws-control-group" id="ws-milli-region-group" ${wsState.milliCoverage === 'region' ? '' : 'hidden'}>
+                <label class="ws-control-label" for="ws-milli-region">Distribución del área milimétrica</label>
+                <select id="ws-milli-region" class="ws-input-control">
+                  ${engine.MILLIMETER_REGIONS.map((r) => `
+                    <option value="${r.id}" ${wsState.milliRegion === r.id ? 'selected' : ''}>${escapeHtml(r.label)}</option>
+                  `).join('')}
+                </select>
+              </div>
 
-              ${wsState.milliCoverage === 'region' && wsState.milliRegion === 'custom' ? `
-                <div class="ws-control-group">
-                  <span class="ws-control-label">Dimensiones exactas del área (cm)</span>
-                  <div class="ws-custom-dims-row">
-                    <label class="ws-dim-input-wrap">
-                      <span>Ancho</span>
-                      <input type="number" id="ws-milli-custom-w" class="ws-input-control" min="6" max="19" step="0.5" value="${wsState.milliCustomW}" />
-                      <span>cm</span>
-                    </label>
-                    <label class="ws-dim-input-wrap">
-                      <span>Alto</span>
-                      <input type="number" id="ws-milli-custom-h" class="ws-input-control" min="6" max="${maxCustomH}" step="0.5" value="${Math.min(wsState.milliCustomH, maxCustomH)}" />
-                      <span>cm</span>
-                    </label>
-                  </div>
+              <div class="ws-control-group" id="ws-milli-custom-dims-group" ${wsState.milliCoverage === 'region' && wsState.milliRegion === 'custom' ? '' : 'hidden'}>
+                <span class="ws-control-label">Dimensiones exactas del área (cm)</span>
+                <div class="ws-custom-dims-row">
+                  <label class="ws-dim-input-wrap">
+                    <span>Ancho</span>
+                    <input type="number" id="ws-milli-custom-w" class="ws-input-control" min="6" max="19" step="0.5" value="${wsState.milliCustomW}" />
+                    <span>cm</span>
+                  </label>
+                  <label class="ws-dim-input-wrap">
+                    <span>Alto</span>
+                    <input type="number" id="ws-milli-custom-h" class="ws-input-control" min="6" max="${maxCustomH}" step="0.5" value="${Math.min(wsState.milliCustomH, maxCustomH)}" />
+                    <span>cm</span>
+                  </label>
                 </div>
-              ` : ''}
+              </div>
             </div>
 
             <div class="ws-controls-row-secondary">
               <div class="ws-control-group">
                 <span class="ws-control-label">Color técnico de impresión</span>
-                <div class="ws-density-pills" role="group" aria-label="Color de hoja milimétrica">
+                <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Color de hoja milimétrica">
+                  <span class="lg-liquid-glider" aria-hidden="true"></span>
                   ${Object.entries(engine.MILLIMETER_THEMES).map(([k, info]) => `
                     <button type="button" class="ws-pill-btn ${wsState.milliColor === k ? 'active' : ''}" data-ws-milli-color="${k}">
                       <span class="ws-color-dot" style="background:${info.mm10};"></span>
@@ -880,7 +881,8 @@ window.MatInteractiva = window.MatInteractiva || {};
 
               <div class="ws-control-group">
                 <span class="ws-control-label">Cantidad de hojas</span>
-                <div class="ws-density-pills" role="group" aria-label="Cantidad de hojas milimétricas">
+                <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Cantidad de hojas milimétricas">
+                  <span class="lg-liquid-glider" aria-hidden="true"></span>
                   ${[1, 2, 4, 6].map((n) => `
                     <button type="button" class="ws-pill-btn ${wsState.milliCopies === n ? 'active' : ''}" data-ws-milli-copies="${n}">
                       ${n} ${n === 1 ? 'hoja' : 'hojas'}
@@ -899,13 +901,14 @@ window.MatInteractiva = window.MatInteractiva || {};
           ` : wsState.activeTab === 'procedimiento' ? `
             <div class="ws-controls-grid">
               <div class="ws-control-group">
-                <label class="ws-control-label" for="ws-page-size-select">Tamaño de hoja (${escapeHtml(sizeSpec.dimsLabel)})</label>
+                <label class="ws-control-label" for="ws-page-size-select">Tamaño de hoja (<span class="ws-page-size-dims">${escapeHtml(sizeSpec.dimsLabel)}</span>)</label>
                 ${renderPageSizeSelectHtml()}
               </div>
 
               <div class="ws-control-group">
                 <span class="ws-control-label">Ejercicios por hoja de procedimiento</span>
-                <div class="ws-density-pills" role="group" aria-label="Bloques de procedimiento por hoja">
+                <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Bloques de procedimiento por hoja">
+                  <span class="lg-liquid-glider" aria-hidden="true"></span>
                   <button type="button" class="ws-pill-btn ${wsState.procPerPage === 1 ? 'active' : ''}" data-ws-proc-per="1">1 por hoja (Amplio)</button>
                   <button type="button" class="ws-pill-btn ${wsState.procPerPage === 2 ? 'active' : ''}" data-ws-proc-per="2">2 por hoja (Compacto)</button>
                 </div>
@@ -913,7 +916,8 @@ window.MatInteractiva = window.MatInteractiva || {};
 
               <div class="ws-control-group">
                 <span class="ws-control-label">Filas numeradas de procedimiento</span>
-                <div class="ws-density-pills" role="group" aria-label="Cantidad de pasos numerados">
+                <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Cantidad de pasos numerados">
+                  <span class="lg-liquid-glider" aria-hidden="true"></span>
                   ${[4, 6, 8].map((n) => `
                     <button type="button" class="ws-pill-btn ${wsState.procSteps === n ? 'active' : ''}" data-ws-proc-steps="${n}" ${wsState.procPerPage === 2 && n > 4 ? 'disabled title="En modo 2/hoja se usan 4 pasos compactos"' : ''}>
                       ${n} pasos
@@ -936,7 +940,8 @@ window.MatInteractiva = window.MatInteractiva || {};
             <div class="ws-controls-row-secondary">
               <div class="ws-control-group">
                 <span class="ws-control-label">Fondo del área de cálculo</span>
-                <div class="ws-density-pills" role="group" aria-label="Fondo del área de procedimiento">
+                <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Fondo del área de procedimiento">
+                  <span class="lg-liquid-glider" aria-hidden="true"></span>
                   <button type="button" class="ws-pill-btn ${wsState.procWorkBg === 'grid' ? 'active' : ''}" data-ws-proc-bg="grid">Cuadrícula</button>
                   <button type="button" class="ws-pill-btn ${wsState.procWorkBg === 'lined' ? 'active' : ''}" data-ws-proc-bg="lined">Renglones</button>
                   <button type="button" class="ws-pill-btn ${wsState.procWorkBg === 'blank' ? 'active' : ''}" data-ws-proc-bg="blank">Blanco</button>
@@ -945,7 +950,8 @@ window.MatInteractiva = window.MatInteractiva || {};
 
               <div class="ws-control-group">
                 <span class="ws-control-label">Copias a imprimir</span>
-                <div class="ws-density-pills" role="group" aria-label="Cantidad de hojas de procedimiento">
+                <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Cantidad de hojas de procedimiento">
+                  <span class="lg-liquid-glider" aria-hidden="true"></span>
                   ${[1, 2, 4, 6].map((n) => `
                     <button type="button" class="ws-pill-btn ${wsState.procCopies === n ? 'active' : ''}" data-ws-proc-copies="${n}">
                       ${n} ${n === 1 ? 'hoja' : 'hojas'}
@@ -977,7 +983,8 @@ window.MatInteractiva = window.MatInteractiva || {};
             <div class="ws-controls-grid ws-nb-top-grid">
               <div class="ws-control-group">
                 <span class="ws-control-label">Tipo de hoja</span>
-                <div class="ws-density-pills" role="group" aria-label="Tipo de rayado o cuadrícula">
+                <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Tipo de rayado o cuadrícula">
+                  <span class="lg-liquid-glider" aria-hidden="true"></span>
                   ${engine.NOTEBOOK_TYPES.map((t) => `
                     <button type="button" class="ws-pill-btn ${wsState.nbType === t.id ? 'active' : ''}" data-ws-nb-type="${t.id}" title="${escapeHtml(t.desc)}">
                       ${escapeHtml(t.shortLabel)}
@@ -996,7 +1003,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               </div>
 
               <div class="ws-control-group">
-                <label class="ws-control-label" for="ws-page-size-select">Tamaño de hoja (${escapeHtml(sizeSpec.dimsLabel)})</label>
+                <label class="ws-control-label" for="ws-page-size-select">Tamaño de hoja (<span class="ws-page-size-dims">${escapeHtml(sizeSpec.dimsLabel)}</span>)</label>
                 ${renderPageSizeSelectHtml()}
               </div>
 
@@ -1037,7 +1044,8 @@ window.MatInteractiva = window.MatInteractiva || {};
             <div class="ws-controls-row-secondary">
               <div class="ws-control-group">
                 <span class="ws-control-label">Color de líneas y diseño</span>
-                <div class="ws-density-pills ws-color-pills" role="group" aria-label="Color de la hoja para imprimir">
+                <div class="ws-density-pills ws-color-pills lg-liquid-group" role="group" aria-label="Color de la hoja para imprimir">
+                  <span class="lg-liquid-glider" aria-hidden="true"></span>
                   ${Object.values(engine.NOTEBOOK_COLORS).map((c) => `
                     <button type="button" class="ws-pill-btn ${wsState.nbColor === c.id ? 'active' : ''}" data-ws-nb-color="${c.id}">
                       <span class="ws-color-dot" style="background:${c.border};"></span>
@@ -1049,7 +1057,8 @@ window.MatInteractiva = window.MatInteractiva || {};
 
               <div class="ws-control-group">
                 <span class="ws-control-label">Cantidad de hojas</span>
-                <div class="ws-density-pills" role="group" aria-label="Cantidad de hojas para imprimir">
+                <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Cantidad de hojas para imprimir">
+                  <span class="lg-liquid-glider" aria-hidden="true"></span>
                   ${[1, 2, 4, 6].map((n) => `
                     <button type="button" class="ws-pill-btn ${wsState.nbCopies === n ? 'active' : ''}" data-ws-nb-copies="${n}">
                       ${n} ${n === 1 ? 'hoja' : 'hojas'}
@@ -1087,6 +1096,114 @@ window.MatInteractiva = window.MatInteractiva || {};
     `;
 
     bindWorksheetEvents(container);
+  }
+
+  function syncWorksheetGliders(container, animate) {
+    const syncFn = ns.Views?.Components?.syncLiquidGlider;
+    if (typeof syncFn !== 'function' || !container) return;
+    container.querySelectorAll('.ws-density-pills.lg-liquid-group').forEach((grp) => {
+      syncFn(grp, '.ws-pill-btn.active', '.lg-liquid-glider', animate);
+    });
+  }
+
+  function restoreScrollY(scrollY) {
+    if (typeof window === 'undefined') return;
+    window.scrollTo(0, scrollY);
+    requestAnimationFrame(() => window.scrollTo(0, scrollY));
+  }
+
+  function rerenderPreservingScroll(container) {
+    const prevScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
+    renderPrintableWorksheetsView(container);
+    restoreScrollY(prevScrollY);
+  }
+
+  function syncControlsAndRefreshPreview(container, animateGlider = true) {
+    const prevScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
+    const engine = ns.WorksheetEngine;
+    const sizeSpec = engine.getPageSizeSpec(wsState.pageSize);
+    const maxCustomH = wsState.pageSize === 'oficio' ? 33 : wsState.pageSize === 'a4' ? 27.5 : 25.5;
+    const nbTypeObj = engine.NOTEBOOK_TYPES.find((t) => t.id === wsState.nbType) || engine.NOTEBOOK_TYPES[0];
+    const nbColorObj = engine.NOTEBOOK_COLORS[wsState.nbColor] || engine.NOTEBOOK_COLORS.azul;
+    const selCount = getSelectedExercises().length;
+    const exPagesCount = selCount ? Math.ceil(selCount / wsState.perPage) : 0;
+
+    container.querySelectorAll('.ws-page-size-dims').forEach((el) => {
+      el.textContent = sizeSpec.dimsLabel;
+    });
+    container.querySelectorAll('[data-ws-per-page]').forEach((b) => {
+      b.classList.toggle('active', Number(b.getAttribute('data-ws-per-page')) === wsState.perPage);
+    });
+    container.querySelectorAll('[data-ws-sol-per-page]').forEach((b) => {
+      b.classList.toggle('active', Number(b.getAttribute('data-ws-sol-per-page')) === wsState.solutionPerPage);
+    });
+    container.querySelectorAll('[data-ws-paper-style]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-ws-paper-style') === wsState.paperStyle);
+    });
+    container.querySelectorAll('[data-ws-milli-coverage]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-ws-milli-coverage') === wsState.milliCoverage);
+    });
+    container.querySelectorAll('[data-ws-milli-color]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-ws-milli-color') === wsState.milliColor);
+    });
+    container.querySelectorAll('[data-ws-milli-copies]').forEach((b) => {
+      b.classList.toggle('active', Number(b.getAttribute('data-ws-milli-copies')) === wsState.milliCopies);
+    });
+    container.querySelectorAll('[data-ws-proc-per]').forEach((b) => {
+      b.classList.toggle('active', Number(b.getAttribute('data-ws-proc-per')) === wsState.procPerPage);
+    });
+    container.querySelectorAll('[data-ws-proc-steps]').forEach((b) => {
+      const n = Number(b.getAttribute('data-ws-proc-steps'));
+      b.classList.toggle('active', n === wsState.procSteps);
+      const isDisabled = wsState.procPerPage === 2 && n > 4;
+      b.disabled = isDisabled;
+      if (isDisabled) b.setAttribute('title', 'En modo 2/hoja se usan 4 pasos compactos');
+      else b.removeAttribute('title');
+    });
+    container.querySelectorAll('[data-ws-proc-bg]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-ws-proc-bg') === wsState.procWorkBg);
+    });
+    container.querySelectorAll('[data-ws-proc-copies]').forEach((b) => {
+      b.classList.toggle('active', Number(b.getAttribute('data-ws-proc-copies')) === wsState.procCopies);
+    });
+    container.querySelectorAll('[data-ws-nb-type]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-ws-nb-type') === wsState.nbType);
+    });
+    container.querySelectorAll('[data-ws-nb-color]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-ws-nb-color') === wsState.nbColor);
+    });
+    container.querySelectorAll('[data-ws-nb-copies]').forEach((b) => {
+      b.classList.toggle('active', Number(b.getAttribute('data-ws-nb-copies')) === wsState.nbCopies);
+    });
+
+    const regGroup = container.querySelector('#ws-milli-region-group');
+    if (regGroup) regGroup.hidden = wsState.milliCoverage !== 'region';
+    const customDimsGroup = container.querySelector('#ws-milli-custom-dims-group');
+    if (customDimsGroup) customDimsGroup.hidden = !(wsState.milliCoverage === 'region' && wsState.milliRegion === 'custom');
+    const customHInp = container.querySelector('#ws-milli-custom-h');
+    if (customHInp) {
+      customHInp.max = String(maxCustomH);
+      if (wsState.milliCustomH > maxCustomH) {
+        wsState.milliCustomH = maxCustomH;
+        customHInp.value = String(maxCustomH);
+      }
+    }
+
+    const tabSubs = {
+      ejercicios: `${selCount} ejercicios · ${wsState.perPage}/hoja (${exPagesCount} hojas)`,
+      solucionario: `Máx. ${wsState.solutionPerPage}/hoja · Sin saltarse pasos`,
+      milimetrica: `${sizeSpec.label.split(' ')[0]} · ${wsState.milliCoverage === 'full' ? 'Hoja completa' : 'Área específica'}`,
+      procedimiento: `Plantilla paso a paso · ${wsState.procPerPage}/hoja`,
+      hojas: `${nbTypeObj.shortLabel} · ${nbColorObj.label.split(' ')[0]}`
+    };
+    Object.entries(tabSubs).forEach(([tabKey, text]) => {
+      const subEl = container.querySelector(`[data-ws-tab="${tabKey}"] .ws-tab-sub`);
+      if (subEl) subEl.textContent = text;
+    });
+
+    syncWorksheetGliders(container, animateGlider);
+    refreshMountOnly(container);
+    restoreScrollY(prevScrollY);
   }
 
   function refreshMountOnly(container) {
@@ -1166,39 +1283,39 @@ window.MatInteractiva = window.MatInteractiva || {};
     container.querySelectorAll('[data-ws-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.activeTab = btn.getAttribute('data-ws-tab');
-        renderPrintableWorksheetsView(container);
+        rerenderPreservingScroll(container);
       });
     });
 
     container.querySelector('#ws-page-size-select')?.addEventListener('change', (ev) => {
       wsState.pageSize = ev.target.value || 'letter';
       syncDynamicPageSizeStyle(wsState.pageSize);
-      renderPrintableWorksheetsView(container);
+      syncControlsAndRefreshPreview(container, false);
     });
 
     container.querySelector('#ws-subject-select')?.addEventListener('change', (ev) => {
       wsState.subjectId = ev.target.value;
       wsState.topicId = 'todos';
       ensurePool(12);
-      renderPrintableWorksheetsView(container);
+      rerenderPreservingScroll(container);
     });
 
     container.querySelector('#ws-topic-select')?.addEventListener('change', (ev) => {
       wsState.topicId = ev.target.value;
       ensurePool(12);
-      renderPrintableWorksheetsView(container);
+      rerenderPreservingScroll(container);
     });
 
     container.querySelector('#ws-difficulty-select')?.addEventListener('change', (ev) => {
       wsState.difficulty = ev.target.value;
       ensurePool(12);
-      renderPrintableWorksheetsView(container);
+      rerenderPreservingScroll(container);
     });
 
     container.querySelector('#ws-style-select')?.addEventListener('change', (ev) => {
       wsState.styleFilter = ev.target.value || 'todos';
       ensurePool(12);
-      renderPrintableWorksheetsView(container);
+      rerenderPreservingScroll(container);
     });
 
     container.querySelector('#ws-custom-title')?.addEventListener('input', (ev) => {
@@ -1209,21 +1326,21 @@ window.MatInteractiva = window.MatInteractiva || {};
     container.querySelectorAll('[data-ws-per-page]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.perPage = ns.WorksheetEngine.normalizeExercisePerPage(btn.getAttribute('data-ws-per-page'));
-        renderPrintableWorksheetsView(container);
+        syncControlsAndRefreshPreview(container, true);
       });
     });
 
     container.querySelectorAll('[data-ws-sol-per-page]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.solutionPerPage = ns.WorksheetEngine.normalizeSolutionPerPage(btn.getAttribute('data-ws-sol-per-page'));
-        renderPrintableWorksheetsView(container);
+        syncControlsAndRefreshPreview(container, true);
       });
     });
 
     container.querySelectorAll('[data-ws-paper-style]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.paperStyle = btn.getAttribute('data-ws-paper-style');
-        renderPrintableWorksheetsView(container);
+        syncControlsAndRefreshPreview(container, true);
       });
     });
 
@@ -1246,7 +1363,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       const prevCount = Math.max(4, getSelectedExercises().length || 12);
       wsState.seed = ((wsState.seed * 1664525 + 1013904223) >>> 0) % 9000 + 1000;
       ensurePool(prevCount);
-      renderPrintableWorksheetsView(container);
+      rerenderPreservingScroll(container);
     });
 
     container.querySelector('#btn-ws-expand-all-sol')?.addEventListener('click', () => {
@@ -1270,7 +1387,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     container.querySelector('#ws-selector-search')?.addEventListener('input', (ev) => {
       wsState.selectorSearch = ev.target.value;
       const curPos = ev.target.selectionStart;
-      renderPrintableWorksheetsView(container);
+      rerenderPreservingScroll(container);
       const nextInp = container.querySelector('#ws-selector-search');
       if (nextInp) {
         nextInp.focus();
@@ -1284,7 +1401,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         wsState.selectedIds = new Set(
           wsState.pool.exercises.slice(0, Math.max(0, Math.min(30, n))).map((e) => e.id)
         );
-        renderPrintableWorksheetsView(container);
+        rerenderPreservingScroll(container);
       });
     });
 
@@ -1304,19 +1421,19 @@ window.MatInteractiva = window.MatInteractiva || {};
     // Controles de hojas milimétricas (Pestaña 3)
     container.querySelector('#ws-milli-type')?.addEventListener('change', (ev) => {
       wsState.milliType = ev.target.value;
-      renderPrintableWorksheetsView(container);
+      syncControlsAndRefreshPreview(container, false);
     });
 
     container.querySelectorAll('[data-ws-milli-coverage]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.milliCoverage = btn.getAttribute('data-ws-milli-coverage') === 'region' ? 'region' : 'full';
-        renderPrintableWorksheetsView(container);
+        syncControlsAndRefreshPreview(container, true);
       });
     });
 
     container.querySelector('#ws-milli-region')?.addEventListener('change', (ev) => {
       wsState.milliRegion = ev.target.value;
-      renderPrintableWorksheetsView(container);
+      syncControlsAndRefreshPreview(container, false);
     });
 
     container.querySelector('#ws-milli-custom-w')?.addEventListener('input', (ev) => {
@@ -1338,14 +1455,14 @@ window.MatInteractiva = window.MatInteractiva || {};
     container.querySelectorAll('[data-ws-milli-color]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.milliColor = btn.getAttribute('data-ws-milli-color');
-        renderPrintableWorksheetsView(container);
+        syncControlsAndRefreshPreview(container, true);
       });
     });
 
     container.querySelectorAll('[data-ws-milli-copies]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.milliCopies = Number(btn.getAttribute('data-ws-milli-copies')) || 1;
-        renderPrintableWorksheetsView(container);
+        syncControlsAndRefreshPreview(container, true);
       });
     });
 
@@ -1361,28 +1478,28 @@ window.MatInteractiva = window.MatInteractiva || {};
         if (wsState.procPerPage === 2 && wsState.procSteps > 4) {
           wsState.procSteps = 4;
         }
-        renderPrintableWorksheetsView(container);
+        syncControlsAndRefreshPreview(container, true);
       });
     });
 
     container.querySelectorAll('[data-ws-proc-steps]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.procSteps = Number(btn.getAttribute('data-ws-proc-steps')) || 6;
-        renderPrintableWorksheetsView(container);
+        syncControlsAndRefreshPreview(container, true);
       });
     });
 
     container.querySelectorAll('[data-ws-proc-bg]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.procWorkBg = btn.getAttribute('data-ws-proc-bg') || 'grid';
-        renderPrintableWorksheetsView(container);
+        syncControlsAndRefreshPreview(container, true);
       });
     });
 
     container.querySelectorAll('[data-ws-proc-copies]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.procCopies = Number(btn.getAttribute('data-ws-proc-copies')) || 1;
-        renderPrintableWorksheetsView(container);
+        syncControlsAndRefreshPreview(container, true);
       });
     });
 
@@ -1410,18 +1527,18 @@ window.MatInteractiva = window.MatInteractiva || {};
     container.querySelectorAll('[data-ws-nb-type]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.nbType = btn.getAttribute('data-ws-nb-type') || 'raya';
-        renderPrintableWorksheetsView(container);
+        syncControlsAndRefreshPreview(container, true);
       });
     });
 
     container.querySelector('#ws-nb-design')?.addEventListener('change', (ev) => {
       wsState.nbDesign = ev.target.value || 'margen';
-      renderPrintableWorksheetsView(container);
+      syncControlsAndRefreshPreview(container, false);
     });
 
     container.querySelector('#ws-nb-font')?.addEventListener('change', (ev) => {
       wsState.nbFont = ev.target.value || 'moderna';
-      renderPrintableWorksheetsView(container);
+      syncControlsAndRefreshPreview(container, false);
     });
 
     container.querySelector('#ws-nb-name')?.addEventListener('input', (ev) => {
@@ -1437,14 +1554,14 @@ window.MatInteractiva = window.MatInteractiva || {};
     container.querySelectorAll('[data-ws-nb-color]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.nbColor = btn.getAttribute('data-ws-nb-color') || 'azul';
-        renderPrintableWorksheetsView(container);
+        syncControlsAndRefreshPreview(container, true);
       });
     });
 
     container.querySelectorAll('[data-ws-nb-copies]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.nbCopies = Number(btn.getAttribute('data-ws-nb-copies')) || 1;
-        renderPrintableWorksheetsView(container);
+        syncControlsAndRefreshPreview(container, true);
       });
     });
 
@@ -1454,6 +1571,11 @@ window.MatInteractiva = window.MatInteractiva || {};
     });
 
     bindMountEvents(container);
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => syncWorksheetGliders(container, false));
+    } else {
+      syncWorksheetGliders(container, false);
+    }
   }
 
   ns.PrintableWorksheetsTool = {

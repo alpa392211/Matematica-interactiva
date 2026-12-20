@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '4.2.1';
+  const APP_VERSION = '4.2.2';
   const APP_RELEASE_DATE = '2026-12-20';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '4.2.2',
+      date: '2026-12-20',
+      items: [
+        'Corregida la barra inferior móvil: si cancelas la salida desde un tema de estudio, el botón activo permanece en Estudiar sin cambiar a Inicio',
+        'Animación deslizante Liquid Glider estilo PrepMat añadida a la barra inferior móvil, selectores de MateTic AI, Cuadernos Imprimibles y Formularios',
+        'PrepMat mejorado: fórmulas y ejemplos en KaTeX/MathLive en los nuevos modos, campo de Respuesta Abierta ampliado y expandible, teclado debajo y sin menú emergente duplicado de cortar/copiar/pegar',
+        'Incisos de examen y constructor multi-rama rediseñados con tarjetas interactivas más claras y táctiles',
+        'Cuadernos imprimibles, hojas milimétricas y formularios ahora actualizan únicamente la vista previa al cambiar diseños u opciones, sin reiniciar la página ni el scroll',
+        'MateTic AI más limpio: eliminado el aviso superior intrusivo de chat en segundo plano (ahora el indicador aparece solo en la lista de conversaciones) y simplificados los emojis de la interfaz',
+        'Verificación completa de precache offline, consistencia de versión y suite matemática'
+      ]
+    },
     {
       version: '4.2.1',
       date: '2026-12-20',

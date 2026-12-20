@@ -1018,7 +1018,7 @@ window.MatInteractiva = window.MatInteractiva || {};
    * Configura las opciones e `inlineShortcuts` de un elemento `<math-field>`
    * para permitir escritura híbrida natural en español e inglés.
    */
-  function configureMathFieldElement(mf) {
+  function configureMathFieldElement(mf, opts = {}) {
     configureMathLiveGlobals();
     if (!mf || mf.__matConfigured) return;
     mf.__matConfigured = true;
@@ -1029,14 +1029,14 @@ window.MatInteractiva = window.MatInteractiva || {};
       mf.smartSuperscript = true;
       mf.removeExtraneousParentheses = false;
       mf.mathVirtualKeyboardPolicy = 'manual';
-      // En dispositivos táctiles evitar que el teclado nativo tape la pantalla: se usa el
-      // Teclado Matemático Visual. El PC con teclado físico no se ve afectado.
-      if (isTouchPrimaryDevice()) {
+      if (isTouchPrimaryDevice() || opts.noNativeKb) {
         mf.setAttribute('inputmode', 'none');
       }
 
-      // Menú contextual ligero y en español (elimina los 30 ítems pesados/ComputeEngine que causaban lag al abrir ☰)
-      mf.menuItems = [
+      if (opts.disableMenu || opts.noNativeKb) {
+        mf.menuItems = [];
+      } else {
+        mf.menuItems = [
         { label: 'Cortar', id: 'cut', onMenuSelect: () => mf.executeCommand?.('cutToClipboard') },
         { label: 'Copiar', id: 'copy', onMenuSelect: () => mf.executeCommand?.('copyToClipboard') },
         { label: 'Pegar', id: 'paste', onMenuSelect: () => mf.executeCommand?.('pasteFromClipboard') },
@@ -1053,9 +1053,9 @@ window.MatInteractiva = window.MatInteractiva || {};
             } catch (_) {}
           }
         }
-      ];
-
-      bindMathFieldMenuSingleTap(mf);
+        ];
+        bindMathFieldMenuSingleTap(mf);
+      }
 
       const baseShortcuts = mf.inlineShortcuts || {};
       mf.inlineShortcuts = Object.assign({}, baseShortcuts, {
@@ -1347,7 +1347,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       const activateMathLive = () => {
         if (!mfEl || isUpgraded) return;
         isUpgraded = true;
-        configureMathFieldElement(mfEl);
+        configureMathFieldElement(mfEl, { noNativeKb, disableMenu: Boolean(options.disableMenu || noNativeKb) });
         mfEl.style.display = 'block';
         if (fallbackInput) fallbackInput.style.display = 'none';
 

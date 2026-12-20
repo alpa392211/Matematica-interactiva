@@ -2980,24 +2980,36 @@ math-field::part(menu-toggle) {
 .prepmat-option-btn {
   position: relative;
   z-index: 1;
-  min-height: 58px;
+  min-height: 62px;
   width: 100%;
-  padding: 0.78rem 1rem;
-  border-radius: var(--radius-lg);
+  padding: 0.85rem 1.05rem;
+  border-radius: 16px;
   border: 1.5px solid var(--border-medium);
   background: var(--bg-surface-alt);
   color: var(--text-main);
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.85rem;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.24s ease, background-color 0.24s ease;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.22s ease, background-color 0.22s ease, transform 0.18s cubic-bezier(0.22, 1.28, 0.36, 1), box-shadow 0.22s ease;
 }
 
 .prepmat-option-btn:hover:not(:disabled) {
   border-color: var(--primary-400);
   background: var(--primary-50);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.12);
+}
+
+.prepmat-option-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.prepmat-option-btn.selected {
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.18), 0 8px 20px rgba(79, 70, 229, 0.14);
 }
 
 .prepmat-option-btn.selected {
@@ -4927,44 +4939,94 @@ body.exam-lockdown-active .prepmat-exam-timers #btn-pm-exit-exam { display: none
 .prepmat-custom-builder-details[open] .dp-advanced-chevron {
   transform: rotate(180deg);
 }
-.pm-custom-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
+.pm-custom-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 0.55rem;
 }
-.pm-custom-chip-wrap {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  border: 1px solid var(--border-light);
+.pm-custom-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-light);
   background: var(--bg-surface-alt);
   overflow: hidden;
+  transition: border-color 0.2s ease, transform 0.16s cubic-bezier(0.22, 1.28, 0.36, 1), box-shadow 0.2s ease;
 }
-.pm-custom-chip-wrap.is-selected {
+.pm-custom-card:hover {
+  border-color: var(--primary-400);
+  transform: translateY(-1px);
+}
+.pm-custom-card.is-selected {
   border-color: var(--primary-500, #4f46e5);
   background: rgba(79, 70, 229, 0.1);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.14);
 }
-.pm-custom-chip {
-  display: inline-flex;
+.pm-custom-card-main {
+  display: flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 0.7rem;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
   border: 0;
   background: transparent;
   color: var(--text-main);
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-align: left;
   cursor: pointer;
 }
-.pm-weight-btn {
-  border: 0;
-  border-left: 1px solid rgba(79, 70, 229, 0.25);
-  background: var(--primary-500, #4f46e5);
-  color: #ffffff;
-  font-size: 0.72rem;
+.pm-custom-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.86rem;
+  flex-shrink: 0;
+}
+.pm-custom-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pm-custom-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.74rem;
   font-weight: 800;
-  padding: 0.35rem 0.5rem;
+  flex-shrink: 0;
+}
+.pm-custom-card.is-selected .pm-custom-check {
+  background: var(--primary-500, #4f46e5);
+  border-color: transparent;
+  color: #ffffff;
+}
+.pm-weight-btn {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid rgba(79, 70, 229, 0.22);
+  background: rgba(79, 70, 229, 0.14);
+  color: var(--primary-600, #4f46e5);
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.34rem 0.5rem;
   cursor: pointer;
+}
+html[data-theme="dark"] .pm-weight-btn {
+  color: #c7d2fe;
 }
 .pm-custom-footer {
   display: flex;
@@ -5009,18 +5071,41 @@ body.exam-lockdown-active .prepmat-exam-timers #btn-pm-exit-exam { display: none
 .prepmat-open-box {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
-  margin-top: 0.75rem;
-}
-.prepmat-open-input-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
 }
 .prepmat-open-mount {
-  flex: 1 1 240px;
+  width: 100%;
   min-width: 0;
+  transition: min-height 0.25s ease;
+}
+.prepmat-open-mount math-field,
+.prepmat-open-mount .mat-math-field {
+  width: 100%;
+  min-height: 64px;
+  font-size: 1.2rem;
+  padding: 0.65rem 0.9rem;
+  transition: min-height 0.25s ease, font-size 0.2s ease;
+}
+.prepmat-open-mount.is-expanded math-field,
+.prepmat-open-mount.is-expanded .mat-math-field {
+  min-height: 120px;
+  font-size: 1.38rem;
+}
+.prepmat-open-mount math-field::part(menu-toggle),
+.prepmat-open-mount math-field::part(virtual-keyboard-toggle),
+.mathlive-field-wrapper.is-no-native-kb math-field::part(menu-toggle),
+.mathlive-field-wrapper.is-no-native-kb math-field::part(virtual-keyboard-toggle) {
+  display: none !important;
+}
+.prepmat-open-controls-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.prepmat-open-vkb {
+  width: 100%;
 }
 .prepmat-order-list {
   display: flex;

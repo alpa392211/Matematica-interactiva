@@ -219,7 +219,7 @@
           `Observamos la suma $e^{${a}} + e^{${a}} = 2e^{${a}}$.`,
           `Reescribimos la expresión como $\\ln(2e^{${a}})$.`,
           `Separamos indebidamente como $\\ln(2) \\cdot \\ln(e^{${a}})$.`,
-          `Sustituimos $\\ln(e^{${a}}) = ${a}$ para obtener ${a}\\ln(2).`
+          `Sustituimos $\\ln(e^{${a}}) = ${a}$ para obtener $${a}\\ln(2)$.`
         ],
         errorStepIndex: 2,
         explanation: `En el **Paso 3** se aplicó mal la propiedad del logaritmo de un producto: $\\ln(A \\cdot B) = \\ln(A) + \\ln(B)$, no $\\ln(A) \\cdot \\ln(B)$. El resultado correcto es $\\ln(2) + ${a}$.`
@@ -290,11 +290,11 @@
         steps: [
           `Aplicamos la regla de la potencia para integrales indefinidas.`,
           `Sumamos $1$ al exponente: $n + 1 = ${n + 1}$.`,
-          `Multiplicamos por ${n + 1} en lugar de dividir: ${n + 1}x^{${n + 1}} + C$.`,
+          `Multiplicamos por $${n + 1}$ en lugar de dividir: $${n + 1}x^{${n + 1}} + C$.`,
           `Conservamos la constante de integración $C$.`
         ],
         errorStepIndex: 2,
-        explanation: `En el **Paso 3** se multiplicó por ${n + 1} en vez de dividir entre ${n + 1}. La primitiva correcta es $\\frac{x^{${n + 1}}}{${n + 1}} + C$.`
+        explanation: `En el **Paso 3** se multiplicó por $${n + 1}$ en vez de dividir entre $${n + 1}$. La primitiva correcta es $\\frac{x^{${n + 1}}}{${n + 1}} + C$.`
       };
     },
     () => {
@@ -309,7 +309,7 @@
           `Recordamos la identidad pitagórica fundamental.`,
           `Sustituimos $\\sin^2(\\theta) + \\cos^2(\\theta) = 0$.`,
           `Sumamos la constante: $0 + ${a} = ${a}$.`,
-          `Concluimos que la expresión vale ${a}.`
+          `Concluimos que la expresión vale $${a}$.`
         ],
         errorStepIndex: 1,
         explanation: `En el **Paso 2**, la identidad pitagórica es $\\sin^2(\\theta) + \\cos^2(\\theta) = 1$ (no $0$). El valor correcto es $1 + ${a} = ${1 + a}$.`
@@ -326,12 +326,12 @@
         title: `Calcular $\\det\\begin{pmatrix} ${a} & ${b} \\\\ 1 & 3 \\end{pmatrix}$`,
         steps: [
           `Identificamos la matriz $2\\times 2$ con entradas $a=${a}, b=${b}, c=1, d=3$.`,
-          `Calculamos la diagonal principal: ${a} \\cdot 3 = ${3 * a}.`,
-          `Sumamos la diagonal secundaria: ${3 * a} + (${b} \\cdot 1) = ${3 * a + b}.`,
-          `Reportamos el determinante igual a ${3 * a + b}.`
+          `Calculamos la diagonal principal: $${a} \\cdot 3 = ${3 * a}$.`,
+          `Sumamos la diagonal secundaria: $${3 * a} + (${b} \\cdot 1) = ${3 * a + b}$.`,
+          `Reportamos el determinante igual a $${3 * a + b}$.`
         ],
         errorStepIndex: 2,
-        explanation: `En el **Paso 3** la diagonal secundaria se **resta** ($ad - bc$), no se suma. El determinante correcto es ${3 * a} - ${b} = ${3 * a - b}.`
+        explanation: `En el **Paso 3** la diagonal secundaria se **resta** ($ad - bc$), no se suma. El determinante correcto es $${3 * a} - ${b} = ${3 * a - b}$.`
       };
     },
     () => {
