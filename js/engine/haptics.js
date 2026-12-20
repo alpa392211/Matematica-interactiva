@@ -37,6 +37,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     kofiReminderLastDate: '',
     compactButtons: false,
     floatingAiButton: true,
+    mobileBottomNavEnabled: true,
     diagnosticPromptSeen: false,
     studyPlan: 'avanzado',
     studyPlanChosen: false,
@@ -143,6 +144,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       kofiReminderLastDate: typeof raw.kofiReminderLastDate === 'string' ? raw.kofiReminderLastDate.trim() : '',
       compactButtons: Boolean(raw.compactButtons),
       floatingAiButton: raw.floatingAiButton !== false,
+      mobileBottomNavEnabled: raw.mobileBottomNavEnabled !== false,
       diagnosticPromptSeen: Boolean(raw.diagnosticPromptSeen),
       studyPlan: VALID_STUDY_PLANS.has(raw.studyPlan) ? raw.studyPlan : 'avanzado',
       studyPlanChosen: Boolean(raw.studyPlanChosen),
@@ -216,6 +218,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       key === 'kofiReminderEnabled' ||
       key === 'compactButtons' ||
       key === 'floatingAiButton' ||
+      key === 'mobileBottomNavEnabled' ||
       key === 'diagnosticPromptSeen' ||
       key === 'studyPlanChosen' ||
       key === 'aiWelcomeSeen' ||

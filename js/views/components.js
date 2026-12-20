@@ -504,15 +504,54 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     };
   }
 
+  let _lastMbnAppState = null;
+
+  function syncMobileBottomNavGlider(nav, animate = false) {
+    if (!nav) return;
+    const glider = nav.querySelector('.mbn-glider');
+    if (!glider) return;
+    const activeBtn = nav.querySelector('.mbn-item.is-active');
+    if (!activeBtn || activeBtn.offsetWidth <= 0 || activeBtn.offsetHeight <= 0) {
+      glider.classList.remove('is-ready', 'is-liquid-moving');
+      nav.classList.remove('has-glider');
+      return;
+    }
+    const x = activeBtn.offsetLeft;
+    const y = activeBtn.offsetTop;
+    const w = activeBtn.offsetWidth;
+    const h = activeBtn.offsetHeight;
+    if (!animate) glider.classList.add('is-no-anim');
+    glider.style.width = `${w}px`;
+    glider.style.height = `${h}px`;
+    glider.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    glider.classList.add('is-ready');
+    nav.classList.add('has-glider');
+    if (!animate) {
+      void glider.offsetWidth;
+      glider.classList.remove('is-no-anim');
+    } else {
+      glider.classList.remove('is-liquid-moving');
+      void glider.offsetWidth;
+      glider.classList.add('is-liquid-moving');
+    }
+  }
+
   function syncMobileBottomNav(appState) {
     if (typeof document === 'undefined' || !document.body) return;
+    _lastMbnAppState = appState || _lastMbnAppState || {};
     const nav = document.getElementById('mobile-bottom-nav');
+    const prefEnabled = ns.Preferences?.getPreferences?.().mobileBottomNavEnabled !== false;
+    const toggleBtn = document.getElementById('btn-toggle-mobile-bottom-nav');
+    if (toggleBtn) {
+      toggleBtn.classList.toggle('is-on', prefEnabled);
+      toggleBtn.setAttribute('aria-checked', prefEnabled ? 'true' : 'false');
+    }
     if (!nav) return;
 
-    const st = appState || {};
+    const st = _lastMbnAppState;
     const isExamLock = document.body.classList.contains('exam-lockdown-active');
     const isAiStudio = st.currentView === 'tool' && st.activeToolId === 'matetic-ai';
-    if (isExamLock || isAiStudio) {
+    if (!prefEnabled || isExamLock || isAiStudio) {
       nav.hidden = true;
       document.body.classList.remove('has-mobile-bottom-nav');
       return;
@@ -533,6 +572,10 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       btn.classList.toggle('is-active', on);
       btn.setAttribute('aria-current', on ? 'page' : 'false');
     });
+    syncMobileBottomNavGlider(nav, true);
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => syncMobileBottomNavGlider(nav, false));
+    }
   }
 
   function bindTouchDrawerGestures({ closeSidebar, closeDialog }) {
@@ -571,20 +614,32 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     }
   }
 
-  function bindMobileNavAndSearch({ haptic, guardNavigation, navigateToDashboard, openSubject, openTool, openMobileSidebar, closeSearchDropdown, searchInp, getLastVisited }) {
+  function bindMobileNavAndSearch({ haptic, guardNavigation, navigateToDashboard, openSubject, openTool, closeSearchDropdown, searchInp, getLastVisited }) {
     if (typeof document === 'undefined') return;
-    document.getElementById('mobile-bottom-nav')?.addEventListener('click', (ev) => {
+    const mbn = document.getElementById('mobile-bottom-nav');
+    mbn?.addEventListener('click', (ev) => {
       const btn = ev.target?.closest?.('[data-mbn-action]');
       if (!btn) return;
       const action = btn.getAttribute('data-mbn-action');
       haptic('light');
+      mbn.querySelectorAll('[data-mbn-action]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      syncMobileBottomNavGlider(mbn, true);
       if (action === 'dashboard') guardNavigation({ view: 'dashboard' }, () => navigateToDashboard(), btn);
       else if (action === 'study') {
         const last = getLastVisited() || { subjectId: 'limites', topicId: 'lim-1', tab: 'teoria' };
         guardNavigation({ view: 'subject', subjectId: last.subjectId, topicId: last.topicId, tab: last.tab || 'teoria' }, () => openSubject(last.subjectId, last.topicId, last.tab || 'teoria'), btn);
       } else if (action === 'prepmat') guardNavigation({ view: 'tool', toolId: 'prepmat' }, () => openTool('prepmat'), btn);
-      else if (action === 'menu') openMobileSidebar();
     });
+    document.getElementById('btn-toggle-mobile-bottom-nav')?.addEventListener('click', () => {
+      const cur = ns.Preferences?.getPreferences?.().mobileBottomNavEnabled !== false;
+      const next = !cur;
+      ns.Preferences?.setPreference?.('mobileBottomNavEnabled', next);
+      haptic('confirm');
+      syncMobileBottomNav(_lastMbnAppState);
+    });
+    if (typeof window !== 'undefined') {
+      window.addEventListener('resize', () => syncMobileBottomNavGlider(document.getElementById('mobile-bottom-nav'), false));
+    }
     const headerSearchEl = document.querySelector('.header-search');
     const searchToggleBtn = document.getElementById('btn-header-search-toggle');
     if (searchToggleBtn && headerSearchEl && searchInp) {

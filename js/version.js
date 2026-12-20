@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '4.2.0';
+  const APP_VERSION = '4.2.1';
   const APP_RELEASE_DATE = '2026-12-20';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '4.2.1',
+      date: '2026-12-20',
+      items: [
+        'Eliminado el botón redundante Menú de la barra inferior móvil (ahora 3 accesos limpios: Inicio, Estudiar y PrepMat)',
+        'Animación deslizante Liquid Glider estilo PrepMat añadida a los botones de la barra inferior móvil',
+        'Nuevo interruptor en Ajustes → Experiencia para activar o desactivar la barra inferior móvil',
+        'Corregido el diseño y espaciado del botón y panel 🎯 Filtros para evitar desbordamiento de botones en pantalla',
+        'Preferencia mobileBottomNavEnabled persistida de forma retrocompatible en preferencias locales',
+        'Actualización incremental consecutiva sobre v4.2.0 sin alterar progreso ni datos guardados',
+        'Verificación completa de precache offline, consistencia de versión y suite matemática'
+      ]
+    },
     {
       version: '4.2.0',
       date: '2026-12-20',

@@ -89,8 +89,8 @@ test('Fase 14: la versión actual no aparece escrita a mano fuera de js/version.
     const content = fs.readFileSync(path.join(ROOT_DIR, relPath), 'utf8');
     const lines = content.split(/\r?\n/);
     lines.forEach((line, idx) => {
-      // Única excepción matemática existente: código de ficha de proporción '1.2.3' en el formulario
-      if (relPath === 'js/tools/formula-sheets.js' && /code:\s*'1\.2\.3'/.test(line)) {
+      // Excepción matemática: códigos de ficha capítulo.sección.ítem (p. ej. '1.2.3', '4.2.1') en el formulario
+      if (relPath === 'js/tools/formula-sheets.js' && /^\s*code:\s*'\d+\.\d+\.\d+'/.test(line)) {
         return;
       }
       const match = line.match(verRegex);

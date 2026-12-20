@@ -303,6 +303,7 @@
 
       <!-- Cápsula de Navegación Inferior Móvil (< 768px) -->
       <nav class="mobile-bottom-nav no-print" id="mobile-bottom-nav" aria-label="Navegación rápida móvil" hidden>
+        <span class="mbn-glider" aria-hidden="true"></span>
         <button type="button" class="mbn-item" data-mbn-action="dashboard" aria-label="Inicio">
           <span class="mbn-icon" aria-hidden="true">🏠</span>
           <span class="mbn-label">Inicio</span>
@@ -314,10 +315,6 @@
         <button type="button" class="mbn-item" data-mbn-action="prepmat" aria-label="PrepMat Exámenes">
           <span class="mbn-icon" aria-hidden="true">🎓</span>
           <span class="mbn-label">PrepMat</span>
-        </button>
-        <button type="button" class="mbn-item" data-mbn-action="menu" aria-label="Abrir menú completo">
-          <span class="mbn-icon" aria-hidden="true">☰</span>
-          <span class="mbn-label">Menú</span>
         </button>
       </nav>
     </div>
@@ -385,6 +382,22 @@
                 role="switch"
                 aria-checked="true"
                 aria-label="Activar o desactivar fondo animado">
+                <span class="pref-switch-pill" aria-hidden="true"><span class="pref-switch-thumb"></span></span>
+              </button>
+            </div>
+
+            <div class="settings-control-row">
+              <div class="settings-control-text">
+                <span class="settings-control-label">Barra inferior móvil</span>
+                <span class="settings-control-note">Muestra los accesos rápidos inferiores en celular</span>
+              </div>
+              <button
+                type="button"
+                class="pref-switch-btn settings-switch-only is-on"
+                id="btn-toggle-mobile-bottom-nav"
+                role="switch"
+                aria-checked="true"
+                aria-label="Activar o desactivar barra inferior móvil">
                 <span class="pref-switch-pill" aria-hidden="true"><span class="pref-switch-thumb"></span></span>
               </button>
             </div>

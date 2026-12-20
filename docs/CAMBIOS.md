@@ -5,6 +5,13 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 > **Nota de marca**: A partir de la Fase 15 el proyecto se llama **MateTic** (*Matemáticas Interactivas*, desarrollado por **ALPA Studio**). Las entradas históricas ya escritas en `docs/CAMBIOS.md` y `docs/CAMBIOS_CONTENIDO.md` conservan la denominación previa al cambio de nombre.
 
 ---
+## v4.2.1 — Barra inferior móvil de 3 accesos con animación PrepMat, interruptor en Ajustes y pulido de Filtros
+  - Eliminado el botón redundante Menú de la barra inferior móvil (#mobile-bottom-nav), dejando 3 accesos rápidos (Inicio, Estudiar y PrepMat).
+  - Añadida animación deslizante Liquid Glider (.mbn-glider) con la misma curva elástica de PrepMat en los botones inferiores.
+  - Nuevo interruptor en Ajustes → Experiencia (#btn-toggle-mobile-bottom-nav) respaldado por mobileBottomNavEnabled en preferencias locales.
+  - Corregido el diseño, padding y ajuste de chips/botones del panel 🎯 Filtros (#study-prep-panel) para evitar desbordes horizontales.
+  - Archivos: `index.html`, `js/engine/haptics.js`, `js/views/components.js`, `css/v5-redesign.css`, `js/version.js`, `package.json`, `android/app/build.gradle`, `android/app/src/main/java/com/alpastudio/matetic/MateTicUpdaterPlugin.java`.
+
 ## v4.2.0 — PrepMat Pro (5 modos nuevos, bandera y matriz), Pizarrón minimalista, Estadísticas, Diagnóstico ampliado y UI compacta
   - PrepMat Pro renovado: bandera para marcar reactivos y navegador en Simulacro Oficial (sin revelar aciertos por sonido), Matriz Tiempo vs. Precisión, Respuesta Abierta Simbólica (MathLive), modo Detecta el Error en el Procedimiento, modo Ordena los Pasos, Constructor Multi-Rama Personalizado y reto Contra tu Fantasma (Ghost Run).
   - Barra superior optimizada con buscador expandido en escritorio, tablet y móvil, menú lateral contextual, cabeceras de temas compactas con botón Favorito (★) integrado, animación fluida de filtros/índice sin saltos y actualización in-place de métodos sin reiniciar scroll.

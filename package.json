@@ -1,6 +1,6 @@
 {
   "name": "matetic",
-  "version": "4.2.0",
+  "version": "4.2.1",
   "description": "MateTic - Matematicas Interactivas (ALPA Studio)",
   "main": "sw.js",
   "directories": {
