@@ -253,10 +253,11 @@
           <div class="header-breadcrumb" id="header-breadcrumb" hidden>
             <span>Inicio</span> <span>›</span> <strong>Panel Principal</strong>
           </div>
-          <button class="header-back-btn" id="btn-header-back" type="button" hidden title="Volver al Panel Principal">↩ Volver</button>
+          <button class="header-back-btn" id="btn-header-back" type="button" hidden title="Volver a la vista anterior" aria-label="Volver">←</button>
         </div>
 
         <!-- Buscador Instantáneo -->
+        <button type="button" class="header-search-toggle-btn" id="btn-header-search-toggle" aria-label="Buscar tema o fórmula" title="Buscar tema o fórmula">🔍</button>
         <div class="header-search">
           <span class="header-search-icon" aria-hidden="true">🔍</span>
           <input
@@ -299,6 +300,26 @@
       <main class="main-content" id="main-view-container">
         <!-- Renderizado dinámicamente por js/app.js -->
       </main>
+
+      <!-- Cápsula de Navegación Inferior Móvil (< 768px) -->
+      <nav class="mobile-bottom-nav no-print" id="mobile-bottom-nav" aria-label="Navegación rápida móvil" hidden>
+        <button type="button" class="mbn-item" data-mbn-action="dashboard" aria-label="Inicio">
+          <span class="mbn-icon" aria-hidden="true">🏠</span>
+          <span class="mbn-label">Inicio</span>
+        </button>
+        <button type="button" class="mbn-item" data-mbn-action="study" aria-label="Estudiar último tema">
+          <span class="mbn-icon" aria-hidden="true">📖</span>
+          <span class="mbn-label">Estudiar</span>
+        </button>
+        <button type="button" class="mbn-item" data-mbn-action="prepmat" aria-label="PrepMat Exámenes">
+          <span class="mbn-icon" aria-hidden="true">🎓</span>
+          <span class="mbn-label">PrepMat</span>
+        </button>
+        <button type="button" class="mbn-item" data-mbn-action="menu" aria-label="Abrir menú completo">
+          <span class="mbn-icon" aria-hidden="true">☰</span>
+          <span class="mbn-label">Menú</span>
+        </button>
+      </nav>
     </div>
   </div>
 
@@ -322,7 +343,7 @@
         <button type="button" class="btn btn-glass btn-sm sheet-close-btn" id="btn-close-settings" aria-label="Cerrar Ajustes">✕ Cerrar</button>
       </div>
       <div class="quick-modal-body sheet-modal-body">
-        <details class="settings-section-group" open>
+        <details class="settings-section-group">
           <summary class="settings-section-summary"><span id="settings-sec-exp">Experiencia</span><span class="settings-group-chevron" aria-hidden="true">▾</span></summary>
           <section class="settings-section" aria-labelledby="settings-sec-exp">
           <div class="settings-group-card">
@@ -1188,10 +1209,13 @@
   <script defer src="js/tools/formula-sheets.js"></script>
   <script defer src="js/tools/printable-worksheets.js"></script>
   <script defer src="js/tools/daily-practice.js"></script>
+  <script defer src="js/tools/prepmat-modes.js"></script>
   <script defer src="js/tools/prepmat.js"></script>
   <script defer src="js/tools/diagnostic-route.js"></script>
   <script defer src="js/tools/welcome-tour.js"></script>
   <script defer src="js/tools/report-problem.js"></script>
+  <script defer src="js/tools/scratchpad.js"></script>
+  <script defer src="js/tools/stats-panel.js"></script>
 
   <!-- Vistas Modulares y Componentes de Estudio -->
   <script defer src="js/views/components.js"></script>

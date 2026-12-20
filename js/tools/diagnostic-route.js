@@ -110,11 +110,13 @@ window.MatInteractiva = window.MatInteractiva || {};
   const diagState = {
     view: 'home', // 'home' | 'exam'
     selectedTopics: null, // null = todas las ramas
+    questionCount: 20, // 12 | 20 | 30
     questions: [],
     currentIndex: 0,
     selectedOptionIndex: null,
     selectedNodeId: null,
     currentDiff: 'media',
+    consecutiveCorrect: 0,
     score: 0
   };
 
@@ -409,15 +411,24 @@ window.MatInteractiva = window.MatInteractiva || {};
       </g>
     `);
 
+    const drawProgressBar = (x, y, w, pct, color) => {
+      const p = Math.max(6, Math.min(100, Number(pct) || 0));
+      const fillW = Math.round((w * p) / 100);
+      return `<rect x="${x}" y="${y}" width="${w}" height="4" rx="2" fill="rgba(148,163,184,0.28)" /><rect x="${x}" y="${y}" width="${fillW}" height="4" rx="2" fill="${color}" />`;
+    };
+
     col1.forEach((node, idx) => {
       const cy = yPos(idx, col1.length);
       const isSel = activeId === node.id;
-      lines.push(`<path d="M 182 ${rootY} C 215 ${rootY}, 215 ${cy}, 244 ${cy}" fill="none" stroke="#6366f1" stroke-width="2" stroke-opacity="0.55" />`);
+      lines.push(`<path d="M 182 ${rootY} C 215 ${rootY}, 215 ${cy}, 244 ${cy}" fill="none" stroke="#6366f1" stroke-width="2" stroke-opacity="0.58" />`);
+      if (idx === 0) {
+        lines.push(`<text x="213" y="${Math.round((rootY + cy) / 2) - 8}" text-anchor="middle" fill="currentColor" opacity="0.55" font-size="9.5" font-weight="700">base</text>`);
+      }
       nodes.push(`
         <g class="diag-map-node ${isSel ? 'is-selected' : ''}" role="button" tabindex="0" data-diag-node-id="${node.id}" aria-pressed="${isSel ? 'true' : 'false'}">
           <rect x="244" y="${cy - 28}" width="192" height="56" rx="12" fill="rgba(239,68,68,0.12)" stroke="#ef4444" stroke-width="${isSel ? '2.6' : '1.5'}" />
-          <text x="340" y="${cy - 6}" text-anchor="middle" fill="currentColor" font-size="12" font-weight="800">${escSvg(node.subtitle)}</text>
-          <text x="340" y="${cy + 14}" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">${escSvg(node.shortTitle)}</text>
+          <text x="340" y="${cy - 6}" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="800">🧱 ${escSvg(node.subtitle)}</text>
+          <text x="340" y="${cy + 14}" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="700">${escSvg(node.shortTitle)}</text>
         </g>
       `);
     });
@@ -427,13 +438,19 @@ window.MatInteractiva = window.MatInteractiva || {};
       const srcIdx = Math.min(idx, col1.length - 1);
       const srcY = yPos(srcIdx, col1.length);
       const isSel = activeId === node.id;
-      lines.push(`<path d="M 432 ${srcY} C 460 ${srcY}, 460 ${cy}, 484 ${cy}" fill="none" stroke="#f59e0b" stroke-width="2" stroke-opacity="0.6" />`);
+      lines.push(`<path d="M 436 ${srcY} C 460 ${srcY}, 460 ${cy}, 484 ${cy}" fill="none" stroke="#f59e0b" stroke-width="2" stroke-opacity="0.62" />`);
+      if (idx === 0) {
+        lines.push(`<text x="460" y="${Math.round((srcY + cy) / 2) - 8}" text-anchor="middle" fill="currentColor" opacity="0.55" font-size="9.5" font-weight="700">refuerza</text>`);
+      }
       const stroke = node.priority === 'alta' ? '#f59e0b' : '#4f46e5';
+      const pctMatch = String(node.subtitle || '').match(/(\d+)%/);
+      const pctVal = pctMatch ? Number(pctMatch[1]) : 45;
       nodes.push(`
         <g class="diag-map-node ${isSel ? 'is-selected' : ''}" role="button" tabindex="0" data-diag-node-id="${node.id}" aria-pressed="${isSel ? 'true' : 'false'}">
-          <rect x="484" y="${cy - 25}" width="192" height="50" rx="12" fill="rgba(245,158,11,0.12)" stroke="${stroke}" stroke-width="${isSel ? '2.6' : '1.5'}" />
-          <text x="580" y="${cy - 5}" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="800">${escSvg(node.subtitle)}</text>
-          <text x="580" y="${cy + 13}" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">${escSvg(node.shortTitle)}</text>
+          <rect x="484" y="${cy - 27}" width="192" height="54" rx="12" fill="rgba(245,158,11,0.12)" stroke="${stroke}" stroke-width="${isSel ? '2.6' : '1.5'}" />
+          <text x="580" y="${cy - 8}" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="800">🎯 ${escSvg(node.subtitle)}</text>
+          <text x="580" y="${cy + 9}" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">${escSvg(node.shortTitle)}</text>
+          ${drawProgressBar(506, cy + 16, 148, pctVal, stroke)}
         </g>
       `);
     });
@@ -443,12 +460,15 @@ window.MatInteractiva = window.MatInteractiva || {};
       const srcIdx = Math.min(idx, col2.length - 1);
       const srcY = yPos(srcIdx, col2.length);
       const isSel = activeId === node.id;
-      lines.push(`<path d="M 676 ${srcY} C 700 ${srcY}, 700 ${cy}, 720 ${cy}" fill="none" stroke="#10b981" stroke-width="2" stroke-opacity="0.55" />`);
+      lines.push(`<path d="M 676 ${srcY} C 700 ${srcY}, 700 ${cy}, 720 ${cy}" fill="none" stroke="#10b981" stroke-width="2" stroke-opacity="0.58" />`);
+      const pctMatch = String(node.subtitle || '').match(/(\d+)%/);
+      const pctVal = pctMatch ? Number(pctMatch[1]) : 85;
       nodes.push(`
         <g class="diag-map-node ${isSel ? 'is-selected' : ''}" role="button" tabindex="0" data-diag-node-id="${node.id}" aria-pressed="${isSel ? 'true' : 'false'}">
-          <rect x="720" y="${cy - 25}" width="146" height="50" rx="12" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="${isSel ? '2.6' : '1.5'}" />
-          <text x="793" y="${cy - 5}" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="800">${escSvg(node.subtitle)}</text>
-          <text x="793" y="${cy + 13}" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">${escSvg(node.shortTitle)}</text>
+          <rect x="720" y="${cy - 27}" width="146" height="54" rx="12" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="${isSel ? '2.6' : '1.5'}" />
+          <text x="793" y="${cy - 8}" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="800">✓ ${escSvg(node.subtitle)}</text>
+          <text x="793" y="${cy + 9}" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">${escSvg(node.shortTitle)}</text>
+          ${drawProgressBar(740, cy + 16, 106, pctVal, '#10b981')}
         </g>
       `);
     });
@@ -512,7 +532,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           <div>
             <span class="study-plan-eyebrow">EVALUACIÓN INICIAL OPCIONAL</span>
             <h2 id="diag-welcome-title">🧭 ¿Quieres crear tu ruta de estudio ideal?</h2>
-            <p class="study-plan-sub">Realiza un diagnóstico rápido de 12 reactivos para detectar qué temas previos debes repasar primero. Se generará un mapa mental con tu ruta en <strong>Mi Ruta y Diagnóstico</strong>.</p>
+            <p class="study-plan-sub">Realiza un diagnóstico rápido (12, 20 o 30 reactivos) para detectar qué temas previos debes repasar primero. Se generará un mapa mental y un plan por fases en <strong>Mi Ruta y Diagnóstico</strong>.</p>
           </div>
         </div>
         <div class="diag-welcome-actions">
@@ -552,9 +572,10 @@ window.MatInteractiva = window.MatInteractiva || {};
       ? diagState.selectedTopics
       : allTopics;
     const shuffled = PM.ExamEngine.fisherYates(chosenTopics);
-    const count = 12;
+    const count = [12, 20, 30].includes(Number(diagState.questionCount)) ? Number(diagState.questionCount) : 20;
 
     diagState.currentDiff = 'media';
+    diagState.consecutiveCorrect = 0;
     diagState.score = 0;
     diagState.currentIndex = 0;
     diagState.selectedOptionIndex = null;
@@ -655,7 +676,16 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (nextIdx < total && PM && PM.QuestionGenerator && PM.ExamEngine) {
         const order = ['sencilla', 'media', 'alta'];
         const curPos = Math.max(0, order.indexOf(diagState.currentDiff));
-        diagState.currentDiff = order[q.isCorrect ? Math.min(2, curPos + 1) : Math.max(0, curPos - 1)];
+        if (q.isCorrect) {
+          diagState.consecutiveCorrect = (diagState.consecutiveCorrect || 0) + 1;
+          if (diagState.consecutiveCorrect >= 2) {
+            diagState.currentDiff = order[Math.min(2, curPos + 1)];
+            diagState.consecutiveCorrect = 0;
+          }
+        } else {
+          diagState.consecutiveCorrect = 0;
+          diagState.currentDiff = order[Math.max(0, curPos - 1)];
+        }
         const slot = diagState.questions[nextIdx];
         const regen = PM.QuestionGenerator.generate(slot.topic, 'all', diagState.currentDiff, 'mixed');
         diagState.questions[nextIdx] = PM.ExamEngine.prepareQuestion(regen);
@@ -841,6 +871,40 @@ window.MatInteractiva = window.MatInteractiva || {};
           </div>
         </div>
         ${saved && priorityGroups ? `
+          ${(() => {
+            const plan = buildPhasedStudyPlan(saved);
+            return `
+              <div class="diag-phased-plan-box" id="diag-phased-plan">
+                <div class="diag-phased-plan-head">
+                  <div>
+                    <h3>📅 Plan de Estudio por Fases</h3>
+                    <p class="theory-paragraph no-margin">Estimado total: ~${plan.totalMinutes} min · Avance: ${plan.completedCount}/${plan.totalCount} sesiones completadas</p>
+                  </div>
+                  ${plan.nextStep ? `
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-diag-next-step">▶ Empezar siguiente paso</button>
+                  ` : ''}
+                </div>
+                <div class="diag-phases-grid">
+                  ${plan.phases.map((ph) => `
+                    <div class="diag-phase-col">
+                      <div class="diag-phase-title">${ph.title}</div>
+                      <ul class="diag-phase-steps">
+                        ${ph.steps.map((stItem) => `
+                          <li class="diag-phase-step ${stItem.done ? 'is-done' : ''}">
+                            <button type="button" class="diag-phase-step-btn" data-diag-go-subj="${stItem.subjectId}" data-diag-go-topic="${stItem.topicId}">
+                              <span class="diag-step-check">${stItem.done ? '✓' : '○'}</span>
+                              <span><strong>${stItem.topicName}</strong> · ${stItem.actionLabel}</span>
+                              <small>~${stItem.minutes}m</small>
+                            </button>
+                          </li>
+                        `).join('')}
+                      </ul>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          })()}
           <div class="diag-route-list">
             ${priorityGroups.alta.map((a) => renderDetailedArea(a, '🔴 Prioridad alta', 'is-high')).join('')}
             ${priorityGroups.media.map((a) => renderDetailedArea(a, '🟡 Refuerzo', 'is-mid')).join('')}
@@ -851,6 +915,16 @@ window.MatInteractiva = window.MatInteractiva || {};
 
       <section class="content-card diag-setup-card" aria-label="Configurar evaluación diagnóstica">
         <h2>${saved ? '↻ Repetir o personalizar diagnóstico general' : '🚀 Comenzar evaluación diagnóstica general (Opcional)'}</h2>
+        <div class="diag-count-select-wrap">
+          <span class="prepmat-control-title">Extensión de la evaluación:</span>
+          <div class="ws-density-pills" role="group" aria-label="Cantidad de reactivos del diagnóstico">
+            ${[12, 20, 30].map((cnt) => `
+              <button type="button" class="ws-pill-btn ${Number(diagState.questionCount) === cnt ? 'active' : ''}" data-diag-count="${cnt}">
+                ${cnt === 12 ? '⚡ Rápido (12)' : cnt === 20 ? '🎯 Estándar (20)' : '🏆 Completo (30)'}
+              </button>
+            `).join('')}
+          </div>
+        </div>
         <div class="diag-topics-select-wrap">
           <span class="prepmat-control-title">Áreas a evaluar (${activeTopicIds.size}/${topics.length}):</span>
           <div class="diag-topics-chips">
@@ -864,10 +938,29 @@ window.MatInteractiva = window.MatInteractiva || {};
         </div>
 
         <div class="diag-start-actions">
-          <button type="button" class="btn btn-primary" id="btn-diag-start">▶ Iniciar Diagnóstico General (12 reactivos)</button>
+          <button type="button" class="btn btn-primary" id="btn-diag-start">▶ Iniciar Diagnóstico General (${[12, 20, 30].includes(Number(diagState.questionCount)) ? Number(diagState.questionCount) : 20} reactivos)</button>
         </div>
       </section>
     `;
+
+    container.querySelectorAll('[data-diag-count]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ns.Haptics?.light?.();
+        diagState.questionCount = Number(btn.getAttribute('data-diag-count')) || 20;
+        container.querySelectorAll('[data-diag-count]').forEach((b) => {
+          b.classList.toggle('active', Number(b.getAttribute('data-diag-count')) === diagState.questionCount);
+        });
+        const startBtn = container.querySelector('#btn-diag-start');
+        if (startBtn) startBtn.textContent = `▶ Iniciar Diagnóstico General (${diagState.questionCount} reactivos)`;
+      });
+    });
+
+    container.querySelector('#btn-diag-next-step')?.addEventListener('click', () => {
+      const nextStep = getNextPlanStep();
+      if (!nextStep) return;
+      ns.Haptics?.confirm?.();
+      ns.App?.openSubject?.(nextStep.subjectId, nextStep.topicId, nextStep.tab || 'teoria');
+    });
 
     container.querySelectorAll('[data-diag-topic-cb]').forEach((cb) => {
       cb.addEventListener('change', () => {
@@ -917,35 +1010,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         if (!found) return;
         diagState.selectedNodeId = nodeId;
         ns.Haptics?.light?.();
-        container.querySelectorAll('[data-diag-view]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          diagState.mapViewMode = btn.getAttribute('data-diag-view') === 'levels' ? 'levels' : 'svg';
-          ns.Haptics?.light?.();
-          renderDiagnosticView(container);
-        });
-      });
-
-      const applyMapZoom = (nextZoom) => {
-        const clamped = Math.max(70, Math.min(180, nextZoom));
-        diagState.mapZoom = clamped;
-        const stage = container.querySelector('#diag-mindmap-zoom-stage');
-        const lbl = container.querySelector('#btn-diag-zoom-reset');
-        if (stage) {
-          stage.style.width = `${clamped}%`;
-          stage.style.minWidth = (isNarrowMap && clamped <= 100) ? '100%' : `${Math.round(baseStageMinW * clamped / 100)}px`;
-        }
-        if (lbl) lbl.textContent = `${clamped}%`;
-      };
-      container.querySelector('#btn-diag-zoom-in')?.addEventListener('click', () => applyMapZoom((diagState.mapZoom || 100) + 20));
-      container.querySelector('#btn-diag-zoom-out')?.addEventListener('click', () => applyMapZoom((diagState.mapZoom || 100) - 20));
-      container.querySelector('#btn-diag-zoom-reset')?.addEventListener('click', () => applyMapZoom(100));
-      container.querySelector('#btn-diag-zoom-center')?.addEventListener('click', () => {
-        applyMapZoom(100);
-        const scr = container.querySelector('#diag-mindmap-scroll');
-        if (scr) scr.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
-      });
-
-      container.querySelectorAll('[data-diag-node-id]').forEach((el) => {
+        container.querySelectorAll('[data-diag-node-id]').forEach((el) => {
           const isMatch = el.getAttribute('data-diag-node-id') === nodeId;
           el.classList.toggle('is-selected', isMatch);
           el.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
@@ -1001,6 +1066,93 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
   }
 
+  function buildPhasedStudyPlan(savedInput = null) {
+    const saved = savedInput || getSavedResult();
+    if (!saved || !Array.isArray(saved.areas) || !saved.areas.length) {
+      return { phases: [], totalMinutes: 0, completedCount: 0, totalCount: 0, nextStep: null };
+    }
+    const st = ns.Storage && typeof ns.Storage.getState === 'function' ? ns.Storage.getState() : {};
+    const studied = st.studiedTopics || {};
+    const quizzes = st.quizScores || {};
+    const isTopicDone = (tId) => Boolean(studied[tId] || (quizzes[tId] && quizzes[tId].percentage >= 60));
+
+    const phase1Steps = [];
+    const seen1 = new Set();
+    saved.areas.filter((a) => a.priority === 'alta').forEach((a) => {
+      const info = PREREQUISITE_MAP[a.topicId];
+      const prereqs = (a.prereqs && a.prereqs.length) ? a.prereqs : (info ? info.prereqs : []);
+      prereqs.forEach((p) => {
+        if (!p || !p.topicId || seen1.has(p.topicId)) return;
+        seen1.add(p.topicId);
+        phase1Steps.push({
+          phaseLabel: 'Fase 1 · Cimientos',
+          subjectId: p.subjectId,
+          topicId: p.topicId,
+          topicName: p.title,
+          actionLabel: 'Teoría + 5 ejercicios base',
+          minutes: 15,
+          tab: 'teoria',
+          done: isTopicDone(p.topicId)
+        });
+      });
+    });
+
+    const phase2Steps = saved.areas
+      .filter((a) => a.priority === 'alta' || a.priority === 'media')
+      .slice(0, 6)
+      .map((a) => ({
+        phaseLabel: 'Fase 2 · Refuerzo',
+        subjectId: a.curriculum?.subjectId || a.topicId,
+        topicId: a.curriculum?.topicId || `${a.topicId}-1`,
+        topicName: a.topicName,
+        actionLabel: 'Ejemplos + práctica dirigida',
+        minutes: 15,
+        tab: 'ejercicios',
+        done: isTopicDone(a.curriculum?.topicId || `${a.topicId}-1`)
+      }));
+
+    const phase3Steps = saved.areas
+      .filter((a) => a.priority === 'solida')
+      .slice(0, 3)
+      .map((a) => ({
+        phaseLabel: 'Fase 3 · Consolidación',
+        subjectId: a.curriculum?.subjectId || a.topicId,
+        topicId: a.curriculum?.topicId || `${a.topicId}-1`,
+        topicName: a.topicName,
+        actionLabel: 'Evaluación rápida + PrepMat',
+        minutes: 10,
+        tab: 'evaluacion',
+        done: isTopicDone(a.curriculum?.topicId || `${a.topicId}-1`)
+      }));
+
+    const phases = [
+      { title: '🧱 Fase 1 · Cimientos urgentes', steps: phase1Steps },
+      { title: '🎯 Fase 2 · Refuerzo clave', steps: phase2Steps },
+      { title: '🏆 Fase 3 · Consolidación', steps: phase3Steps }
+    ].filter((ph) => ph.steps.length > 0);
+
+    const allSteps = phases.flatMap((ph) => ph.steps);
+    const completedCount = allSteps.filter((s) => s.done).length;
+    const totalMinutes = allSteps.reduce((acc, s) => acc + s.minutes, 0);
+    const nextStep = allSteps.find((s) => !s.done) || null;
+    if (nextStep) {
+      nextStep.completedCount = completedCount;
+      nextStep.totalCount = allSteps.length;
+    }
+
+    return {
+      phases,
+      totalMinutes,
+      completedCount,
+      totalCount: allSteps.length,
+      nextStep
+    };
+  }
+
+  function getNextPlanStep() {
+    return buildPhasedStudyPlan().nextStep;
+  }
+
   ns.DiagnosticRoute = {
     STORAGE_KEY,
     PREREQUISITE_MAP,
@@ -1010,6 +1162,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     buildStudyRoute,
     buildDiagnosticMindMapData,
     buildDiagnosticMindMapSvg,
+    buildPhasedStudyPlan,
+    getNextPlanStep,
     maybeShowFirstLaunchModal,
     renderDiagnosticView
   };

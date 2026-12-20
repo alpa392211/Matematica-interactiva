@@ -50,6 +50,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   const TOOL_ENTRIES = [
     { id: 'diagnostico', title: 'Mi Ruta y Diagnóstico Inicial', meta: 'Evaluación opcional · Ruta personalizada', keywords: 'diagnostico ruta estudio inicial prioridades evaluar nivel' },
+    { id: 'estadisticas', title: 'Estadísticas y Actividad', meta: 'Herramienta · Calendario, rachas y evolución', keywords: 'estadisticas actividad calendario mapa calor progreso racha historial' },
     { id: 'prepmat', title: 'PrepMat · Simulador de Exámenes', meta: 'Herramienta PRO · 13 ramas', keywords: 'examen simulacro diagnostico cronometro' },
     { id: 'practica-diaria', title: 'Práctica Diaria Rápida', meta: 'Herramienta · Sesiones de 3–5 min', keywords: 'practica diaria vidas reto combo repaso errores' },
     { id: 'graficador', title: 'Graficador de Funciones', meta: 'Herramienta · Curvas, tangentes e integrales', keywords: 'grafica plano cartesiano tangente huecos' },
@@ -256,11 +257,63 @@ window.MatInteractiva = window.MatInteractiva || {};
     return scored.slice(0, limit);
   }
 
+  function getQuickSuggestions() {
+    const out = [];
+    const recents = ns.Storage && typeof ns.Storage.getRecentTopics === 'function'
+      ? ns.Storage.getRecentTopics().slice(0, 4)
+      : [];
+    for (const r of recents) {
+      out.push({
+        kind: 'topic',
+        subjId: r.subjectId,
+        topicId: r.topicId,
+        title: r.title,
+        meta: 'Reciente',
+        matchReason: 'Visitado recientemente'
+      });
+    }
+    const bookmarks = ns.Storage && typeof ns.Storage.getBookmarks === 'function'
+      ? ns.Storage.getBookmarks().filter((b) => b && b.kind === 'topic').slice(0, 3)
+      : [];
+    for (const bm of bookmarks) {
+      if (out.some((x) => x.kind === 'topic' && x.topicId === bm.topicId)) continue;
+      out.push({
+        kind: 'topic',
+        subjId: bm.subjectId,
+        topicId: bm.topicId,
+        title: bm.title,
+        meta: '⭐ Favorito',
+        matchReason: 'Marcado en tus favoritos'
+      });
+    }
+    for (const tid of ['prepmat', 'estadisticas', 'graficador', 'formularios']) {
+      const t = TOOL_ENTRIES.find((x) => x.id === tid);
+      if (t) {
+        out.push({
+          kind: 'tool',
+          toolId: t.id,
+          title: t.title,
+          meta: 'Acceso rápido',
+          matchReason: t.meta
+        });
+      }
+    }
+    return out.slice(0, 8);
+  }
+
+  function formatDropdownHtml(items, heading = '') {
+    if (!Array.isArray(items) || !items.length) return '';
+    const head = heading ? `<div class="search-dropdown-heading">${heading}</div>` : '';
+    return head + items.map((r) => `<div class="search-result-item" role="option" aria-selected="false" ${r.kind === 'tool' ? `data-search-tool="${r.toolId}"` : `data-search-subj="${r.subjId}" data-search-topic="${r.topicId}"`}><span class="search-result-title">${r.title}</span><span class="search-result-meta">${r.meta}</span>${r.matchReason ? `<span class="search-result-reason">${r.matchReason}</span>` : ''}</div>`).join('');
+  }
+
   ns.SmartSearch = {
     INTENT_SYNONYMS,
     TOOL_ENTRIES,
     normalizeText,
     buildIndex,
-    search
+    search,
+    getQuickSuggestions,
+    formatDropdownHtml
   };
 })(window.MatInteractiva);

@@ -196,6 +196,13 @@ window.MatInteractiva = window.MatInteractiva || {};
         })
       : 0;
 
+    const spacedDue = (ns.Gamification && typeof ns.Gamification.getSpacedRepetitionDue === 'function')
+      ? ns.Gamification.getSpacedRepetitionDue(curriculum, st).slice(0, 4)
+      : [];
+    const ringRadius = 24;
+    const ringCirc = +(2 * Math.PI * ringRadius).toFixed(2);
+    const ringOffset = +(ringCirc * (1 - goalPct / 100)).toFixed(2);
+
     return `
       <div class="dp-workspace">
         <section class="subject-header-card dp-hero-card">
@@ -205,24 +212,14 @@ window.MatInteractiva = window.MatInteractiva || {};
               <div>
                 <h1 class="subject-header-title">Práctica Diaria</h1>
                 <p class="subject-header-desc">
-                  Resuelve ${dpState.sessionLength} reactivos en sesiones cortas para mantener tu progreso al día.
+                  ${xpToday} / ${goalXp} XP (${goalPct}%) · Nivel ${levelInfo.level}${goalLock.locked ? ` · 🔒 Meta (${goalLock.daysRemaining}d)` : ''}
                 </p>
               </div>
             </div>
             <div class="dp-hero-stats-pills">
               <span class="dp-stat-chip is-streak">🔥 ${st.streakDays || 1} ${(st.streakDays || 1) === 1 ? 'día' : 'días'}</span>
               <span class="dp-stat-chip is-shield" title="Protectores de racha disponibles">🛡️ ×${st.streakFreezes ?? 1}</span>
-              <span class="dp-stat-chip is-level">⭐ Nivel ${levelInfo.level}</span>
-            </div>
-          </div>
-
-          <div class="dp-goal-strip">
-            <div class="dp-goal-strip-head">
-              <span>🎯 Meta diaria: <strong>${xpToday} / ${goalXp} XP</strong> (${goalPct}%)${goalLock.locked ? ` · 🔒 Semanal (${goalLock.daysRemaining}d)` : ''}</span>
-              <span>Nivel ${levelInfo.level} · Faltan ${levelInfo.xpToNext} XP para Nivel ${levelInfo.level + 1}</span>
-            </div>
-            <div class="progress-track">
-              <div class="progress-fill" style="width:${goalPct}%"></div>
+              <span class="dp-stat-chip is-level">⭐ Nv.${levelInfo.level}</span>
             </div>
           </div>
         </section>
@@ -232,30 +229,26 @@ window.MatInteractiva = window.MatInteractiva || {};
             <section class="content-card dp-config-card">
           <div class="dp-start-hero-bar">
             <div class="dp-start-hero-info">
-              <strong>Listo para practicar</strong>
-              <span>${dpState.mode === 'errores' ? 'Repaso de errores' : dpState.mode === 'materia' ? 'Por materia o tema' : 'Reto mixto'} · ${dpState.sessionLength} reactivos · ${matchingCount} disponibles</span>
+              <strong>${dpState.mode === 'errores' ? 'Repaso de errores' : dpState.mode === 'materia' ? 'Práctica enfocada' : 'Sesión rápida de hoy'}</strong>
+              <span>${dpState.sessionLength} reactivos (~${Math.max(2, Math.round(dpState.sessionLength * 0.6))} min) · ${matchingCount} disponibles</span>
             </div>
             <button type="button" class="btn btn-primary dp-start-btn" id="btn-dp-start">
-              ▶ Comenzar práctica
+              ▶ Empezar ahora
             </button>
           </div>
 
-          <div class="dp-config-section-head">
-            <h2>1. Atajo rápido de tema</h2>
-            <span class="dp-available-pill">${matchingCount} reactivos</span>
-          </div>
-          <div class="dp-quick-presets" role="group" aria-label="Atajos rápidos de tema">
-            ${QUICK_TOPIC_PRESETS.map((p) => {
-              const isActive =
-                (p.id === 'mixto' && dpState.mode === 'mixto' && dpState.subjectId === 'todos' && dpState.topicId === 'todos') ||
-                (p.id !== 'mixto' && dpState.mode !== 'errores' && dpState.subjectId === p.subjectId && dpState.topicId === p.topicId);
-              return `
-                <button type="button" class="dp-preset-chip ${isActive ? 'active' : ''}" data-dp-preset="${p.id}">
-                  ${p.label}
-                </button>
-              `;
-            }).join('')}
-          </div>
+          ${spacedDue.length ? `
+            <div class="dp-spaced-due-strip">
+              <span class="dp-spaced-due-label">🧠 Por refrescar hoy:</span>
+              <div class="dp-spaced-due-chips">
+                ${spacedDue.map((d) => `
+                  <button type="button" class="dp-preset-chip is-spaced-due" data-dp-spaced-subj="${d.subjectId}" data-dp-spaced-topic="${d.topicId}">
+                    ${escapeHtml(d.title)} <small>(${d.daysAgo}d)</small>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
 
           <h2>2. ¿Cómo quieres practicar?</h2>
           <div class="dp-mode-grid" role="group" aria-label="Modalidad de práctica diaria">
@@ -285,7 +278,7 @@ window.MatInteractiva = window.MatInteractiva || {};
             </button>
           </div>
 
-          ${dpState.mode !== 'errores' ? `
+          ${dpState.mode === 'materia' ? `
             <div class="dp-filter-grid">
               <div class="ws-control-group">
                 <label class="ws-control-label" for="dp-subject-select">Materia (${curriculum.length} disponibles)</label>
@@ -314,11 +307,23 @@ window.MatInteractiva = window.MatInteractiva || {};
           <details class="dp-advanced" id="dp-advanced" ${dpState.advOpen ? 'open' : ''}>
             <summary class="dp-advanced-summary">
               <span class="dp-advanced-summary-text">
-                <strong>⚙️ Opciones avanzadas</strong>
-                <small>Dificultad, estilo, vidas y duración</small>
+                <strong>⚙️ Personalizar sesión</strong>
+                <small>Atajos de tema, dificultad, estilo y cantidad (${dpState.sessionLength})</small>
               </span>
               <span class="dp-advanced-chevron" aria-hidden="true">▾</span>
             </summary>
+          <div class="dp-quick-presets" role="group" aria-label="Atajos rápidos de tema">
+            ${QUICK_TOPIC_PRESETS.map((p) => {
+              const isActive =
+                (p.id === 'mixto' && dpState.mode === 'mixto' && dpState.subjectId === 'todos' && dpState.topicId === 'todos') ||
+                (p.id !== 'mixto' && dpState.mode !== 'errores' && dpState.subjectId === p.subjectId && dpState.topicId === p.topicId);
+              return `
+                <button type="button" class="dp-preset-chip ${isActive ? 'active' : ''}" data-dp-preset="${p.id}">
+                  ${p.label}
+                </button>
+              `;
+            }).join('')}
+          </div>
           <div class="dp-options-row">
             <div class="ws-control-group">
               <span class="ws-control-label">Nivel de dificultad</span>
@@ -511,13 +516,21 @@ window.MatInteractiva = window.MatInteractiva || {};
         <header class="dp-session-topbar content-card">
           <button type="button" class="btn btn-outline btn-sm" id="btn-dp-exit">✕ Salir</button>
           <div class="dp-session-progress-wrap">
-            <div class="progress-track dp-progress-track">
-              <div class="progress-fill dp-progress-fill" style="width:${progressPct}%"></div>
+            <div class="dp-segmented-progress" aria-label="Progreso ${dpState.currentIndex + 1} de ${total}">
+              ${Array.from({ length: total }, (_, idx) => {
+                const cls = idx < dpState.currentIndex
+                  ? 'is-done'
+                  : idx === dpState.currentIndex
+                    ? (dpState.answeredCurrent ? 'is-done' : 'is-current')
+                    : '';
+                return `<span class="dp-seg-dot ${cls}"></span>`;
+              }).join('')}
             </div>
             <span class="dp-step-counter">${dpState.currentIndex + 1} / ${total}</span>
           </div>
           <div class="dp-session-status-badges">
             ${dpState.sessionCombo >= 2 ? `<span class="dp-combo-pill">🔥 Combo ×${dpState.sessionCombo}${mult > 1 ? ` (${mult}x XP)` : ''}</span>` : ''}
+            <button type="button" class="btn btn-outline btn-sm" id="btn-dp-scratchpad" title="Abrir pizarrón para hacer cuentas a mano">✏️ Pizarrón</button>
             <span class="${heartsClasses}" aria-label="${heartsAria}">${heartsHtml}</span>
           </div>
         </header>
@@ -634,6 +647,9 @@ window.MatInteractiva = window.MatInteractiva || {};
 
         <div class="dp-summary-actions">
           <button type="button" class="btn btn-primary" id="btn-dp-play-again">🔄 Otra ronda rápida</button>
+          ${Array.isArray(st.mistakeQueue) && st.mistakeQueue.length ? `
+            <button type="button" class="btn btn-outline" id="btn-dp-review-errors">🧠 Repasar errores (${st.mistakeQueue.length})</button>
+          ` : ''}
           <button type="button" class="btn btn-outline" id="btn-dp-back-lobby">← Configurar nueva sesión</button>
         </div>
       </section>
@@ -744,6 +760,17 @@ window.MatInteractiva = window.MatInteractiva || {};
       });
     });
 
+    container.querySelectorAll('[data-dp-spaced-subj]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('confirm');
+        startSession(container, {
+          mode: 'materia',
+          subjectId: btn.getAttribute('data-dp-spaced-subj'),
+          topicId: btn.getAttribute('data-dp-spaced-topic')
+        });
+      });
+    });
+
     container.querySelector('#dp-advanced')?.addEventListener('toggle', (e) => { dpState.advOpen = e.currentTarget.open; });
     container.querySelector('#dp-badges-details')?.addEventListener('toggle', (e) => { dpState.badgesOpen = e.currentTarget.open; });
     container.querySelector('#btn-dp-start')?.addEventListener('click', () => {
@@ -761,6 +788,14 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function bindPlayingEvents(container) {
+    container.querySelector('#btn-dp-scratchpad')?.addEventListener('click', () => {
+      const item = dpState.queue[dpState.currentIndex];
+      haptic('light');
+      ns.Scratchpad?.open?.({
+        title: item ? `${item.subjectName} · ${item.topicTitle}` : 'Práctica Diaria',
+        promptHtml: item && item.exercise ? rich(item.exercise.statement) : ''
+      });
+    });
     const mountEl = container.querySelector('#dp-mf-mount');
     const prevEl = container.querySelector('#dp-preview-math');
     const vkbDrawer = container.querySelector('#dp-vkb-mount');
@@ -1017,6 +1052,10 @@ window.MatInteractiva = window.MatInteractiva || {};
     container.querySelector('#btn-dp-play-again')?.addEventListener('click', () => {
       haptic('confirm');
       startSession(container);
+    });
+    container.querySelector('#btn-dp-review-errors')?.addEventListener('click', () => {
+      haptic('confirm');
+      startSession(container, { mode: 'errores' });
     });
     container.querySelector('#btn-dp-back-lobby')?.addEventListener('click', () => {
       haptic('light');

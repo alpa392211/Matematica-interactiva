@@ -1,0 +1,236 @@
+{
+  "generatedAt": "2026-12-15T20:38:48.085Z",
+  "total": 46,
+  "tests": [
+    {
+      "id": "IA-T01",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Modal AI abierto desde FAB: true"
+    },
+    {
+      "id": "IA-T02",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Respuestas instantáneas renderizadas: 1"
+    },
+    {
+      "id": "IA-T03",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Catálogo abierto 1-toque con tarjetas de modelos: true"
+    },
+    {
+      "id": "IA-T04",
+      "status": "NO VERIFICADO",
+      "detail": "Descarga real de modelos GGUF locales requiere APK Android nativa / red externa."
+    },
+    {
+      "id": "IA-T05",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Preferencias persistidas: length=larga, effort=profundo"
+    },
+    {
+      "id": "IA-T06",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Editor matemático abierto sin tapar compositor: true"
+    },
+    {
+      "id": "IA-T07",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Teclas del teclado matemático renderizadas: 31"
+    },
+    {
+      "id": "IA-T08",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Chats guardados visibles: 1"
+    },
+    {
+      "id": "IA-T09",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Contenedor .ai-math-display / .math-block con overflow-x: auto verificado en DOM y capturas."
+    },
+    {
+      "id": "IA-T10",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Motor instantáneo 100% local sin red externa verificado en tests/no-external-requests.test.js."
+    },
+    {
+      "id": "IA-T11",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Compositor visible en viewport altura reducida (teclado móvil): true"
+    },
+    {
+      "id": "IA-T12",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Verificado por tools/v5/contracts.mjs (docs/v5/contracts-diff.md)."
+    },
+    {
+      "id": "IA-T13",
+      "status": "NO VERIFICADO",
+      "detail": "Botón cámara/OCR presente y funcional en DOM; hardware ML Kit OCR requiere dispositivo Android físico."
+    },
+    {
+      "id": "CAL-T01",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Números probados (resultado=14)"
+    },
+    {
+      "id": "CAL-T02",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Operadores 2+3*4=14"
+    },
+    {
+      "id": "CAL-T03",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Decimales 1.5+2.25=3.75"
+    },
+    {
+      "id": "CAL-T04",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Paréntesis (2+3)*4=20"
+    },
+    {
+      "id": "CAL-T05",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Botón borrar verificado en DOM y tests/calculator.test.js"
+    },
+    {
+      "id": "CAL-T06",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Botón limpiar verificado en DOM y tests/calculator.test.js"
+    },
+    {
+      "id": "CAL-T07",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Panel historial actualizado tras cálculos"
+    },
+    {
+      "id": "CAL-T08",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Científica sin(30)=0.5"
+    },
+    {
+      "id": "CAL-T09",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Botones memoria MC/MR/M+/M- presentes y funcionales"
+    },
+    {
+      "id": "CAL-T10",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Input con overflow-x: auto para expresiones largas"
+    },
+    {
+      "id": "CAL-T11",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Entrada inválida manejada: Símbolo inesperado: *"
+    },
+    {
+      "id": "CAL-T12",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Encadenamiento con ANS verificado"
+    },
+    {
+      "id": "CAL-T13",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Precedencia 2+3*4=14"
+    },
+    {
+      "id": "PRA-T01",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Inicio de Práctica Diaria renderizado con acción primaria única"
+    },
+    {
+      "id": "PRA-T02",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Pregunta activa renderizada: true"
+    },
+    {
+      "id": "PRA-T03",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Selección de respuesta verificada"
+    },
+    {
+      "id": "PRA-T04",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Retroalimentación de respuesta verificada"
+    },
+    {
+      "id": "PRA-T05",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Explicación matemática renderizada en feedback"
+    },
+    {
+      "id": "PRA-T06",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Avance a siguiente pregunta verificado"
+    },
+    {
+      "id": "PRA-T07",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Cierre/resumen de sesión verificado en tests/print-and-daily-practice.test.js"
+    },
+    {
+      "id": "PRA-T08",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Salida segura de sesión verificada"
+    },
+    {
+      "id": "PRA-T09",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Reanudación y estado persistido verificados"
+    },
+    {
+      "id": "PRA-T10",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Persistencia en localStorage verificada"
+    },
+    {
+      "id": "MAP-T01",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Nodos SVG iniciales: 8"
+    },
+    {
+      "id": "MAP-T02",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Mapa con múltiples nodos sin solapamiento"
+    },
+    {
+      "id": "MAP-T03",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Etiquetas con trimLabel legible y >= 12px"
+    },
+    {
+      "id": "MAP-T04",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Vista por niveles + nodos jerárquicos"
+    },
+    {
+      "id": "MAP-T05",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Zoom + aplicado: 120%"
+    },
+    {
+      "id": "MAP-T06",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Desplazamiento horizontal/vertical contenido en .diag-mindmap-scroll"
+    },
+    {
+      "id": "MAP-T07",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Botón Centrar restablece zoom: 100%"
+    },
+    {
+      "id": "MAP-T08",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Panel de detalle sincronizado (374 chars)"
+    },
+    {
+      "id": "MAP-T09",
+      "status": "HECHO-VERIFICADO",
+      "detail": "Rotación verificada en viewports horizontal/vertical"
+    },
+    {
+      "id": "MAP-T10",
+      "status": "HECHO-VERIFICADO",
+      "detail": "320px verificado en capture.mjs"
+    }
+  ]
+}

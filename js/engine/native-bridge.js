@@ -142,6 +142,27 @@ window.MatInteractiva = window.MatInteractiva || {};
     } catch (_) {}
   }
 
+  let notifListenersBound = false;
+
+  function bindNativeNotificationListeners(ln) {
+    if (notifListenersBound || !ln || typeof ln.addListener !== 'function') return;
+    notifListenersBound = true;
+    try {
+      ln.addListener('localNotificationReceived', (notif) => {
+        const nId = Number(notif && notif.id);
+        if (nId >= DAILY_NOTIFICATION_ID && nId <= DAILY_NOTIFICATION_ID + 20) {
+          ns.MorningNotifications?.markDeliveredToday?.(new Date());
+        }
+      });
+      ln.addListener('localNotificationActionPerformed', (action) => {
+        const nId = Number(action && action.notification && action.notification.id);
+        if (nId >= DAILY_NOTIFICATION_ID && nId <= DAILY_NOTIFICATION_ID + 20) {
+          ns.MorningNotifications?.markDeliveredToday?.(new Date());
+        }
+      });
+    } catch (_) {}
+  }
+
   /**
    * Programa (o reprograma) una notificación diaria nativa a hh:mm.
    * @returns {Promise<boolean>} true si quedó programada de forma nativa.
@@ -154,9 +175,11 @@ window.MatInteractiva = window.MatInteractiva || {};
         const perm = await ln.requestPermissions();
         if (perm && perm.display && perm.display !== 'granted') return false;
       }
+      bindNativeNotificationListeners(ln);
       await ensureNotificationChannel(ln);
       await cancelDailyNotification();
       const safeBody = body || 'Dedica 10 minutos a las matemáticas hoy y cuida tu racha.';
+      const nowMs = Date.now();
       const notifications = [{
         id: DAILY_NOTIFICATION_ID,
         title: title || '☀️ Buenos días · MateTic',
@@ -169,12 +192,12 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (Array.isArray(queue) && queue.length) {
         // Cola de 14 días con frases variadas; reemplaza a la repetitiva para no duplicar
         notifications.length = 0;
-        const now = new Date();
         queue.forEach((q, i) => {
           const at = new Date();
           at.setDate(at.getDate() + i);
           at.setHours(hour, minute, 0, 0);
-          if (at <= now) return;
+          // Solo programar alarmas estrictamente futuras (> 60s) para evitar disparos al abrir la app
+          if (at.getTime() <= nowMs + 60000) return;
           const b = (q && q.body) || safeBody;
           notifications.push({
             id: DAILY_NOTIFICATION_ID + 1 + i,
@@ -187,6 +210,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           });
         });
       }
+      if (!notifications.length) return true;
       await ln.schedule({ notifications });
       return true;
     } catch (err) {
@@ -291,6 +315,14 @@ window.MatInteractiva = window.MatInteractiva || {};
           clearTimeout(idleUnloadTimerId);
           idleUnloadTimerId = null;
         }
+        try {
+          if (ns.Storage && typeof ns.Storage.refreshDayState === 'function') {
+            ns.Storage.refreshDayState();
+          }
+          if (ns.App && typeof ns.App.refreshOnResume === 'function') {
+            ns.App.refreshOnResume();
+          }
+        } catch (_) {}
       });
       return true;
     } catch (_) {

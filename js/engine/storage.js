@@ -60,7 +60,10 @@ window.MatInteractiva = window.MatInteractiva || {};
       totalQuickSessions: 0,
       dailyCounters: getDefaultDailyCounters(today),
       unlockedBadges: {},      // { [badgeId]: isoDate }
-      mistakeQueue: []         // [exerciseId, ...]
+      mistakeQueue: [],        // [exerciseId, ...]
+      topicReviewedAt: {},     // { [topicId]: isoDate }
+      recentTopics: [],        // [{ subjectId, topicId, title, visitedAt }]
+      bookmarks: []            // [{ id, kind, subjectId, topicId, title, subtitle, savedAt }]
     };
   }
 
@@ -74,6 +77,9 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (!st.xpByDate || typeof st.xpByDate !== 'object') st.xpByDate = {};
     if (!st.unlockedBadges || typeof st.unlockedBadges !== 'object') st.unlockedBadges = {};
     if (!Array.isArray(st.mistakeQueue)) st.mistakeQueue = [];
+    if (!st.topicReviewedAt || typeof st.topicReviewedAt !== 'object') st.topicReviewedAt = {};
+    if (!Array.isArray(st.recentTopics)) st.recentTopics = [];
+    if (!Array.isArray(st.bookmarks)) st.bookmarks = [];
     if (typeof st.streakFreezes !== 'number' || !Number.isFinite(st.streakFreezes)) st.streakFreezes = 1;
     if (typeof st.dailyGoalXp !== 'number' || ![30, 60, 100, 150].includes(st.dailyGoalXp)) st.dailyGoalXp = 60;
     return st.dailyCounters;
@@ -204,8 +210,84 @@ window.MatInteractiva = window.MatInteractiva || {};
     return { extraXp, newlyUnlockedBadges };
   }
 
+  function touchTopicReview(subjectId, topicId, topicTitle) {
+    if (!topicId) return;
+    ensureDailyCounters(state);
+    const nowIso = new Date().toISOString();
+    state.topicReviewedAt[topicId] = nowIso;
+    if (subjectId) {
+      const cleanTitle = String(topicTitle || topicId);
+      const filtered = state.recentTopics.filter((item) => item && item.topicId !== topicId);
+      filtered.unshift({
+        subjectId: String(subjectId),
+        topicId: String(topicId),
+        title: cleanTitle,
+        visitedAt: nowIso
+      });
+      if (filtered.length > 8) filtered.length = 8;
+      state.recentTopics = filtered;
+    }
+  }
+
+  function getRecentTopics() {
+    ensureDailyCounters(state);
+    return state.recentTopics.slice();
+  }
+
+  function getBookmarks() {
+    ensureDailyCounters(state);
+    return state.bookmarks.slice();
+  }
+
+  function isBookmarked(id) {
+    if (!id) return false;
+    ensureDailyCounters(state);
+    return state.bookmarks.some((b) => b && b.id === id);
+  }
+
+  function toggleBookmark(item) {
+    if (!item || !item.id) return { saved: false, list: getBookmarks() };
+    ensureDailyCounters(state);
+    const idx = state.bookmarks.findIndex((b) => b && b.id === item.id);
+    let saved = false;
+    if (idx >= 0) {
+      state.bookmarks.splice(idx, 1);
+    } else {
+      state.bookmarks.unshift({
+        id: String(item.id),
+        kind: item.kind === 'formula' ? 'formula' : 'topic',
+        subjectId: item.subjectId ? String(item.subjectId) : '',
+        topicId: item.topicId ? String(item.topicId) : '',
+        title: String(item.title || item.id),
+        subtitle: String(item.subtitle || ''),
+        savedAt: new Date().toISOString()
+      });
+      if (state.bookmarks.length > 40) state.bookmarks.length = 40;
+      saved = true;
+    }
+    saveState();
+    return { saved, list: state.bookmarks.slice() };
+  }
+
+  function getTopicReviewedMap() {
+    ensureDailyCounters(state);
+    return Object.assign({}, state.topicReviewedAt);
+  }
+
+  function refreshDayState() {
+    const prevDate = state.lastActiveDate;
+    ensureDailyCounters(state);
+    updateStreak(state);
+    if (state.lastActiveDate !== prevDate) {
+      saveState();
+      return true;
+    }
+    return false;
+  }
+
   function markTopicStudied(subjectId, topicId, topicTitle) {
     state.lastVisited = { subjectId, topicId, tab: 'teoria' };
+    touchTopicReview(subjectId, topicId, topicTitle);
     if (!state.studiedTopics[topicId]) {
       state.studiedTopics[topicId] = true;
       creditDailyXp(15);
@@ -295,6 +377,9 @@ window.MatInteractiva = window.MatInteractiva || {};
         subjectId: meta.subjectId,
         topicId: meta.topicId
       };
+      if (meta && meta.topicId) {
+        touchTopicReview(meta.subjectId, meta.topicId, meta.topicTitle);
+      }
 
       addActivity(`Ejercicio resuelto (${meta.level}): ${meta.topicTitle}`, 'exercise', xpEarned);
       const bonusRes = syncMissionsAndGoalBonuses();
@@ -730,6 +815,12 @@ window.MatInteractiva = window.MatInteractiva || {};
     flush: saveState,
     getState: () => state,
     saveState,
+    getRecentTopics,
+    getBookmarks,
+    isBookmarked,
+    toggleBookmark,
+    getTopicReviewedMap,
+    refreshDayState,
     markTopicStudied,
     getExerciseAttemptState,
     recordHintUsed,

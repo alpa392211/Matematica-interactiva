@@ -364,14 +364,24 @@ window.MatInteractiva = window.MatInteractiva || {};
     return false;
   }
 
+  let lastNativeSyncSignature = '';
+
   /** APK: programa la notificación diaria con @capacitor/local-notifications (si existe). */
-  function syncNativeDailyNotification() {
+  function syncNativeDailyNotification(force = false) {
     if (!ns.Native || typeof ns.Native.scheduleDailyNotification !== 'function') return Promise.resolve(false);
     if (!ns.Native.hasNativeNotifications()) return Promise.resolve(false);
     const cfg = getSettings();
-    if (!cfg.enabled) return Promise.resolve(false);
+    if (!cfg.enabled) {
+      lastNativeSyncSignature = '';
+      return Promise.resolve(false);
+    }
+    const todayKey = getTodayKey(new Date());
+    const sig = `${todayKey}|${cfg.time}|${cfg.style}|${cfg.enabled}`;
+    if (!force && lastNativeSyncSignature === sig) {
+      return Promise.resolve(true);
+    }
     const { hour, minute } = parseMorningTime(cfg.time);
-    const msg = getDailyMessage();
+    const msg = getDailyMessage(todayKey, cfg.style);
     const queue = [];
     for (let i = 0; i < 14; i++) {
       const d = new Date();
@@ -379,7 +389,16 @@ window.MatInteractiva = window.MatInteractiva || {};
       const m = getDailyMessage(getTodayKey(d), cfg.style);
       queue.push({ title: m && m.title, body: stripLatexForSystemNotif((m && m.body) || '') });
     }
-    return ns.Native.scheduleDailyNotification({ hour, minute, title: msg && msg.title, body: stripLatexForSystemNotif((msg && msg.body) || ''), queue });
+    return ns.Native.scheduleDailyNotification({
+      hour,
+      minute,
+      title: msg && msg.title,
+      body: stripLatexForSystemNotif((msg && msg.body) || ''),
+      queue
+    }).then((ok) => {
+      if (ok) lastNativeSyncSignature = sig;
+      return ok;
+    });
   }
 
   async function setEnabled(enabled) {
@@ -397,9 +416,10 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
     if (nextVal) {
       registerPeriodicSyncIfAvailable();
-      await syncNativeDailyNotification().catch(() => false);
+      await syncNativeDailyNotification(true).catch(() => false);
       scheduleNextMorningCheck();
     } else {
+      lastNativeSyncSignature = '';
       if (scheduledTimer) {
         clearTimeout(scheduledTimer);
         scheduledTimer = null;
@@ -420,7 +440,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (ns.Preferences && typeof ns.Preferences.setPreference === 'function') {
       ns.Preferences.setPreference('morningNotifTime', normalized);
     }
-    syncNativeDailyNotification();
+    syncNativeDailyNotification(true);
     scheduleNextMorningCheck();
     return normalized;
   }
@@ -431,6 +451,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (ns.Preferences && typeof ns.Preferences.setPreference === 'function') {
       ns.Preferences.setPreference('morningNotifStyle', valid);
     }
+    syncNativeDailyNotification(true);
     return valid;
   }
 
@@ -519,9 +540,14 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (!cfg.enabled || typeof window === 'undefined') return;
 
     const now = new Date();
+    const isNativeApp = Boolean(ns.Native && typeof ns.Native.hasNativeNotifications === 'function' && ns.Native.hasNativeNotifications());
     if (shouldShowMorningBannerToday(now)) {
       const msg = getDailyMessage(getTodayKey(now), cfg.style);
-      showSystemNotification(msg);
+      // En APK nativo la alarma de Android ya entrega la notificación del sistema;
+      // aquí no la volvemos a disparar al usar la app para evitar duplicados.
+      if (!isNativeApp) {
+        showSystemNotification(msg);
+      }
       try { markDeliveredToday(now); } catch (_) {}
       if (typeof onBannerDue === 'function') onBannerDue(msg);
       return;

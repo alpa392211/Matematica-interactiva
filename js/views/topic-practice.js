@@ -114,7 +114,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           const key = `${topic.id}-exmp-${origIdx}`;
           const total = ex.steps.length;
           if (!appState.exampleStepProgress[key]) {
-            appState.exampleStepProgress[key] = total;
+            appState.exampleStepProgress[key] = (isCompactPhone && total > 2) ? 1 : total;
           }
           const currentStep = appState.exampleStepProgress[key];
           const primaryMethodName = getMethodLabel(topic, ex.methodId);
@@ -408,20 +408,159 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
             includeAll: true,
             label: 'Filtrar ejercicios y adaptar pistas por método'
           })}
-          ${activeLabel ? `
-            <div class="method-filter-notice">
-              <span>Pistas adaptadas a: <strong>${activeLabel}</strong> (${filtered.length} de ${byStyleAndLevel.length} ejercicios mostrados)</span>
-              ${byMethodAndLevel.length && byMethodAndLevel.length < byStyleAndLevel.length ? `
-                <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-all-ex-methods">
-                  ${filterByMethodActive ? `Mostrar todos los métodos (${byStyleAndLevel.length})` : `Solo ${activeLabel} (${byMethodAndLevel.length})`}
-                </button>
-              ` : ''}
-            </div>
+          <div id="ex-method-notice-host"></div>
+        </div>
+      ` : '<div id="ex-method-notice-host"></div>'}
+
+      <div id="ex-cards-host"></div>
+
+      <div class="lesson-nav-footer">
+        <button class="btn btn-outline" id="btn-back-examples">← Volver a Ejemplos y Errores</button>
+        <button class="btn btn-primary" id="btn-go-quiz">Ir a Evaluación Final del Tema →</button>
+      </div>
+    `;
+
+    updateExercisesInPlace(box, ctx, subj, topic);
+
+    box.querySelectorAll('[data-exercise-method]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        const nextM = btn.getAttribute('data-exercise-method') || 'todos';
+        appState.exercisesShowAllMethods = false;
+        if (typeof onSelectMethod === 'function') onSelectMethod(nextM, { inPlace: true });
+        const nextCtx = Object.assign({}, ctx, { activeMethodId: nextM });
+        updateExercisesInPlace(box, nextCtx, subj, topic);
+      });
+    });
+
+    box.querySelectorAll('[data-diff]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        appState.difficultyFilter = btn.getAttribute('data-diff');
+        if (ns.Preferences && typeof ns.Preferences.setTopicLevel === 'function') {
+          ns.Preferences.setTopicLevel(topic.id, appState.difficultyFilter);
+        }
+        updateExercisesInPlace(box, Object.assign({}, ctx, { activeLevel: appState.difficultyFilter }), subj, topic);
+      });
+    });
+
+    box.querySelectorAll('[data-ex-style]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        appState.exerciseStyleFilter = btn.getAttribute('data-ex-style') || 'todos';
+        updateExercisesInPlace(box, ctx, subj, topic);
+      });
+    });
+
+    box.querySelector('#btn-topic-print-worksheet')?.addEventListener('click', (ev) => {
+      haptic('confirm');
+      guardNavigation(
+        { view: 'tool', toolId: 'cuaderno' },
+        () => openTool('cuaderno', { subjectId: subj.id, topicId: topic.id, tab: 'ejercicios' }),
+        ev.currentTarget
+      );
+    });
+    box.querySelector('#btn-back-examples')?.addEventListener('click', (ev) => onSwitchTab('ejemplos', ev.currentTarget));
+    box.querySelector('#btn-go-quiz')?.addEventListener('click', (ev) => onSwitchTab('evaluacion', ev.currentTarget));
+  }
+
+  function updateExercisesInPlace(box, ctx, subj, topic) {
+    if (!box) return;
+    const savedScrollY = typeof window !== 'undefined' ? (window.scrollY || window.pageYOffset || 0) : 0;
+    const {
+      appState,
+      haptic,
+      renderSidebar,
+      updateHeaderStats,
+      syncFloatingMenuButton
+    } = ctx;
+    const activeMethodId = (typeof ctx.getActiveMethodId === 'function' ? ctx.getActiveMethodId() : ctx.activeMethodId) || 'todos';
+    const Comp = ns.Views.Components;
+    const storageState = ns.Storage.getState();
+    const activeLabel = getMethodLabel(topic, activeMethodId);
+
+    const activeStyle = appState.exerciseStyleFilter || 'todos';
+    const byLevel = topic.exercises.filter((ex) =>
+      appState.difficultyFilter === 'todos' ? true : ex.level === appState.difficultyFilter
+    );
+    const byStyleAndLevel = byLevel.filter((ex) => {
+      if (activeStyle === 'directo') return ex.style === 'directo';
+      if (activeStyle === 'aplicado') return ex.style !== 'directo';
+      return true;
+    });
+    const byMethodAndLevel = (activeMethodId && activeMethodId !== 'todos')
+      ? byStyleAndLevel.filter((ex) => ex.methodId === activeMethodId || (ex.hintsByMethod && ex.hintsByMethod[activeMethodId]))
+      : byStyleAndLevel;
+    const filterByMethodActive = Boolean(activeMethodId && activeMethodId !== 'todos' && !appState.exercisesShowAllMethods);
+    const filtered = (filterByMethodActive && byMethodAndLevel.length) ? byMethodAndLevel : byStyleAndLevel;
+
+    const levelLabels = {
+      basico: 'Nivel Básico',
+      intermedio: 'Nivel Intermedio',
+      avanzado: 'Nivel Avanzado'
+    };
+
+    const quickSymbols = [
+      { label: 'a/b', val: '()/()', latexTemplate: '\\frac{#?}{#?}', cursorOffset: 1, title: 'Fracción (numerador)/(denominador)' },
+      { label: '√x', val: 'sqrt()', latexTemplate: '\\sqrt{#?}', cursorOffset: 5, title: 'Raíz cuadrada' },
+      { label: 'ⁿ√x', val: 'raiz(3, )', latexTemplate: '\\sqrt[#?]{#?}', cursorOffset: 8, title: 'Raíz n-ésima' },
+      { label: 'x²', val: '^2', latexTemplate: '{#?}^{2}', cursorOffset: 2, title: 'Al cuadrado' },
+      { label: 'x³', val: '^3', latexTemplate: '{#?}^{3}', cursorOffset: 2, title: 'Al cubo' },
+      { label: 'xⁿ', val: '^()', latexTemplate: '{#?}^{#?}', cursorOffset: 2, title: 'Exponente' },
+      { label: '( )', val: '()', latexTemplate: '\\left(#?\\right)', cursorOffset: 1, title: 'Paréntesis' },
+      { label: 'x', val: 'x', latexTemplate: 'x', cursorOffset: 1, title: 'Variable x' },
+      { label: 'y', val: 'y', latexTemplate: 'y', cursorOffset: 1, title: 'Variable y' },
+      { label: 'eˣ', val: 'e^()', latexTemplate: 'e^{#?}', cursorOffset: 3, title: 'Exponencial' },
+      { label: 'ln', val: 'ln()', latexTemplate: '\\ln\\left(#?\\right)', cursorOffset: 3, title: 'Logaritmo natural' },
+      { label: 'sen', val: 'sin()', latexTemplate: '\\sin\\left(#?\\right)', cursorOffset: 4, title: 'Seno' },
+      { label: 'cos', val: 'cos()', latexTemplate: '\\cos\\left(#?\\right)', cursorOffset: 4, title: 'Coseno' },
+      { label: 'π', val: 'pi', latexTemplate: '\\pi', cursorOffset: 2, title: 'Pi' },
+      { label: '∞', val: 'inf', latexTemplate: '\\infty', cursorOffset: 3, title: 'Infinito' },
+      { label: '+', val: ' + ', latexTemplate: '+', cursorOffset: 3, title: 'Suma' },
+      { label: '−', val: ' - ', latexTemplate: '-', cursorOffset: 3, title: 'Resta' },
+      { label: '·', val: '*', latexTemplate: '\\cdot', cursorOffset: 1, title: 'Multiplicación' }
+    ];
+
+    // Actualizar estado activo de filtros sin remontar la barra superior
+    box.querySelectorAll('[data-diff]').forEach((b) => {
+      const isAct = b.getAttribute('data-diff') === appState.difficultyFilter;
+      b.classList.toggle('active', isAct);
+      b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+    });
+    box.querySelectorAll('[data-ex-style]').forEach((b) => {
+      const isAct = (b.getAttribute('data-ex-style') || 'todos') === activeStyle;
+      b.classList.toggle('active', isAct);
+      b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+    });
+    box.querySelectorAll('[data-exercise-method]').forEach((b) => {
+      const isAct = (b.getAttribute('data-exercise-method') || 'todos') === (activeMethodId || 'todos');
+      b.classList.toggle('active', isAct);
+      b.classList.toggle('is-active', isAct);
+      b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+    });
+
+    const noticeHost = box.querySelector('#ex-method-notice-host');
+    if (noticeHost) {
+      noticeHost.innerHTML = activeLabel ? `
+        <div class="method-filter-notice">
+          <span>Pistas adaptadas a: <strong>${activeLabel}</strong> (${filtered.length} de ${byStyleAndLevel.length} ejercicios mostrados)</span>
+          ${byMethodAndLevel.length && byMethodAndLevel.length < byStyleAndLevel.length ? `
+            <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-all-ex-methods">
+              ${filterByMethodActive ? `Mostrar todos los métodos (${byStyleAndLevel.length})` : `Solo ${activeLabel} (${byMethodAndLevel.length})`}
+            </button>
           ` : ''}
         </div>
-      ` : ''}
+      ` : '';
+      noticeHost.querySelector('#btn-toggle-all-ex-methods')?.addEventListener('click', () => {
+        haptic('light');
+        appState.exercisesShowAllMethods = !appState.exercisesShowAllMethods;
+        updateExercisesInPlace(box, ctx, subj, topic);
+      });
+    }
 
-      ${filtered.map((ex) => {
+    const cardsHost = box.querySelector('#ex-cards-host');
+    if (!cardsHost) return;
+    cardsHost.innerHTML = filtered.map((ex) => {
         const isSolved = Boolean(storageState.solvedExercises[ex.id]);
         const attState = ns.Storage.getExerciseAttemptState(ex.id);
         const activeHints = getHintsForExercise(ex, activeMethodId);
@@ -504,6 +643,10 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                   📖 ${fb?.showSolution ? 'Ocultar Procedimiento' : 'Ver Procedimiento Paso a Paso'}
                 </button>
               ` : ''}
+
+              <button type="button" class="btn btn-outline btn-sm" data-open-scratchpad="${ex.id}" title="Abrir pizarrón de apoyo para rayar cuentas">
+                ✏️ Pizarrón
+              </button>
             </div>
 
             <div id="ex-vkb-mount-${ex.id}" class="exercise-vkb-drawer ${showExKeyboard ? 'is-open' : 'is-collapsed'}"></div>
@@ -566,26 +709,20 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
             ` : ''}
           </div>
         `;
-      }).join('')}
-
-      <div class="lesson-nav-footer">
-        <button class="btn btn-outline" id="btn-back-examples">← Volver a Ejemplos y Errores</button>
-        <button class="btn btn-primary" id="btn-go-quiz">Ir a Evaluación Final del Tema →</button>
-      </div>
-    `;
+      }).join('');
 
     const exerciseControllers = {};
 
     function getExerciseStudentValue(exId) {
       if (exerciseControllers[exId]) return exerciseControllers[exId].getCasValue();
-      const inp = box.querySelector('#inp-' + exId);
+      const inp = cardsHost.querySelector('#inp-' + exId);
       return inp ? inp.value : '';
     }
 
     filtered.forEach((ex) => {
-      const mountEl = box.querySelector(`#mf-mount-${ex.id}`);
-      const prevEl = box.querySelector(`#preview-${ex.id}`);
-      const vkbDrawer = box.querySelector(`#ex-vkb-mount-${ex.id}`);
+      const mountEl = cardsHost.querySelector(`#mf-mount-${ex.id}`);
+      const prevEl = cardsHost.querySelector(`#preview-${ex.id}`);
+      const vkbDrawer = cardsHost.querySelector(`#ex-vkb-mount-${ex.id}`);
 
       if (mountEl && ns.MathInput && typeof ns.MathInput.createMathFieldController === 'function') {
         const initialVal = mountEl.getAttribute('data-initial-val') || '';
@@ -600,7 +737,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           hideNativeToggle: true,
           disableNativeKeyboard: true,
           ariaLabel: `Respuesta matemática para el ejercicio ${ex.id}`,
-          onSubmit: () => box.querySelector(`[data-check-ex="${ex.id}"]`)?.click(),
+          onSubmit: () => cardsHost.querySelector(`[data-check-ex="${ex.id}"]`)?.click(),
           onChange: (casVal) => {
             if (!prevEl) return;
             const trimmed = String(casVal || '').trim();
@@ -622,8 +759,8 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
               appState.exerciseShowKeyboard[ex.id] = false;
               vkbDrawer.classList.remove('is-open');
               vkbDrawer.classList.add('is-collapsed');
-              box.querySelector(`#card-${ex.id}`)?.classList.remove('has-vkb-open');
-              const toggleBtn = box.querySelector(`[data-toggle-vkb="${ex.id}"]`);
+              cardsHost.querySelector(`#card-${ex.id}`)?.classList.remove('has-vkb-open');
+              const toggleBtn = cardsHost.querySelector(`[data-toggle-vkb="${ex.id}"]`);
               if (toggleBtn) {
                 toggleBtn.classList.remove('active');
                 toggleBtn.setAttribute('aria-expanded', 'false');
@@ -638,30 +775,16 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       }
 
       if (appState.exerciseShowGraph[ex.id] && topic.interactiveGraph && ns.LessonGraphs) {
-        const m = box.querySelector(`#ex-graph-mount-${ex.id}`);
+        const m = cardsHost.querySelector(`#ex-graph-mount-${ex.id}`);
         if (m) ns.LessonGraphs.renderInteractiveWidget(m, topic.interactiveGraph);
       }
     });
 
-    box.querySelectorAll('[data-exercise-method]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        haptic('light');
-        appState.exercisesShowAllMethods = false;
-        if (typeof onSelectMethod === 'function') onSelectMethod(btn.getAttribute('data-exercise-method') || 'todos');
-      });
-    });
-
-    box.querySelector('#btn-toggle-all-ex-methods')?.addEventListener('click', () => {
-      haptic('light');
-      appState.exercisesShowAllMethods = !appState.exercisesShowAllMethods;
-      renderExercisesTab(box, ctx, subj, topic);
-    });
-
-    box.querySelectorAll('[data-toggle-vkb]').forEach((btn) => {
+    cardsHost.querySelectorAll('[data-toggle-vkb]').forEach((btn) => {
       btn.addEventListener('mousedown', (ev) => ev.preventDefault());
       btn.addEventListener('click', () => {
         const exId = btn.getAttribute('data-toggle-vkb');
-        const vkbDrawer = box.querySelector(`#ex-vkb-mount-${exId}`);
+        const vkbDrawer = cardsHost.querySelector(`#ex-vkb-mount-${exId}`);
         if (!vkbDrawer) return;
         const nextOpen = !appState.exerciseShowKeyboard[exId];
         if (nextOpen && typeof vkbDrawer._uxPrevScrollY !== 'number') {
@@ -670,7 +793,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         appState.exerciseShowKeyboard[exId] = nextOpen;
         vkbDrawer.classList.toggle('is-open', nextOpen);
         vkbDrawer.classList.toggle('is-collapsed', !nextOpen);
-        box.querySelector(`#card-${exId}`)?.classList.toggle('has-vkb-open', nextOpen);
+        cardsHost.querySelector(`#card-${exId}`)?.classList.toggle('has-vkb-open', nextOpen);
         btn.classList.toggle('active', nextOpen);
         btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
         btn.innerHTML = `⌨️ ${nextOpen ? 'Ocultar Teclado (6 Categorías)' : 'Teclado Matemático (6 Categorías)'}`;
@@ -685,26 +808,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       });
     });
 
-    box.querySelectorAll('[data-diff]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        haptic('light');
-        appState.difficultyFilter = btn.getAttribute('data-diff');
-        if (ns.Preferences && typeof ns.Preferences.setTopicLevel === 'function') {
-          ns.Preferences.setTopicLevel(topic.id, appState.difficultyFilter);
-        }
-        renderExercisesTab(box, ctx, subj, topic);
-      });
-    });
-
-    box.querySelectorAll('[data-ex-style]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        haptic('light');
-        appState.exerciseStyleFilter = btn.getAttribute('data-ex-style') || 'todos';
-        renderExercisesTab(box, ctx, subj, topic);
-      });
-    });
-
-    box.querySelectorAll('[data-keypad-target]').forEach((btn) => {
+    cardsHost.querySelectorAll('[data-keypad-target]').forEach((btn) => {
       btn.addEventListener('mousedown', (ev) => ev.preventDefault());
       btn.addEventListener('click', () => {
         const exId = btn.getAttribute('data-keypad-ex');
@@ -721,7 +825,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         }
         const targetId = btn.getAttribute('data-keypad-target');
         const val = btn.getAttribute('data-keypad-val');
-        const inp = box.querySelector('#' + targetId);
+        const inp = cardsHost.querySelector('#' + targetId);
         if (inp && ns.ExpressionEditorTool) {
           ns.ExpressionEditorTool.insertSnippetIntoExerciseInput(inp, val);
         } else if (inp) {
@@ -732,7 +836,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       });
     });
 
-    box.querySelectorAll('[data-retry-ex]').forEach((btn) => {
+    cardsHost.querySelectorAll('[data-retry-ex]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const exId = btn.getAttribute('data-retry-ex');
         appState.exerciseFeedback[exId] = {
@@ -741,22 +845,34 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           lastInput: '',
           showSolution: false
         };
-        renderExercisesTab(box, ctx, subj, topic);
+        updateExercisesInPlace(box, ctx, subj, topic);
       });
     });
 
-    box.querySelectorAll('[data-graph-ex]').forEach((btn) => {
+    cardsHost.querySelectorAll('[data-open-scratchpad]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const exId = btn.getAttribute('data-open-scratchpad');
+        const ex = topic.exercises.find((e) => e.id === exId);
+        haptic('light');
+        ns.Scratchpad?.open?.({
+          title: ex ? `${topic.title} · Ejercicio` : topic.title,
+          promptHtml: ex ? Comp.rich(ex.prompt) : ''
+        });
+      });
+    });
+
+    cardsHost.querySelectorAll('[data-graph-ex]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const exId = btn.getAttribute('data-graph-ex');
         appState.exerciseFeedback[exId] = Object.assign(appState.exerciseFeedback[exId] || {}, {
           lastInput: getExerciseStudentValue(exId)
         });
         appState.exerciseShowGraph[exId] = !appState.exerciseShowGraph[exId];
-        renderExercisesTab(box, ctx, subj, topic);
+        updateExercisesInPlace(box, ctx, subj, topic);
       });
     });
 
-    box.querySelectorAll('[data-hint-ex]').forEach((btn) => {
+    cardsHost.querySelectorAll('[data-hint-ex]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const exId = btn.getAttribute('data-hint-ex');
         const ex = topic.exercises.find((e) => e.id === exId);
@@ -766,11 +882,11 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           lastInput: getExerciseStudentValue(exId)
         });
         ns.Storage.recordHintUsed(exId, activeHints.length);
-        renderExercisesTab(box, ctx, subj, topic);
+        updateExercisesInPlace(box, ctx, subj, topic);
       });
     });
 
-    box.querySelectorAll('[data-check-ex]').forEach((btn) => {
+    cardsHost.querySelectorAll('[data-check-ex]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const exId = btn.getAttribute('data-check-ex');
         const ex = topic.exercises.find((e) => e.id === exId);
@@ -825,11 +941,11 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           };
           haptic('incorrect');
         }
-        renderExercisesTab(box, ctx, subj, topic);
+        updateExercisesInPlace(box, ctx, subj, topic);
       });
     });
 
-    box.querySelectorAll('[data-toggle-sol]').forEach((btn) => {
+    cardsHost.querySelectorAll('[data-toggle-sol]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const exId = btn.getAttribute('data-toggle-sol');
         const current = appState.exerciseFeedback[exId] || {
@@ -839,25 +955,22 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         };
         current.showSolution = !current.showSolution;
         appState.exerciseFeedback[exId] = current;
-        renderExercisesTab(box, ctx, subj, topic);
+        updateExercisesInPlace(box, ctx, subj, topic);
       });
     });
 
-    box.querySelector('#btn-topic-print-worksheet')?.addEventListener('click', (ev) => {
-      haptic('confirm');
-      guardNavigation(
-        { view: 'tool', toolId: 'cuaderno' },
-        () => openTool('cuaderno', { subjectId: subj.id, topicId: topic.id, tab: 'ejercicios' }),
-        ev.currentTarget
-      );
-    });
-    box.querySelector('#btn-back-examples')?.addEventListener('click', (ev) => onSwitchTab('ejemplos', ev.currentTarget));
-    box.querySelector('#btn-go-quiz')?.addEventListener('click', (ev) => onSwitchTab('evaluacion', ev.currentTarget));
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo(0, savedScrollY);
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => window.scrollTo(0, savedScrollY));
+      }
+    }
   }
 
   ns.Views.TopicPractice = {
     renderExamplesTab,
     renderExercisesTab,
+    updateExercisesInPlace,
     getHintsForExercise
   };
 })(window.MatInteractiva);

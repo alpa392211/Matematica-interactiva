@@ -1979,7 +1979,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     return null;
   }
 
-  async function ask({ query, mode = 'structured', effort = null, responseLength = null, appState = null, context = {}, history = [], backend = null, envOverrides = {}, onStreamChunk = null } = {}) {
+  async function ask({ query, mode = 'structured', effort = null, responseLength = null, appState = null, context = {}, history = [], backend = null, envOverrides = {}, onStreamChunk = null, isAborted = null } = {}) {
     const contextBuilder = ns.AIContextBuilder;
     const domainGuard = ns.AIDomainGuard;
 
@@ -2106,10 +2106,14 @@ window.MatInteractiva = window.MatInteractiva || {};
         rawResult.graphExpr = detCandidate.graphExpr;
       }
     } else if (activeBackend === 'capacitor-llama' && ns.Native && ns.Native.LLM && typeof ns.Native.LLM.isModelLoaded === 'function' && ns.Native.LLM.isModelLoaded()) {
+      if (typeof isAborted === 'function' && isAborted()) {
+        return { ok: true, stopped: true, answerText: '' };
+      }
       const requestId = `req-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       const unsub = (typeof onStreamChunk === 'function' && typeof ns.Native.LLM.onChatStreamChunk === 'function')
         ? ns.Native.LLM.onChatStreamChunk((ev) => {
             if (!ev || ev.requestId !== requestId) return;
+            if (typeof isAborted === 'function' && isAborted()) return;
             onStreamChunk(sanitizeLlmAnswer(ev.fullText || ''), ev);
           })
         : () => {};
@@ -2125,6 +2129,13 @@ window.MatInteractiva = window.MatInteractiva || {};
         rawResult = normalizedMode === 'conceptual'
           ? await ns.Native.LLM.generateConceptual(payload, genOpts)
           : await ns.Native.LLM.generateStructured(payload, genOpts);
+        if (rawResult && rawResult.stopped) {
+          return {
+            ok: true,
+            stopped: true,
+            answerText: sanitizeLlmAnswer(rawResult.answerText || '')
+          };
+        }
         if (rawResult && rawResult.ok !== false && rawResult.answerText) {
           isNativeLlmResponse = true;
           rawResult.answerText = sanitizeLlmAnswer(rawResult.answerText);

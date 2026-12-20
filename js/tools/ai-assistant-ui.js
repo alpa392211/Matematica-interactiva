@@ -650,6 +650,15 @@ window.MatInteractiva = window.MatInteractiva || {};
             </div>
           </div>
 
+          <div class="ai-bg-generation-banner" id="ai-bg-generation-banner" role="status" aria-live="polite" hidden>
+            <span class="ai-bg-gen-text" id="ai-bg-gen-text">✍️ Otro chat sigue escribiendo…</span>
+            <div class="ai-bg-gen-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-ai-bg-view">Ver chat</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-ai-bg-stop">■ Detener</button>
+              <button type="button" class="btn btn-glass btn-sm" id="btn-ai-bg-dismiss" aria-label="Ocultar aviso" hidden>✕</button>
+            </div>
+          </div>
+
           <div class="ai-chat-thread" id="ai-chat-thread" aria-live="polite">
             ${buildEmptyStateMarkup()}
           </div>
@@ -804,16 +813,134 @@ window.MatInteractiva = window.MatInteractiva || {};
     let activateDismissed = false;
     let pendingImage = null;
 
+    const bgBannerEl = root.querySelector('#ai-bg-generation-banner');
+    const bgBannerTextEl = root.querySelector('#ai-bg-gen-text');
+    const bgBannerViewBtn = root.querySelector('#btn-ai-bg-view');
+    const bgBannerStopBtn = root.querySelector('#btn-ai-bg-stop');
+    const bgBannerDismissBtn = root.querySelector('#btn-ai-bg-dismiss');
+    let completedBgNotice = null;
+
+    function syncBackgroundGenBanner() {
+      if (!bgBannerEl || !bgBannerTextEl) return;
+      if (activeGeneration && activeGeneration.chatId !== activeChatId) {
+        completedBgNotice = null;
+        const label = activeGeneration.chatTitle || 'Chat anterior';
+        bgBannerTextEl.textContent = activeGeneration.partialText
+          ? `✍️ «${label}» sigue escribiendo…`
+          : `⏳ «${label}» está pensando…`;
+        bgBannerEl.classList.remove('is-done');
+        bgBannerEl.hidden = false;
+        if (bgBannerStopBtn) bgBannerStopBtn.hidden = false;
+        if (bgBannerDismissBtn) bgBannerDismissBtn.hidden = true;
+        return;
+      }
+      if (completedBgNotice && completedBgNotice.chatId !== activeChatId) {
+        bgBannerTextEl.textContent = `✓ «${completedBgNotice.chatTitle || 'Chat anterior'}» terminó de responder`;
+        bgBannerEl.classList.add('is-done');
+        bgBannerEl.hidden = false;
+        if (bgBannerStopBtn) bgBannerStopBtn.hidden = true;
+        if (bgBannerDismissBtn) bgBannerDismissBtn.hidden = false;
+        return;
+      }
+      bgBannerEl.hidden = true;
+      bgBannerEl.classList.remove('is-done');
+    }
+
+    function finalizeStoppedGeneration(gen) {
+      if (!gen || gen.finalized) return;
+      gen.finalized = true;
+      gen.abortRequested = true;
+      try { ns.Native?.LLM?.stopGeneration?.(); } catch (_) {}
+      const stoppedText = gen.partialText || 'Respuesta detenida por el usuario.';
+      const finalEntry = {
+        role: 'assistant',
+        blocked: false,
+        effort: gen.effort,
+        responseLength: gen.responseLength,
+        content: stoppedText,
+        steps: [],
+        toolSug: null,
+        topicLabel: 'MateTic AI (detenido)',
+        graphExpr: null,
+        sourceQuery: gen.query,
+        sourceImage: gen.imageSnapshot || null,
+        cannotSolveDirectly: false
+      };
+      if (Array.isArray(gen.targetMessages)) {
+        const idx = gen.targetMessages.indexOf(gen.pendingEntry);
+        if (idx >= 0) gen.targetMessages[idx] = finalEntry;
+        else gen.targetMessages.push(finalEntry);
+        persistChatRecord(gen.chatId, gen.targetMessages);
+      }
+      if (activeGeneration === gen) {
+        activeGeneration = null;
+      }
+      if (mountedSurface && mountedSurface.chatId === gen.chatId) {
+        chatHistory = gen.targetMessages || chatHistory;
+        mountedSurface.setSendButtonState?.(false);
+        if (mountedSurface.thinkingBubble) {
+          mountedSurface.thinkingBubble.closest?.('.ai-assistant-msg-row')?.classList?.remove('is-thinking');
+          mountedSurface.populateAssistantBubble?.(mountedSurface.thinkingBubble, finalEntry);
+          mountedSurface.thinkingBubble = null;
+          mountedSurface.streamLiveEl = null;
+        } else {
+          mountedSurface.appendBubble?.(finalEntry);
+        }
+      }
+      syncBackgroundGenBanner();
+      renderChatsPanel?.();
+    }
+
+    bgBannerViewBtn?.addEventListener('click', async () => {
+      const targetId = (activeGeneration && activeGeneration.chatId) || (completedBgNotice && completedBgNotice.chatId);
+      if (!targetId) return;
+      completedBgNotice = null;
+      ns.Haptics?.light?.();
+      if (activeGeneration && activeGeneration.chatId === targetId) {
+        activeChatId = targetId;
+        chatHistory = Array.isArray(activeGeneration.targetMessages) ? activeGeneration.targetMessages.slice() : chatHistory;
+        renderThreadFromHistory(chatHistory);
+        syncBackgroundGenBanner();
+        return;
+      }
+      const found = await loadFullChatAsync(targetId);
+      if (found) {
+        activeChatId = found.id;
+        chatHistory = Array.isArray(found.messages) ? found.messages.slice() : [];
+        renderThreadFromHistory(chatHistory);
+        syncBackgroundGenBanner();
+      }
+    });
+
+    bgBannerStopBtn?.addEventListener('click', () => {
+      ns.Haptics?.light?.();
+      if (activeGeneration) finalizeStoppedGeneration(activeGeneration);
+    });
+
+    bgBannerDismissBtn?.addEventListener('click', () => {
+      completedBgNotice = null;
+      syncBackgroundGenBanner();
+    });
+
     function autoSizeTextarea() {
       if (!inputEl) return;
       inputEl.style.height = 'auto';
       inputEl.style.height = `${Math.min(108, Math.max(36, inputEl.scrollHeight))}px`;
     }
 
+    function bindThinkingStopBtn(bubbleEl, genRef = null) {
+      bubbleEl?.querySelector('[data-ai-stop-thinking]')?.addEventListener('click', () => {
+        ns.Haptics?.light?.();
+        const target = genRef || activeGeneration;
+        if (target) finalizeStoppedGeneration(target);
+      });
+    }
+
     function setSendButtonState(stopping) {
       if (!sendBtn) return;
-      sendBtn.classList.toggle('is-stopping', Boolean(stopping));
-      if (stopping) {
+      const isThisStopping = Boolean(stopping);
+      sendBtn.classList.toggle('is-stopping', isThisStopping);
+      if (isThisStopping) {
         sendBtn.textContent = '■';
         sendBtn.title = 'Detener respuesta';
         sendBtn.setAttribute('aria-label', 'Detener respuesta');
@@ -1076,9 +1203,11 @@ window.MatInteractiva = window.MatInteractiva || {};
             <div class="ai-thinking-row">
               <span class="ai-thinking-dots" aria-hidden="true"><span></span><span></span><span></span></span>
               <span>Pensando (${escapeHtml(item.effort || currentEffort)})…</span>
+              <button type="button" class="ai-inline-stop-btn" data-ai-stop-thinking>■ Detener</button>
             </div>
             <div class="ai-bubble-text ai-stream-live">${liveText ? renderRichParagraphs(liveText) : ''}</div>
           `;
+          bindThinkingStopBtn(thinkingBubble, activeGeneration);
           row.appendChild(avatar);
           row.appendChild(thinkingBubble);
           threadEl.appendChild(row);
@@ -1095,6 +1224,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       }
       const isGeneratingThis = Boolean(activeGeneration && activeGeneration.chatId === activeChatId);
       setSendButtonState(isGeneratingThis);
+      syncBackgroundGenBanner();
       threadEl.scrollTop = threadEl.scrollHeight;
     }
 
@@ -1161,8 +1291,13 @@ window.MatInteractiva = window.MatInteractiva || {};
           const found = await loadFullChatAsync(id);
           if (!found || !threadEl) return;
           ns.Haptics?.light?.();
-          activeChatId = found.id;
-          chatHistory = Array.isArray(found.messages) ? found.messages.slice() : [];
+          if (activeGeneration && activeGeneration.chatId === id && Array.isArray(activeGeneration.targetMessages)) {
+            activeChatId = id;
+            chatHistory = activeGeneration.targetMessages.slice();
+          } else {
+            activeChatId = found.id;
+            chatHistory = Array.isArray(found.messages) ? found.messages.slice() : [];
+          }
           renderThreadFromHistory(chatHistory);
           closeAllPopovers();
         });
@@ -1954,7 +2089,11 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
 
     async function submitQuery(rawQuery, opts = {}) {
-      if (!threadEl || activeGeneration) return;
+      if (!threadEl) return;
+      if (activeGeneration) {
+        syncBackgroundGenBanner();
+        return;
+      }
       closeAllPopovers();
 
       const imgSnapshot = opts.repeatImage || (pendingImage ? {
@@ -2037,6 +2176,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         <div class="ai-thinking-row">
           <span class="ai-thinking-dots" aria-hidden="true"><span></span><span></span><span></span></span>
           <span>Pensando (${escapeHtml(usedEffort)})…</span>
+          <button type="button" class="ai-inline-stop-btn" data-ai-stop-thinking>■ Detener</button>
         </div>
         <div class="ai-bubble-text ai-stream-live"></div>
       `;
@@ -2060,21 +2200,30 @@ window.MatInteractiva = window.MatInteractiva || {};
         }
       };
 
-      activeGeneration = {
+      const genChatTitle = (displayText || q).replace(/\s+/g, ' ').trim().slice(0, 36) || 'Chat anterior';
+      const thisGen = {
         chatId: targetChatId,
+        chatTitle: genChatTitle,
         abortRequested: false,
+        finalized: false,
         partialText: '',
         effort: usedEffort,
         responseLength: usedLength,
         startedAt: Date.now(),
+        query: q,
+        imageSnapshot: imgSnapshot,
+        targetMessages,
         pendingEntry
       };
+      activeGeneration = thisGen;
+      bindThinkingStopBtn(thinkingBubble, thisGen);
       if (mountedSurface) {
         mountedSurface.chatId = targetChatId;
         mountedSurface.thinkingBubble = thinkingBubble;
         mountedSurface.streamLiveEl = streamLiveEl;
       }
       setSendButtonState(true);
+      syncBackgroundGenBanner();
       await persistChatRecord(targetChatId, targetMessages);
 
       let res;
@@ -2087,14 +2236,18 @@ window.MatInteractiva = window.MatInteractiva || {};
             responseLength: usedLength,
             context: ctx,
             history: historyForPrompt,
+            isAborted: () => Boolean(thisGen.abortRequested),
             onStreamChunk: (partialText) => {
-              if (!activeGeneration || activeGeneration.chatId !== targetChatId || activeGeneration.abortRequested || !partialText) return;
-              activeGeneration.partialText = partialText;
+              if (thisGen.abortRequested || thisGen.finalized || !partialText) return;
+              thisGen.partialText = partialText;
               pendingEntry.content = partialText;
               const nowMs = Date.now();
               if (nowMs - lastStreamSaveAt > 1500) {
                 lastStreamSaveAt = nowMs;
                 persistChatRecord(targetChatId, targetMessages);
+              }
+              if (activeGeneration && activeGeneration.chatId !== activeChatId) {
+                syncBackgroundGenBanner();
               }
               pendingStreamRender = partialText;
               if (typeof requestAnimationFrame === 'function') {
@@ -2108,13 +2261,21 @@ window.MatInteractiva = window.MatInteractiva || {};
           res = { ok: false, blocked: true, message: 'Orquestador MateTic AI no disponible en este momento.' };
         }
       } finally {
-        // El estado activeGeneration se limpia tras construir la entrada final abajo
+        // El estado se resuelve abajo si aún no se finalizó por cancelación inmediata
       }
 
-      const genState = activeGeneration;
-      const wasAborted = Boolean(genState && genState.abortRequested);
-      const lastStreamText = (genState && genState.partialText) || '';
-      activeGeneration = null;
+      if (thisGen.finalized) {
+        if (streamRafId && typeof cancelAnimationFrame === 'function') {
+          cancelAnimationFrame(streamRafId);
+          streamRafId = null;
+        }
+        return;
+      }
+
+      const wasAborted = Boolean(thisGen.abortRequested || (res && res.stopped));
+      const lastStreamText = thisGen.partialText || '';
+      thisGen.finalized = true;
+      if (activeGeneration === thisGen) activeGeneration = null;
 
       let finalEntry;
       if (wasAborted) {
@@ -2183,7 +2344,11 @@ window.MatInteractiva = window.MatInteractiva || {};
           mountedSurface.appendBubble?.(finalEntry);
         }
         scrollThreadIfNearBottom(false);
+      } else if (!wasAborted) {
+        completedBgNotice = { chatId: targetChatId, chatTitle: thisGen.chatTitle };
       }
+      syncBackgroundGenBanner();
+      renderChatsPanel?.();
     }
 
     bindEmptySuggestionChips();
@@ -2198,10 +2363,14 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     root.querySelector('#ai-assistant-form')?.addEventListener('submit', (ev) => {
       ev.preventDefault();
-      if (activeGeneration) {
-        activeGeneration.abortRequested = true;
+      if (activeGeneration && activeGeneration.chatId === activeChatId) {
         ns.Haptics?.light?.();
-        ns.Native?.LLM?.stopGeneration?.();
+        finalizeStoppedGeneration(activeGeneration);
+        return;
+      }
+      if (activeGeneration && activeGeneration.chatId !== activeChatId) {
+        ns.Haptics?.light?.();
+        syncBackgroundGenBanner();
         return;
       }
       if (!inputEl) return;

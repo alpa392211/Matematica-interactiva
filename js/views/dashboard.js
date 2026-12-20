@@ -346,7 +346,28 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       : null;
     const renderRichSafe = (t) => (ns.MathRenderer && ns.MathRenderer.formatRichText ? ns.MathRenderer.formatRichText(t) : t);
 
+    const spacedDue = (ns.Gamification && typeof ns.Gamification.getSpacedRepetitionDue === 'function')
+      ? ns.Gamification.getSpacedRepetitionDue(curriculum, storageRaw).slice(0, 4)
+      : [];
+    const nextDiagStep = (ns.DiagnosticRoute && typeof ns.DiagnosticRoute.getNextPlanStep === 'function')
+      ? ns.DiagnosticRoute.getNextPlanStep()
+      : null;
+    const bookmarks = (ns.Storage && typeof ns.Storage.getBookmarks === 'function')
+      ? ns.Storage.getBookmarks().slice(0, 6)
+      : [];
+
     main.innerHTML = `
+      <section class="content-card dash-quick-continue-strip" id="dash-quick-continue-strip" aria-label="Acceso rápido de estudio">
+        <div class="dash-qc-info">
+          <span class="dash-qc-kicker">Continuar donde te quedaste</span>
+          <strong class="dash-qc-title">${lastSubj.name} · ${renderRichSafe(lastTopic.title)}</strong>
+        </div>
+        <div class="dash-qc-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-dash-quick-continue">▶ Continuar</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-dash-quick-stats">📈 Estadísticas</button>
+        </div>
+      </section>
+
       ${morningMsg ? `
         <section class="content-card morning-banner-card" id="dash-morning-banner" aria-label="Motivación matemática matutina">
           <div class="morning-banner-main">
@@ -426,6 +447,54 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           </div>
         </div>
       </details>
+
+      ${(spacedDue.length || nextDiagStep || bookmarks.length) ? `
+        <section class="dash-smart-grid" aria-label="Recomendaciones y guardados">
+          ${nextDiagStep ? `
+            <article class="content-card dash-smart-card is-diag" id="dash-diag-next-card">
+              <div class="dash-smart-head">
+                <span class="dash-smart-kicker">🗺️ Tu Plan Diagnóstico · ${nextDiagStep.phaseLabel}</span>
+                <span class="dash-smart-meta">${nextDiagStep.completedCount}/${nextDiagStep.totalCount} completados</span>
+              </div>
+              <strong class="dash-smart-title">${renderRichSafe(nextDiagStep.topicName)}</strong>
+              <p class="dash-smart-sub">${nextDiagStep.actionLabel}</p>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-dash-diag-next-step">▶ Empezar siguiente paso</button>
+            </article>
+          ` : ''}
+          ${spacedDue.length ? `
+            <article class="content-card dash-smart-card is-spaced" id="dash-spaced-rep-card">
+              <div class="dash-smart-head">
+                <span class="dash-smart-kicker">🧠 Repaso Espaciado</span>
+                <span class="dash-smart-meta">${spacedDue.length} ${spacedDue.length === 1 ? 'tema por refrescar' : 'temas por refrescar'}</span>
+              </div>
+              <div class="dash-smart-chips">
+                ${spacedDue.map((item) => `
+                  <button type="button" class="dash-smart-chip ${item.urgency === 'alta' ? 'is-urgent' : ''}" data-dash-spaced-subj="${item.subjectId}" data-dash-spaced-topic="${item.topicId}">
+                    <span>${renderRichSafe(item.title)}</span>
+                    <small>hace ${item.daysAgo}d</small>
+                  </button>
+                `).join('')}
+              </div>
+            </article>
+          ` : ''}
+          ${bookmarks.length ? `
+            <article class="content-card dash-smart-card is-favs" id="dash-bookmarks-card">
+              <div class="dash-smart-head">
+                <span class="dash-smart-kicker">⭐ Mis Favoritos</span>
+                <span class="dash-smart-meta">${bookmarks.length} guardados</span>
+              </div>
+              <div class="dash-smart-chips">
+                ${bookmarks.map((bm) => `
+                  <button type="button" class="dash-smart-chip" data-dash-bm-kind="${bm.kind}" data-dash-bm-subj="${bm.subjectId}" data-dash-bm-topic="${bm.topicId}">
+                    <span>★ ${renderRichSafe(bm.title)}</span>
+                    <small>${bm.kind === 'formula' ? 'Fórmula' : bm.subtitle || 'Tema'}</small>
+                  </button>
+                `).join('')}
+              </div>
+            </article>
+          ` : ''}
+        </section>
+      ` : ''}
 
       <!-- Centro de Progreso Diario (Meta Diaria + Nivel + Misiones + Actividad 7 días) -->
       <section class="content-card duo-dashboard-hub" aria-label="Progreso diario y misiones matemáticas">
@@ -926,6 +995,43 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           }
         });
       }
+    });
+
+    main.querySelector('#btn-dash-quick-continue')?.addEventListener('click', () => {
+      haptic('confirm');
+      openSubject(lastSubj.id, lastTopic.id, 'teoria');
+    });
+    main.querySelector('#btn-dash-quick-stats')?.addEventListener('click', () => {
+      haptic('light');
+      openTool('estadisticas');
+    });
+    main.querySelector('#btn-dash-diag-next-step')?.addEventListener('click', () => {
+      haptic('confirm');
+      if (!nextDiagStep) return;
+      if (nextDiagStep.subjectId && nextDiagStep.topicId) {
+        openSubject(nextDiagStep.subjectId, nextDiagStep.topicId, nextDiagStep.tab || 'teoria');
+      } else {
+        openTool('diagnostico');
+      }
+    });
+    main.querySelectorAll('[data-dash-spaced-subj]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        openSubject(btn.getAttribute('data-dash-spaced-subj'), btn.getAttribute('data-dash-spaced-topic'), 'ejercicios');
+      });
+    });
+    main.querySelectorAll('[data-dash-bm-kind]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        const kind = btn.getAttribute('data-dash-bm-kind');
+        const sId = btn.getAttribute('data-dash-bm-subj');
+        const tId = btn.getAttribute('data-dash-bm-topic');
+        if (kind === 'formula') {
+          openTool('formularios', sId || null);
+        } else if (sId && tId) {
+          openSubject(sId, tId, 'teoria');
+        }
+      });
     });
 
     main.querySelector('#btn-hero-continue')?.addEventListener('click', () => {

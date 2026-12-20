@@ -1,0 +1,3492 @@
+diff --git a/android/app/src/main/res/drawable-land-hdpi/splash.png b/android/app/src/main/res/drawable-land-hdpi/splash.png
+index e31573b..12f300a 100644
+Binary files a/android/app/src/main/res/drawable-land-hdpi/splash.png and b/android/app/src/main/res/drawable-land-hdpi/splash.png differ
+diff --git a/android/app/src/main/res/drawable-land-mdpi/splash.png b/android/app/src/main/res/drawable-land-mdpi/splash.png
+index f7a6492..4b39a0a 100644
+Binary files a/android/app/src/main/res/drawable-land-mdpi/splash.png and b/android/app/src/main/res/drawable-land-mdpi/splash.png differ
+diff --git a/android/app/src/main/res/drawable-land-xhdpi/splash.png b/android/app/src/main/res/drawable-land-xhdpi/splash.png
+index 8077255..ea9701f 100644
+Binary files a/android/app/src/main/res/drawable-land-xhdpi/splash.png and b/android/app/src/main/res/drawable-land-xhdpi/splash.png differ
+diff --git a/android/app/src/main/res/drawable-land-xxhdpi/splash.png b/android/app/src/main/res/drawable-land-xxhdpi/splash.png
+index 14c6c8f..42b506a 100644
+Binary files a/android/app/src/main/res/drawable-land-xxhdpi/splash.png and b/android/app/src/main/res/drawable-land-xxhdpi/splash.png differ
+diff --git a/android/app/src/main/res/drawable-land-xxxhdpi/splash.png b/android/app/src/main/res/drawable-land-xxxhdpi/splash.png
+index 244ca25..991423b 100644
+Binary files a/android/app/src/main/res/drawable-land-xxxhdpi/splash.png and b/android/app/src/main/res/drawable-land-xxxhdpi/splash.png differ
+diff --git a/android/app/src/main/res/drawable-port-hdpi/splash.png b/android/app/src/main/res/drawable-port-hdpi/splash.png
+index 74faaa5..6fe5c6a 100644
+Binary files a/android/app/src/main/res/drawable-port-hdpi/splash.png and b/android/app/src/main/res/drawable-port-hdpi/splash.png differ
+diff --git a/android/app/src/main/res/drawable-port-mdpi/splash.png b/android/app/src/main/res/drawable-port-mdpi/splash.png
+index e944f4a..411f81d 100644
+Binary files a/android/app/src/main/res/drawable-port-mdpi/splash.png and b/android/app/src/main/res/drawable-port-mdpi/splash.png differ
+diff --git a/android/app/src/main/res/drawable-port-xhdpi/splash.png b/android/app/src/main/res/drawable-port-xhdpi/splash.png
+index 564a82f..52c8cee 100644
+Binary files a/android/app/src/main/res/drawable-port-xhdpi/splash.png and b/android/app/src/main/res/drawable-port-xhdpi/splash.png differ
+diff --git a/android/app/src/main/res/drawable-port-xxhdpi/splash.png b/android/app/src/main/res/drawable-port-xxhdpi/splash.png
+index bfabe68..c592f40 100644
+Binary files a/android/app/src/main/res/drawable-port-xxhdpi/splash.png and b/android/app/src/main/res/drawable-port-xxhdpi/splash.png differ
+diff --git a/android/app/src/main/res/drawable-port-xxxhdpi/splash.png b/android/app/src/main/res/drawable-port-xxxhdpi/splash.png
+index 6929071..6360353 100644
+Binary files a/android/app/src/main/res/drawable-port-xxxhdpi/splash.png and b/android/app/src/main/res/drawable-port-xxxhdpi/splash.png differ
+diff --git a/android/app/src/main/res/drawable/splash.png b/android/app/src/main/res/drawable/splash.png
+index f7a6492..4b39a0a 100644
+Binary files a/android/app/src/main/res/drawable/splash.png and b/android/app/src/main/res/drawable/splash.png differ
+diff --git a/android/app/src/main/res/mipmap-hdpi/ic_launcher.png b/android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+index 75cb56f..5b69290 100644
+Binary files a/android/app/src/main/res/mipmap-hdpi/ic_launcher.png and b/android/app/src/main/res/mipmap-hdpi/ic_launcher.png differ
+diff --git a/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png b/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png
+index 789a6a0..059ccf2 100644
+Binary files a/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png and b/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png differ
+diff --git a/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png b/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
+index 75cb56f..b115031 100644
+Binary files a/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png and b/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png differ
+diff --git a/android/app/src/main/res/mipmap-mdpi/ic_launcher.png b/android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+index 522fcb8..323cd28 100644
+Binary files a/android/app/src/main/res/mipmap-mdpi/ic_launcher.png and b/android/app/src/main/res/mipmap-mdpi/ic_launcher.png differ
+diff --git a/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png b/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png
+index 626a064..97d6a9c 100644
+Binary files a/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png and b/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png differ
+diff --git a/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png b/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png
+index 522fcb8..91cb7ae 100644
+Binary files a/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png and b/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png differ
+diff --git a/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png b/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+index 2d9beeb..0a49ef9 100644
+Binary files a/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png and b/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png differ
+diff --git a/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png b/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png
+index dc0015e..8a20234 100644
+Binary files a/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png and b/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png differ
+diff --git a/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png b/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png
+index 2d9beeb..18ca1d4 100644
+Binary files a/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png and b/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png differ
+diff --git a/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png b/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+index 82bf401..19140fe 100644
+Binary files a/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png and b/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png differ
+diff --git a/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png b/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png
+index cb2f5be..691cf58 100644
+Binary files a/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png and b/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png differ
+diff --git a/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png b/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
+index 82bf401..efc6f32 100644
+Binary files a/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png and b/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png differ
+diff --git a/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png b/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+index 3df8016..392703a 100644
+Binary files a/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png and b/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png differ
+diff --git a/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png b/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
+index 4732e3f..3ebd596 100644
+Binary files a/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png and b/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png differ
+diff --git a/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png b/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+index 3df8016..076a56b 100644
+Binary files a/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png and b/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png differ
+diff --git a/css/components.css b/css/components.css
+index 2a0c58b..e94edab 100644
+--- a/css/components.css
++++ b/css/components.css
+@@ -722,25 +722,54 @@ html[data-theme="dark"] .dash-prepmat-star-badge {
+   justify-content: center;
+   font-size: 1.05rem;
+   overflow: hidden;
++  aspect-ratio: 1 / 1;
++  flex-shrink: 0;
++}
++
++.dash-tool-icon:has(> .tool-artwork-svg),
++.subject-big-icon.has-artwork,
++.subject-big-icon:has(> .tool-artwork-svg),
++.subject-header-symbol.has-artwork,
++.subject-header-symbol:has(> .tool-artwork-svg),
++.module-map-symbol.has-artwork,
++.module-map-symbol:has(> .tool-artwork-svg),
++.index-tree-symbol.has-artwork,
++.index-tree-symbol:has(> .tool-artwork-svg),
++.prepmat-brand-emblem:has(> .tool-artwork-svg) {
++  background: transparent !important;
++  border: none !important;
++  padding: 0;
+ }
+ 
+ .tool-artwork-svg {
+   display: block;
+   width: 100%;
+   height: 100%;
++  max-width: 100%;
++  max-height: 100%;
+   border-radius: inherit;
+ }
+ 
+ .nav-icon .tool-artwork-svg {
+-  width: 24px;
+-  height: 24px;
++  width: 100%;
++  height: 100%;
+ }
+ 
+ .subject-header-symbol .tool-artwork-svg,
+ .subject-big-icon .tool-artwork-svg,
+-.prepmat-brand-emblem .tool-artwork-svg {
++.prepmat-brand-emblem .tool-artwork-svg,
++.module-map-symbol .tool-artwork-svg,
++.index-tree-symbol .tool-artwork-svg {
+   width: 100%;
+   height: 100%;
++  display: block;
++}
++
++.duo-unit-head-left {
++  display: flex;
++  align-items: center;
++  gap: 0.7rem;
++  min-width: 0;
+ }
+ 
+ .dash-tool-box .concept-box-title {
+@@ -948,6 +977,8 @@ html[data-theme="dark"] .dash-prepmat-star-badge {
+   font-weight: 700;
+   box-shadow: var(--shadow-blue);
+   flex-shrink: 0;
++  overflow: hidden;
++  aspect-ratio: 1 / 1;
+ }
+ 
+ .subject-title-text h1 {
+@@ -989,6 +1020,8 @@ html[data-theme="dark"] .dash-prepmat-star-badge {
+   font-weight: 700;
+   box-shadow: var(--shadow-blue);
+   flex-shrink: 0;
++  overflow: hidden;
++  aspect-ratio: 1 / 1;
+ }
+ 
+ .subject-header-title {
+@@ -3123,6 +3156,8 @@ html[data-theme="dark"] .hscroll-arrow:hover {
+   align-items: center;
+   justify-content: center;
+   flex-shrink: 0;
++  overflow: hidden;
++  aspect-ratio: 1 / 1;
+ }
+ 
+ .module-map-title-group {
+@@ -8011,9 +8046,9 @@ details[open] > *:not(summary),
+    ========================================================================== */
+ .kofi-daily-toast {
+   position: fixed;
+-  right: 1rem;
+-  bottom: 1rem;
+-  width: min(340px, calc(100vw - 2rem));
++  right: max(14px, env(safe-area-inset-right, 0px));
++  bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
++  width: min(332px, calc(100vw - 120px));
+   z-index: 110;
+   background: var(--bg-surface);
+   -webkit-backdrop-filter: blur(var(--lg-blur-panel)) saturate(var(--lg-sat-panel));
+@@ -8022,10 +8057,10 @@ details[open] > *:not(summary),
+   border-left: 4px solid #d93834;
+   border-radius: var(--radius-lg);
+   box-shadow: var(--shadow-glass-lg);
+-  padding: 0.9rem 1rem;
++  padding: 0.88rem 0.96rem;
+   display: flex;
+   flex-direction: column;
+-  gap: 0.55rem;
++  gap: 0.5rem;
+   opacity: 0;
+   transform: translateY(16px) scale(0.98);
+   pointer-events: none;
+@@ -8038,11 +8073,21 @@ details[open] > *:not(summary),
+   pointer-events: auto;
+ }
+ 
+-@media (max-height: 840px) and (min-width: 768px) {
++@media (max-width: 767px) {
+   .kofi-daily-toast {
++    left: 0.75rem;
+     right: 0.75rem;
+-    bottom: 0.75rem;
+-    width: min(312px, calc(100vw - 1.5rem));
++    width: auto;
++    bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
++    padding: 0.78rem 0.9rem;
++  }
++}
++
++@media (max-height: 840px) and (min-width: 768px) {
++  .kofi-daily-toast {
++    right: 1rem;
++    bottom: 84px;
++    width: min(312px, calc(100vw - 120px));
+     padding: 0.72rem 0.85rem;
+     gap: 0.42rem;
+   }
+@@ -8175,7 +8220,7 @@ html[data-theme="dark"] .kofi-daily-toast {
+   .kofi-daily-toast {
+     left: 50%;
+     right: auto;
+-    bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px));
++    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+     width: min(360px, calc(100vw - 1.5rem));
+     transform: translate(-50%, 16px) scale(0.98);
+   }
+@@ -8195,7 +8240,7 @@ html[data-theme="dark"] .kofi-daily-toast {
+     padding: 0.65rem 0.78rem;
+     gap: 0.38rem;
+     width: min(340px, calc(100vw - 1.2rem));
+-    bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px));
++    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+   }
+   .kofi-toast-title {
+     font-size: 0.82rem;
+@@ -8728,6 +8773,8 @@ html.compact-buttons .idx-view-btn {
+   font-size: 0.84rem;
+   font-weight: 800;
+   flex-shrink: 0;
++  overflow: hidden;
++  aspect-ratio: 1 / 1;
+ }
+ 
+ .index-tree-chapter-title {
+@@ -9034,10 +9081,22 @@ html[data-theme="dark"] .index-compact-card {
+   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28);
+ }
+ 
+-.sidebar-ia-logo svg {
+-  width: 34px;
+-  height: 34px;
++.sidebar-ia-logo svg,
++.sidebar-ia-logo img,
++.matetic-ai-logo-img {
++  width: 100%;
++  height: 100%;
+   display: block;
++  object-fit: contain;
++  border-radius: inherit;
++}
++
++.wt-brand-logo-img {
++  width: 100%;
++  height: 100%;
++  display: block;
++  object-fit: contain;
++  border-radius: inherit;
+ }
+ 
+ .sidebar-ia-promo-icon {
+@@ -9389,20 +9448,38 @@ html[data-theme="dark"] .matetic-ia-incentive {
+ .floating-ai-fab {
+   position: fixed;
+   right: max(16px, env(safe-area-inset-right));
++  left: auto;
+   bottom: max(18px, calc(env(safe-area-inset-bottom) + 14px));
+   z-index: 980;
+   width: 54px;
+   height: 54px;
++  padding: 0;
+   border-radius: 50%;
+-  border: 1px solid rgba(129, 140, 248, 0.55);
+-  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 62%, #06b6d4 100%);
++  border: 1px solid rgba(165, 180, 252, 0.55);
++  background: linear-gradient(145deg, #1d4ed8 0%, #5146e5 100%);
+   color: #ffffff;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+-  box-shadow: 0 10px 26px -6px rgba(37, 99, 235, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.22) inset;
++  box-shadow: 0 10px 26px -6px rgba(37, 99, 235, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+   cursor: pointer;
+-  transition: filter 160ms ease, box-shadow 180ms ease;
++  overflow: hidden;
++  transition: filter 160ms ease, box-shadow 180ms ease, transform 180ms ease;
++}
++
++@media (min-width: 1025px) {
++  .floating-ai-fab {
++    right: 22px;
++    left: auto;
++    bottom: 22px;
++  }
++}
++
++.floating-ai-star-img {
++  width: 30px;
++  height: 30px;
++  display: block;
++  object-fit: contain;
+ }
+ 
+ .floating-ai-fab[hidden] {
+@@ -9931,16 +10008,146 @@ body.is-ai-studio-view .main-content {
+   100% { transform: rotate(360deg) scale(1); }
+ }
+ 
+-.ai-empty-star.is-animated svg {
+-  animation: aiLogoOrbit 16s linear infinite;
++@keyframes aiStarSpin {
++  0% { transform: rotate(0deg); }
++  100% { transform: rotate(360deg); }
++}
++
++.ai-empty-star {
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  margin-bottom: 0.25rem;
++}
++
++.ai-welcome-star {
++  width: 44px;
++  height: 44px;
++  display: block;
++  object-fit: contain;
++  filter: drop-shadow(0 2px 6px rgba(67, 56, 202, 0.50)) drop-shadow(0 0 1px rgba(30, 58, 138, 0.45));
++}
++
++.ai-msg-avatar {
++  width: 28px;
++  height: 28px;
++  min-width: 28px;
++  background: transparent;
++  border: none;
++  box-shadow: none;
++  padding: 0;
++  margin-top: 4px;
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  flex-shrink: 0;
++}
++
++.ai-msg-avatar .ai-star-img {
++  width: 26px;
++  height: 26px;
++  display: block;
++  object-fit: contain;
++  filter: drop-shadow(0 1px 3px rgba(67, 56, 202, 0.55)) drop-shadow(0 0 1px rgba(30, 58, 138, 0.45));
++}
++
++.ai-msg-avatar .ai-star-spin {
++  animation: aiStarSpin 16s linear infinite;
++  transform-origin: center center;
++}
++
++.ai-assistant-msg-row.is-thinking .ai-msg-avatar .ai-star-spin {
++  animation-duration: 4.5s;
+ }
+ 
+ @media (prefers-reduced-motion: reduce) {
+-  .ai-empty-star.is-animated svg {
++  .ai-msg-avatar .ai-star-spin,
++  .ai-assistant-msg-row.is-thinking .ai-msg-avatar .ai-star-spin {
+     animation: none !important;
+   }
+ }
+ 
++.ai-chat-thread {
++  display: flex;
++  flex-direction: column;
++  gap: 0.9rem;
++  min-height: 0;
++  flex: 1 1 0;
++  overflow-y: auto;
++  scroll-behavior: smooth;
++  padding: 1rem 0.95rem 1.2rem;
++  border-radius: var(--radius-lg);
++  background: linear-gradient(180deg, rgba(245, 247, 251, 0.72) 0%, rgba(255, 255, 255, 0.6) 100%);
++  border: 1px solid rgba(71, 85, 105, 0.12);
++}
++
++html[data-theme="dark"] .ai-chat-thread {
++  background: linear-gradient(180deg, rgba(15, 23, 42, 0.78) 0%, rgba(11, 17, 32, 0.88) 100%);
++  border-color: rgba(148, 163, 184, 0.16);
++}
++
++@media (prefers-color-scheme: dark) {
++  html:not([data-theme="light"]) .ai-chat-thread {
++    background: linear-gradient(180deg, rgba(15, 23, 42, 0.78) 0%, rgba(11, 17, 32, 0.88) 100%);
++    border-color: rgba(148, 163, 184, 0.16);
++  }
++}
++
++.ai-suggestions-row {
++  display: grid;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  gap: 0.5rem;
++  width: min(520px, 100%);
++  margin-top: 0.35rem;
++}
++
++@media (max-width: 520px) {
++  .ai-suggestions-row {
++    grid-template-columns: 1fr;
++  }
++}
++
++.ai-suggestion-chip {
++  padding: 0.62rem 0.85rem;
++  border-radius: var(--radius-md);
++  border: 1px solid var(--border-light);
++  background: var(--bg-surface-solid);
++  color: var(--text-main);
++  font-size: 0.83rem;
++  font-weight: 600;
++  cursor: pointer;
++  text-align: left;
++  box-shadow: var(--shadow-xs);
++  transition: border-color 160ms ease, transform 160ms ease, background-color 160ms ease;
++}
++
++.ai-suggestion-chip:hover {
++  border-color: var(--primary-500);
++  background: var(--primary-50);
++  transform: translateY(-1px);
++}
++
++.ai-chat-bubble.is-user {
++  align-self: flex-end;
++  background: linear-gradient(135deg, #5146e5, #3b82f6);
++  color: #ffffff;
++  font-weight: 600;
++  border-radius: 18px 18px 4px 18px;
++  padding: 0.72rem 1rem;
++}
++
++.ai-chat-bubble.is-assistant {
++  align-self: flex-start;
++  background: var(--bg-surface-solid);
++  border: 1px solid rgba(71, 85, 105, 0.14);
++  color: var(--text-main);
++  border-radius: 4px 18px 18px 18px;
++  padding: 0.85rem 1.05rem;
++  font-size: 0.92rem;
++  line-height: 1.6;
++  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
++}
++
+ .ai-welcome-quote {
+   margin: 0.45rem 0 0.35rem;
+   padding: 0.65rem 0.85rem;
+@@ -11265,7 +11472,351 @@ body.is-ai-studio-view .main-content {
+   display: none !important;
+ }
+ 
++/* ==========================================================================
++   Rediseño MateTic AI Avatar Izquierdo, Catálogo, Chats y Ajustes
++   ========================================================================== */
++.ai-topbar-logo {
++  width: 20px;
++  height: 20px;
++  border-radius: 6px;
++  flex-shrink: 0;
++}
++
++.ai-live-dot.is-ready { background: #10b981; }
++.ai-live-dot.is-loading { background: #6366f1; }
++.ai-live-dot.is-downloading { background: #0284c7; }
++.ai-live-dot.is-error { background: #ef4444; }
++
++.ai-assistant-msg-row {
++  display: flex;
++  align-items: flex-start;
++  gap: 0.6rem;
++  align-self: flex-start;
++  max-width: min(760px, 96%);
++  min-width: 0;
++}
++
++.ai-assistant-msg-row > .ai-chat-bubble.is-assistant {
++  flex: 1 1 auto;
++  min-width: 0;
++  max-width: 100%;
++}
++
++.ai-studio-shell .ai-chat-thread {
++  width: 100%;
++}
++
++@media (min-width: 900px) {
++  .ai-studio-shell .ai-chat-thread > .ai-user-msg-wrap,
++  .ai-studio-shell .ai-chat-thread > .ai-assistant-msg-row {
++    max-width: min(780px, 90%);
++  }
++}
++
++.ai-models-toolbar {
++  display: flex;
++  flex-direction: column;
++  gap: 0.45rem;
++  margin-bottom: 0.55rem;
++}
++
++.ai-panel-search {
++  width: 100%;
++  min-height: 36px;
++  font-size: 0.84rem;
++  padding: 0.35rem 0.65rem;
++}
++
++.ai-models-filters {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 0.35rem;
++}
++
++.ai-filter-chip {
++  padding: 0.28rem 0.68rem;
++  border-radius: var(--radius-full);
++  border: 1px solid var(--border-light);
++  background: var(--bg-surface-alt);
++  color: var(--text-secondary);
++  font-size: 0.75rem;
++  font-weight: 700;
++  cursor: pointer;
++}
++
++.ai-filter-chip.is-active {
++  background: var(--primary-600);
++  border-color: var(--primary-600);
++  color: #ffffff;
++}
++
++.ai-model-tech-details {
++  margin-top: 0.2rem;
++  font-size: 0.76rem;
++  color: var(--text-muted);
++}
++
++.ai-model-tech-details summary {
++  cursor: pointer;
++  font-weight: 700;
++  color: var(--primary-700);
++  user-select: none;
++}
++
++.ai-model-tech-body {
++  display: flex;
++  flex-direction: column;
++  gap: 0.2rem;
++  margin-top: 0.35rem;
++  padding: 0.45rem 0.6rem;
++  border-radius: var(--radius-md);
++  background: var(--bg-surface-alt);
++  border: 1px solid var(--border-light);
++  line-height: 1.4;
++}
++
++.ai-chats-search-wrap {
++  margin-bottom: 0.5rem;
++}
++
++.ai-chat-item-preview {
++  display: block;
++  font-size: 0.75rem;
++  color: var(--text-muted);
++  white-space: nowrap;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  margin-top: 0.12rem;
++}
++
++.ai-chat-item-actions {
++  display: inline-flex;
++  align-items: center;
++  gap: 0.25rem;
++  flex-shrink: 0;
++}
++
++.ai-delete-all-subtle {
++  opacity: 0.78;
++  font-size: 0.75rem;
++}
++
++.ai-delete-all-subtle:hover {
++  opacity: 1;
++}
++
++/* Ajustes organizados en grupos colapsables */
++.settings-section-group {
++  border: 1px solid var(--border-light);
++  border-radius: var(--radius-lg);
++  background: var(--bg-surface-alt);
++  margin-bottom: 0.72rem;
++  overflow: hidden;
++}
++
++.settings-section-summary {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 0.6rem;
++  padding: 0.72rem 0.95rem;
++  font-size: 0.9rem;
++  font-weight: 800;
++  color: var(--text-main);
++  cursor: pointer;
++  list-style: none;
++  user-select: none;
++}
++
++.settings-section-summary::-webkit-details-marker {
++  display: none;
++}
++
++.settings-group-chevron {
++  font-size: 0.85rem;
++  color: var(--text-muted);
++  transition: transform 180ms ease;
++}
++
++.settings-section-group[open] .settings-group-chevron {
++  transform: rotate(180deg);
++}
++
++.settings-section-group > .settings-section {
++  padding: 0 0.75rem 0.75rem;
++  margin: 0;
++}
++
++.settings-section-group > .settings-footer-actions {
++  padding: 0 0.75rem 0.75rem;
++  margin-top: 0;
++}
++
++
++
++
++
++
++
++/* ==========================================================================
++   Sistema Unificado de Botones, Práctica Diaria y Mapa Conceptual
++   ========================================================================== */
++.btn:focus-visible,
++.ai-icon-btn:focus-visible,
++.settings-seg-btn:focus-visible,
++.floating-ai-fab:focus-visible {
++  outline: 2px solid var(--primary-500);
++  outline-offset: 2px;
++}
++
++.btn:disabled,
++button:disabled {
++  opacity: 0.52;
++  cursor: not-allowed;
++  transform: none !important;
++}
++
++.dp-start-hero-bar {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  justify-content: space-between;
++  gap: 0.75rem;
++  padding: 0.85rem 1rem;
++  margin-bottom: 1rem;
++  border-radius: var(--radius-lg);
++  background: linear-gradient(135deg, rgba(5, 150, 105, 0.12), rgba(16, 185, 129, 0.06));
++  border: 1px solid rgba(5, 150, 105, 0.28);
++}
++
++.dp-start-hero-info {
++  display: flex;
++  flex-direction: column;
++  gap: 0.18rem;
++  min-width: 0;
++}
++
++.dp-start-hero-info strong {
++  font-size: 0.98rem;
++  color: var(--text-main);
++}
++
++.dp-start-hero-info span {
++  font-size: 0.82rem;
++  color: var(--text-muted);
++}
++
++.dp-start-hero-bar .dp-start-btn {
++  flex: 0 0 auto;
++  min-height: 44px;
++}
++
++.diag-map-toolbar {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  justify-content: space-between;
++  gap: 0.5rem;
++  margin: 0.65rem 0;
++}
++
++.diag-map-view-tabs,
++.diag-map-zoom-controls {
++  display: inline-flex;
++  align-items: center;
++  gap: 0.35rem;
++}
++
++.diag-map-zoom-controls[hidden],
++.diag-mindmap-scroll[hidden],
++.diag-mindmap-levels[hidden] {
++  display: none !important;
++}
++
++.diag-mindmap-levels {
++  display: grid;
++  grid-template-columns: repeat(3, minmax(0, 1fr));
++  gap: 0.75rem;
++  margin: 0.5rem 0 0.75rem;
++}
+ 
++@media (max-width: 767px) {
++  .diag-mindmap-levels {
++    grid-template-columns: 1fr;
++  }
++}
+ 
++.diag-level-group {
++  display: flex;
++  flex-direction: column;
++  gap: 0.45rem;
++  padding: 0.75rem;
++  border-radius: var(--radius-md);
++  background: var(--bg-surface-alt);
++  border: 1px solid var(--border-light);
++}
++
++.diag-level-label {
++  font-size: 0.74rem;
++  font-weight: 800;
++  text-transform: uppercase;
++  letter-spacing: 0.04em;
++  color: var(--text-muted);
++}
++
++.diag-level-nodes {
++  display: flex;
++  flex-direction: column;
++  gap: 0.4rem;
++}
+ 
++.diag-level-node-btn {
++  display: flex;
++  flex-direction: column;
++  align-items: flex-start;
++  gap: 0.12rem;
++  width: 100%;
++  padding: 0.55rem 0.7rem;
++  border-radius: var(--radius-md);
++  border: 1px solid var(--border-light);
++  background: var(--bg-surface-solid);
++  color: var(--text-main);
++  text-align: left;
++  cursor: pointer;
++}
++
++.diag-level-node-btn.is-selected {
++  border-color: var(--primary-500);
++  box-shadow: 0 0 0 2px rgba(81, 70, 229, 0.22);
++}
++
++.diag-level-node-btn small {
++  font-size: 0.72rem;
++  color: var(--text-muted);
++}
++
++.diag-map-legend {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 0.85rem;
++  margin: 0.45rem 0 0.6rem;
++  font-size: 0.76rem;
++  color: var(--text-muted);
++}
++
++.diag-legend-item {
++  display: inline-flex;
++  align-items: center;
++  gap: 0.35rem;
++}
++
++.diag-dot {
++  width: 10px;
++  height: 10px;
++  border-radius: 50%;
++  display: inline-block;
++}
+ 
++.diag-dot.is-base { background: #ef4444; }
++.diag-dot.is-focus { background: #f59e0b; }
++.diag-dot.is-ok { background: #10b981; }
+diff --git a/css/layout.css b/css/layout.css
+index 9ba3b1a..ea45b8f 100644
+--- a/css/layout.css
++++ b/css/layout.css
+@@ -111,7 +111,7 @@
+   width: 40px;
+   height: 40px;
+   border-radius: var(--radius-md);
+-  background: linear-gradient(135deg, var(--primary-700) 0%, var(--primary-500) 100%);
++  background: transparent;
+   color: var(--text-inverse);
+   display: flex;
+   align-items: center;
+@@ -119,8 +119,18 @@
+   font-family: var(--font-math);
+   font-size: 1.35rem;
+   font-weight: 700;
+-  box-shadow: var(--shadow-blue);
++  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.22);
+   flex-shrink: 0;
++  overflow: hidden;
++  aspect-ratio: 1 / 1;
++}
++
++.brand-logo-img {
++  width: 100%;
++  height: 100%;
++  display: block;
++  object-fit: contain;
++  border-radius: inherit;
+ }
+ 
+ .brand-text {
+@@ -313,16 +323,32 @@ html[data-theme="dark"] .nav-badge-cas {
+   justify-content: center;
+   white-space: nowrap;
+   overflow: hidden;
++  aspect-ratio: 1 / 1;
+   font-family: var(--font-math);
+   font-weight: 700;
+   font-size: 0.82rem;
+   line-height: 1;
+   flex-shrink: 0;
+-  transition: all var(--transition-fast);
++  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
++}
++
++.nav-icon.has-artwork,
++.nav-icon:has(> .tool-artwork-svg) {
++  background: transparent;
++  border: none;
++  border-radius: 9px;
++  padding: 0;
++}
++
++.nav-icon.has-artwork .tool-artwork-svg,
++.nav-icon:has(> .tool-artwork-svg) .tool-artwork-svg {
++  width: 100%;
++  height: 100%;
++  display: block;
+ }
+ 
+-.nav-item:hover .nav-icon,
+-.nav-item.active .nav-icon {
++.nav-item:hover .nav-icon:not(.has-artwork),
++.nav-item.active .nav-icon:not(.has-artwork) {
+   background: linear-gradient(135deg, var(--primary-600), var(--primary-500));
+   color: var(--text-inverse);
+   box-shadow: 0 2px 8px rgba(79, 70, 229, 0.30);
+diff --git a/css/tools.css b/css/tools.css
+index 3b46243..007c563 100644
+--- a/css/tools.css
++++ b/css/tools.css
+@@ -592,17 +592,68 @@ body.has-expanded-graph .content-card {
+   border-radius: var(--radius-full);
+ }
+ 
++.calc-sci-drawer {
++  margin-bottom: 0.7rem;
++  border: 1px solid var(--border-light);
++  border-radius: var(--radius-md);
++  background: var(--bg-surface-alt);
++  overflow: hidden;
++}
++
++.calc-sci-drawer-summary {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 0.5rem;
++  padding: 0.55rem 0.85rem;
++  font-size: 0.82rem;
++  font-weight: 700;
++  color: var(--text-secondary);
++  cursor: pointer;
++  list-style: none;
++  user-select: none;
++}
++
++.calc-sci-drawer-summary::-webkit-details-marker {
++  display: none;
++}
++
++.calc-sci-chevron {
++  transition: transform 180ms ease;
++}
++
++.calc-sci-drawer[open] .calc-sci-chevron {
++  transform: rotate(180deg);
++}
++
++.calc-sci-drawer-body {
++  padding: 0 0.6rem 0.6rem;
++  display: flex;
++  flex-direction: column;
++  gap: 0.5rem;
++}
++
+ .calc-memory-row {
+   display: grid;
+   grid-template-columns: repeat(6, 1fr);
+-  gap: 0.5rem;
+-  margin-bottom: 0.65rem;
++  gap: 0.42rem;
+ }
+ 
+-.calc-keypad-grid {
++.calc-sci-grid {
+   display: grid;
+-  grid-template-columns: repeat(6, 1fr);
+-  gap: 0.55rem;
++  grid-template-columns: repeat(5, 1fr);
++  gap: 0.42rem;
++}
++
++.calc-keypad-grid.calc-essential-grid {
++  display: grid;
++  grid-template-columns: repeat(4, 1fr);
++  gap: 0.5rem;
++}
++
++.calc-essential-grid .calc-key {
++  min-height: 52px;
++  font-size: 1.08rem;
+ }
+ 
+ .calc-key {
+diff --git a/css/variables.css b/css/variables.css
+index 2ab8ad7..bfb53a9 100644
+--- a/css/variables.css
++++ b/css/variables.css
+@@ -8,15 +8,17 @@
+   color-scheme: light;
+ 
+   /* ------------------------------------------------------------------------
+-     1. Paleta Base y Atmósfera (Modo Claro — Contraste nítido en tonos grises)
++     1. Paleta Base y Atmósfera (Modo Claro — Menta + Índigo MateTic)
+      ------------------------------------------------------------------------ */
+-  --bg-body: #e5e7eb;
++  --bg-body: #f5f7fb;
+   --bg-surface: rgba(255, 255, 255, 0.94);
+   --bg-surface-solid: #ffffff;
+-  --bg-surface-alt: rgba(235, 238, 244, 0.96);
+-  --bg-surface-hover: rgba(226, 232, 240, 0.96);
+-  --bg-sidebar: rgba(243, 244, 246, 0.96);
++  --bg-surface-alt: rgba(238, 242, 248, 0.96);
++  --bg-surface-hover: rgba(226, 232, 244, 0.96);
++  --bg-sidebar: rgba(246, 248, 252, 0.96);
+   --bg-glass: rgba(255, 255, 255, 0.90);
++  --accent-mint: #a8e1d8;
++  --accent-mint-soft: rgba(168, 225, 216, 0.24);
+ 
+   /* Micro-superficies de lectura ("Zero Floating Text") y bordes interactivos */
+   --text-surface-bg: rgba(255, 255, 255, 0.92);
+@@ -93,7 +95,7 @@
+   --primary-900: #1e1b4b;
+   --primary-800: #312e81;
+   --primary-700: #4338ca;
+-  --primary-600: #4f46e5;
++  --primary-600: #5146e5;
+   --primary-500: #6366f1;
+   --primary-400: #818cf8;
+   --primary-300: #a5b4fc;
+@@ -129,10 +131,10 @@
+   --danger-50:  #fef2f2;
+ 
+   /* Tipografía y Texto (Alto contraste WCAG AA/AAA) */
+-  --text-main: #0f172a;
+-  --text-secondary: #1e293b;
+-  --text-muted: #334155;
+-  --text-light: #475569;
++  --text-main: #20263a;
++  --text-secondary: #2e3750;
++  --text-muted: #475569;
++  --text-light: #5a6880;
+   --text-inverse: #ffffff;
+ 
+   /* Bordes y Divisores con contraste claro */
+diff --git a/docs/CAMBIOS.md b/docs/CAMBIOS.md
+index 06e7c41..9915872 100644
+--- a/docs/CAMBIOS.md
++++ b/docs/CAMBIOS.md
+@@ -4,6 +4,17 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
+ 
+ > **Nota de marca**: A partir de la Fase 15 el proyecto se llama **MateTic** (*Matemáticas Interactivas*, desarrollado por **ALPA Studio**). Las entradas históricas ya escritas en `docs/CAMBIOS.md` y `docs/CAMBIOS_CONTENIDO.md` conservan la denominación previa al cambio de nombre.
+ 
++---
++## v3.1.0 — Rediseño integral, logos oficiales con estrella aislada, calculadora móvil, mapa conceptual y MateTic IA Instantánea ampliada
++- **Qué cambió**:
++  - **Nuevos logotipos oficiales y estrella aislada**: se integró el nuevo logo principal de MateTic (`icons/matetic-logo.png`, PWA y Android) y el logo completo de MateTic AI (`icons/matetic-ai-logo.png`) restringido exclusivamente al botón del menú lateral (`#btn-sidebar-matetic-ia`). Se extrajo la estrella aislada transparente (`icons/matetic-ai-star.png`) para el botón flotante redondo inferior izquierdo (`#btn-floating-matetic-ai`, sin texto) y como avatar izquierdo sin fondo de cada respuesta en el chat, rotando únicamente la estrella sobre su centro (respetando `prefers-reduced-motion`).
++  - **Cero solapamiento Ko-fi / FAB IA**: se reubicó `.floating-ai-fab` en la esquina inferior izquierda y `.kofi-daily-toast` arriba de la franja de botones flotantes (`bottom: 84px`), eliminando colisiones en móvil, tablet y escritorio.
++  - **Logos minimalistas de apartados sin desbordamientos**: emblemas vectoriales minimalistas en `js/tools/tool-artwork.js` para herramientas y las 13 materias conservando su color distintivo y `aspect-ratio: 1/1; overflow: hidden`.
++  - **Rediseño de MateTic AI, Calculadora móvil, Práctica Diaria y Mapa Conceptual**: chat aireado con bienvenida en cuadrícula 2×2, catálogo con buscador/filtros/detalles, historial «Tus conversaciones» con vista previa y renombrado, calculadora móvil con teclado esencial 4×5 + cajón científico/memoria plegable (`#calc-sci-drawer`), Práctica Diaria con barra de inicio inmediato, y Mapa Conceptual con zoom y vista sincronizada por niveles (`#diag-mindmap-levels`).
++  - **MateTic IA Instantánea ampliada (`js/engine/ai-instant-kb.js`)**: base local modular con índice invertido, sinónimos, tolerancia tipográfica y abstención honesta que supera 2,000 entradas únicas verificadas en las 13 materias, evaluada con `tests/ai-instant-eval.test.js`.
++  - **Sistema visual y Ajustes**: tokens refinados en tonos menta e índigo (`css/variables.css`), sistema unificado de botones y Ajustes en grupos colapsables (`<details class="settings-section-group">`).
++- **Archivos**: `icons/*`, `android/app/src/main/res/mipmap-*/*`, `android/app/src/main/res/drawable*/splash.png`, `index.html`, `js/tools/tool-artwork.js`, `js/tools/ai-assistant-ui.js`, `js/tools/calculator.js`, `js/tools/daily-practice.js`, `js/tools/diagnostic-route.js`, `js/tools/welcome-tour.js`, `js/engine/ai-instant-kb.js`, `js/engine/ai-orchestrator.js`, `js/app.js`, `js/views/dashboard.js`, `js/views/subject.js`, `js/views/legal.js`, `css/variables.css`, `css/layout.css`, `css/components.css`, `css/tools.css`, `tests/ai-instant-eval.test.js`, `tests/gamification-and-notifications.test.js`, `js/version.js`, `js/precache-manifest.js`, `docs/CAMBIOS.md`.
++
+ ---
+ ## v3.0.6 — Corrección de borde negro al imprimir en modo oscuro
+ - **Qué cambió**:
+diff --git a/icons/apple-touch-icon.png b/icons/apple-touch-icon.png
+index 5ae5995..fcc55ab 100644
+Binary files a/icons/apple-touch-icon.png and b/icons/apple-touch-icon.png differ
+diff --git a/icons/icon-192.png b/icons/icon-192.png
+index a486b6b..581e637 100644
+Binary files a/icons/icon-192.png and b/icons/icon-192.png differ
+diff --git a/icons/icon-512.png b/icons/icon-512.png
+index c62ea00..18fe70d 100644
+Binary files a/icons/icon-512.png and b/icons/icon-512.png differ
+diff --git a/icons/icon-maskable-512.png b/icons/icon-maskable-512.png
+index 57225d4..eb8e663 100644
+Binary files a/icons/icon-maskable-512.png and b/icons/icon-maskable-512.png differ
+diff --git a/index.html b/index.html
+index a2055c7..ae7e9bb 100644
+--- a/index.html
++++ b/index.html
+@@ -24,6 +24,7 @@
+   <link rel="stylesheet" href="css/tools.css" />
+   <link rel="stylesheet" href="css/study-flow.css" />
+   <link rel="stylesheet" href="css/responsive.css" />
++  <link rel="stylesheet" href="css/v5-redesign.css" />
+   <link rel="stylesheet" href="css/print.css" />
+   <script defer src="vendor/katex/katex.min.js"></script>
+   <script defer src="vendor/mathlive/mathlive.min.js"></script>
+@@ -55,7 +56,7 @@
+     <!-- Barra Lateral de Navegación (Sidebar) -->
+     <aside class="sidebar" id="app-sidebar" aria-label="Menú principal de materias y herramientas">
+       <div class="sidebar-brand">
+-        <div class="brand-logo" aria-hidden="true">∫π</div>
++        <div class="brand-logo" aria-hidden="true"><img src="icons/matetic-logo.png" alt="" class="brand-logo-img" width="40" height="40" decoding="async" /></div>
+         <div class="brand-text">
+           <span class="brand-title">MateTic</span>
+           <span class="brand-subtitle">Matemáticas Interactivas</span>
+@@ -85,31 +86,7 @@
+           aria-label="Abrir MateTic AI (espacio de chat matemático local en tu dispositivo)">
+           <span class="sidebar-ia-promo-head">
+             <span class="sidebar-ia-logo" aria-hidden="true">
+-              <svg class="matetic-ai-star-svg" viewBox="0 0 40 40" width="32" height="32" fill="none" aria-hidden="true">
+-                <defs>
+-                  <linearGradient id="matetic-ai-bg-sidebar" x1="3" y1="3" x2="37" y2="37" gradientUnits="userSpaceOnUse">
+-                    <stop offset="0%" stop-color="#2563eb" />
+-                    <stop offset="52%" stop-color="#4f46e5" />
+-                    <stop offset="100%" stop-color="#06b6d4" />
+-                  </linearGradient>
+-                  <linearGradient id="matetic-ai-star-sidebar" x1="12" y1="8" x2="29" y2="32" gradientUnits="userSpaceOnUse">
+-                    <stop offset="0%" stop-color="#ffffff" />
+-                    <stop offset="60%" stop-color="#e0f2fe" />
+-                    <stop offset="100%" stop-color="#bae6fd" />
+-                  </linearGradient>
+-                  <linearGradient id="matetic-ai-orbit-sidebar" x1="8" y1="30" x2="33" y2="10" gradientUnits="userSpaceOnUse">
+-                    <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.35" />
+-                    <stop offset="50%" stop-color="#ffffff" stop-opacity="0.95" />
+-                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.9" />
+-                  </linearGradient>
+-                </defs>
+-                <rect x="2" y="2" width="36" height="36" rx="11" fill="url(#matetic-ai-bg-sidebar)" />
+-                <rect x="2.75" y="2.75" width="34.5" height="34.5" rx="10.25" stroke="rgba(255,255,255,0.28)" stroke-width="1" />
+-                <ellipse cx="20" cy="20" rx="14.5" ry="6.2" transform="rotate(-32 20 20)" stroke="rgba(186,230,253,0.48)" stroke-width="1.35" />
+-                <path d="M20 7.5C21.1 14.2 25.8 18.9 32.5 20C25.8 21.1 21.1 25.8 20 32.5C18.9 25.8 14.2 21.1 7.5 20C14.2 18.9 18.9 14.2 20 7.5Z" fill="url(#matetic-ai-star-sidebar)" />
+-                <path d="M8.5 29.5C13.8 24.4 24.5 15.8 32.5 10.5" stroke="url(#matetic-ai-orbit-sidebar)" stroke-width="2.2" stroke-linecap="round" />
+-                <path d="M30.2 8.8L31 11L33.2 11.8L31 12.6L30.2 14.8L29.4 12.6L27.2 11.8L29.4 11L30.2 8.8Z" fill="#e0f2fe" />
+-              </svg>
++              <img src="icons/matetic-ai-logo.png" alt="" class="matetic-ai-logo-img" width="34" height="34" decoding="async" />
+             </span>
+             <span class="sidebar-ia-promo-copy">
+               <span class="sidebar-ia-promo-title-row">
+@@ -160,6 +137,7 @@
+       <header class="top-header">
+         <div class="header-left">
+           <button class="mobile-menu-btn" id="btn-open-sidebar" title="Abrir menú de navegación" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="app-sidebar">☰</button>
++          <img src="icons/matetic-logo.png" alt="" class="v5-header-logo" width="28" height="28" decoding="async" />
+           <div class="header-breadcrumb" id="header-breadcrumb">
+             <span>Inicio</span> <span>›</span> <strong>Panel Principal</strong>
+           </div>
+@@ -202,6 +180,30 @@
+       <main class="main-content" id="main-view-container">
+         <!-- Renderizado dinámicamente por js/app.js -->
+       </main>
++
++      <!-- Barra de Navegación Inferior Táctil (Móvil <= 767px) -->
++      <nav class="v5-mobile-bottom-nav no-print" id="v5-mobile-bottom-nav" aria-label="Navegación rápida móvil">
++        <button type="button" class="v5-mnav-btn is-active" data-v5-nav="dashboard" aria-current="page">
++          <span class="v5-mnav-ico" aria-hidden="true">🏠</span>
++          <span class="v5-mnav-lbl">Inicio</span>
++        </button>
++        <button type="button" class="v5-mnav-btn" data-v5-nav="practica-diaria">
++          <span class="v5-mnav-ico" aria-hidden="true">⚡</span>
++          <span class="v5-mnav-lbl">Práctica</span>
++        </button>
++        <button type="button" class="v5-mnav-btn" data-v5-nav="calculadora">
++          <span class="v5-mnav-ico" aria-hidden="true">🧮</span>
++          <span class="v5-mnav-lbl">Calculadora</span>
++        </button>
++        <button type="button" class="v5-mnav-btn" data-v5-nav="diagnostico">
++          <span class="v5-mnav-ico" aria-hidden="true">🗺️</span>
++          <span class="v5-mnav-lbl">Mapa</span>
++        </button>
++        <button type="button" class="v5-mnav-btn" data-v5-nav="menu" aria-controls="app-sidebar" aria-expanded="false">
++          <span class="v5-mnav-ico" aria-hidden="true">☰</span>
++          <span class="v5-mnav-lbl">Menú</span>
++        </button>
++      </nav>
+     </div>
+   </div>
+ 
+@@ -225,8 +227,9 @@
+         <button type="button" class="btn btn-glass btn-sm sheet-close-btn" id="btn-close-settings" aria-label="Cerrar Ajustes">✕ Cerrar</button>
+       </div>
+       <div class="quick-modal-body sheet-modal-body">
+-        <section class="settings-section" aria-labelledby="settings-sec-exp">
+-          <h2 class="settings-section-title" id="settings-sec-exp">Experiencia</h2>
++        <details class="settings-section-group" open>
++          <summary class="settings-section-summary"><span id="settings-sec-exp">Experiencia</span><span class="settings-group-chevron" aria-hidden="true">▾</span></summary>
++          <section class="settings-section" aria-labelledby="settings-sec-exp">
+           <div class="settings-group-card">
+             <div class="settings-control-row">
+               <div class="settings-control-text">
+@@ -269,7 +272,14 @@
+                 <span class="pref-switch-pill" aria-hidden="true"><span class="pref-switch-thumb"></span></span>
+               </button>
+             </div>
++          </div>
++          </section>
++        </details>
+ 
++        <details class="settings-section-group" open>
++          <summary class="settings-section-summary"><span id="settings-sec-appearance">Apariencia</span><span class="settings-group-chevron" aria-hidden="true">▾</span></summary>
++          <section class="settings-section" aria-labelledby="settings-sec-appearance">
++          <div class="settings-group-card">
+             <div class="settings-control-row settings-theme-row">
+               <div class="settings-control-text">
+                 <span class="settings-control-label">Tema visual</span>
+@@ -355,10 +365,12 @@
+               </div>
+             </div>
+           </div>
+-        </section>
++          </section>
++        </details>
+ 
+-        <section class="settings-section" aria-labelledby="settings-sec-ui">
+-          <h2 class="settings-section-title" id="settings-sec-ui">Interfaz</h2>
++        <details class="settings-section-group">
++          <summary class="settings-section-summary"><span id="settings-sec-ui">Interfaz y Estudio</span><span class="settings-group-chevron" aria-hidden="true">▾</span></summary>
++          <section class="settings-section" aria-labelledby="settings-sec-ui">
+           <div class="settings-group-card">
+             <div class="settings-control-row">
+               <div class="settings-control-text">
+@@ -423,10 +435,12 @@
+               </div>
+             </div>
+           </div>
+-        </section>
++          </section>
++        </details>
+ 
+-        <section class="settings-section" aria-labelledby="settings-sec-app">
+-          <h2 class="settings-section-title" id="settings-sec-app">Aplicación</h2>
++        <details class="settings-section-group">
++          <summary class="settings-section-summary"><span id="settings-sec-app">Aplicación y Actualizaciones</span><span class="settings-group-chevron" aria-hidden="true">▾</span></summary>
++          <section class="settings-section" aria-labelledby="settings-sec-app">
+           <div class="settings-group-card">
+             <div class="settings-control-row">
+               <div class="settings-control-text">
+@@ -578,10 +592,12 @@
+                 title="Reportar un error o enviar una sugerencia">🐞 Reportar un problema</button>
+             </div>
+           </div>
+-        </section>
++          </section>
++        </details>
+ 
+-        <section class="settings-section" aria-labelledby="settings-sec-morning">
+-          <h2 class="settings-section-title" id="settings-sec-morning">☀️ Notificaciones Matutinas (Desactivables)</h2>
++        <details class="settings-section-group">
++          <summary class="settings-section-summary"><span id="settings-sec-morning">Notificaciones</span><span class="settings-group-chevron" aria-hidden="true">▾</span></summary>
++          <section class="settings-section" aria-labelledby="settings-sec-morning">
+           <div class="settings-group-card">
+             <div class="settings-control-row">
+               <div class="settings-control-text">
+@@ -610,10 +626,12 @@
+               </div>
+             </div>
+           </div>
+-        </section>
++          </section>
++        </details>
+ 
+-        <section class="settings-section" id="settings-sec-ai-guide" aria-labelledby="settings-sec-ai-guide-title">
+-          <h2 class="settings-section-title" id="settings-sec-ai-guide-title">✨ Cómo funciona MateTic AI</h2>
++        <details class="settings-section-group">
++          <summary class="settings-section-summary"><span id="settings-sec-ai-guide-title">MateTic AI</span><span class="settings-group-chevron" aria-hidden="true">▾</span></summary>
++          <section class="settings-section" id="settings-sec-ai-guide" aria-labelledby="settings-sec-ai-guide-title">
+           <div class="settings-group-card">
+             <div class="settings-ai-guide-body">
+               <p><strong>1. MateTic IA Instantánea (0 MB):</strong> incluida por defecto. Resuelve derivadas, integrales, límites, álgebra y teoremas al instante sin descargar nada.</p>
+@@ -622,10 +640,12 @@
+               <p><strong>4. Privacidad total:</strong> todo se procesa localmente en tu dispositivo sin enviar tus preguntas ni fotos a servidores externos.</p>
+             </div>
+           </div>
+-        </section>
++          </section>
++        </details>
+ 
+-        <section class="settings-section" id="settings-sec-data" aria-labelledby="settings-sec-data-title">
+-          <h2 class="settings-section-title" id="settings-sec-data-title">Datos guardados</h2>
++        <details class="settings-section-group">
++          <summary class="settings-section-summary"><span id="settings-sec-data-title">Datos guardados</span><span class="settings-group-chevron" aria-hidden="true">▾</span></summary>
++          <section class="settings-section" id="settings-sec-data" aria-labelledby="settings-sec-data-title">
+           <div class="settings-group-card">
+             <div class="settings-control-row settings-wrappable-row">
+               <div class="settings-control-text">
+@@ -635,14 +655,14 @@
+               <button type="button" class="btn btn-danger-outline btn-sm" id="btn-wipe-all-data">🗑️ Borrar todo</button>
+             </div>
+           </div>
+-        </section>
+-
+-        <div class="settings-footer-actions">
+-          <button type="button" class="btn btn-outline settings-reset-btn" id="btn-reset-preferences">
+-            ↺ Restablecer preferencias
+-          </button>
+-          <span class="settings-reset-hint">Restaura únicamente estas preferencias; nunca borra tu progreso ni XP.</span>
+-        </div>
++          </section>
++          <div class="settings-footer-actions">
++            <button type="button" class="btn btn-outline settings-reset-btn" id="btn-reset-preferences">
++              ↺ Restablecer preferencias
++            </button>
++            <span class="settings-reset-hint">Restaura únicamente estas preferencias; nunca borra tu progreso ni XP.</span>
++          </div>
++        </details>
+ 
+         <details class="settings-dev-details" id="settings-dev-details">
+           <summary class="settings-dev-summary">Códigos de desarrollador</summary>
+@@ -999,6 +1019,7 @@
+   <script defer src="js/engine/worksheet-engine.js"></script>
+   <script defer src="js/engine/ai-domain-guard.js"></script>
+   <script defer src="js/engine/ai-context-builder.js"></script>
++  <script defer src="js/engine/ai-instant-kb.js"></script>
+   <script defer src="js/engine/ai-orchestrator.js"></script>
+   <script defer src="js/data/ai-prompts-bank.js"></script>
+   <script defer src="js/engine/ai-chat-store.js"></script>
+@@ -1132,9 +1153,7 @@
+     title="Abrir chat con MateTic AI"
+     aria-label="Abrir chat con MateTic AI"
+     hidden>
+-    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+-      <path d="M12 2.8C12.9 8.2 15.8 11.1 21.2 12C15.8 12.9 12.9 15.8 12 21.2C11.1 15.8 8.2 12.9 2.8 12C8.2 11.1 11.1 8.2 12 2.8Z" fill="#ffffff" />
+-    </svg>
++    <img src="icons/matetic-ai-star.png" alt="" class="floating-ai-star-img" width="30" height="30" decoding="async" />
+   </button>
+ </body>
+ </html>
+diff --git a/js/app.js b/js/app.js
+index ce2290e..5df4649 100644
+--- a/js/app.js
++++ b/js/app.js
+@@ -503,6 +503,7 @@ window.MatInteractiva = window.MatInteractiva || {};
+     }
+     syncFloatingMenuButton();
+     syncFloatingAiFab();
++    syncV5MobileBottomNav();
+   }
+ 
+   const SCROLL_STRIP_SELECTOR = [
+@@ -1366,6 +1367,25 @@ window.MatInteractiva = window.MatInteractiva || {};
+ 
+   function isInstalledAppContext() { return Boolean(pwaState.isInstalled || isStandaloneApp() || isNativePackagedWebView()); }
+ 
++  function syncV5MobileBottomNav() {
++    if (typeof document === 'undefined') return;
++    const nav = document.getElementById('v5-mobile-bottom-nav');
++    if (!nav) return;
++    const inAiStudio = appState.currentView === 'tool' && appState.activeToolId === 'matetic-ai';
++    const locked = Boolean(document.body?.classList?.contains('exam-lockdown-active'));
++    nav.hidden = inAiStudio || locked;
++    const activeKey = appState.currentView === 'dashboard'
++      ? 'dashboard'
++      : (appState.currentView === 'tool' ? appState.activeToolId : '');
++    nav.querySelectorAll('[data-v5-nav]').forEach((btn) => {
++      const k = btn.getAttribute('data-v5-nav');
++      const isAct = k === activeKey;
++      btn.classList.toggle('is-active', isAct);
++      if (isAct) btn.setAttribute('aria-current', 'page');
++      else btn.removeAttribute('aria-current');
++    });
++  }
++
+   function syncFloatingAiFab() {
+     if (typeof document === 'undefined') return;
+     const fab = document.getElementById('btn-floating-matetic-ai');
+@@ -1424,6 +1444,7 @@ window.MatInteractiva = window.MatInteractiva || {};
+       installRow.hidden = true;
+     }
+     syncFloatingAiFab();
++    syncV5MobileBottomNav();
+   }
+ 
+   function initPwaSupport() {
+@@ -1806,10 +1827,11 @@ window.MatInteractiva = window.MatInteractiva || {};
+ 
+     const renderToolNavBtn = (t) => {
+       const isActive = appState.currentView === 'tool' && appState.activeToolId === t.id;
++      const iconHtml = ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon(t.id) : t.icon;
+       return `
+         <li>
+           <button class="nav-item ${isActive ? 'active' : ''}" data-nav-tool="${t.id}">
+-            <span class="nav-icon">${t.icon}</span>
++            <span class="nav-icon has-artwork" aria-hidden="true">${iconHtml}</span>
+             <span class="nav-label">${t.name}</span>
+           </button>
+         </li>
+@@ -1829,10 +1851,13 @@ window.MatInteractiva = window.MatInteractiva || {};
+     const renderSubjectItem = (subj) => {
+       const subjStat = stats.bySubject[subj.id] || { percentage: 0 };
+       const isActive = appState.currentView === 'subject' && appState.activeSubjectId === subj.id;
++      const subjIconHtml = ns.ToolArtwork && ns.ToolArtwork.getSubjectMiniIcon
++        ? ns.ToolArtwork.getSubjectMiniIcon(subj.id)
++        : subj.symbol;
+       return `
+         <li>
+           <button class="nav-item ${isActive ? 'active' : ''}" data-nav-subject="${subj.id}">
+-            <span class="nav-icon">${subj.symbol}</span>
++            <span class="nav-icon has-artwork" aria-hidden="true">${subjIconHtml}</span>
+             <span class="nav-label">${subj.name}</span>
+             <span class="nav-badge ${subjStat.percentage === 100 ? 'completed' : ''}">${subjStat.percentage}%</span>
+           </button>
+@@ -1860,20 +1885,20 @@ window.MatInteractiva = window.MatInteractiva || {};
+         <ul class="nav-list">
+           <li>
+             <button class="nav-item ${appState.currentView === 'dashboard' ? 'active' : ''}" data-nav-dashboard="true">
+-              <span class="nav-icon">📊</span>
++              <span class="nav-icon has-artwork" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('dashboard') : '📊'}</span>
+               <span class="nav-label">Panel Principal</span>
+             </button>
+           </li>
+           <li>
+             <button class="nav-item nav-item-daily ${appState.currentView === 'tool' && appState.activeToolId === 'practica-diaria' ? 'active' : ''}" data-nav-tool="practica-diaria">
+-              <span class="nav-icon">⚡</span>
++              <span class="nav-icon has-artwork" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('practica-diaria') : '⚡'}</span>
+               <span class="nav-label">Práctica Diaria Rápida</span>
+               <span class="nav-badge nav-badge-daily">${stats.xpToday || 0}/${stats.dailyGoalXp || 60}</span>
+             </button>
+           </li>
+           <li>
+             <button class="nav-item ${appState.currentView === 'tool' && appState.activeToolId === 'diagnostico' ? 'active' : ''}" data-nav-tool="diagnostico">
+-              <span class="nav-icon">🧭</span>
++              <span class="nav-icon has-artwork" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('diagnostico') : '🧭'}</span>
+               <span class="nav-label">Mi Ruta y Diagnóstico</span>
+               <span class="nav-badge">${ns.DiagnosticRoute?.getSavedResult?.() ? 'Lista' : 'Opcional'}</span>
+             </button>
+@@ -1890,7 +1915,7 @@ window.MatInteractiva = window.MatInteractiva || {};
+         <div class="nav-section-title">Herramientas Interactivas</div>
+         <div class="nav-prepmat-featured-wrap">
+           <button class="nav-item nav-item-prepmat ${isPrepMatActive ? 'active' : ''}" data-nav-tool="prepmat">
+-            <span class="nav-icon">🎓</span>
++            <span class="nav-icon has-artwork" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('prepmat') : '🎓'}</span>
+             <span class="nav-label">PrepMat · Exámenes</span>
+             <span class="nav-badge nav-badge-prepmat">PRO</span>
+           </button>
+@@ -1906,7 +1931,7 @@ window.MatInteractiva = window.MatInteractiva || {};
+           ${calcToolsList.map(renderToolNavBtn).join('')}
+           <li>
+             <button class="nav-item nav-item-cas" id="btn-sidebar-numerus-cas" type="button">
+-              <span class="nav-icon">⚛️</span>
++              <span class="nav-icon has-artwork" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('numerus-cas') : '⚛️'}</span>
+               <span class="nav-label">Calculadora con Álgebra Computacional</span>
+               <span class="nav-badge nav-badge-cas">CAS</span>
+             </button>
+@@ -2039,6 +2064,31 @@ window.MatInteractiva = window.MatInteractiva || {};
+     btnOpenSidebar?.addEventListener('click', openMobileSidebar);
+     btnFloatingSidebar?.addEventListener('click', openMobileSidebar);
+ 
++    const mobileBottomNav = document.getElementById('v5-mobile-bottom-nav');
++    if (mobileBottomNav) {
++      document.body?.classList?.add('has-v5-mobile-nav');
++      mobileBottomNav.querySelectorAll('[data-v5-nav]').forEach((btn) => {
++        btn.addEventListener('click', () => {
++          const target = btn.getAttribute('data-v5-nav');
++          if (target === 'menu') {
++            openMobileSidebar();
++            return;
++          }
++          if (target === 'dashboard') {
++            guardNavigation({ view: 'dashboard' }, () => navigateToDashboard(), btn);
++            return;
++          }
++          guardNavigation({ view: 'tool', toolId: target }, () => openTool(target), btn);
++        });
++      });
++    }
++
++    document.addEventListener('keydown', (ev) => {
++      if (ev.key === 'Escape' && document.getElementById('app-sidebar')?.classList.contains('open')) {
++        closeMobileSidebar();
++      }
++    });
++
+     document.getElementById('btn-close-sidebar')?.addEventListener('click', () => {
+       haptic('confirm');
+       closeMobileSidebar();
+@@ -2228,6 +2278,7 @@ window.MatInteractiva = window.MatInteractiva || {};
+       ns.Views.Dashboard.renderDashboardView(getViewContext());
+     }
+     syncFloatingAiFab();
++    syncV5MobileBottomNav();
+   }
+ 
+   /* ------------------------------------------------------------------------
+@@ -2334,6 +2385,7 @@ window.MatInteractiva = window.MatInteractiva || {};
+ 
+     enhanceHorizontalScrollStrips(main);
+     syncFloatingAiFab();
++    syncV5MobileBottomNav();
+     scrollPageToTop();
+   }
+ 
+diff --git a/js/engine/ai-orchestrator.js b/js/engine/ai-orchestrator.js
+index e6d18f2..2c4be21 100644
+--- a/js/engine/ai-orchestrator.js
++++ b/js/engine/ai-orchestrator.js
+@@ -1699,6 +1699,26 @@ window.MatInteractiva = window.MatInteractiva || {};
+       }, effortId);
+     }
+ 
++    if (ns.AIInstantKB && typeof ns.AIInstantKB.search === 'function') {
++      const kbHits = ns.AIInstantKB.search(raw, { limit: 1 });
++      if (kbHits && kbHits.length && kbHits[0].score >= 7.0) {
++        const hit = kbHits[0].entry;
++        return applyEffortToResult({
++          isEncyclopedia: true,
++          structured: {
++            es_matematicas: true,
++            tema_relacionado: hit.topicLabel || hit.subjectId || 'MateTic IA Instantánea',
++            expresion_canonica: hit.title,
++            pasos: Array.isArray(hit.steps) ? hit.steps : [],
++            sugerencia_herramienta: hit.tool || 'formularios'
++          },
++          answerText: `**${hit.title}:** ${hit.answer}`,
++          topicJump: hit.topicJump || null,
++          mathVerified: Boolean(hit.verified)
++        }, effortId);
++      }
++    }
++
+     return {
+       cannotSolveDirectly: true,
+       structured: {
+diff --git a/js/precache-manifest.js b/js/precache-manifest.js
+index c9fef4d..0388bbe 100644
+--- a/js/precache-manifest.js
++++ b/js/precache-manifest.js
+@@ -24,6 +24,8 @@
+       "css/print.css",
+       "vendor/katex/katex.min.js",
+       "vendor/mathlive/mathlive.min.js",
++      "icons/matetic-logo.png",
++      "icons/matetic-ai-logo.png",
+       "js/version.js",
+       "js/engine/native-bridge.js",
+       "js/engine/sounds.js",
+@@ -46,6 +48,7 @@
+       "js/engine/worksheet-engine.js",
+       "js/engine/ai-domain-guard.js",
+       "js/engine/ai-context-builder.js",
++      "js/engine/ai-instant-kb.js",
+       "js/engine/ai-orchestrator.js",
+       "js/data/ai-prompts-bank.js",
+       "js/engine/ai-chat-store.js",
+@@ -129,6 +132,7 @@
+       "js/views/subject.js",
+       "js/engine/app-updater.js",
+       "js/app.js",
++      "icons/matetic-ai-star.png",
+       "js/precache-manifest.js",
+       "icons/icon-512.png",
+       "icons/icon-maskable-512.png",
+diff --git a/js/tools/ai-assistant-ui.js b/js/tools/ai-assistant-ui.js
+index 3366486..d7c8031 100644
+--- a/js/tools/ai-assistant-ui.js
++++ b/js/tools/ai-assistant-ui.js
+@@ -85,11 +85,14 @@ window.MatInteractiva = window.MatInteractiva || {};
+     }));
+   }
+ 
+-  async function persistChatRecord(chatId, msgs) {
++  async function persistChatRecord(chatId, msgs, customTitle = null) {
+     if (!chatId || !Array.isArray(msgs) || !msgs.length) return;
++    const existing = cachedChatsList.find((c) => c.id === chatId);
++    const title = customTitle || (existing && existing.customTitle ? existing.title : buildChatTitleFromMessages(msgs));
+     const entry = {
+       id: chatId,
+-      title: buildChatTitleFromMessages(msgs),
++      title,
++      customTitle: Boolean(customTitle || (existing && existing.customTitle)),
+       updatedAt: Date.now(),
+       messages: sanitizeMessagesForStore(msgs)
+     };
+@@ -148,6 +151,30 @@ window.MatInteractiva = window.MatInteractiva || {};
+     return list.find((c) => c.id === chatId) || null;
+   }
+ 
++  async function renameSavedChat(chatId, newTitle) {
++    const clean = String(newTitle || '').replace(/\s+/g, ' ').trim();
++    if (!chatId || !clean) return false;
++    const full = await loadFullChatAsync(chatId);
++    if (!full) return false;
++    const entry = Object.assign({}, full, { title: clean.slice(0, 60), customTitle: true, updatedAt: Date.now() });
++    if (ns.AIChatStore && typeof ns.AIChatStore.saveChat === 'function') {
++      await ns.AIChatStore.saveChat(entry);
++      cachedChatsList = await ns.AIChatStore.listChats();
++      return true;
++    }
++    try {
++      const list = await loadSavedChatsAsync();
++      const idx = list.findIndex((c) => c.id === chatId);
++      if (idx >= 0) {
++        list[idx] = entry;
++        window.localStorage?.setItem?.(CHATS_STORAGE_KEY, JSON.stringify(list));
++        cachedChatsList = list;
++        return true;
++      }
++    } catch (_) {}
++    return false;
++  }
++
+   async function deleteSavedChat(chatId) {
+     if (ns.AIChatStore && typeof ns.AIChatStore.deleteChat === 'function') {
+       await ns.AIChatStore.deleteChat(chatId);
+@@ -298,46 +325,59 @@ window.MatInteractiva = window.MatInteractiva || {};
+     return { quote: 'Pienso, luego existo; y en matemáticas, todo problema complejo se divide en partes simples.', author: 'René Descartes', area: 'Geometría Analítica' };
+   }
+ 
+-  function buildStarLogoSvg(gradSuffix, size = 38) {
+-    return `
+-      <svg class="matetic-ai-star-svg" viewBox="0 0 40 40" width="${size}" height="${size}" fill="none" aria-hidden="true">
+-        <defs>
+-          <linearGradient id="matetic-ai-bg-${gradSuffix}" x1="3" y1="3" x2="37" y2="37" gradientUnits="userSpaceOnUse">
+-            <stop offset="0%" stop-color="#2563eb" />
+-            <stop offset="52%" stop-color="#4f46e5" />
+-            <stop offset="100%" stop-color="#06b6d4" />
+-          </linearGradient>
+-          <linearGradient id="matetic-ai-star-${gradSuffix}" x1="12" y1="8" x2="29" y2="32" gradientUnits="userSpaceOnUse">
+-            <stop offset="0%" stop-color="#ffffff" />
+-            <stop offset="60%" stop-color="#e0f2fe" />
+-            <stop offset="100%" stop-color="#bae6fd" />
+-          </linearGradient>
+-        </defs>
+-        <rect x="2" y="2" width="36" height="36" rx="11" fill="url(#matetic-ai-bg-${gradSuffix})" />
+-        <rect x="2.75" y="2.75" width="34.5" height="34.5" rx="10.25" stroke="rgba(255,255,255,0.28)" stroke-width="1" />
+-        <ellipse cx="20" cy="20" rx="14.5" ry="6.2" transform="rotate(-32 20 20)" stroke="rgba(186,230,253,0.48)" stroke-width="1.35" />
+-        <path d="M20 7.5C21.1 14.2 25.8 18.9 32.5 20C25.8 21.1 21.1 25.8 20 32.5C18.9 25.8 14.2 21.1 7.5 20C14.2 18.9 18.9 14.2 20 7.5Z" fill="url(#matetic-ai-star-${gradSuffix})" />
+-      </svg>
+-    `;
++  function buildAiStarImg(size = 28, extraClass = '') {
++    const px = Math.max(16, Math.round(Number(size) || 28));
++    const cls = extraClass ? `ai-star-img ${extraClass}` : 'ai-star-img';
++    return `<img src="icons/matetic-ai-star.png" alt="" class="${cls}" width="${px}" height="${px}" decoding="async" />`;
++  }
++
++  function getAiConnectionStatus(downloadState) {
++    if (downloadState && downloadState.status === 'downloading') {
++      return { stateClass: 'is-downloading', label: `Descargando ${downloadState.percent || 0}%` };
++    }
++    if (activeGeneration) {
++      return { stateClass: 'is-loading', label: 'Respondiendo…' };
++    }
++    const llm = ns.Native && ns.Native.LLM;
++    if (llm && typeof llm.isModelLoaded === 'function' && llm.isModelLoaded()) {
++      return { stateClass: 'is-ready', label: 'Modelo activo' };
++    }
++    if (ns.AIOrchestrator && typeof ns.AIOrchestrator.ask === 'function') {
++      return { stateClass: 'is-ready', label: 'Listo' };
++    }
++    return { stateClass: 'is-error', label: 'No disponible' };
+   }
+ 
+   function buildEmptyStateMarkup() {
+     const suggestions = getSuggestedPrompts();
+     const qObj = getWelcomeQuote();
++    const activeLabel = getModelShortLabel();
++    const isLlmLoaded = Boolean(ns.Native?.LLM?.isModelLoaded?.());
+     return `
+-      <div class="ai-chat-empty">
+-        <div class="ai-empty-star is-animated" aria-hidden="true">${buildStarLogoSvg('empty', 58)}</div>
+-        <strong>¿Qué resolvemos hoy?</strong>
+-        <p>Escribe tu duda, adjunta una foto con <strong>📷</strong> o arma fórmulas con <strong>∑</strong>.</p>
++      <div class="ai-chat-empty ai-v5-welcome">
++        <div class="ai-v5-welcome-hero">
++          <div class="ai-empty-star" aria-hidden="true">${buildAiStarImg(44, 'ai-welcome-star')}</div>
++          <div class="ai-v5-welcome-copy">
++            <strong>¿Qué vamos a resolver hoy?</strong>
++            <p>Escribe tu duda matemática, adjunta una foto o arma fórmulas con el editor.</p>
++          </div>
++        </div>
++        <button type="button" class="ai-v5-model-cta-card" id="btn-ai-welcome-models" data-ai-open-catalog="true">
++          <span class="ai-v5-model-cta-main">
++            <span class="ai-v5-model-cta-kicker">${isLlmLoaded ? 'Modelo local activo' : 'Motor instantáneo activo'}</span>
++            <strong>${escapeHtml(activeLabel)}</strong>
++          </span>
++          <span class="ai-v5-model-cta-action">Ver catálogo de modelos →</span>
++        </button>
++        <div class="ai-suggestions-row ai-v5-suggestions-grid" aria-label="Ejemplos de consulta rápida">
++          ${suggestions.map((s) => `<button type="button" class="ai-suggestion-chip" data-ai-suggest="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join('')}
++        </div>
+         ${qObj ? `
+           <blockquote class="ai-welcome-quote">
+             <span>«${escapeHtml(qObj.quote)}»</span>
+             <footer>— ${escapeHtml(qObj.author)} · <em>${escapeHtml(qObj.area)}</em></footer>
+           </blockquote>
+         ` : ''}
+-        <div class="ai-suggestions-row" aria-label="Ejemplos de consulta rápida">
+-          ${suggestions.map((s) => `<button type="button" class="ai-suggestion-chip" data-ai-suggest="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join('')}
+-        </div>
+       </div>
+     `;
+   }
+@@ -393,11 +433,19 @@ window.MatInteractiva = window.MatInteractiva || {};
+         ${buildPlatformNoticeMarkup()}
+         <div class="ai-models-panel-head">
+           <div>
+-            <strong>🧠 Modelos de MateTic IA</strong>
++            <strong>🧠 Modelos de IA</strong>
+             <span class="ai-models-hw-line" id="ai-models-hw-line">Detectando hardware del dispositivo…</span>
+           </div>
+           <button type="button" class="btn btn-glass btn-sm ai-icon-btn" id="btn-ai-models-close" aria-label="Cerrar panel de modelos">✕</button>
+         </div>
++        <div class="ai-models-toolbar">
++          <input type="search" id="ai-models-search" class="ws-input-control ai-panel-search" placeholder="Buscar modelo…" aria-label="Buscar modelo de IA" />
++          <div class="ai-models-filters" id="ai-models-filters" role="group" aria-label="Filtrar modelos">
++            <button type="button" class="ai-filter-chip is-active" data-ai-model-filter="todos">Todos</button>
++            <button type="button" class="ai-filter-chip" data-ai-model-filter="incluidos">Incluidos</button>
++            <button type="button" class="ai-filter-chip" data-ai-model-filter="descargables">Descargables</button>
++          </div>
++        </div>
+         <div class="ai-models-list" id="ai-models-list"></div>
+       </section>
+     `;
+@@ -408,7 +456,7 @@ window.MatInteractiva = window.MatInteractiva || {};
+       <section class="ai-chats-panel ai-popover-sheet" id="ai-chats-panel" aria-label="Historial de chats guardados" hidden>
+         <div class="ai-models-panel-head">
+           <div>
+-            <strong>💬 Chats guardados</strong>
++            <strong>💬 Tus conversaciones</strong>
+             <span class="ai-models-hw-line" id="ai-chats-storage-line">Guardados en tu dispositivo</span>
+           </div>
+           <div class="ai-chats-head-btns">
+@@ -416,9 +464,12 @@ window.MatInteractiva = window.MatInteractiva || {};
+             <button type="button" class="btn btn-glass btn-sm ai-icon-btn" id="btn-ai-chats-close" aria-label="Cerrar historial de chats">✕</button>
+           </div>
+         </div>
++        <div class="ai-chats-search-wrap" id="ai-chats-search-wrap" hidden>
++          <input type="search" id="ai-chats-search" class="ws-input-control ai-panel-search" placeholder="Buscar conversación…" aria-label="Buscar en tus conversaciones" />
++        </div>
+         <div class="ai-chats-list" id="ai-chats-list"></div>
+         <div class="ai-chats-footer">
+-          <button type="button" class="btn btn-outline btn-sm" id="btn-ai-delete-all-chats">🗑️ Borrar todos los chats</button>
++          <button type="button" class="btn btn-outline btn-sm ai-delete-all-subtle" id="btn-ai-delete-all-chats">🗑️ Borrar todos los chats</button>
+         </div>
+       </section>
+     `;
+@@ -490,109 +541,123 @@ window.MatInteractiva = window.MatInteractiva || {};
+   function buildChatBodyMarkup(initialQuery = '') {
+     currentEffort = getSavedEffort();
+     currentLength = getSavedLength();
++    const modeTxt = currentMode === 'conceptual' ? '💡 Conceptual' : '📐 Paso a paso';
++    const effTxt = currentEffort === 'rapido' ? '⚡ Rápido' : currentEffort === 'profundo' ? '🧠 Profundo' : '⚖️ Equilibrado';
++    const lenTxt = currentLength === 'corta' ? '✂️ Corta' : currentLength === 'larga' ? '📚 Larga' : '📄 Media';
+     return `
+       ${buildModelsPanelMarkup()}
+-      ${buildChatsPanelMarkup()}
+ 
+-      <div class="ai-activate-banner" id="ai-activate-banner" hidden>
+-        <span class="ai-activate-banner-text" id="ai-activate-banner-text">Modelo descargado (inactivo)</span>
+-        <div class="ai-activate-banner-actions">
+-          <button type="button" class="btn btn-primary btn-sm" id="btn-ai-quick-activate">▶ Activar</button>
+-          <button type="button" class="btn btn-glass btn-sm" id="btn-ai-dismiss-activate" aria-label="Ocultar aviso">✕</button>
+-        </div>
+-      </div>
+-
+-      <div class="ai-chat-thread" id="ai-chat-thread" aria-live="polite">
+-        ${buildEmptyStateMarkup()}
+-      </div>
++      <div class="ai-v5-studio-grid">
++        ${buildChatsPanelMarkup()}
+ 
+-      <div class="ai-gemini-dock">
+-        <div class="ai-options-popover ai-popover-sheet" id="ai-options-popover" role="dialog" aria-label="Opciones de estilo, pensamiento y longitud" hidden>
+-          <div class="ai-opt-group">
+-            <span class="ai-opt-label">Estilo de respuesta</span>
+-            <div class="ai-mode-switch" role="group" aria-label="Modo de respuesta de MateTic AI">
+-              <button type="button" class="settings-seg-btn ${currentMode === 'structured' ? 'is-active' : ''}" data-ai-mode="structured" aria-pressed="${currentMode === 'structured'}">📐 Paso a paso</button>
+-              <button type="button" class="settings-seg-btn ${currentMode === 'conceptual' ? 'is-active' : ''}" data-ai-mode="conceptual" aria-pressed="${currentMode === 'conceptual'}">💡 Conceptual</button>
++        <div class="ai-v5-main-col" id="ai-v5-main-col">
++          <div class="ai-activate-banner" id="ai-activate-banner" hidden>
++            <span class="ai-activate-banner-text" id="ai-activate-banner-text">Modelo descargado (inactivo)</span>
++            <div class="ai-activate-banner-actions">
++              <button type="button" class="btn btn-primary btn-sm" id="btn-ai-quick-activate">▶ Activar</button>
++              <button type="button" class="btn btn-glass btn-sm" id="btn-ai-dismiss-activate" aria-label="Ocultar aviso">✕</button>
+             </div>
+           </div>
+-          <div class="ai-opt-group">
+-            <span class="ai-opt-label">Nivel de pensamiento</span>
+-            <div class="ai-effort-switch" role="group" aria-label="Nivel de pensamiento de MateTic AI">
+-              <button type="button" class="settings-seg-btn ${currentEffort === 'rapido' ? 'is-active' : ''}" data-ai-effort="rapido" aria-pressed="${currentEffort === 'rapido'}">⚡ Rápido</button>
+-              <button type="button" class="settings-seg-btn ${currentEffort === 'equilibrado' ? 'is-active' : ''}" data-ai-effort="equilibrado" aria-pressed="${currentEffort === 'equilibrado'}">⚖️ Equilibrado</button>
+-              <button type="button" class="settings-seg-btn ${currentEffort === 'profundo' ? 'is-active' : ''}" data-ai-effort="profundo" aria-pressed="${currentEffort === 'profundo'}">🧠 Profundo</button>
+-            </div>
+-          </div>
+-          <div class="ai-opt-group">
+-            <span class="ai-opt-label">Longitud de respuesta</span>
+-            <div class="ai-length-switch" role="group" aria-label="Longitud de respuesta de MateTic AI">
+-              <button type="button" class="settings-seg-btn ${currentLength === 'corta' ? 'is-active' : ''}" data-ai-length="corta" aria-pressed="${currentLength === 'corta'}">✂️ Corta</button>
+-              <button type="button" class="settings-seg-btn ${currentLength === 'media' ? 'is-active' : ''}" data-ai-length="media" aria-pressed="${currentLength === 'media'}">📄 Media</button>
+-              <button type="button" class="settings-seg-btn ${currentLength === 'larga' ? 'is-active' : ''}" data-ai-length="larga" aria-pressed="${currentLength === 'larga'}">📚 Larga</button>
+-            </div>
+-          </div>
+-        </div>
+ 
+-        <div class="ai-photo-source-popover ai-popover-sheet" id="ai-photo-source-popover" role="dialog" aria-label="Elegir origen de la foto" hidden>
+-          <button type="button" class="ai-photo-source-btn" id="btn-ai-photo-camera">📸 Tomar foto con cámara</button>
+-          <button type="button" class="ai-photo-source-btn" id="btn-ai-photo-gallery">🖼️ Subir desde galería / archivos</button>
+-        </div>
++          <div class="ai-chat-thread" id="ai-chat-thread" aria-live="polite">
++            ${buildEmptyStateMarkup()}
++          </div>
+ 
+-        <section class="ai-math-composer-panel ai-math-sheet ai-popover-sheet" id="ai-math-composer-panel" aria-label="Teclado matemático para MateTic AI" hidden>
+-          <div class="ai-math-sheet-sticky">
+-            <div class="ai-math-sheet-head">
+-              <div class="ai-math-kb-notice" id="ai-math-kb-notice">
+-                <strong>Editor visual:</strong> arma tu fórmula y toca <em>Usar en chat</em>.
++          <div class="ai-gemini-dock" id="ai-gemini-dock">
++            <div class="ai-options-popover ai-popover-sheet" id="ai-options-popover" role="dialog" aria-label="Opciones de estilo, pensamiento y longitud" hidden>
++              <div class="ai-opt-group">
++                <span class="ai-opt-label">Estilo de respuesta</span>
++                <div class="ai-mode-switch" role="group" aria-label="Modo de respuesta de MateTic AI">
++                  <button type="button" class="settings-seg-btn ${currentMode === 'structured' ? 'is-active' : ''}" data-ai-mode="structured" aria-pressed="${currentMode === 'structured'}">📐 Paso a paso</button>
++                  <button type="button" class="settings-seg-btn ${currentMode === 'conceptual' ? 'is-active' : ''}" data-ai-mode="conceptual" aria-pressed="${currentMode === 'conceptual'}">💡 Conceptual</button>
++                </div>
+               </div>
+-              <button type="button" class="btn btn-glass btn-sm ai-icon-btn" id="btn-ai-math-close" aria-label="Cerrar teclado matemático">✕</button>
+-            </div>
+-            <div class="ai-math-compose-row">
+-              <div class="ai-math-field-mount" id="ai-math-field-mount"></div>
+-              <div class="ai-math-inline-preview">
+-                <div class="ai-math-preview-visual" id="ai-math-preview-visual" hidden></div>
+-                <span class="ai-math-preview-label">Texto:</span>
+-                <code class="ai-math-preview-text" id="ai-math-preview-text">—</code>
++              <div class="ai-opt-group">
++                <span class="ai-opt-label">Nivel de pensamiento</span>
++                <div class="ai-effort-switch" role="group" aria-label="Nivel de pensamiento de MateTic AI">
++                  <button type="button" class="settings-seg-btn ${currentEffort === 'rapido' ? 'is-active' : ''}" data-ai-effort="rapido" aria-pressed="${currentEffort === 'rapido'}">⚡ Rápido</button>
++                  <button type="button" class="settings-seg-btn ${currentEffort === 'equilibrado' ? 'is-active' : ''}" data-ai-effort="equilibrado" aria-pressed="${currentEffort === 'equilibrado'}">⚖️ Equilibrado</button>
++                  <button type="button" class="settings-seg-btn ${currentEffort === 'profundo' ? 'is-active' : ''}" data-ai-effort="profundo" aria-pressed="${currentEffort === 'profundo'}">🧠 Profundo</button>
++                </div>
+               </div>
+-              <div class="ai-math-compose-btns">
+-                <button type="button" class="btn btn-primary btn-sm" id="btn-ai-math-insert">Usar en chat</button>
+-                <button type="button" class="btn btn-glass btn-sm" id="btn-ai-math-clear" title="Limpiar ecuación" aria-label="Limpiar ecuación">⌫</button>
++              <div class="ai-opt-group">
++                <span class="ai-opt-label">Longitud de respuesta</span>
++                <div class="ai-length-switch" role="group" aria-label="Longitud de respuesta de MateTic AI">
++                  <button type="button" class="settings-seg-btn ${currentLength === 'corta' ? 'is-active' : ''}" data-ai-length="corta" aria-pressed="${currentLength === 'corta'}">✂️ Corta</button>
++                  <button type="button" class="settings-seg-btn ${currentLength === 'media' ? 'is-active' : ''}" data-ai-length="media" aria-pressed="${currentLength === 'media'}">📄 Media</button>
++                  <button type="button" class="settings-seg-btn ${currentLength === 'larga' ? 'is-active' : ''}" data-ai-length="larga" aria-pressed="${currentLength === 'larga'}">📚 Larga</button>
++                </div>
+               </div>
+             </div>
+-          </div>
+-          <div class="ai-math-visual-kb" id="ai-math-visual-kb"></div>
+-        </section>
+ 
+-        <form class="ai-composer-card" id="ai-assistant-form">
+-          <input type="file" id="ai-image-file-input" accept="image/*" hidden />
+-          <input type="file" id="ai-image-camera-input" accept="image/*" capture="environment" hidden />
+-          <div class="ai-image-preview-chip" id="ai-image-preview-chip" hidden>
+-            <img id="ai-image-preview-thumb" alt="Vista previa adjunta (toca para inspeccionar)" title="Toca para inspeccionar imagen" />
+-            <span class="ai-image-preview-status" id="ai-image-preview-status">🔍 Leyendo imagen…</span>
+-            <button type="button" class="btn btn-glass btn-sm" id="btn-ai-remove-image" aria-label="Quitar imagen">✕</button>
+-          </div>
+-          <textarea
+-            id="ai-assistant-input"
+-            rows="1"
+-            class="ws-input-control ai-assistant-input"
+-            placeholder="Pregunta a MateTic AI..."
+-            autocomplete="off"
+-            aria-label="Escribe tu consulta matemática para MateTic AI">${escapeHtml(initialQuery)}</textarea>
+-          <div class="ai-composer-bar">
+-            <div class="ai-composer-left">
+-              <button type="button" class="btn btn-outline btn-sm ai-math-kb-toggle" id="btn-ai-toggle-math-kb" aria-expanded="false" aria-controls="ai-math-composer-panel" title="Teclado matemático">
+-                ∑
+-              </button>
+-              <button type="button" class="btn btn-outline btn-sm ai-attach-img-btn" id="btn-ai-attach-image" aria-expanded="false" aria-controls="ai-photo-source-popover" title="Tomar foto o subir imagen" aria-label="Tomar foto o subir imagen">
+-                📷
+-              </button>
+-              <button type="button" class="ai-options-pill-btn" id="btn-ai-toggle-options" aria-expanded="false" aria-controls="ai-options-popover" title="Estilo, pensamiento y longitud">
+-                <span id="ai-options-pill-label">${escapeHtml(getOptionsPillLabel())}</span>
+-                <span aria-hidden="true">▾</span>
+-              </button>
++            <div class="ai-photo-source-popover ai-popover-sheet" id="ai-photo-source-popover" role="dialog" aria-label="Elegir origen de la foto" hidden>
++              <button type="button" class="ai-photo-source-btn" id="btn-ai-photo-camera">📸 Tomar foto con cámara</button>
++              <button type="button" class="ai-photo-source-btn" id="btn-ai-photo-gallery">🖼️ Subir desde galería / archivos</button>
++            </div>
++
++            <section class="ai-math-composer-panel ai-math-sheet ai-popover-sheet" id="ai-math-composer-panel" aria-label="Teclado matemático para MateTic AI" hidden>
++              <div class="ai-math-sheet-sticky">
++                <div class="ai-math-sheet-head">
++                  <div class="ai-math-kb-notice" id="ai-math-kb-notice">
++                    <strong>Editor matemático:</strong> arma tu fórmula y toca <em>Usar en chat</em>.
++                  </div>
++                  <button type="button" class="btn btn-glass btn-sm ai-icon-btn" id="btn-ai-math-close" aria-label="Cerrar teclado matemático">✕</button>
++                </div>
++                <div class="ai-math-compose-row">
++                  <div class="ai-math-field-mount" id="ai-math-field-mount"></div>
++                  <div class="ai-math-inline-preview">
++                    <div class="ai-math-preview-visual" id="ai-math-preview-visual" hidden></div>
++                    <span class="ai-math-preview-label">Texto:</span>
++                    <code class="ai-math-preview-text" id="ai-math-preview-text">—</code>
++                  </div>
++                  <div class="ai-math-compose-btns">
++                    <button type="button" class="btn btn-primary btn-sm" id="btn-ai-math-insert">Usar en chat</button>
++                    <button type="button" class="btn btn-glass btn-sm" id="btn-ai-math-clear" title="Limpiar ecuación" aria-label="Limpiar ecuación">⌫</button>
++                  </div>
++                </div>
++              </div>
++              <div class="ai-math-visual-kb" id="ai-math-visual-kb"></div>
++            </section>
++
++            <div class="ai-v5-quick-prefs-bar" id="ai-v5-quick-prefs-bar" aria-label="Resumen de preferencias de respuesta">
++              <button type="button" class="ai-v5-pref-chip" id="ai-v5-chip-mode" data-ai-open-options="true">${modeTxt}</button>
++              <button type="button" class="ai-v5-pref-chip" id="ai-v5-chip-effort" data-ai-open-options="true">${effTxt}</button>
++              <button type="button" class="ai-v5-pref-chip" id="ai-v5-chip-length" data-ai-open-options="true">${lenTxt}</button>
+             </div>
+-            <button type="submit" class="btn btn-primary ai-send-btn" id="btn-ai-send" title="Enviar consulta" aria-label="Enviar consulta">↑</button>
++
++            <form class="ai-composer-card" id="ai-assistant-form">
++              <input type="file" id="ai-image-file-input" accept="image/*" hidden />
++              <input type="file" id="ai-image-camera-input" accept="image/*" capture="environment" hidden />
++              <div class="ai-image-preview-chip" id="ai-image-preview-chip" hidden>
++                <img id="ai-image-preview-thumb" alt="Vista previa adjunta (toca para inspeccionar)" title="Toca para inspeccionar imagen" />
++                <span class="ai-image-preview-status" id="ai-image-preview-status">🔍 Leyendo imagen…</span>
++                <button type="button" class="btn btn-glass btn-sm" id="btn-ai-remove-image" aria-label="Quitar imagen">✕</button>
++              </div>
++              <textarea
++                id="ai-assistant-input"
++                rows="1"
++                class="ws-input-control ai-assistant-input"
++                placeholder="Pregunta a MateTic AI..."
++                autocomplete="off"
++                aria-label="Escribe tu consulta matemática para MateTic AI">${escapeHtml(initialQuery)}</textarea>
++              <div class="ai-composer-bar">
++                <div class="ai-composer-left">
++                  <button type="button" class="btn btn-outline btn-sm ai-math-kb-toggle" id="btn-ai-toggle-math-kb" aria-expanded="false" aria-controls="ai-math-composer-panel" title="Teclado matemático" aria-label="Teclado matemático">
++                    ∑
++                  </button>
++                  <button type="button" class="btn btn-outline btn-sm ai-attach-img-btn" id="btn-ai-attach-image" aria-expanded="false" aria-controls="ai-photo-source-popover" title="Tomar foto o subir imagen" aria-label="Tomar foto o subir imagen">
++                    📷
++                  </button>
++                  <button type="button" class="ai-options-pill-btn" id="btn-ai-toggle-options" aria-expanded="false" aria-controls="ai-options-popover" title="Estilo, pensamiento y longitud">
++                    <span id="ai-options-pill-label">${escapeHtml(getOptionsPillLabel())}</span>
++                    <span aria-hidden="true">▾</span>
++                  </button>
++                </div>
++                <button type="submit" class="btn btn-primary ai-send-btn" id="btn-ai-send" title="Enviar consulta" aria-label="Enviar consulta">↑</button>
++              </div>
++            </form>
+           </div>
+-        </form>
++        </div>
+       </div>
+     `;
+   }
+@@ -665,10 +730,39 @@ window.MatInteractiva = window.MatInteractiva || {};
+     function syncModelPillLabel() {
+       const lbl = root.querySelector('#ai-model-pill-label');
+       if (lbl) lbl.textContent = getModelShortLabel();
++      const dot = root.querySelector('#ai-topbar-status-dot');
++      if (dot) {
++        const st = getAiConnectionStatus(downloadState);
++        dot.className = `ai-live-dot ${st.stateClass}`;
++        dot.title = st.label;
++      }
++      const dlBadge = root.querySelector('#ai-topbar-download-badge');
++      if (dlBadge) {
++        if (downloadState && downloadState.status === 'downloading') {
++          dlBadge.textContent = `⬇️ ${downloadState.percent || 0}%`;
++          dlBadge.hidden = false;
++        } else {
++          dlBadge.hidden = true;
++        }
++      }
++    }
++
++    function scrollThreadIfNearBottom(force = false) {
++      if (!threadEl) return;
++      const dist = threadEl.scrollHeight - threadEl.scrollTop - threadEl.clientHeight;
++      if (force || dist < 96) {
++        threadEl.scrollTop = threadEl.scrollHeight;
++      }
+     }
+ 
+     function syncOptionsPillLabel() {
+       if (optionsPillLabel) optionsPillLabel.textContent = getOptionsPillLabel();
++      const cMode = root.querySelector('#ai-v5-chip-mode');
++      const cEff = root.querySelector('#ai-v5-chip-effort');
++      const cLen = root.querySelector('#ai-v5-chip-length');
++      if (cMode) cMode.textContent = currentMode === 'conceptual' ? '💡 Conceptual' : '📐 Paso a paso';
++      if (cEff) cEff.textContent = currentEffort === 'rapido' ? '⚡ Rápido' : currentEffort === 'profundo' ? '🧠 Profundo' : '⚖️ Equilibrado';
++      if (cLen) cLen.textContent = currentLength === 'corta' ? '✂️ Corta' : currentLength === 'larga' ? '📚 Larga' : '📄 Media';
+     }
+ 
+     function refreshPlatformNotice() {
+@@ -689,9 +783,15 @@ window.MatInteractiva = window.MatInteractiva || {};
+       { key: 'math', panel: mathPanel, trigger: mathToggleBtn }
+     ];
+ 
++    const isDesktopLayout = () => typeof window !== 'undefined' && window.innerWidth >= 1024;
++    let desktopChatsCollapsed = false;
++
+     function closeAllPopovers(exceptKey = null) {
+       for (const p of popovers) {
+         if (p.key === exceptKey) continue;
++        if (p.key === 'chats' && isDesktopLayout() && !desktopChatsCollapsed) {
++          continue;
++        }
+         if (p.panel && !p.panel.hidden) {
+           p.panel.hidden = true;
+           if (p.key === 'info') {
+@@ -734,6 +834,9 @@ window.MatInteractiva = window.MatInteractiva || {};
+           submitQuery(q);
+         });
+       });
++      threadEl.querySelector('[data-ai-open-catalog]')?.addEventListener('click', () => {
++        modelsToggleBtn?.click();
++      });
+     }
+ 
+     function openImageLightbox(dataUrl, ocrText = '') {
+@@ -844,6 +947,13 @@ window.MatInteractiva = window.MatInteractiva || {};
+       let liveStreamEl = null;
+       msgs.forEach((item) => {
+         if (item && item.pending) {
++          const row = document.createElement('div');
++          row.className = 'ai-assistant-msg-row is-thinking';
++          row.setAttribute('data-ai-role', 'assistant');
++          const avatar = document.createElement('div');
++          avatar.className = 'ai-msg-avatar';
++          avatar.setAttribute('aria-hidden', 'true');
++          avatar.innerHTML = buildAiStarImg(28, 'ai-star-spin');
+           const thinkingBubble = document.createElement('div');
+           thinkingBubble.className = 'ai-chat-bubble is-assistant is-thinking';
+           const liveText = (activeGeneration && activeGeneration.chatId === activeChatId && activeGeneration.partialText)
+@@ -856,7 +966,9 @@ window.MatInteractiva = window.MatInteractiva || {};
+             </div>
+             <div class="ai-bubble-text ai-stream-live">${liveText ? renderRichParagraphs(liveText) : ''}</div>
+           `;
+-          threadEl.appendChild(thinkingBubble);
++          row.appendChild(avatar);
++          row.appendChild(thinkingBubble);
++          threadEl.appendChild(row);
+           liveBubble = thinkingBubble;
+           liveStreamEl = thinkingBubble.querySelector('.ai-stream-live');
+         } else {
+@@ -873,6 +985,12 @@ window.MatInteractiva = window.MatInteractiva || {};
+       threadEl.scrollTop = threadEl.scrollHeight;
+     }
+ 
++    const chatsSearchWrap = root.querySelector('#ai-chats-search-wrap');
++    const chatsSearchInput = root.querySelector('#ai-chats-search');
++    let chatsSearchQuery = '';
++    let modelsSearchQuery = '';
++    let modelsFilterMode = 'todos';
++
+     async function renderChatsPanel() {
+       if (!chatsListEl) return;
+       const list = await loadSavedChatsAsync();
+@@ -882,22 +1000,44 @@ window.MatInteractiva = window.MatInteractiva || {};
+           ? `${stats.count} ${stats.count === 1 ? 'chat' : 'chats'}${stats.imageCount ? ` · ${stats.imageCount} fotos` : ''} · ~${stats.totalKb} KB en tu dispositivo`
+           : 'Sin chats guardados (0 KB)';
+       }
++      if (chatsSearchWrap) {
++        chatsSearchWrap.hidden = list.length < 3;
++      }
+       if (!list.length) {
+         chatsListEl.innerHTML = '<p class="ai-chats-empty">Aún no tienes chats guardados. Tus conversaciones y fotos aparecerán aquí.</p>';
+         return;
+       }
+-      chatsListEl.innerHTML = list.map((c) => {
++      const qLower = chatsSearchQuery.trim().toLowerCase();
++      const filtered = qLower
++        ? list.filter((c) => {
++            const title = String(c.title || '').toLowerCase();
++            const lastMsg = Array.isArray(c.messages) && c.messages.length ? String(c.messages[c.messages.length - 1]?.content || '').toLowerCase() : '';
++            return title.includes(qLower) || lastMsg.includes(qLower);
++          })
++        : list;
++      if (!filtered.length) {
++        chatsListEl.innerHTML = '<p class="ai-chats-empty">Ninguna conversación coincide con tu búsqueda.</p>';
++        return;
++      }
++      chatsListEl.innerHTML = filtered.map((c) => {
+         const isCurrent = c.id === activeChatId;
+         const isLive = Boolean(activeGeneration && activeGeneration.chatId === c.id);
+-        const msgCount = Array.isArray(c.messages) ? c.messages.length : 0;
+-        const imgCount = Array.isArray(c.messages) ? c.messages.filter((m) => m && (m.imageId || m.imageDataUrl)).length : 0;
++        const msgs = Array.isArray(c.messages) ? c.messages : [];
++        const msgCount = msgs.length;
++        const imgCount = msgs.filter((m) => m && (m.imageId || m.imageDataUrl)).length;
++        const lastRaw = msgs.length ? String(msgs[msgs.length - 1]?.displayText || msgs[msgs.length - 1]?.content || '').replace(/\s+/g, ' ').trim() : '';
++        const preview = lastRaw.length > 68 ? lastRaw.slice(0, 67) + '…' : lastRaw;
+         return `
+           <div class="ai-chat-item ${isCurrent ? 'is-current' : ''}">
+             <button type="button" class="ai-chat-item-open" data-ai-open-chat="${escapeHtml(c.id)}">
+               <strong class="ai-chat-item-title">${escapeHtml(c.title || 'Conversación')}${isLive ? ' <span class="ai-chat-item-live-badge">⏳ Respondiendo…</span>' : ''}</strong>
++              ${preview ? `<span class="ai-chat-item-preview">${escapeHtml(preview)}</span>` : ''}
+               <span class="ai-chat-item-meta">${escapeHtml(formatChatDate(c.updatedAt))} · ${msgCount} mensajes${imgCount ? ` · 📷 ${imgCount}` : ''}</span>
+             </button>
+-            <button type="button" class="btn btn-glass btn-sm ai-icon-btn" data-ai-delete-chat="${escapeHtml(c.id)}" title="Borrar este chat" aria-label="Borrar este chat">🗑️</button>
++            <div class="ai-chat-item-actions">
++              <button type="button" class="btn btn-glass btn-sm ai-icon-btn" data-ai-rename-chat="${escapeHtml(c.id)}" title="Renombrar chat" aria-label="Renombrar chat">✎</button>
++              <button type="button" class="btn btn-glass btn-sm ai-icon-btn" data-ai-delete-chat="${escapeHtml(c.id)}" title="Borrar este chat" aria-label="Borrar este chat">🗑️</button>
++            </div>
+           </div>
+         `;
+       }).join('');
+@@ -915,6 +1055,23 @@ window.MatInteractiva = window.MatInteractiva || {};
+         });
+       });
+ 
++      chatsListEl.querySelectorAll('[data-ai-rename-chat]').forEach((btn) => {
++        btn.addEventListener('click', async (ev) => {
++          ev.stopPropagation();
++          const id = btn.getAttribute('data-ai-rename-chat');
++          const item = list.find((c) => c.id === id);
++          if (!id || !item) return;
++          ns.Haptics?.light?.();
++          const nextTitle = typeof window !== 'undefined' && typeof window.prompt === 'function'
++            ? window.prompt('Nuevo título para la conversación:', item.title || '')
++            : null;
++          if (nextTitle && nextTitle.trim()) {
++            await renameSavedChat(id, nextTitle);
++            renderChatsPanel();
++          }
++        });
++      });
++
+       chatsListEl.querySelectorAll('[data-ai-delete-chat]').forEach((btn) => {
+         btn.addEventListener('click', (ev) => {
+           ev.stopPropagation();
+@@ -936,6 +1093,11 @@ window.MatInteractiva = window.MatInteractiva || {};
+       });
+     }
+ 
++    chatsSearchInput?.addEventListener('input', () => {
++      chatsSearchQuery = chatsSearchInput.value || '';
++      renderChatsPanel();
++    });
++
+     root.querySelector('#btn-ai-new-chat')?.addEventListener('click', () => {
+       ns.Haptics?.light?.();
+       resetToFreshChat();
+@@ -962,6 +1124,14 @@ window.MatInteractiva = window.MatInteractiva || {};
+       if (!chatsPanel) return;
+       ns.Haptics?.light?.();
+       const willOpen = chatsPanel.hidden;
++      if (isDesktopLayout()) {
++        desktopChatsCollapsed = !willOpen;
++        chatsPanel.hidden = !willOpen;
++        chatsToggleBtn.classList.toggle('is-active', willOpen);
++        chatsToggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
++        if (willOpen) renderChatsPanel();
++        return;
++      }
+       closeAllPopovers(willOpen ? 'chats' : null);
+       chatsPanel.hidden = !willOpen;
+       chatsToggleBtn.classList.toggle('is-active', willOpen);
+@@ -1043,6 +1213,22 @@ window.MatInteractiva = window.MatInteractiva || {};
+       });
+     }
+ 
++    const modelsSearchInput = root.querySelector('#ai-models-search');
++    const modelsFilterBtns = root.querySelectorAll('[data-ai-model-filter]');
++
++    modelsSearchInput?.addEventListener('input', () => {
++      modelsSearchQuery = modelsSearchInput.value || '';
++      renderModelsPanel();
++    });
++    modelsFilterBtns.forEach((btn) => {
++      btn.addEventListener('click', () => {
++        modelsFilterMode = btn.getAttribute('data-ai-model-filter') || 'todos';
++        modelsFilterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
++        ns.Haptics?.light?.();
++        renderModelsPanel();
++      });
++    });
++
+     async function renderModelsPanel() {
+       if (!modelsListEl || !modelsHwEl) return;
+       const nativeLlm = ns.Native && ns.Native.LLM;
+@@ -1050,21 +1236,30 @@ window.MatInteractiva = window.MatInteractiva || {};
+       const catalog = (orch && Array.isArray(orch.MODEL_CATALOG)) ? orch.MODEL_CATALOG : [];
+       const freeUnlocked = Boolean(getPrefs().aiFreeModeUnlocked);
+       const visibleCatalog = catalog.filter((m) => !m.devOnly || freeUnlocked);
++      const searchQ = modelsSearchQuery.trim().toLowerCase();
++      const matchesFilter = (name, desc, isBuiltin) => {
++        if (modelsFilterMode === 'incluidos' && !isBuiltin) return false;
++        if (modelsFilterMode === 'descargables' && isBuiltin) return false;
++        if (!searchQ) return true;
++        return `${name} ${desc}`.toLowerCase().includes(searchQ);
++      };
+ 
+-      const motorCardHtml = `
++      const motorCardHtml = matchesFilter('MateTic IA Instantánea', 'cálculo simbólico exacto derivadas integrales límites álgebra enciclopedia', true) ? `
+         <article class="ai-model-card ${!(nativeLlm && nativeLlm.isModelLoaded?.()) ? 'is-loaded' : ''}">
+           <div class="ai-model-card-head">
+             <div class="ai-model-title-col">
+-              <strong>⚡ MateTic IA Instantánea (0 MB)</strong>
++              <strong>⚡ MateTic IA Instantánea</strong>
+               <div class="ai-model-badges">
+                 <span class="ai-meta-pill">Incluida · 0 MB</span>
+                 ${!(nativeLlm && nativeLlm.isModelLoaded?.()) ? '<span class="ai-status-dot-pill"><span class="ai-live-dot"></span>Activa</span>' : ''}
+               </div>
+             </div>
+           </div>
+-          <p class="ai-model-desc"><strong>Para qué sirve:</strong> cálculo simbólico exacto (derivadas, integrales, límites, álgebra) y enciclopedia al instante.</p>
++          <p class="ai-model-desc">Cálculo simbólico exacto (derivadas, integrales, límites, álgebra) y enciclopedia al instante.</p>
+           ${nativeLlm && nativeLlm.isModelLoaded?.() ? '<div class="ai-model-actions"><button type="button" class="btn btn-outline btn-sm" id="btn-ai-use-deterministic">▶ Usar MateTic IA Instantánea</button></div>' : ''}
+         </article>
++      ` : '';
++      const visionCardHtml = matchesFilter('Visión de Imágenes', 'analiza fotos de cuadernos libros capturas OCR', true) ? `
+         <article class="ai-model-card ${isNativeAvailable ? 'is-loaded' : ''}">
+           <div class="ai-model-card-head">
+             <div class="ai-model-title-col">
+@@ -1076,30 +1271,41 @@ window.MatInteractiva = window.MatInteractiva || {};
+             <button type="button" class="ai-model-info-btn" data-ai-model-origin="vision" title="Información del motor de imágenes" aria-label="Información del motor de imágenes">!</button>
+           </div>
+           <p class="ai-model-origin-note" data-ai-origin-note="vision" hidden>La lectura de imágenes se basa en Google ML Kit sin conexión, adaptado por MateTic para reconocer ecuaciones y texto matemático.</p>
+-          <p class="ai-model-desc"><strong>Para qué sirve:</strong> analiza fotos de cuadernos, libros o capturas con <strong>📷</strong> para leer el problema y resolverlo.</p>
++          <p class="ai-model-desc">Analiza fotos de cuadernos, libros o capturas con <strong>📷</strong> para leer el problema y resolverlo.</p>
+         </article>
+-      `;
++      ` : '';
++      const builtinHtml = motorCardHtml + visionCardHtml;
+ 
+       if (!isNativeAvailable) {
+         modelsHwEl.textContent = 'Disponible en la app Android (todo sin conexión)';
+-        modelsListEl.innerHTML = motorCardHtml + visibleCatalog.map((m) => `
++        const filteredWeb = visibleCatalog.filter((m) => matchesFilter(m.name, `${m.specialty || ''} ${m.bestFor || ''} ${m.description || ''}`, false));
++        modelsListEl.innerHTML = builtinHtml + filteredWeb.map((m) => `
+           <article class="ai-model-card">
+             <div class="ai-model-card-head">
+               <div class="ai-model-title-col">
+                 <strong>${escapeHtml(m.name)}</strong>
+                 <div class="ai-model-badges">
+-                  ${m.devOnly ? '<span class="ai-meta-pill is-profile">🔓 Exclusivo Modo Libre</span>' : ''}
+-                  <span class="ai-meta-pill">${escapeHtml(m.specialty || m.tierLabel)}</span>
++                  ${m.devOnly ? '<span class="ai-meta-pill is-profile">🔓 Modo Libre</span>' : ''}
+                   <span class="ai-meta-pill">${escapeHtml(m.approxSizeLabel)}</span>
+-                  <span class="ai-meta-pill">Mín. ${m.minRamGb} GB RAM</span>
+                 </div>
+               </div>
+               <button type="button" class="ai-model-info-btn" data-ai-model-origin="${escapeHtml(m.id)}" title="Información del modelo base" aria-label="Información del modelo base">!</button>
+             </div>
++            <p class="ai-model-desc">${escapeHtml(m.bestFor || m.description)}</p>
++            <details class="ai-model-tech-details">
++              <summary>Detalles técnicos y requisitos</summary>
++              <div class="ai-model-tech-body">
++                <span><strong>Especialidad:</strong> ${escapeHtml(m.specialty || m.tierLabel)}</span>
++                <span><strong>RAM mínima:</strong> ${m.minRamGb} GB · <strong>Tamaño:</strong> ${escapeHtml(m.approxSizeLabel)}</span>
++                ${m.baseInfo ? `<span>${escapeHtml(m.baseInfo)}</span>` : ''}
++              </div>
++            </details>
+             <p class="ai-model-origin-note" data-ai-origin-note="${escapeHtml(m.id)}" hidden>${escapeHtml(m.baseInfo || '')}</p>
+-            <p class="ai-model-desc"><strong>Para qué sirve:</strong> ${escapeHtml(m.bestFor || m.description)}</p>
+           </article>
+         `).join('');
++        if (!modelsListEl.innerHTML.trim()) {
++          modelsListEl.innerHTML = '<p class="ai-chats-empty">Ningún modelo coincide con tu búsqueda o filtro.</p>';
++        }
+         bindOriginButtons();
+         return;
+       }
+@@ -1112,14 +1318,16 @@ window.MatInteractiva = window.MatInteractiva || {};
+       const rawModels = Array.isArray(caps.models) && caps.models.length ? caps.models : catalog;
+       const models = rawModels.filter((m) => {
+         const meta = catalog.find((c) => c.id === m.id) || m;
+-        return (!m.devOnly && !meta.devOnly) || freeUnlocked;
++        if (!((!m.devOnly && !meta.devOnly) || freeUnlocked)) return false;
++        return matchesFilter(meta.name || m.name, `${meta.specialty || ''} ${meta.bestFor || ''} ${meta.description || ''}`, false);
+       });
+-      modelsListEl.innerHTML = motorCardHtml + models.map((m) => {
++      modelsListEl.innerHTML = builtinHtml + models.map((m) => {
+         const meta = catalog.find((c) => c.id === m.id) || m;
+         const isDownloading = downloadState.modelId === m.id && downloadState.status === 'downloading';
+         const isLoaded = Boolean(m.loaded || (caps.loadedModelId && caps.loadedModelId === m.id));
+         const isInstalled = Boolean(m.installed);
+         const sizeLbl = m.sizeBytes ? formatBytesLabel(m.sizeBytes) : (meta.approxSizeLabel || formatBytesLabel(m.expectedBytes));
++        const statusLabel = isDownloading ? 'Descargando…' : isLoaded ? 'Activa' : isInstalled ? 'Descargado' : 'Disponible';
+ 
+         return `
+           <article class="ai-model-card ${isLoaded ? 'is-loaded' : ''}">
+@@ -1127,17 +1335,26 @@ window.MatInteractiva = window.MatInteractiva || {};
+               <div class="ai-model-title-col">
+                 <strong>${escapeHtml(meta.name || m.name)}</strong>
+                 <div class="ai-model-badges">
+-                  ${(m.devOnly || meta.devOnly) ? '<span class="ai-meta-pill is-profile">🔓 Exclusivo Modo Libre</span>' : ''}
+-                  <span class="ai-meta-pill">${escapeHtml(meta.specialty || meta.tierLabel || m.tierLabel || '')}</span>
+-                  <span class="ai-meta-pill">${escapeHtml(sizeLbl)}</span>
++                  ${(m.devOnly || meta.devOnly) ? '<span class="ai-meta-pill is-profile">🔓 Modo Libre</span>' : ''}
++                  ${isLoaded
++                    ? '<span class="ai-status-dot-pill"><span class="ai-live-dot"></span>Activa</span>'
++                    : `<span class="ai-meta-pill">${escapeHtml(statusLabel)}</span>`
++                  }
+                   ${m.recommended ? '<span class="ai-meta-pill is-profile">★ Recomendada</span>' : ''}
+-                  ${isLoaded ? '<span class="ai-status-dot-pill"><span class="ai-live-dot"></span>Activa</span>' : ''}
+                 </div>
+               </div>
+               <button type="button" class="ai-model-info-btn" data-ai-model-origin="${escapeHtml(m.id)}" title="Información del modelo base" aria-label="Información del modelo base">!</button>
+             </div>
++            <p class="ai-model-desc">${escapeHtml(meta.bestFor || meta.description || '')}</p>
++            <details class="ai-model-tech-details">
++              <summary>Detalles técnicos (${escapeHtml(sizeLbl)})</summary>
++              <div class="ai-model-tech-body">
++                <span><strong>Especialidad:</strong> ${escapeHtml(meta.specialty || meta.tierLabel || m.tierLabel || '')}</span>
++                <span><strong>Tamaño:</strong> ${escapeHtml(sizeLbl)}${meta.minRamGb ? ` · <strong>RAM mín.:</strong> ${meta.minRamGb} GB` : ''}</span>
++                ${meta.baseInfo ? `<span>${escapeHtml(meta.baseInfo)}</span>` : ''}
++              </div>
++            </details>
+             <p class="ai-model-origin-note" data-ai-origin-note="${escapeHtml(m.id)}" hidden>${escapeHtml(meta.baseInfo || '')}</p>
+-            <p class="ai-model-desc"><strong>Para qué sirve:</strong> ${escapeHtml(meta.bestFor || meta.description || '')}</p>
+             ${isDownloading ? `
+               <div class="ai-model-progress">
+                 <div class="progress-track"><div class="progress-fill" style="width:${downloadState.percent}%"></div></div>
+@@ -1154,12 +1371,15 @@ window.MatInteractiva = window.MatInteractiva || {};
+                 }
+                 <button type="button" class="btn btn-glass btn-sm" data-ai-model-delete="${escapeHtml(m.id)}">🗑️ Borrar</button>
+               ` : `
+-                <button type="button" class="btn btn-primary btn-sm" data-ai-model-install="${escapeHtml(m.id)}">⬇️ Descargar (${escapeHtml(sizeLbl)})</button>
++                <button type="button" class="btn btn-primary btn-sm" data-ai-model-install="${escapeHtml(m.id)}" ${downloadState.status === 'downloading' ? 'disabled' : ''}>⬇️ Descargar (${escapeHtml(sizeLbl)})</button>
+               `}
+             </div>
+           </article>
+         `;
+       }).join('');
++      if (!modelsListEl.innerHTML.trim()) {
++        modelsListEl.innerHTML = '<p class="ai-chats-empty">Ningún modelo coincide con tu búsqueda o filtro.</p>';
++      }
+ 
+       bindOriginButtons();
+ 
+@@ -1173,9 +1393,11 @@ window.MatInteractiva = window.MatInteractiva || {};
+       modelsListEl.querySelectorAll('[data-ai-model-install]').forEach((btn) => {
+         btn.addEventListener('click', async () => {
+           const id = btn.getAttribute('data-ai-model-install');
+-          if (!id) return;
++          if (!id || downloadState.status === 'downloading') return;
++          btn.disabled = true;
+           ns.Haptics?.confirm?.();
+           downloadState = { modelId: id, percent: 0, status: 'downloading', downloadedBytes: 0, totalBytes: 0 };
++          syncModelPillLabel();
+           renderModelsPanel();
+           unsubProgress();
+           unsubProgress = nativeLlm.onDownloadProgress((ev) => {
+@@ -1249,13 +1471,20 @@ window.MatInteractiva = window.MatInteractiva || {};
+       });
+ 
+       modelsListEl.querySelectorAll('[data-ai-model-delete]').forEach((btn) => {
+-        btn.addEventListener('click', async () => {
++        btn.addEventListener('click', () => {
+           const id = btn.getAttribute('data-ai-model-delete');
+           if (!id) return;
+           ns.Haptics?.light?.();
+-          await nativeLlm.deleteModel(id);
+-          renderModelsPanel();
+-          refreshActivateBanner();
++          showAiDeleteConfirm({
++            title: 'Eliminar modelo local',
++            message: 'Se eliminará este modelo de tu dispositivo para liberar espacio. Podrás volver a descargarlo cuando lo necesites.',
++            confirmLabel: 'Sí, eliminar modelo',
++            onConfirm: async () => {
++              await nativeLlm.deleteModel(id);
++              renderModelsPanel();
++              refreshActivateBanner();
++            }
++          });
+         });
+       });
+     }
+@@ -1587,10 +1816,19 @@ window.MatInteractiva = window.MatInteractiva || {};
+         return wrap;
+       }
+ 
++      const row = document.createElement('div');
++      row.className = 'ai-assistant-msg-row';
++      row.setAttribute('data-ai-role', 'assistant');
++      const avatar = document.createElement('div');
++      avatar.className = 'ai-msg-avatar';
++      avatar.setAttribute('aria-hidden', 'true');
++      avatar.innerHTML = buildAiStarImg(28, 'ai-star-spin');
+       const bubble = document.createElement('div');
+       populateAssistantBubble(bubble, entry);
+-      threadEl.appendChild(bubble);
+-      threadEl.scrollTop = threadEl.scrollHeight;
++      row.appendChild(avatar);
++      row.appendChild(bubble);
++      threadEl.appendChild(row);
++      scrollThreadIfNearBottom(true);
+       return bubble;
+     }
+ 
+@@ -1665,6 +1903,13 @@ window.MatInteractiva = window.MatInteractiva || {};
+       chatHistory = targetMessages;
+ 
+       appendBubble(userEntry);
++      const row = document.createElement('div');
++      row.className = 'ai-assistant-msg-row is-thinking';
++      row.setAttribute('data-ai-role', 'assistant');
++      const avatar = document.createElement('div');
++      avatar.className = 'ai-msg-avatar';
++      avatar.setAttribute('aria-hidden', 'true');
++      avatar.innerHTML = buildAiStarImg(28, 'ai-star-spin');
+       const thinkingBubble = document.createElement('div');
+       thinkingBubble.className = 'ai-chat-bubble is-assistant is-thinking';
+       thinkingBubble.innerHTML = `
+@@ -1674,10 +1919,26 @@ window.MatInteractiva = window.MatInteractiva || {};
+         </div>
+         <div class="ai-bubble-text ai-stream-live"></div>
+       `;
+-      threadEl.appendChild(thinkingBubble);
+-      threadEl.scrollTop = threadEl.scrollHeight;
++      row.appendChild(avatar);
++      row.appendChild(thinkingBubble);
++      threadEl.appendChild(row);
++      scrollThreadIfNearBottom(true);
+       const streamLiveEl = thinkingBubble.querySelector('.ai-stream-live');
+ 
++      let streamRafId = null;
++      let pendingStreamRender = null;
++      const flushStreamRender = () => {
++        streamRafId = null;
++        if (!pendingStreamRender) return;
++        const textToRender = pendingStreamRender;
++        pendingStreamRender = null;
++        if (mountedSurface && mountedSurface.chatId === targetChatId && mountedSurface.streamLiveEl) {
++          mountedSurface.streamLiveEl.innerHTML = renderRichParagraphs(textToRender);
++          scrollThreadIfNearBottom(false);
++          ns.Haptics?.triggerAiTypeTick?.();
++        }
++      };
++
+       activeGeneration = {
+         chatId: targetChatId,
+         abortRequested: false,
+@@ -1714,10 +1975,11 @@ window.MatInteractiva = window.MatInteractiva || {};
+                 lastStreamSaveAt = nowMs;
+                 persistChatRecord(targetChatId, targetMessages);
+               }
+-              if (mountedSurface && mountedSurface.chatId === targetChatId && mountedSurface.streamLiveEl) {
+-                mountedSurface.streamLiveEl.innerHTML = renderRichParagraphs(partialText);
+-                if (mountedSurface.threadEl) mountedSurface.threadEl.scrollTop = mountedSurface.threadEl.scrollHeight;
+-                ns.Haptics?.triggerAiTypeTick?.();
++              pendingStreamRender = partialText;
++              if (typeof requestAnimationFrame === 'function') {
++                if (!streamRafId) streamRafId = requestAnimationFrame(flushStreamRender);
++              } else {
++                flushStreamRender();
+               }
+             }
+           });
+@@ -1776,22 +2038,26 @@ window.MatInteractiva = window.MatInteractiva || {};
+ 
+       await persistChatRecord(targetChatId, targetMessages);
+ 
++      if (streamRafId && typeof cancelAnimationFrame === 'function') {
++        cancelAnimationFrame(streamRafId);
++        streamRafId = null;
++      }
+       if (mountedSurface && mountedSurface.chatId === targetChatId) {
+         chatHistory = targetMessages;
+         mountedSurface.setSendButtonState?.(false);
++        syncModelPillLabel();
+         if (!lastStreamText && !wasAborted && !finalEntry.blocked) {
+           ns.Haptics?.triggerAiTypeTick?.();
+         }
+         if (mountedSurface.thinkingBubble) {
++          mountedSurface.thinkingBubble.closest?.('.ai-assistant-msg-row')?.classList?.remove('is-thinking');
+           mountedSurface.populateAssistantBubble?.(mountedSurface.thinkingBubble, finalEntry);
+           mountedSurface.thinkingBubble = null;
+           mountedSurface.streamLiveEl = null;
+         } else {
+           mountedSurface.appendBubble?.(finalEntry);
+         }
+-        if (mountedSurface.threadEl) {
+-          mountedSurface.threadEl.scrollTop = mountedSurface.threadEl.scrollHeight;
+-        }
++        scrollThreadIfNearBottom(false);
+       }
+     }
+ 
+@@ -1833,9 +2099,11 @@ window.MatInteractiva = window.MatInteractiva || {};
+       if (mathPreviewVisual) {
+         if (!cleanCas) {
+           mathPreviewVisual.innerHTML = '';
++          mathPreviewVisual.hidden = true;
+         } else {
+           const tex = meta.latex || (ns.MathInput?.casStringToLatex ? ns.MathInput.casStringToLatex(cleanCas) : cleanCas);
+           mathPreviewVisual.innerHTML = ns.MathRenderer?.renderMath ? ns.MathRenderer.renderMath(tex, false) : tex;
++          mathPreviewVisual.hidden = false;
+         }
+       }
+     }
+@@ -1906,6 +2174,31 @@ window.MatInteractiva = window.MatInteractiva || {};
+ 
+     refreshActivateBanner();
+     loadSavedChatsAsync();
++    if (isDesktopLayout() && chatsPanel) {
++      chatsPanel.hidden = false;
++      chatsToggleBtn?.classList?.add('is-active');
++      chatsToggleBtn?.setAttribute('aria-expanded', 'true');
++      renderChatsPanel();
++    }
++
++    root.querySelector('#btn-ai-catalog-shortcut')?.addEventListener('click', () => {
++      modelsToggleBtn?.click();
++    });
++    root.querySelector('#btn-ai-topbar-new-chat')?.addEventListener('click', () => {
++      ns.Haptics?.light?.();
++      resetToFreshChat();
++    });
++    root.querySelectorAll('[data-ai-open-options]').forEach((chip) => {
++      chip.addEventListener('click', () => optionsToggleBtn?.click());
++    });
++    bindEmptySuggestionChips();
++
++    const onVisualViewportResize = () => {
++      if (!window.visualViewport) return;
++      const kb = Math.max(0, Math.round(window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop));
++      root.style.setProperty('--v5-kb-offset', `${kb}px`);
++    };
++    window.visualViewport?.addEventListener?.('resize', onVisualViewportResize);
+ 
+     return {
+       inputEl,
+@@ -1919,6 +2212,7 @@ window.MatInteractiva = window.MatInteractiva || {};
+         }
+         unsubProgress();
+         document.removeEventListener('pointerdown', onOutsidePointerDown, true);
++        window.visualViewport?.removeEventListener?.('resize', onVisualViewportResize);
+       }
+     };
+   }
+@@ -1958,16 +2252,19 @@ window.MatInteractiva = window.MatInteractiva || {};
+       <div class="matetic-ia-window matetic-ai-assistant-window">
+         <div class="ai-assistant-header ai-gemini-topbar">
+           <div class="ai-assistant-title-wrap">
+-            <button type="button" class="btn btn-outline btn-sm ai-icon-btn" id="btn-ai-toggle-chats" aria-expanded="false" aria-controls="ai-chats-panel" title="Chats guardados" aria-label="Chats guardados">💬</button>
++            <button type="button" class="btn btn-outline btn-sm ai-icon-btn" id="btn-ai-toggle-chats" aria-expanded="false" aria-controls="ai-chats-panel" title="Tus conversaciones" aria-label="Tus conversaciones">💬</button>
+             <button type="button" class="ai-model-pill-btn" id="btn-ai-toggle-models" aria-expanded="false" aria-controls="ai-models-panel" title="Cambiar o descargar modelo">
+-              <span class="ai-live-dot" aria-hidden="true"></span>
+-              <span class="ai-topbar-brand" id="matetic-ai-assistant-title">MateTic IA</span>
++              <span class="ai-live-dot ${escapeHtml(getAiConnectionStatus().stateClass)}" id="ai-topbar-status-dot" aria-hidden="true" title="${escapeHtml(getAiConnectionStatus().label)}"></span>
++              <span class="ai-topbar-brand" id="matetic-ai-assistant-title">MateTic AI</span>
+               <span class="ai-topbar-sep" aria-hidden="true">·</span>
+               <span id="ai-model-pill-label">${escapeHtml(getModelShortLabel())}</span>
+               <span aria-hidden="true">▾</span>
+             </button>
+           </div>
+           <div class="ai-header-actions">
++            <span class="ai-topbar-download-badge" id="ai-topbar-download-badge" hidden>⬇️ 0%</span>
++            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-catalog-shortcut" title="Abrir catálogo de modelos locales">Modelos</button>
++            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-topbar-new-chat" title="Iniciar nuevo chat">+ Nuevo</button>
+             <button type="button" class="btn btn-glass btn-sm ai-icon-btn" id="btn-ai-assistant-close" aria-label="Cerrar MateTic AI">✕</button>
+           </div>
+         </div>
+@@ -2051,16 +2348,20 @@ window.MatInteractiva = window.MatInteractiva || {};
+       <section class="ai-studio-shell">
+         <header class="ai-assistant-header ai-gemini-topbar">
+           <div class="ai-assistant-title-wrap">
+-            <button type="button" class="btn btn-outline btn-sm ai-icon-btn" id="btn-ai-toggle-chats" aria-expanded="false" aria-controls="ai-chats-panel" title="Chats guardados" aria-label="Chats guardados">💬</button>
++            <button type="button" class="btn btn-outline btn-sm ai-icon-btn" id="btn-ai-toggle-chats" aria-expanded="false" aria-controls="ai-chats-panel" title="Tus conversaciones" aria-label="Tus conversaciones">💬</button>
+             <button type="button" class="ai-model-pill-btn" id="btn-ai-toggle-models" aria-expanded="false" aria-controls="ai-models-panel" title="Cambiar o descargar modelo">
+-              <span class="ai-live-dot" aria-hidden="true"></span>
+-              <span class="ai-topbar-brand">MateTic IA</span>
++              <span class="ai-live-dot ${escapeHtml(getAiConnectionStatus().stateClass)}" id="ai-topbar-status-dot" aria-hidden="true" title="${escapeHtml(getAiConnectionStatus().label)}"></span>
++              <span class="ai-topbar-brand">MateTic AI</span>
+               <span class="ai-topbar-sep" aria-hidden="true">·</span>
+               <span id="ai-model-pill-label">${escapeHtml(getModelShortLabel())}</span>
+               <span aria-hidden="true">▾</span>
+             </button>
+           </div>
+-          <div class="ai-header-actions"></div>
++          <div class="ai-header-actions">
++            <span class="ai-topbar-download-badge" id="ai-topbar-download-badge" hidden>⬇️ 0%</span>
++            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-catalog-shortcut" title="Abrir catálogo de modelos locales">Modelos</button>
++            <button type="button" class="btn btn-outline btn-sm" id="btn-ai-topbar-new-chat" title="Iniciar nuevo chat">+ Nuevo</button>
++          </div>
+         </header>
+         ${buildWelcomeGuideMarkup()}
+         <section class="ai-studio-workspace">
+diff --git a/js/tools/calculator.js b/js/tools/calculator.js
+index 58453d9..a09ba54 100644
+--- a/js/tools/calculator.js
++++ b/js/tools/calculator.js
+@@ -284,58 +284,67 @@ window.MatInteractiva = window.MatInteractiva || {};
+           <!-- Panel de funciones en escritorio -->
+           <div class="calc-fn-panel" id="calc-fn-desktop-panel" hidden></div>
+ 
+-          <!-- Fila de Memoria y Grados -->
+-          <div class="calc-memory-row">
+-            <button type="button" class="calc-key fn-key" data-mem="MC" title="Limpiar memoria">MC</button>
+-            <button type="button" class="calc-key fn-key" data-mem="MR" title="Insertar valor en memoria">MR</button>
+-            <button type="button" class="calc-key fn-key" data-mem="M+" title="Sumar resultado a memoria">M+</button>
+-            <button type="button" class="calc-key fn-key" data-mem="M-" title="Restar resultado a memoria">M−</button>
+-            <button type="button" class="calc-key fn-key" data-insert="ans" title="Insertar último resultado">ANS</button>
+-            <button type="button" class="calc-key fn-key" data-insert="°" title="Símbolo de grados sexagesimales">°</button>
+-          </div>
++          <!-- Panel Científico y Memoria (plegable en móvil, abierto en tablet/escritorio) -->
++          <details class="calc-sci-drawer" id="calc-sci-drawer" ${typeof window === 'undefined' || window.innerWidth >= 768 ? 'open' : ''}>
++            <summary class="calc-sci-drawer-summary">
++              <span>🔬 Funciones científicas y memoria</span>
++              <span class="calc-sci-chevron" aria-hidden="true">▾</span>
++            </summary>
++            <div class="calc-sci-drawer-body">
++              <div class="calc-memory-row">
++                <button type="button" class="calc-key fn-key" data-mem="MC" title="Limpiar memoria">MC</button>
++                <button type="button" class="calc-key fn-key" data-mem="MR" title="Insertar valor en memoria">MR</button>
++                <button type="button" class="calc-key fn-key" data-mem="M+" title="Sumar resultado a memoria">M+</button>
++                <button type="button" class="calc-key fn-key" data-mem="M-" title="Restar resultado a memoria">M−</button>
++                <button type="button" class="calc-key fn-key" data-insert="ans" title="Insertar último resultado">ANS</button>
++                <button type="button" class="calc-key fn-key" data-insert="°" title="Símbolo de grados sexagesimales">°</button>
++              </div>
++              <div class="calc-sci-grid">
++                <button type="button" class="calc-key fn-key" data-insert="sin(">sen</button>
++                <button type="button" class="calc-key fn-key" data-insert="cos(">cos</button>
++                <button type="button" class="calc-key fn-key" data-insert="tan(">tan</button>
++                <button type="button" class="calc-key fn-key" data-insert="pi">π</button>
++                <button type="button" class="calc-key fn-key" data-insert="e">e</button>
++                <button type="button" class="calc-key fn-key" data-insert="asin(">arcsen</button>
++                <button type="button" class="calc-key fn-key" data-insert="acos(">arccos</button>
++                <button type="button" class="calc-key fn-key" data-insert="atan(">arctg</button>
++                <button type="button" class="calc-key fn-key" data-insert="^2">x²</button>
++                <button type="button" class="calc-key fn-key" data-insert="^">xʸ</button>
++                <button type="button" class="calc-key fn-key" data-insert="sqrt(">√x</button>
++                <button type="button" class="calc-key fn-key" data-insert="ln(">ln</button>
++                <button type="button" class="calc-key fn-key" data-insert="log(">log₁₀</button>
++                <button type="button" class="calc-key fn-key" data-insert="!">n!</button>
++                <button type="button" class="calc-key fn-key" data-insert="abs(">|x|</button>
++              </div>
++            </div>
++          </details>
+ 
+-          <!-- Teclado Científico Completo -->
+-          <div class="calc-keypad-grid">
+-            <button type="button" class="calc-key fn-key" data-insert="sin(">sen</button>
+-            <button type="button" class="calc-key fn-key" data-insert="cos(">cos</button>
+-            <button type="button" class="calc-key fn-key" data-insert="tan(">tan</button>
+-            <button type="button" class="calc-key fn-key" data-insert="pi">π</button>
+-            <button type="button" class="calc-key fn-key" data-insert="e">e</button>
++          <!-- Teclado Esencial Siempre Visible (4 columnas ergonómicas en móvil) -->
++          <div class="calc-keypad-grid calc-essential-grid">
+             <button type="button" class="calc-key danger-key" data-action="clear">AC</button>
+-
+-            <button type="button" class="calc-key fn-key" data-insert="asin(">arcsen</button>
+-            <button type="button" class="calc-key fn-key" data-insert="acos(">arccos</button>
+-            <button type="button" class="calc-key fn-key" data-insert="atan(">arctg</button>
+             <button type="button" class="calc-key fn-key" data-insert="(">(</button>
+             <button type="button" class="calc-key fn-key" data-insert=")">)</button>
+             <button type="button" class="calc-key danger-key" data-action="backspace" title="Borrar token o carácter anterior">⌫</button>
+ 
+-            <button type="button" class="calc-key fn-key" data-insert="^2">x²</button>
+-            <button type="button" class="calc-key fn-key" data-insert="^">xʸ</button>
+-            <button type="button" class="calc-key fn-key" data-insert="sqrt(">√x</button>
+             <button type="button" class="calc-key num-key" data-insert="7">7</button>
+             <button type="button" class="calc-key num-key" data-insert="8">8</button>
+             <button type="button" class="calc-key num-key" data-insert="9">9</button>
++            <button type="button" class="calc-key op-key" data-insert="/">÷</button>
+ 
+-            <button type="button" class="calc-key fn-key" data-insert="ln(">ln</button>
+-            <button type="button" class="calc-key fn-key" data-insert="log(">log₁₀</button>
+-            <button type="button" class="calc-key fn-key" data-insert="!">n!</button>
+             <button type="button" class="calc-key num-key" data-insert="4">4</button>
+             <button type="button" class="calc-key num-key" data-insert="5">5</button>
+             <button type="button" class="calc-key num-key" data-insert="6">6</button>
+-
+-            <button type="button" class="calc-key fn-key" data-insert="abs(">|x|</button>
+             <button type="button" class="calc-key op-key" data-insert="*">×</button>
+-            <button type="button" class="calc-key op-key" data-insert="/">÷</button>
++
+             <button type="button" class="calc-key num-key" data-insert="1">1</button>
+             <button type="button" class="calc-key num-key" data-insert="2">2</button>
+             <button type="button" class="calc-key num-key" data-insert="3">3</button>
+-
+-            <button type="button" class="calc-key op-key" data-insert="+">+</button>
+             <button type="button" class="calc-key op-key" data-insert="-">−</button>
++
+             <button type="button" class="calc-key num-key" data-insert="0">0</button>
+             <button type="button" class="calc-key num-key" data-insert=".">.</button>
+             <button type="button" class="calc-key equal-key" data-action="evaluate">=</button>
++            <button type="button" class="calc-key op-key" data-insert="+">+</button>
+           </div>
+ 
+           <details class="precision-notice no-print">
+diff --git a/js/tools/daily-practice.js b/js/tools/daily-practice.js
+index c7e8bf6..f8ad887 100644
+--- a/js/tools/daily-practice.js
++++ b/js/tools/daily-practice.js
+@@ -201,11 +201,11 @@ window.MatInteractiva = window.MatInteractiva || {};
+         <section class="subject-header-card dp-hero-card">
+           <div class="subject-header-top">
+             <div class="subject-header-title-wrap">
+-              <div class="subject-header-symbol" style="background: linear-gradient(135deg, #059669, #10B981);">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('practica-diaria', 48) : '⚡'}</div>
++              <div class="subject-header-symbol has-artwork">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('practica-diaria', 48) : '⚡'}</div>
+               <div>
+-                <h1 class="subject-header-title">Modo Práctica Diaria</h1>
++                <h1 class="subject-header-title">Práctica Diaria</h1>
+                 <p class="subject-header-desc">
+-                  Entrena con sesiones enfocadas de 3 a 5 minutos eligiendo materia, tema específico (Aritmética, Álgebra, Factorización, Racionalización, Cálculo…) y nivel de dificultad.
++                  Resuelve ${dpState.sessionLength} reactivos en sesiones cortas para mantener tu progreso al día.
+                 </p>
+               </div>
+             </div>
+@@ -230,9 +230,19 @@ window.MatInteractiva = window.MatInteractiva || {};
+         <div class="dp-lobby-layout">
+           <div class="dp-lobby-main">
+             <section class="content-card dp-config-card">
++          <div class="dp-start-hero-bar">
++            <div class="dp-start-hero-info">
++              <strong>Listo para practicar</strong>
++              <span>${dpState.mode === 'errores' ? 'Repaso de errores' : dpState.mode === 'materia' ? 'Por materia o tema' : 'Reto mixto'} · ${dpState.sessionLength} reactivos · ${matchingCount} disponibles</span>
++            </div>
++            <button type="button" class="btn btn-primary dp-start-btn" id="btn-dp-start">
++              ▶ Comenzar práctica
++            </button>
++          </div>
++
+           <div class="dp-config-section-head">
+-            <h2>1. Atajos rápidos de materia o tema</h2>
+-            <span class="dp-available-pill">${matchingCount} reactivos disponibles</span>
++            <h2>1. Atajo rápido de tema</h2>
++            <span class="dp-available-pill">${matchingCount} reactivos</span>
+           </div>
+           <div class="dp-quick-presets" role="group" aria-label="Atajos rápidos de tema">
+             ${QUICK_TOPIC_PRESETS.map((p) => {
+@@ -357,11 +367,8 @@ window.MatInteractiva = window.MatInteractiva || {};
+           </details>
+ 
+           <div class="dp-start-row">
+-            <button type="button" class="btn btn-primary dp-start-btn" id="btn-dp-start">
+-              🚀 Comenzar Práctica Diaria →
+-            </button>
+             <button type="button" class="btn btn-outline btn-sm ai-trigger-btn" data-open-matetic-ai="true" data-ai-view="practica-diaria">
+-              ✨ Preguntar a MateTic AI
++              ✨ Consultar duda en MateTic AI
+             </button>
+           </div>
+             </section>
+diff --git a/js/tools/diagnostic-route.js b/js/tools/diagnostic-route.js
+index 657117d..2e44d3c 100644
+--- a/js/tools/diagnostic-route.js
++++ b/js/tools/diagnostic-route.js
+@@ -319,8 +319,8 @@ window.MatInteractiva = window.MatInteractiva || {};
+     const activeId = selectedNodeId || (col1[0]?.id || 'root');
+ 
+     const maxRows = Math.max(col1.length, col2.length, col3.length, 2);
+-    const rowH = 70;
+-    const height = Math.max(264, maxRows * rowH + 80);
++    const rowH = 84;
++    const height = Math.max(296, maxRows * rowH + 88);
+     const rootY = Math.round(height / 2);
+ 
+     const yPos = (idx, len) => {
+@@ -665,23 +665,34 @@ window.MatInteractiva = window.MatInteractiva || {};
+       `;
+     };
+ 
+-    const mapData = saved ? buildDiagnosticMindMapData(saved) : null;
+-    if (mapData) {
+-      const validIds = new Set(mapData.allNodes.map((n) => n.id));
+-      if (!diagState.selectedNodeId || !validIds.has(diagState.selectedNodeId)) {
+-        diagState.selectedNodeId = mapData.col1[0]?.id || 'root';
+-      }
++    const fallbackSaved = saved || {
++      percentage: 0,
++      correct: 0,
++      total: 12,
++      areas: [
++        { topicId: 'aritmetica', topicName: 'Aritmética y Bases', correct: 0, total: 3, pct: 40, priority: 'alta', curriculum: { subjectId: 'aritmetica', topicId: 'arit-1' }, prereqs: [{ subjectId: 'notacion-matematica', topicId: 'not-1', title: 'Notación Matemática', reason: 'lenguaje simbólico base' }] },
++        { topicId: 'algebra', topicName: 'Álgebra', correct: 0, total: 3, pct: 50, priority: 'alta', curriculum: { subjectId: 'algebra', topicId: 'alg-1' }, prereqs: [{ subjectId: 'aritmetica', topicId: 'arit-1', title: 'Números Reales', reason: 'jerarquía y exponentes' }] },
++        { topicId: 'funciones', topicName: 'Funciones', correct: 0, total: 3, pct: 70, priority: 'media', curriculum: { subjectId: 'funciones', topicId: 'func-1' }, prereqs: [{ subjectId: 'algebra', topicId: 'alg-1', title: 'Factorización', reason: 'simplificación algebraica' }] },
++        { topicId: 'derivadas', topicName: 'Derivadas', correct: 0, total: 3, pct: 85, priority: 'solida', curriculum: { subjectId: 'derivadas', topicId: 'der-1' }, prereqs: [] }
++      ]
++    };
++    const mapData = buildDiagnosticMindMapData(fallbackSaved);
++    const validIds = new Set(mapData.allNodes.map((n) => n.id));
++    if (!diagState.selectedNodeId || !validIds.has(diagState.selectedNodeId)) {
++      diagState.selectedNodeId = mapData.col1[0]?.id || 'root';
+     }
+-    const activeNode = mapData ? (mapData.allNodes.find((n) => n.id === diagState.selectedNodeId) || mapData.rootNode) : null;
++    const activeNode = mapData.allNodes.find((n) => n.id === diagState.selectedNodeId) || mapData.rootNode;
++    const isLevelsView = diagState.mapViewMode === 'levels';
++    const mapZoomPct = Number(diagState.mapZoom || 100);
+ 
+     container.innerHTML = `
+       <header class="content-card diag-hero-card">
+         <div class="diag-hero-top">
+           <div>
+             <span class="hero-badge">🧭 MI RUTA DE ESTUDIO Y DIAGNÓSTICO</span>
+-            <h1 style="margin:0.45rem 0 0.35rem;">Evaluación Inicial y Mapa de Ruta Personalizada</h1>
++            <h1 style="margin:0.45rem 0 0.35rem;">Evaluación Inicial y Mapa Conceptual</h1>
+             <p class="theory-paragraph no-margin">
+-              Diagnóstico general opcional de 12 reactivos que detecta qué bases previas necesitas reforzar primero y construye un mapa mental claro con tu ruta de estudio.
++              Explora tu ruta por niveles o en mapa visual interactivo. Toca cualquier nodo para ver su explicación y acceder directo a Teoría, Fórmulas o Práctica.
+             </p>
+           </div>
+           ${saved ? `
+@@ -693,37 +704,78 @@ window.MatInteractiva = window.MatInteractiva || {};
+         </div>
+       </header>
+ 
+-      ${saved && priorityGroups ? `
+-        <section class="content-card diag-saved-route-card" aria-label="Mapa mental y ruta de estudio recomendada">
+-          <div class="diag-saved-head">
+-            <div>
+-              <h2>🗺️ Mapa Mental de Tu Ruta de Estudio</h2>
+-              <p class="theory-paragraph no-margin">Sigue el orden de izquierda a derecha: primero las bases necesarias, luego los temas a reforzar.</p>
+-            </div>
+-            <button type="button" class="btn btn-outline btn-sm" id="btn-diag-reset">↺ Reiniciar diagnóstico</button>
++      <section class="content-card diag-saved-route-card" aria-label="Mapa conceptual y ruta de estudio">
++        <div class="diag-saved-head">
++          <div>
++            <h2>🗺️ ${saved ? 'Mapa Conceptual de Tu Ruta' : 'Mapa Conceptual Curricular'}</h2>
++            <p class="theory-paragraph no-margin">Orden sugerido de izquierda a derecha: bases previas, áreas a reforzar y fortalezas.</p>
+           </div>
+-          <div class="diag-mindmap-scroll">
+-            ${buildDiagnosticMindMapSvg(saved, diagState.selectedNodeId)}
++          ${saved ? '<button type="button" class="btn btn-outline btn-sm" id="btn-diag-reset">↺ Reiniciar diagnóstico</button>' : ''}
++        </div>
++
++        <div class="diag-map-toolbar" role="toolbar" aria-label="Controles del mapa conceptual">
++          <div class="diag-map-view-tabs" role="group" aria-label="Modo de visualización">
++            <button type="button" class="btn btn-sm ${!isLevelsView ? 'btn-primary' : 'btn-outline'}" data-diag-view="svg">🗺️ Mapa visual</button>
++            <button type="button" class="btn btn-sm ${isLevelsView ? 'btn-primary' : 'btn-outline'}" data-diag-view="levels">📑 Por niveles</button>
+           </div>
+-          ${mapData ? `
+-            <div class="diag-mindmap-chips" role="tablist" aria-label="Bloques del mapa mental">
+-              ${mapData.allNodes.map((n) => `
+-                <button type="button" class="diag-map-chip is-${n.tone} ${n.id === activeNode?.id ? 'is-selected' : ''}" data-diag-node-id="${n.id}" aria-pressed="${n.id === activeNode?.id ? 'true' : 'false'}">
+-                  ${escSvg(n.title)}
+-                </button>
+-              `).join('')}
++          <div class="diag-map-zoom-controls" ${isLevelsView ? 'hidden' : ''}>
++            <button type="button" class="btn btn-outline btn-sm" id="btn-diag-zoom-out" aria-label="Alejar mapa">−</button>
++            <button type="button" class="btn btn-glass btn-sm" id="btn-diag-zoom-reset" aria-label="Restablecer zoom">${mapZoomPct}%</button>
++            <button type="button" class="btn btn-outline btn-sm" id="btn-diag-zoom-in" aria-label="Acercar mapa">+</button>
++          </div>
++        </div>
++
++        <div class="diag-mindmap-scroll" id="diag-mindmap-scroll" ${isLevelsView ? 'hidden' : ''}>
++          <div class="diag-mindmap-zoom-stage" id="diag-mindmap-zoom-stage" style="width:${mapZoomPct}%; min-width:${Math.round(560 * mapZoomPct / 100)}px;">
++            ${buildDiagnosticMindMapSvg(fallbackSaved, diagState.selectedNodeId)}
++          </div>
++        </div>
++
++        <div class="diag-mindmap-levels" id="diag-mindmap-levels" ${isLevelsView ? '' : 'hidden'}>
++          <div class="diag-level-group">
++            <span class="diag-level-label is-base">1. Bases previas</span>
++            <div class="diag-level-nodes">
++              ${mapData.col1.map((n) => `<button type="button" class="diag-level-node-btn is-base ${n.id === activeNode?.id ? 'is-selected' : ''}" data-diag-node-id="${n.id}" aria-pressed="${n.id === activeNode?.id ? 'true' : 'false'}"><strong>${escSvg(n.title)}</strong><small>${escSvg(n.subtitle)}</small></button>`).join('')}
+             </div>
+-            <div class="diag-mindmap-detail" id="diag-mindmap-detail" aria-live="polite">
+-              ${renderMindMapDetailMarkup(activeNode)}
++          </div>
++          <div class="diag-level-group">
++            <span class="diag-level-label is-focus">2. Áreas a reforzar</span>
++            <div class="diag-level-nodes">
++              ${mapData.col2.map((n) => `<button type="button" class="diag-level-node-btn is-focus ${n.id === activeNode?.id ? 'is-selected' : ''}" data-diag-node-id="${n.id}" aria-pressed="${n.id === activeNode?.id ? 'true' : 'false'}"><strong>${escSvg(n.title)}</strong><small>${escSvg(n.subtitle)}</small></button>`).join('')}
+             </div>
+-          ` : ''}
++          </div>
++          <div class="diag-level-group">
++            <span class="diag-level-label is-ok">3. Fortalezas</span>
++            <div class="diag-level-nodes">
++              ${mapData.col3.map((n) => `<button type="button" class="diag-level-node-btn is-ok ${n.id === activeNode?.id ? 'is-selected' : ''}" data-diag-node-id="${n.id}" aria-pressed="${n.id === activeNode?.id ? 'true' : 'false'}"><strong>${escSvg(n.title)}</strong><small>${escSvg(n.subtitle)}</small></button>`).join('')}
++            </div>
++          </div>
++        </div>
++
++        <div class="diag-map-legend" aria-label="Leyenda de colores">
++          <span class="diag-legend-item"><i class="diag-dot is-base"></i>Base previa</span>
++          <span class="diag-legend-item"><i class="diag-dot is-focus"></i>A reforzar</span>
++          <span class="diag-legend-item"><i class="diag-dot is-ok"></i>Dominada</span>
++        </div>
++
++        <div class="diag-mindmap-chips" role="tablist" aria-label="Bloques del mapa mental">
++          ${mapData.allNodes.map((n) => `
++            <button type="button" class="diag-map-chip is-${n.tone} ${n.id === activeNode?.id ? 'is-selected' : ''}" data-diag-node-id="${n.id}" aria-pressed="${n.id === activeNode?.id ? 'true' : 'false'}">
++              ${escSvg(n.title)}
++            </button>
++          `).join('')}
++        </div>
++        <div class="diag-mindmap-detail" id="diag-mindmap-detail" aria-live="polite">
++          ${renderMindMapDetailMarkup(activeNode)}
++        </div>
++        ${saved && priorityGroups ? `
+           <div class="diag-route-list">
+             ${priorityGroups.alta.map((a) => renderDetailedArea(a, '🔴 Prioridad alta', 'is-high')).join('')}
+             ${priorityGroups.media.map((a) => renderDetailedArea(a, '🟡 Refuerzo', 'is-mid')).join('')}
+             ${priorityGroups.solida.map((a) => renderDetailedArea(a, '🟢 Dominada', 'is-ok')).join('')}
+           </div>
+-        </section>
+-      ` : ''}
++        ` : ''}
++      </section>
+ 
+       <section class="content-card diag-setup-card" aria-label="Configurar evaluación diagnóstica">
+         <h2>${saved ? '↻ Repetir o personalizar diagnóstico general' : '🚀 Comenzar evaluación diagnóstica general (Opcional)'}</h2>
+@@ -793,7 +845,30 @@ window.MatInteractiva = window.MatInteractiva || {};
+         if (!found) return;
+         diagState.selectedNodeId = nodeId;
+         ns.Haptics?.light?.();
+-        container.querySelectorAll('[data-diag-node-id]').forEach((el) => {
++        container.querySelectorAll('[data-diag-view]').forEach((btn) => {
++        btn.addEventListener('click', () => {
++          diagState.mapViewMode = btn.getAttribute('data-diag-view') === 'levels' ? 'levels' : 'svg';
++          ns.Haptics?.light?.();
++          renderDiagnosticView(container);
++        });
++      });
++
++      const applyMapZoom = (nextZoom) => {
++        const clamped = Math.max(70, Math.min(180, nextZoom));
++        diagState.mapZoom = clamped;
++        const stage = container.querySelector('#diag-mindmap-zoom-stage');
++        const lbl = container.querySelector('#btn-diag-zoom-reset');
++        if (stage) {
++          stage.style.width = `${clamped}%`;
++          stage.style.minWidth = `${Math.round(560 * clamped / 100)}px`;
++        }
++        if (lbl) lbl.textContent = `${clamped}%`;
++      };
++      container.querySelector('#btn-diag-zoom-in')?.addEventListener('click', () => applyMapZoom((diagState.mapZoom || 100) + 20));
++      container.querySelector('#btn-diag-zoom-out')?.addEventListener('click', () => applyMapZoom((diagState.mapZoom || 100) - 20));
++      container.querySelector('#btn-diag-zoom-reset')?.addEventListener('click', () => applyMapZoom(100));
++
++      container.querySelectorAll('[data-diag-node-id]').forEach((el) => {
+           const isMatch = el.getAttribute('data-diag-node-id') === nodeId;
+           el.classList.toggle('is-selected', isMatch);
+           el.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+@@ -809,6 +884,29 @@ window.MatInteractiva = window.MatInteractiva || {};
+         }
+       };
+ 
++      container.querySelectorAll('[data-diag-view]').forEach((btn) => {
++        btn.addEventListener('click', () => {
++          diagState.mapViewMode = btn.getAttribute('data-diag-view') === 'levels' ? 'levels' : 'svg';
++          ns.Haptics?.light?.();
++          renderDiagnosticView(container);
++        });
++      });
++
++      const applyMapZoom = (nextZoom) => {
++        const clamped = Math.max(70, Math.min(180, nextZoom));
++        diagState.mapZoom = clamped;
++        const stage = container.querySelector('#diag-mindmap-zoom-stage');
++        const lbl = container.querySelector('#btn-diag-zoom-reset');
++        if (stage) {
++          stage.style.width = `${clamped}%`;
++          stage.style.minWidth = `${Math.round(560 * clamped / 100)}px`;
++        }
++        if (lbl) lbl.textContent = `${clamped}%`;
++      };
++      container.querySelector('#btn-diag-zoom-in')?.addEventListener('click', () => applyMapZoom((diagState.mapZoom || 100) + 20));
++      container.querySelector('#btn-diag-zoom-out')?.addEventListener('click', () => applyMapZoom((diagState.mapZoom || 100) - 20));
++      container.querySelector('#btn-diag-zoom-reset')?.addEventListener('click', () => applyMapZoom(100));
++
+       container.querySelectorAll('[data-diag-node-id]').forEach((el) => {
+         el.addEventListener('click', () => selectMindMapNode(el.getAttribute('data-diag-node-id')));
+         el.addEventListener('keydown', (ev) => {
+diff --git a/js/tools/tool-artwork.js b/js/tools/tool-artwork.js
+index d9dd010..c090629 100644
+--- a/js/tools/tool-artwork.js
++++ b/js/tools/tool-artwork.js
+@@ -1,9 +1,8 @@
+ /* ==========================================================================
+-   MATETIC - Emblemas SVG Ilustrados para Herramientas No Teóricas
++   MATETIC - Emblemas SVG Minimalistas para Apartados, Herramientas y Materias
+    Archivo: js/tools/tool-artwork.js
+-   Provee ilustraciones vectoriales limpias con gradientes únicos (sin URLs
+-   externas ni emojis planos) para Práctica Diaria, PrepMat, Editor,
+-   Graficador, Calculadora, Solucionador, Formularios y Cuaderno.
++   Diseños geométricos minimalistas en zona segura (12..36 sobre 48x48)
++   conservando el tono y color distintivo de cada apartado sin desbordes.
+    ========================================================================== */
+ 
+ window.MatInteractiva = window.MatInteractiva || {};
+@@ -19,116 +18,262 @@ window.MatInteractiva = window.MatInteractiva || {};
+   }
+ 
+   const TOOL_PALETTES = {
+-    'practica-diaria': { c1: '#059669', c2: '#0d9488', c3: '#06b6d4', label: 'Práctica Diaria' },
+-    prepmat:           { c1: '#4338ca', c2: '#6366f1', c3: '#f59e0b', label: 'PrepMat Exámenes' },
+-    editor:            { c1: '#6d28d9', c2: '#4f46e5', c3: '#38bdf8', label: 'Editor Matemático' },
++    dashboard:         { c1: '#4338ca', c2: '#5146e5', c3: '#06b6d4', label: 'Panel Principal' },
++    'practica-diaria': { c1: '#059669', c2: '#0d9488', c3: '#14b8a6', label: 'Práctica Diaria' },
++    diagnostico:       { c1: '#0d9488', c2: '#2563eb', c3: '#38bdf8', label: 'Mi Ruta y Diagnóstico' },
++    prepmat:           { c1: '#4338ca', c2: '#5146e5', c3: '#f59e0b', label: 'PrepMat Exámenes' },
++    editor:            { c1: '#6d28d9', c2: '#5146e5', c3: '#38bdf8', label: 'Editor Matemático' },
+     graficador:        { c1: '#1d4ed8', c2: '#0284c7', c3: '#22d3ee', label: 'Graficador' },
+     calculadora:       { c1: '#1e293b', c2: '#334155', c3: '#f59e0b', label: 'Calculadora Científica' },
+     solucionador:      { c1: '#0f766e', c2: '#2563eb', c3: '#34d399', label: 'Resolución Guiada' },
+     formularios:       { c1: '#1e40af', c2: '#3b82f6', c3: '#60a5fa', label: 'Formularios' },
+-    cuaderno:          { c1: '#0369a1', c2: '#2563eb', c3: '#818cf8', label: 'Cuaderno Imprimible' }
++    cuaderno:          { c1: '#0369a1', c2: '#2563eb', c3: '#818cf8', label: 'Cuaderno Imprimible' },
++    milimetrica:       { c1: '#0369a1', c2: '#0284c7', c3: '#38bdf8', label: 'Hojas Milimétricas' },
++    procedimiento:     { c1: '#0f766e', c2: '#0d9488', c3: '#2dd4bf', label: 'Hoja de Procedimiento' },
++    hojas:             { c1: '#1d4ed8', c2: '#4f46e5', c3: '#818cf8', label: 'Hojas Raya / Cuadrícula' },
++    legal:             { c1: '#334155', c2: '#1e293b', c3: '#0f172a', label: 'Legal y Privacidad' },
++    'numerus-cas':     { c1: '#312e81', c2: '#4f46e5', c3: '#eab308', label: 'NUMERUS CAS' }
+   };
+ 
+-  function buildInnerShapes(toolId, accentId) {
++  const SUBJECT_PALETTES = {
++    'notacion-matematica': { c1: '#0f766e', c2: '#0d9488', c3: '#2dd4bf', label: 'Expresiones y Notación Matemática' },
++    aritmetica:            { c1: '#2563eb', c2: '#3b82f6', c3: '#60a5fa', label: 'Aritmética' },
++    algebra:               { c1: '#1d4ed8', c2: '#2563eb', c3: '#6366f1', label: 'Álgebra' },
++    geometria:             { c1: '#0284c7', c2: '#0ea5e9', c3: '#38bdf8', label: 'Geometría Euclidiana' },
++    'geometria-analitica': { c1: '#0369a1', c2: '#0284c7', c3: '#22d3ee', label: 'Geometría Analítica y Cónicas' },
++    trigonometria:         { c1: '#0d9488', c2: '#14b8a6', c3: '#2dd4bf', label: 'Trigonometría' },
++    funciones:             { c1: '#4f46e5', c2: '#6366f1', c3: '#818cf8', label: 'Funciones' },
++    limites:               { c1: '#4338ca', c2: '#4f46e5', c3: '#818cf8', label: 'Límites' },
++    derivadas:             { c1: '#1e40af', c2: '#1d4ed8', c3: '#3b82f6', label: 'Derivadas' },
++    integrales:            { c1: '#1e3a8a', c2: '#1e40af', c3: '#3b82f6', label: 'Integrales' },
++    calculo:               { c1: '#0f172a', c2: '#1e293b', c3: '#3b82f6', label: 'Cálculo diferencial e integral' },
++    'algebra-lineal':      { c1: '#6d28d9', c2: '#7c3aed', c3: '#a78bfa', label: 'Álgebra Lineal y Vectores' },
++    probabilidad:          { c1: '#047857', c2: '#059669', c3: '#34d399', label: 'Probabilidad y Estadística' }
++  };
++
++  function buildInnerShapes(toolId) {
+     switch (toolId) {
++      case 'dashboard':
++        return `
++          <rect x="13" y="13" width="9" height="9" rx="2.5" stroke="#ffffff" stroke-width="2.1"/>
++          <rect x="26" y="13" width="9" height="9" rx="2.5" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="2.1"/>
++          <rect x="13" y="26" width="9" height="9" rx="2.5" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="2.1"/>
++          <rect x="26" y="26" width="9" height="9" rx="2.5" stroke="#a7f3d0" stroke-width="2.1"/>
++        `;
+       case 'practica-diaria':
+         return `
+-          <circle cx="24" cy="24" r="14.5" stroke="rgba(255,255,255,0.38)" stroke-width="1.8" stroke-dasharray="4 3"/>
+-          <circle cx="24" cy="24" r="9.5" stroke="rgba(255,255,255,0.75)" stroke-width="1.8"/>
+-          <path d="M25.5 11.5L17.5 24.5H23.8L22.2 36.5L31.5 22.8H25L25.5 11.5Z" fill="#ffffff" stroke="url(#${accentId})" stroke-width="1.1" stroke-linejoin="round"/>
+-          <circle cx="34.5" cy="13.5" r="2.2" fill="#fde047"/>
++          <circle cx="24" cy="24" r="11.5" stroke="rgba(255,255,255,0.45)" stroke-width="1.8"/>
++          <path d="M25.5 13.5L18.5 24.5H24L22.5 34.5L29.5 23.5H24L25.5 13.5Z" fill="#ffffff" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
++        `;
++      case 'diagnostico':
++        return `
++          <circle cx="24" cy="24" r="11" stroke="rgba(255,255,255,0.55)" stroke-width="1.9"/>
++          <polygon points="24,15 27.5,24 24,33 20.5,24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
++          <polygon points="24,15 27.5,24 24,24" fill="#fde047"/>
++          <circle cx="24" cy="24" r="1.8" fill="#ffffff"/>
+         `;
+       case 'prepmat':
+         return `
+-          <path d="M24 9.5L36 14.5V23.8C36 31 30.8 36.6 24 38.8C17.2 36.6 12 31 12 23.8V14.5L24 9.5Z" fill="rgba(255,255,255,0.16)" stroke="#ffffff" stroke-width="1.9" stroke-linejoin="round"/>
+-          <path d="M18.5 24.2L22.3 28L30.2 19.6" stroke="#fde047" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+-          <circle cx="24" cy="15.2" r="1.6" fill="#ffffff"/>
++          <path d="M24 12.5L34 16.5V23.5C34 29.6 29.6 34.2 24 36C18.4 34.2 14 29.6 14 23.5V16.5L24 12.5Z" fill="rgba(255,255,255,0.14)" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
++          <path d="M19.5 24L22.6 27.2L29 20.4" stroke="#fde047" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+         `;
+       case 'editor':
+         return `
+-          <rect x="9.5" y="10.5" width="29" height="27" rx="6" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+-          <path d="M30.5 16.5H17.5L24.5 24L17.5 31.5H30.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+-          <circle cx="33.5" cy="14" r="2.2" fill="#67e8f9"/>
++          <path d="M30.5 15.5H17.5L24.5 24L17.5 32.5H30.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
++          <circle cx="32.5" cy="15.5" r="2" fill="#67e8f9"/>
+         `;
+       case 'graficador':
+         return `
+-          <path d="M11 35H37M14 11V38" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" stroke-linecap="round"/>
+-          <path d="M14 31C18.5 16 23.5 16 26.5 24C29.5 32 33 28 36 14" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+-          <line x1="19" y1="26" x2="33" y2="14" stroke="#fde047" stroke-width="1.8" stroke-dasharray="3 2.5" stroke-linecap="round"/>
+-          <circle cx="26" cy="20" r="2.6" fill="#fde047"/>
++          <path d="M13 33.5H35M14.5 13.5V35" stroke="rgba(255,255,255,0.6)" stroke-width="1.9" stroke-linecap="round"/>
++          <path d="M15 30C19 18.5 23 18.5 26 24C29 29.5 32 26.5 34.5 16" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
++          <circle cx="26" cy="24" r="2.3" fill="#fde047"/>
+         `;
+       case 'calculadora':
+         return `
+-          <rect x="13" y="9.5" width="22" height="29" rx="4.5" fill="rgba(255,255,255,0.14)" stroke="#ffffff" stroke-width="1.8"/>
+-          <rect x="16.5" y="13" width="15" height="6.5" rx="1.5" fill="#fde047"/>
+-          <circle cx="18.5" cy="24" r="1.7" fill="#ffffff"/>
+-          <circle cx="24" cy="24" r="1.7" fill="#ffffff"/>
+-          <circle cx="29.5" cy="24" r="1.7" fill="#fde047"/>
+-          <circle cx="18.5" cy="29.5" r="1.7" fill="#ffffff"/>
+-          <circle cx="24" cy="29.5" r="1.7" fill="#ffffff"/>
+-          <rect x="27.8" y="27.8" width="3.4" height="7.5" rx="1.4" fill="#fde047"/>
+-          <circle cx="18.5" cy="34.2" r="1.7" fill="#ffffff"/>
+-          <circle cx="24" cy="34.2" r="1.7" fill="#ffffff"/>
++          <rect x="15" y="12.5" width="18" height="23" rx="3.5" fill="rgba(255,255,255,0.12)" stroke="#ffffff" stroke-width="1.9"/>
++          <rect x="18" y="15.8" width="12" height="4.5" rx="1.2" fill="#fde047"/>
++          <circle cx="19.5" cy="24.5" r="1.4" fill="#ffffff"/>
++          <circle cx="24" cy="24.5" r="1.4" fill="#ffffff"/>
++          <circle cx="28.5" cy="24.5" r="1.4" fill="#fde047"/>
++          <circle cx="19.5" cy="29.8" r="1.4" fill="#ffffff"/>
++          <circle cx="24" cy="29.8" r="1.4" fill="#ffffff"/>
++          <circle cx="28.5" cy="29.8" r="1.4" fill="#fde047"/>
+         `;
+       case 'solucionador':
+         return `
+-          <circle cx="24" cy="24" r="13.5" fill="rgba(255,255,255,0.12)" stroke="#ffffff" stroke-width="1.8"/>
+-          <polygon points="24,13 28.5,24 24,35 19.5,24" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round"/>
+-          <polygon points="24,13 28,24 24,24" fill="#fde047"/>
+-          <circle cx="24" cy="24" r="2.2" fill="#ffffff"/>
++          <circle cx="16.5" cy="31.5" r="2.8" fill="#ffffff"/>
++          <circle cx="24" cy="24" r="2.8" fill="#a7f3d0"/>
++          <circle cx="31.5" cy="16.5" r="2.8" fill="#fde047"/>
++          <path d="M18.6 29.4L21.9 26.1M26.1 21.9L29.4 18.6" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+         `;
+       case 'formularios':
+         return `
+-          <rect x="12" y="10" width="24" height="28" rx="4" fill="rgba(255,255,255,0.14)" stroke="#ffffff" stroke-width="1.8"/>
+-          <path d="M17.5 19H30.5M20.5 19V29M27.5 19V29" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+-          <line x1="17" y1="33" x2="31" y2="33" stroke="#bae6fd" stroke-width="1.8" stroke-linecap="round"/>
++          <rect x="14.5" y="13" width="19" height="22" rx="3" fill="rgba(255,255,255,0.12)" stroke="#ffffff" stroke-width="1.9"/>
++          <path d="M19 20H29M21.5 20V28.5M26.5 20V28.5" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
+         `;
+       case 'cuaderno':
+         return `
+-          <rect x="12.5" y="10" width="23" height="28" rx="4" fill="rgba(255,255,255,0.14)" stroke="#ffffff" stroke-width="1.8"/>
+-          <path d="M17 16H31M17 22H31M17 28H26" stroke="rgba(255,255,255,0.78)" stroke-width="1.7" stroke-linecap="round"/>
+-          <path d="M27.5 31.5L35 24L37.5 26.5L30 34H27.5V31.5Z" fill="#fde047" stroke="#ffffff" stroke-width="1" stroke-linejoin="round"/>
++          <rect x="14.5" y="13" width="19" height="22" rx="3" fill="rgba(255,255,255,0.12)" stroke="#ffffff" stroke-width="1.9"/>
++          <path d="M18.5 19H29.5M18.5 24H29.5M18.5 29H25" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/>
++        `;
++      case 'milimetrica':
++        return `
++          <rect x="14" y="14" width="20" height="20" rx="2.5" stroke="#ffffff" stroke-width="1.9"/>
++          <path d="M20.6 14V34M27.3 14V34M14 20.6H34M14 27.3H34" stroke="rgba(255,255,255,0.65)" stroke-width="1.4"/>
++        `;
++      case 'procedimiento':
++        return `
++          <rect x="14.5" y="13" width="19" height="22" rx="3" stroke="#ffffff" stroke-width="1.9"/>
++          <path d="M18.5 19.5L20.5 21.5L23.5 18M18.5 27.5L20.5 29.5L23.5 26M25.5 20H29.5M25.5 28H29.5" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
++        `;
++      case 'hojas':
++        return `
++          <rect x="14.5" y="13" width="19" height="22" rx="3" stroke="#ffffff" stroke-width="1.9"/>
++          <path d="M18.5 18.5H29.5M18.5 24H29.5M18.5 29.5H29.5" stroke="rgba(255,255,255,0.85)" stroke-width="1.8" stroke-linecap="round"/>
++        `;
++      case 'legal':
++        return `
++          <path d="M24 14V33M17 33H31M16 19H32" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
++          <path d="M16 19L13.5 25H18.5L16 19ZM32 19L29.5 25H34.5L32 19Z" stroke="#cbd5e1" stroke-width="1.7" stroke-linejoin="round"/>
++        `;
++      case 'numerus-cas':
++        return `
++          <ellipse cx="24" cy="24" rx="11.5" ry="4.5" transform="rotate(-30 24 24)" stroke="rgba(255,255,255,0.75)" stroke-width="1.7"/>
++          <ellipse cx="24" cy="24" rx="11.5" ry="4.5" transform="rotate(30 24 24)" stroke="rgba(255,255,255,0.75)" stroke-width="1.7"/>
++          <circle cx="24" cy="24" r="2.8" fill="#fde047"/>
+         `;
+       default:
+         return `
+-          <circle cx="24" cy="24" r="12" stroke="#ffffff" stroke-width="2"/>
+-          <path d="M18 24H30M24 18V30" stroke="#fde047" stroke-width="2.4" stroke-linecap="round"/>
++          <circle cx="24" cy="24" r="10" stroke="#ffffff" stroke-width="2"/>
++          <path d="M19 24H29M24 19V29" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/>
+         `;
+     }
+   }
+ 
+-  function getEmblem(toolId, size = 48) {
+-    const pal = TOOL_PALETTES[toolId] || TOOL_PALETTES['practica-diaria'];
++  function buildSubjectShapes(subjectId) {
++    switch (subjectId) {
++      case 'notacion-matematica':
++        return `
++          <circle cx="24" cy="17.5" r="2.3" fill="#ffffff"/>
++          <circle cx="17.5" cy="29" r="2.3" fill="#ffffff"/>
++          <circle cx="30.5" cy="29" r="2.3" fill="#a7f3d0"/>
++        `;
++      case 'aritmetica':
++        return `
++          <line x1="15" y1="24" x2="33" y2="24" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
++          <circle cx="24" cy="16.5" r="2.3" fill="#ffffff"/>
++          <circle cx="24" cy="31.5" r="2.3" fill="#bae6fd"/>
++        `;
++      case 'algebra':
++        return `
++          <path d="M16 18L26 30M26 18L16 30" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
++          <path d="M29.5 16.5C31.5 15 33.5 16 33.5 17.8C33.5 19.8 29.5 21.5 29.5 23H34" stroke="#bae6fd" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
++        `;
++      case 'geometria':
++        return `
++          <polygon points="24,14 34,32 14,32" fill="rgba(255,255,255,0.14)" stroke="#ffffff" stroke-width="2.3" stroke-linejoin="round"/>
++          <path d="M18.5 32V27.5H23" stroke="#bae6fd" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
++        `;
++      case 'geometria-analitica':
++        return `
++          <circle cx="24" cy="24" r="9.5" stroke="#ffffff" stroke-width="2.1"/>
++          <path d="M12.5 24H35.5M24 12.5V35.5" stroke="rgba(255,255,255,0.65)" stroke-width="1.7" stroke-linecap="round"/>
++          <circle cx="24" cy="24" r="2.2" fill="#fde047"/>
++        `;
++      case 'trigonometria':
++        return `
++          <circle cx="24" cy="24" r="10.5" stroke="#ffffff" stroke-width="2.1"/>
++          <line x1="15.5" y1="24" x2="32.5" y2="24" stroke="#a7f3d0" stroke-width="2" stroke-linecap="round"/>
++        `;
++      case 'funciones':
++        return `
++          <path d="M14 31C18 17 22 17 24 24C26 31 30 31 34 17" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
++          <circle cx="24" cy="24" r="2.2" fill="#c7d2fe"/>
++        `;
++      case 'limites':
++        return `
++          <path d="M14.5 24H29.5M25.5 19.5L30 24L25.5 28.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
++          <circle cx="33" cy="24" r="2.4" stroke="#a5b4fc" stroke-width="2" fill="none"/>
++        `;
++      case 'derivadas':
++        return `
++          <path d="M14 31C18.5 19 29.5 19 34 29" stroke="rgba(255,255,255,0.6)" stroke-width="2" stroke-linecap="round"/>
++          <line x1="15" y1="23" x2="33" y2="15" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
++          <circle cx="24" cy="19" r="2.3" fill="#fde047"/>
++        `;
++      case 'integrales':
++        return `
++          <path d="M28.5 15C26 14 24.2 15.8 24 19L23.5 29C23.3 32.2 21.5 34 19 33" stroke="#ffffff" stroke-width="2.7" stroke-linecap="round"/>
++          <path d="M28 29H33.5M30.8 26.2V31.8" stroke="#93c5fd" stroke-width="1.8" stroke-linecap="round"/>
++        `;
++      case 'calculo':
++        return `
++          <path d="M22.5 15.5C20.2 14.5 18.8 16.2 18.6 19.2L18.2 28.8C18 31.8 16.6 33.5 14.5 32.5" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
++          <path d="M27.5 20.5C30 18.5 33 20.5 33 25C33 29 30.5 31.5 28 31.5C25.8 31.5 25 29.8 25.5 27.8C26.2 25.5 29.8 25.2 32.5 26.8" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round"/>
++        `;
++      case 'algebra-lineal':
++        return `
++          <path d="M17.5 14.5H14.5V33.5H17.5M30.5 14.5H33.5V33.5H30.5" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
++          <circle cx="20.5" cy="20.5" r="1.8" fill="#fde047"/>
++          <circle cx="27.5" cy="20.5" r="1.8" fill="#ffffff"/>
++          <circle cx="20.5" cy="27.5" r="1.8" fill="#ffffff"/>
++          <circle cx="27.5" cy="27.5" r="1.8" fill="#fde047"/>
++        `;
++      case 'probabilidad':
++        return `
++          <path d="M14 31.5C18 31.5 20.5 16.5 24 16.5C27.5 16.5 30 31.5 34 31.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
++          <line x1="24" y1="16.5" x2="24" y2="31.5" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-dasharray="2.5 2.5"/>
++        `;
++      default:
++        return `
++          <circle cx="24" cy="24" r="9.5" stroke="#ffffff" stroke-width="2.2"/>
++        `;
++    }
++  }
++
++  function renderEmblemSvg(pal, innerMarkup, size = 48) {
+     const bgId = nextUid('ta-bg');
+-    const accId = nextUid('ta-ac');
+     const px = Math.max(18, Math.round(Number(size) || 48));
+     return `
+-      <svg class="tool-artwork-svg" viewBox="0 0 48 48" width="${px}" height="${px}" fill="none" role="img" aria-label="${pal.label}">
++      <svg class="tool-artwork-svg" viewBox="0 0 48 48" width="${px}" height="${px}" preserveAspectRatio="xMidYMid meet" fill="none" role="img" aria-label="${pal.label}">
+         <defs>
+           <linearGradient id="${bgId}" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+             <stop offset="0%" stop-color="${pal.c1}"/>
+             <stop offset="58%" stop-color="${pal.c2}"/>
+             <stop offset="100%" stop-color="${pal.c3}"/>
+           </linearGradient>
+-          <linearGradient id="${accId}" x1="12" y1="12" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+-            <stop offset="0%" stop-color="#ffffff"/>
+-            <stop offset="100%" stop-color="#bae6fd"/>
+-          </linearGradient>
+         </defs>
+         <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#${bgId})"/>
+-        <rect x="2.75" y="2.75" width="42.5" height="42.5" rx="12.25" stroke="rgba(255,255,255,0.30)" stroke-width="1.2"/>
+-        ${buildInnerShapes(toolId, accId)}
++        <rect x="2.75" y="2.75" width="42.5" height="42.5" rx="12.25" stroke="rgba(255,255,255,0.24)" stroke-width="1"/>
++        ${innerMarkup}
+       </svg>
+     `.trim();
+   }
+ 
++  function getEmblem(toolId, size = 48) {
++    const pal = TOOL_PALETTES[toolId] || TOOL_PALETTES['practica-diaria'];
++    return renderEmblemSvg(pal, buildInnerShapes(toolId), size);
++  }
++
+   function getMiniIcon(toolId) {
+     return getEmblem(toolId, 24);
+   }
+ 
++  function getSubjectEmblem(subjectId, size = 48) {
++    const pal = SUBJECT_PALETTES[subjectId] || TOOL_PALETTES.dashboard;
++    return renderEmblemSvg(pal, buildSubjectShapes(subjectId), size);
++  }
++
++  function getSubjectMiniIcon(subjectId) {
++    return getSubjectEmblem(subjectId, 24);
++  }
++
+   ns.ToolArtwork = {
+     TOOL_PALETTES,
++    SUBJECT_PALETTES,
+     getEmblem,
+-    getMiniIcon
++    getMiniIcon,
++    getSubjectEmblem,
++    getSubjectMiniIcon
+   };
+ })(window.MatInteractiva);
+diff --git a/js/tools/welcome-tour.js b/js/tools/welcome-tour.js
+index 1caf34f..e1336da 100644
+--- a/js/tools/welcome-tour.js
++++ b/js/tools/welcome-tour.js
+@@ -472,12 +472,12 @@ window.MatInteractiva = window.MatInteractiva || {};
+         </div>
+ 
+         <div class="wt-hero-stage" id="wt-hero-stage" hidden>
+-          <div class="wt-hero-emblem" id="wt-hero-emblem" aria-hidden="true">∫π</div>
++          <div class="wt-hero-emblem" id="wt-hero-emblem" aria-hidden="true"><img src="icons/matetic-logo.png" alt="" class="wt-brand-logo-img" width="44" height="44" decoding="async" /></div>
+         </div>
+ 
+         <div class="wt-header-row">
+           <div class="wt-guide-avatar" id="wt-guide-avatar" aria-hidden="true">
+-            <span id="wt-avatar-glyph">∫π</span>
++            <span id="wt-avatar-glyph"><img src="icons/matetic-logo.png" alt="" class="wt-brand-logo-img" width="32" height="32" decoding="async" /></span>
+           </div>
+           <div class="wt-title-wrap">
+             <h2 class="wt-title" id="wt-title"></h2>
+@@ -850,11 +850,21 @@ window.MatInteractiva = window.MatInteractiva || {};
+       linearFill.style.width = `${pct}%`;
+     }
+     if (titleEl) titleEl.textContent = step.title;
+-    if (avatarGlyph) avatarGlyph.textContent = step.icon;
++    const renderStepGlyph = (el, size) => {
++      if (!el) return;
++      if (step.icon === '∫π') {
++        el.innerHTML = `<img src="icons/matetic-logo.png" alt="" class="wt-brand-logo-img" width="${size}" height="${size}" decoding="async" />`;
++      } else if (step.id === 'matetic-ai') {
++        el.innerHTML = `<img src="icons/matetic-ai-star.png" alt="" class="wt-brand-logo-img" width="${size}" height="${size}" decoding="async" />`;
++      } else {
++        el.textContent = step.icon;
++      }
++    };
++    renderStepGlyph(avatarGlyph, 32);
+ 
+     const showHero = step.kind === 'intro' || step.kind === 'outro';
+     if (heroStage) heroStage.hidden = !showHero;
+-    if (heroEmblem) heroEmblem.textContent = step.icon;
++    renderStepGlyph(heroEmblem, 44);
+ 
+     if (prevBtn) {
+       prevBtn.disabled = idx === 0;
+diff --git a/js/version.js b/js/version.js
+index 5d47e73..25d867c 100644
+--- a/js/version.js
++++ b/js/version.js
+@@ -10,12 +10,25 @@
+ 
+   const APP_NAME = 'MateTic';
+   const APP_TAGLINE = 'Matemáticas Interactivas';
+-  const APP_VERSION = '3.0.6';
+-  const APP_RELEASE_DATE = '2026-12-13';
++  const APP_VERSION = '3.1.0';
++  const APP_RELEASE_DATE = '2026-12-15';
+   const STUDIO_NAME = 'ALPA Studio';
+   const STUDIO_MEANING = '';
+ 
+   const RELEASE_NOTES = [
++    {
++      version: '3.1.0',
++      date: '2026-12-15',
++      items: [
++        'Nuevos logotipos oficiales de MateTic y MateTic AI (logo completo exclusivo en menú lateral; estrella aislada y botón flotante redondo inferior izquierdo sin solapamiento con Ko-fi)',
++        'Logos minimalistas rediseñados para todas las herramientas y las 13 materias conservando el color distintivo de cada apartado sin desbordamientos',
++        'MateTic AI renovado con estrella aislada animada a la izquierda de cada respuesta, bienvenida en cuadrícula 2×2, catálogo con buscador y filtros, historial «Tus conversaciones» con renombrado y streaming fluido',
++        'Calculadora rediseñada para móvil con teclado esencial 4×5 ergonómico y cajón desplegable para funciones científicas y memoria',
++        'Práctica Diaria y Mapa Conceptual mejorados con barra de inicio inmediato, controles de zoom y vista por niveles sincronizada en móvil',
++        'MateTic IA Instantánea ampliada a más de 2,000 entradas únicas verificadas en las 13 materias con sinónimos y tolerancia tipográfica',
++        'Ajustes organizados en grupos colapsables y sistema visual unificado en tonos menta e índigo'
++      ]
++    },
+     {
+       version: '3.0.6',
+       date: '2026-12-13',
+diff --git a/js/views/dashboard.js b/js/views/dashboard.js
+index 948ce58..407170e 100644
+--- a/js/views/dashboard.js
++++ b/js/views/dashboard.js
+@@ -123,9 +123,12 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
+               return `
+                 <section class="duo-unit-card" style="--module-color: ${entry.color}">
+                   <header class="duo-unit-head">
+-                    <div>
+-                      <span class="duo-unit-kicker">Unidad ${uIdx + 1} · ${entry.blockLabel}</span>
+-                      <h3 class="duo-unit-title">${entry.symbol} ${entry.name}</h3>
++                    <div class="duo-unit-head-left">
++                      <span class="module-map-symbol has-artwork" aria-hidden="true">${ns.ToolArtwork?.getSubjectEmblem ? ns.ToolArtwork.getSubjectEmblem(entry.id, 38) : entry.symbol}</span>
++                      <div>
++                        <span class="duo-unit-kicker">Unidad ${uIdx + 1} · ${entry.blockLabel}</span>
++                        <h3 class="duo-unit-title">${entry.name}</h3>
++                      </div>
+                     </div>
+                     <span class="duo-unit-pct">${entry.stats.percentage || 0}% dominio</span>
+                   </header>
+@@ -166,7 +169,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
+                 <header class="index-tree-chapter-head">
+                   <div class="index-tree-chapter-title-wrap">
+                     <span class="index-tree-num">${sIdx + 1}.</span>
+-                    <span class="index-tree-symbol" aria-hidden="true">${entry.symbol}</span>
++                    <span class="index-tree-symbol has-artwork" aria-hidden="true">${ns.ToolArtwork?.getSubjectMiniIcon ? ns.ToolArtwork.getSubjectMiniIcon(entry.id) : entry.symbol}</span>
+                     <h3 class="index-tree-chapter-title">${entry.name}</h3>
+                     <span class="map-meta-pill">${plural(entry.topics.length, 'tema', 'temas')} · ${entry.stats.percentage || 0}%</span>
+                   </div>
+@@ -203,7 +206,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
+             ${filtered.map((entry) => `
+               <article class="index-compact-card" style="--module-color: ${entry.color}">
+                 <div class="index-compact-card-head">
+-                  <span class="module-map-symbol index-compact-symbol" aria-hidden="true">${entry.symbol}</span>
++                  <span class="module-map-symbol index-compact-symbol has-artwork" aria-hidden="true">${ns.ToolArtwork?.getSubjectEmblem ? ns.ToolArtwork.getSubjectEmblem(entry.id, 38) : entry.symbol}</span>
+                   <div class="index-compact-titles">
+                     <strong>${entry.name}</strong>
+                     <small>${plural(entry.topics.length, 'tema', 'temas')} · ${entry.stats.percentage || 0}% avance</small>
+@@ -257,7 +260,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
+                         <summary class="module-map-summary">
+                           <div class="module-map-summary-top">
+                             <div class="module-map-summary-left">
+-                              <div class="module-map-symbol" aria-hidden="true">${entry.symbol}</div>
++                              <div class="module-map-symbol has-artwork" aria-hidden="true">${ns.ToolArtwork?.getSubjectEmblem ? ns.ToolArtwork.getSubjectEmblem(entry.id, 40) : entry.symbol}</div>
+                               <div class="module-map-title-group">
+                                 <div class="module-map-title">${entry.name}</div>
+                                 <div class="module-map-block">${entry.blockLabel}</div>
+@@ -358,22 +361,23 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
+         </section>
+       ` : ''}
+ 
+-      <!-- Banner de Bienvenida -->
+-      <section class="hero-banner">
+-        <div class="hero-content">
+-          <div class="hero-badge">
+-            <span class="hero-badge-chip">${stats.rank.badge} Nivel ${levelInfo.level} · ${stats.rank.title}</span>
+-            <span class="hero-badge-chip">🔥 Racha: ${stats.streakDays} ${stats.streakDays === 1 ? 'día' : 'días'}</span>
+-            <span class="hero-badge-chip">🛡️ ×${stats.streakFreezes ?? 1}</span>
++      <!-- Banner de Bienvenida (Bento Hero v5) -->
++      <section class="hero-banner v5-hero-bento">
++        <div class="hero-content v5-hero-primary">
++          <div class="v5-hero-brand-row">
++            <img src="icons/matetic-logo.png" alt="Logo MateTic" class="v5-hero-logo" width="44" height="44" decoding="async" />
++            <div class="hero-badge">
++              <span class="hero-badge-chip">${stats.rank.badge} Nivel ${levelInfo.level} · ${stats.rank.title}</span>
++              <span class="hero-badge-chip">🔥 ${stats.streakDays} ${stats.streakDays === 1 ? 'día' : 'días'}</span>
++            </div>
+           </div>
+-          <h1 class="hero-title">Bienvenido a ${getAppName()}</h1>
++          <h1 class="hero-title">Tu estudio matemático, en un solo lugar</h1>
+           <p class="hero-description">
+-            Estudia desde Expresiones Formales y Aritmética hasta Cálculo eligiendo tu método (${totalMethodsCount} formas de resolver),
+-            con modo de práctica diaria, motor simbólico, graficador, PrepMat, formularios y cuadernos imprimibles.
++            ${totalMethodsCount} métodos paso a paso, práctica diaria, simulador PrepMat, gráficas interactivas e IA local sin conexión.
+           </p>
+           <div class="hero-actions">
+             <div class="hero-primary-row">
+-              <button type="button" class="btn btn-white" id="btn-hero-daily-practice">
++              <button type="button" class="btn btn-white v5-hero-cta-main" id="btn-hero-daily-practice">
+                 ⚡ Práctica Diaria (3 min)
+               </button>
+               <button type="button" class="btn btn-glass" id="btn-hero-continue">
+@@ -409,6 +413,20 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
+             </details>
+           </div>
+         </div>
++
++        <aside class="v5-hero-ai-spotlight" aria-label="Acceso destacado a MateTic AI">
++          <div class="v5-hero-ai-head">
++            <img src="icons/matetic-ai-logo.png" alt="" class="v5-hero-ai-logo" width="44" height="44" decoding="async" />
++            <div>
++              <span class="v5-hero-ai-kicker">Tutor Local · Sin conexión</span>
++              <strong class="v5-hero-ai-title">MateTic AI</strong>
++            </div>
++          </div>
++          <p class="v5-hero-ai-desc">Resuelve dudas paso a paso, arma fórmulas o consulta con modelos locales en tu dispositivo.</p>
++          <button type="button" class="btn btn-primary v5-hero-ai-btn" id="btn-hero-ai-spotlight" data-open-matetic-ai="true">
++            ✨ Abrir MateTic AI →
++          </button>
++        </aside>
+       </section>
+ 
+       <!-- Centro de Progreso Diario (Meta Diaria + Nivel + Misiones + Actividad 7 días) -->
+@@ -665,7 +683,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
+             </div>
+             <div class="concept-box dash-tool-box" data-dash-tool="cuaderno" data-dash-tool-tab="milimetrica">
+               <div class="dash-tool-head">
+-                <span class="dash-tool-icon" aria-hidden="true">📐</span>
++                <span class="dash-tool-icon" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('milimetrica') : '📐'}</span>
+                 <div class="concept-box-title">Hojas Milimétricas</div>
+               </div>
+               <div class="concept-box-body">Carta, A4 y Oficio con 5 plantillas técnicas de cuadrícula.</div>
+@@ -673,7 +691,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
+             </div>
+             <div class="concept-box dash-tool-box" data-dash-tool="cuaderno" data-dash-tool-tab="procedimiento">
+               <div class="dash-tool-head">
+-                <span class="dash-tool-icon" aria-hidden="true">📋</span>
++                <span class="dash-tool-icon" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('procedimiento') : '📋'}</span>
+                 <div class="concept-box-title">Hoja de Procedimiento</div>
+               </div>
+               <div class="concept-box-body">Plantilla paso a paso con datos, fórmulas, desarrollo y verificación.</div>
+@@ -681,7 +699,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
+             </div>
+             <div class="concept-box dash-tool-box" data-dash-tool="cuaderno" data-dash-tool-tab="hojas">
+               <div class="dash-tool-head">
+-                <span class="dash-tool-icon" aria-hidden="true">🗒️</span>
++                <span class="dash-tool-icon" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('hojas') : '🗒️'}</span>
+                 <div class="concept-box-title">Hojas Raya / Cuadrícula</div>
+               </div>
+               <div class="concept-box-body">Hojas imprimibles personalizables con raya o cuadro y encabezado propio.</div>
+diff --git a/js/views/legal.js b/js/views/legal.js
+index 1397e87..a2760a9 100644
+--- a/js/views/legal.js
++++ b/js/views/legal.js
+@@ -35,7 +35,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
+         <section class="subject-header-card">
+           <div class="subject-header-top">
+             <div class="subject-header-title-wrap">
+-              <div class="subject-header-symbol" style="background: linear-gradient(135deg, #334155, #0F172A);">⚖️</div>
++              <div class="subject-header-symbol ${ns.ToolArtwork ? 'has-artwork' : ''}">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('legal', 52) : '⚖️'}</div>
+               <div>
+                 <h1 class="subject-header-title">Aviso y Responsabilidades Legales</h1>
+                 <p class="subject-header-desc">
+diff --git a/js/views/subject.js b/js/views/subject.js
+index 7312dfb..3145d3d 100644
+--- a/js/views/subject.js
++++ b/js/views/subject.js
+@@ -118,7 +118,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
+       <div class="subject-header-card">
+         <div class="subject-header-top">
+           <div class="subject-title-group">
+-            <div class="subject-big-icon" style="background:${subj.color}">${subj.symbol}</div>
++            <div class="subject-big-icon ${ns.ToolArtwork?.getSubjectEmblem ? 'has-artwork' : ''}" ${ns.ToolArtwork?.getSubjectEmblem ? '' : `style="background:${subj.color}"`}>${ns.ToolArtwork?.getSubjectEmblem ? ns.ToolArtwork.getSubjectEmblem(subj.id, 54) : subj.symbol}</div>
+             <div class="subject-title-text">
+               <h1>${subj.name}: ${topic.title}</h1>
+               <p>${Comp.rich(topic.summary)}</p>
+diff --git a/tests/gamification-and-notifications.test.js b/tests/gamification-and-notifications.test.js
+index fddafc2..cdf46b9 100644
+--- a/tests/gamification-and-notifications.test.js
++++ b/tests/gamification-and-notifications.test.js
+@@ -410,7 +410,7 @@ test('MateticIaPromo: botón #btn-sidebar-matetic-ia en #app-sidebar con MateTic
+   assert.match(sidebarHtml, /id="btn-sidebar-matetic-ia"/, '#app-sidebar debe incluir #btn-sidebar-matetic-ia');
+   assert.match(sidebarHtml, /class="[^"]*sidebar-ia-promo-btn[^"]*"/, 'El botón lateral debe usar .sidebar-ia-promo-btn');
+   assert.match(sidebarHtml, /class="[^"]*sidebar-ia-logo[^"]*"/, 'El botón lateral debe incluir el contenedor .sidebar-ia-logo');
+-  assert.match(sidebarHtml, /<svg[^>]*class="[^"]*matetic-ai-star-svg[^"]*"/, 'El botón lateral debe incluir el SVG inline .matetic-ai-star-svg');
++  assert.match(sidebarHtml, /<img[^>]*src="icons\/matetic-ai-logo\.png"[^>]*class="[^"]*matetic-ai-logo-img[^"]*"/, 'El botón lateral debe incluir el logotipo oficial .matetic-ai-logo-img');
+   assert.match(sidebarHtml, /MateTic AI/, 'El botón lateral debe mostrar la marca MateTic AI');
+   assert.doesNotMatch(sidebarHtml, /MateTic IA/, 'El botón lateral no debe usar la marca antigua MateTic IA');
+   assert.match(sidebarHtml, /Inteligencia Artificial/i, 'El botón lateral debe incluir Inteligencia Artificial en español');

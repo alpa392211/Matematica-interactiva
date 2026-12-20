@@ -683,6 +683,69 @@ window.MatInteractiva = window.MatInteractiva || {};
     return picked;
   }
 
+  /**
+   * Repaso Espaciado Inteligente (intervalos 3, 7, 14 y 30 días según dominio).
+   * Detecta temas ya vistos que necesitan refrescarse antes de olvidarse.
+   */
+  function getSpacedRepetitionDue(curriculum, progressState, now = new Date()) {
+    const list = Array.isArray(curriculum) ? curriculum : [];
+    const st = progressState || {};
+    const reviewedMap = (st.topicReviewedAt && typeof st.topicReviewedAt === 'object') ? st.topicReviewedAt : {};
+    const solvedMap = (st.solvedExercises && typeof st.solvedExercises === 'object') ? st.solvedExercises : {};
+    const quizMap = (st.quizScores && typeof st.quizScores === 'object') ? st.quizScores : {};
+    const studiedMap = (st.studiedTopics && typeof st.studiedTopics === 'object') ? st.studiedTopics : {};
+    const nowMs = (now instanceof Date ? now : new Date(now)).getTime();
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const due = [];
+
+    for (const subj of list) {
+      for (const topic of (subj.topics || [])) {
+        const mastery = getTopicMastery(topic, st);
+        if (!mastery.studied && mastery.solvedCount === 0 && !studiedMap[topic.id]) continue;
+
+        let latestMs = 0;
+        const revIso = reviewedMap[topic.id];
+        if (revIso) {
+          const t = Date.parse(revIso);
+          if (Number.isFinite(t) && t > latestMs) latestMs = t;
+        }
+        const quizEntry = quizMap[topic.id];
+        if (quizEntry && quizEntry.completedAt) {
+          const t = Date.parse(quizEntry.completedAt);
+          if (Number.isFinite(t) && t > latestMs) latestMs = t;
+        }
+        for (const ex of (topic.exercises || [])) {
+          const sol = solvedMap[ex.id];
+          if (sol && sol.solvedAt) {
+            const t = Date.parse(sol.solvedAt);
+            if (Number.isFinite(t) && t > latestMs) latestMs = t;
+          }
+        }
+        if (!latestMs) continue;
+
+        const daysAgo = Math.max(0, Math.floor((nowMs - latestMs) / DAY_MS));
+        const intervalDays = mastery.crowns >= 3 ? 30 : mastery.crowns === 2 ? 14 : mastery.quizPct >= 50 ? 7 : 3;
+        if (daysAgo < intervalDays) continue;
+
+        const overdueRatio = daysAgo / intervalDays;
+        due.push({
+          subjectId: subj.id,
+          subjectName: subj.name,
+          topicId: topic.id,
+          title: topic.title,
+          daysAgo,
+          intervalDays,
+          crowns: mastery.crowns,
+          overdueRatio,
+          urgency: overdueRatio >= 1.5 ? 'alta' : 'media'
+        });
+      }
+    }
+
+    due.sort((a, b) => (b.overdueRatio - a.overdueRatio) || (b.daysAgo - a.daysAgo));
+    return due;
+  }
+
   ns.Gamification = {
     DAILY_GOAL_OPTIONS,
     DAILY_GOAL_LOCK_DAYS,
@@ -701,6 +764,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     evaluateUnlockedBadges,
     recordDailyPracticeSessionMeta,
     getTopicMastery,
+    getSpacedRepetitionDue,
     countMatchingPracticeExercises,
     buildDailyPracticeQueue
   };

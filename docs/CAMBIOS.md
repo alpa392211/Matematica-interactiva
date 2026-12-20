@@ -5,6 +5,16 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 > **Nota de marca**: A partir de la Fase 15 el proyecto se llama **MateTic** (*Matemáticas Interactivas*, desarrollado por **ALPA Studio**). Las entradas históricas ya escritas en `docs/CAMBIOS.md` y `docs/CAMBIOS_CONTENIDO.md` conservan la denominación previa al cambio de nombre.
 
 ---
+## v4.2.0 — PrepMat Pro (5 modos nuevos, bandera y matriz), Pizarrón minimalista, Estadísticas, Diagnóstico ampliado y UI compacta
+  - PrepMat Pro renovado: bandera para marcar reactivos y navegador en Simulacro Oficial (sin revelar aciertos por sonido), Matriz Tiempo vs. Precisión, Respuesta Abierta Simbólica (MathLive), modo Detecta el Error en el Procedimiento, modo Ordena los Pasos, Constructor Multi-Rama Personalizado y reto Contra tu Fantasma (Ghost Run).
+  - Barra superior optimizada con buscador expandido en escritorio, tablet y móvil, menú lateral contextual, cabeceras de temas compactas con botón Favorito (★) integrado, animación fluida de filtros/índice sin saltos y actualización in-place de métodos sin reiniciar scroll.
+  - Notificaciones diarias en Android corregidas: ya no se vuelven a disparar al abrir o usar la aplicación.
+  - Cancelación inmediata en MateTic AI tanto al estar pensando como escribiendo, más aviso en vivo si otro chat sigue escribiendo.
+  - Práctica Diaria simplificada y Evaluación Diagnóstica ampliada a 12, 20 o 30 reactivos con adaptatividad real en vivo, Mapa Conceptual mejorado y Plan de Estudio por Fases.
+  - Pizarrón minimalista Liquid Glass con papel punteado y borrador por bloques/trazos completos optimizado para celular y tablet.
+  - Nuevo Panel de Estadísticas con calendario de actividad (30/90 días), Repaso Espaciado Inteligente y Favoritos (★) en temas y fórmulas.
+  - Archivos: `js/tools/prepmat-modes.js`, `js/tools/prepmat.js`, `js/tools/scratchpad.js`, `js/tools/stats-panel.js`, `js/engine/storage.js`, `js/engine/gamification.js`, `js/engine/notifications.js`, `js/engine/native-bridge.js`, `js/engine/ai-orchestrator.js`, `js/engine/smart-search.js`, `js/tools/ai-assistant-ui.js`, `js/tools/daily-practice.js`, `js/tools/diagnostic-route.js`, `js/tools/formula-sheets.js`, `js/views/components.js`, `js/views/dashboard.js`, `js/views/subject.js`, `js/views/topic-practice.js`, `js/app.js`, `index.html`, `css/v5-redesign.css`, `css/tools.css`, `css/layout.css`, `css/components.css`, `css/responsive.css`, `android/.../MateTicLLMPlugin.java`.
+
 ## v4.1.8 — Píldora del índice siempre centrada y expansión fluida hacia las 4 pestañas
   - Píldora del índice de lección corregida: ahora siempre queda exactamente centrada al bajar (inmune a :hover o toque en móvil).
   - Se corrigió el desplazamiento hacia la derecha que ocurría al anular translateX(-50%) en pantallas táctiles.

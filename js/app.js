@@ -369,59 +369,17 @@ window.MatInteractiva = window.MatInteractiva || {};
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  let lastFloatingMenuVisible = null;
   let floatingMenuRafPending = false;
 
   function syncFloatingMenuButton() {
     if (typeof document === 'undefined' || typeof window === 'undefined') return;
-    const menuBtn = document.getElementById('btn-floating-open-sidebar');
-    const calcBtn = document.getElementById('btn-floating-open-quick-calc');
-    if (!menuBtn && !calcBtn) return;
-
-    const isMobile = window.innerWidth <= 900;
-    const sidebarOpen = Boolean(document.getElementById('app-sidebar')?.classList.contains('open'));
-    const expandedGraph = Boolean(document.body.classList.contains('has-expanded-graph'));
-    let hasBlockingVkb = false;
-    if (window.innerWidth <= 767) {
-      hasBlockingVkb = Boolean(document.querySelector('.exercise-card.has-vkb-open, .exercise-vkb-drawer.is-open'));
-      if (!hasBlockingVkb) {
-        const vh = window.innerHeight || 0;
-        const panels = document.querySelectorAll('.mvk-panel');
-        for (const panel of panels) {
-          const r = panel.getBoundingClientRect();
-          if (r.width > 0 && r.height > 0 && r.top < vh && r.bottom > vh - 84) {
-            hasBlockingVkb = true;
-            break;
-          }
-        }
-      }
-    }
-    const hasOverlay = activeDialogStack.length > 0 || sidebarOpen || expandedGraph || hasBlockingVkb || isWelcomeTourActive() || document.documentElement.classList.contains('has-open-overlay');
-
-    let scrolledPastHeader = false;
-    if (isMobile && !hasOverlay) {
-      const topHeader = document.querySelector('.top-header');
-      const mainContent = document.querySelector('.main-content');
+    const topHeader = document.querySelector('.top-header');
+    if (topHeader) {
       const winScroll = window.scrollY || window.pageYOffset || 0;
+      const mainContent = document.querySelector('.main-content');
       const mainScroll = mainContent ? mainContent.scrollTop : 0;
-      if (topHeader) topHeader.classList.toggle('is-scrolled', winScroll > 44 || mainScroll > 44);
-      if (topHeader && typeof topHeader.getBoundingClientRect === 'function') {
-        const rect = topHeader.getBoundingClientRect();
-        scrolledPastHeader = rect.height > 0 ? rect.bottom <= 10 : (winScroll > 75 || mainScroll > 75);
-      } else {
-        scrolledPastHeader = winScroll > 75 || mainScroll > 75;
-      }
+      topHeader.classList.toggle('is-scrolled', winScroll > 44 || mainScroll > 44);
     }
-
-    const shouldShow = false;
-    if (shouldShow === lastFloatingMenuVisible) return;
-    lastFloatingMenuVisible = shouldShow;
-    [menuBtn, calcBtn].forEach((el) => {
-      if (!el) return;
-      el.classList.toggle('is-visible', shouldShow);
-      el.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
-      el.tabIndex = shouldShow ? 0 : -1;
-    });
   }
 
   function scheduleSyncFloatingMenuButton() {
@@ -653,17 +611,12 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function openAccessibleDialog(modalEl, options = {}) {
-    if (!modalEl) return;
-    if (activeDialogStack.some(d => d.el === modalEl)) return;
+    if (!modalEl || activeDialogStack.some(d => d.el === modalEl)) return;
+    if (modalEl.id === 'settings-modal') modalEl.querySelectorAll('.settings-section-group').forEach(d => { d.open = false; });
     const returnFocusEl = options.returnFocusEl || document.activeElement;
     modalEl.hidden = false;
     modalEl.classList.add('open');
-
-    const entry = {
-      el: modalEl,
-      returnFocusEl,
-      onClose: typeof options.onClose === 'function' ? options.onClose : null
-    };
+    const entry = { el: modalEl, returnFocusEl, onClose: typeof options.onClose === 'function' ? options.onClose : null };
     activeDialogStack.push(entry);
     syncModalScrollLock();
 
@@ -679,6 +632,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const idx = activeDialogStack.findIndex(d => d.el === modalEl);
     const entry = idx >= 0 ? activeDialogStack.splice(idx, 1)[0] : null;
     modalEl.classList.remove('open');
+    if (modalEl.id === 'settings-modal') modalEl.querySelectorAll('.settings-section-group').forEach(d => { d.open = false; });
     if (modalEl.id === 'quick-tool-modal') {
       document.getElementById('calc-fn-mobile-sheet-backdrop')?.remove();
     } else {
@@ -1802,7 +1756,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     ];
     const calcToolsList = [
       { id: 'calculadora', name: 'Calculadora científica', icon: '🧮' },
-      { id: 'solucionador', name: 'Resolución guiada', icon: '🧭' }
+      { id: 'solucionador', name: 'Resolución guiada', icon: '🧭' },
+      { id: 'estadisticas', name: 'Estadísticas y actividad', icon: '📈' }
     ];
 
     const renderToolNavBtn = (t) => {
@@ -1851,11 +1806,14 @@ window.MatInteractiva = window.MatInteractiva || {};
         return (meta ? meta.blockId : 'calculo') === grp.id;
       });
       if (!items.length) return '';
+      const hasActive = appState.currentView === 'subject' && items.some((s) => s.id === appState.activeSubjectId);
       return `
-        <div class="nav-subsection-label">${grp.label}</div>
-        <ul class="nav-list">
-          ${items.map(renderSubjectItem).join('')}
-        </ul>
+        <details class="nav-group-details" ${hasActive || grp.id === 'fundamentos' ? 'open' : ''}>
+          <summary class="nav-subsection-label nav-subsection-toggle">${grp.label}<span class="nav-group-chevron" aria-hidden="true">▾</span></summary>
+          <ul class="nav-list">
+            ${items.map(renderSubjectItem).join('')}
+          </ul>
+        </details>
       `;
     }).join('');
 
@@ -1931,13 +1889,18 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
   }
 
+  const navHistory = ns.Views?.Components?.createNavHistory ? ns.Views.Components.createNavHistory(15) : (() => { const s = []; return { size: () => s.length, push: (c, n) => { if (c.view !== n.view || c.subjectId !== (n.subjectId || null) || c.topicId !== (n.topicId || null) || c.toolId !== (n.toolId || null)) { s.push(c); if (s.length > 15) s.shift(); } }, pop: () => s.pop() || null }; })();
+  function pushNavHistory(nextTarget) {
+    navHistory.push({ view: appState.currentView || 'dashboard', subjectId: appState.activeSubjectId || null, topicId: appState.activeTopicId || null, tab: appState.activeTab || 'teoria', toolId: appState.activeToolId || null, presetExpr: appState.toolPresetExpr || null, scrollY: typeof window !== 'undefined' ? (window.scrollY || window.pageYOffset || 0) : 0 }, nextTarget);
+  }
+  function syncHeaderBackButton() {
+    const backBtn = document.getElementById('btn-header-back');
+    if (backBtn) backBtn.hidden = true;
+  }
   function setBreadcrumb(html) {
     const bc = document.getElementById('header-breadcrumb');
     if (bc) bc.innerHTML = html;
-    const backBtn = document.getElementById('btn-header-back');
-    if (backBtn) {
-      backBtn.hidden = true;
-    }
+    syncHeaderBackButton();
   }
 
   function makeKeyboardClickable(container, selector) {
@@ -1958,7 +1921,12 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function openMobileSidebar() {
-    if (typeof window !== 'undefined' && window.innerWidth > 1024) return;
+    if (typeof window !== 'undefined' && window.innerWidth > 1024) {
+      const collapsed = document.body.classList.toggle('sidebar-desktop-collapsed');
+      document.getElementById('btn-open-sidebar')?.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      haptic('light');
+      return;
+    }
     haptic('confirm');
     document.getElementById('app-sidebar')?.classList.add('open');
     document.getElementById('sidebar-overlay')?.classList.add('active');
@@ -2007,24 +1975,14 @@ window.MatInteractiva = window.MatInteractiva || {};
     document.getElementById('btn-theme-toggle')?.addEventListener('click', toggleTheme);
     if (typeof window.matchMedia === 'function') {
       const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
-      if (typeof darkMedia.addEventListener === 'function') {
-        darkMedia.addEventListener('change', () => {
-          let hasManual = false;
-          try {
-            hasManual = Boolean(window.localStorage.getItem(THEME_STORAGE_KEY));
-          } catch (_) {
-            hasManual = false;
-          }
-          if (!hasManual) {
-            applyThemeVisualRefresh();
-          }
-        });
-      }
+      darkMedia.addEventListener?.('change', () => { try { if (!window.localStorage.getItem(THEME_STORAGE_KEY)) applyThemeVisualRefresh(); } catch (_) { applyThemeVisualRefresh(); } });
     }
     document.getElementById('btn-header-back')?.addEventListener('click', (ev) => {
       closeMobileSidebar();
-      guardNavigation({ view: 'dashboard' }, () => navigateToDashboard(), ev.currentTarget);
+      guardNavigation({ view: 'dashboard' }, () => navigateBack(), ev.currentTarget);
     });
+    ns.Views?.Components?.bindTouchDrawerGestures?.({ closeSidebar: closeMobileSidebar, closeDialog: closeAccessibleDialog });
+    ns.Views?.Components?.bindMobileNavAndSearch?.({ haptic, guardNavigation, navigateToDashboard, openSubject, openTool, openMobileSidebar, closeSearchDropdown, searchInp, getLastVisited: () => ns.Storage?.getState?.().lastVisited });
     const settingsGroups = Array.from(document.querySelectorAll('#settings-modal .settings-section-group'));
     settingsGroups.forEach((grp) => {
       grp.addEventListener('toggle', () => {
@@ -2110,28 +2068,35 @@ window.MatInteractiva = window.MatInteractiva || {};
         if (toolId) guardNavigation({ view: 'tool', toolId }, () => { searchInp.value = ''; openTool(toolId); }, searchInp);
         else if (sId) guardNavigation({ view: 'subject', subjectId: sId, topicId: tId, tab: 'teoria' }, () => { searchInp.value = ''; openSubject(sId, tId); }, searchInp);
       };
+      const bindDropdownItems = () => {
+        makeKeyboardClickable(dropdown, '.search-result-item');
+        dropdown.querySelectorAll('.search-result-item').forEach((item) => { item.addEventListener('mousedown', (ev) => ev.preventDefault()); item.addEventListener('click', () => activateItem(item)); });
+        activeIdx = -1; dropdown.classList.add('open'); searchInp.setAttribute('aria-expanded', 'true');
+      };
+      const showQuickSuggestions = () => {
+        const quick = ns.SmartSearch?.getQuickSuggestions?.() || [];
+        if (!quick.length) { closeSearchDropdown(); return; }
+        dropdown.innerHTML = ns.SmartSearch.formatDropdownHtml(quick, 'Recientes, favoritos y accesos rápidos');
+        bindDropdownItems();
+      };
       const runGlobalSearch = () => {
         const rawQ = searchInp.value.trim();
-        if (!rawQ) { closeSearchDropdown(); return; }
+        if (!rawQ) { showQuickSuggestions(); return; }
         const results = ns.SmartSearch ? ns.SmartSearch.search(rawQ, { limit: 8 }) : [];
         dropdown.innerHTML = results.length
-          ? results.slice(0, 8).map(r => `<div class="search-result-item" role="option" aria-selected="false" ${r.kind === 'tool' ? `data-search-tool="${r.toolId}"` : `data-search-subj="${r.subjId}" data-search-topic="${r.topicId}"`}><span class="search-result-title">${r.title}</span><span class="search-result-meta">${r.meta}</span>${r.matchReason ? `<span class="search-result-reason">${r.matchReason}</span>` : ''}</div>`).join('')
+          ? ns.SmartSearch.formatDropdownHtml(results.slice(0, 8))
           : `<div class="search-result-item" role="option" aria-selected="false" data-search-ai="true"><span class="search-result-title">Sin coincidencia exacta para "${rawQ.replace(/</g, '&lt;')}"</span><span class="search-result-meta">✨ Toca aquí para preguntarle a MateTic AI</span></div>`;
-        makeKeyboardClickable(dropdown, '.search-result-item');
-        dropdown.querySelectorAll('.search-result-item').forEach(item => {
-          item.addEventListener('mousedown', (ev) => ev.preventDefault());
-          item.addEventListener('click', () => activateItem(item));
-        });
-        activeIdx = -1;
-        dropdown.classList.add('open');
-        searchInp.setAttribute('aria-expanded', 'true');
+        bindDropdownItems();
       };
       searchInp.addEventListener('input', () => {
         if (globalSearchTimer) clearTimeout(globalSearchTimer);
-        if (!searchInp.value.trim()) { closeSearchDropdown(); return; }
+        if (!searchInp.value.trim()) { showQuickSuggestions(); return; }
         globalSearchTimer = setTimeout(runGlobalSearch, 60);
       });
-      searchInp.addEventListener('focus', () => { if (searchInp.value.trim()) runGlobalSearch(); });
+      searchInp.addEventListener('focus', () => {
+        if (searchInp.value.trim()) runGlobalSearch();
+        else showQuickSuggestions();
+      });
       searchInp.addEventListener('search', () => { if (!searchInp.value.trim()) closeSearchDropdown(); else runGlobalSearch(); });
       searchInp.addEventListener('keydown', (ev) => {
         if (!dropdown.classList.contains('open')) { if (ev.key === 'Enter' && searchInp.value.trim()) { ev.preventDefault(); runGlobalSearch(); } return; }
@@ -2191,7 +2156,10 @@ window.MatInteractiva = window.MatInteractiva || {};
     };
   }
 
-  function navigateToDashboard() {
+  function navigateToDashboard(options = {}) {
+    if (!options.fromBack && appState.currentView && appState.currentView !== 'dashboard') {
+      pushNavHistory({ view: 'dashboard' });
+    }
     clearExpandedGraphState();
     syncModalScrollLock();
     appState.currentView = 'dashboard';
@@ -2203,6 +2171,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       ns.Views.Dashboard.renderDashboardView(getViewContext());
     }
     syncFloatingAiFab();
+    ns.Views?.Components?.syncMobileBottomNav?.(appState);
   }
 
   /* ------------------------------------------------------------------------
@@ -2214,6 +2183,10 @@ window.MatInteractiva = window.MatInteractiva || {};
     const curriculum = ns.Curriculum || [];
     const subj = curriculum.find(s => s.id === subjectId) || curriculum[0];
     const topic = (topicId && subj.topics.find(t => t.id === topicId)) || subj.topics[0];
+
+    if (!options || !options.fromBack) {
+      pushNavHistory({ view: 'subject', subjectId: subj.id, topicId: topic.id, tab });
+    }
 
     appState.currentView = 'subject';
     appState.activeSubjectId = subj.id;
@@ -2251,13 +2224,22 @@ window.MatInteractiva = window.MatInteractiva || {};
       ns.Views.Subject.renderSubjectWorkspace(getViewContext(), subj, topic);
     }
     syncFloatingAiFab();
-    scrollPageToTop();
+    ns.Views?.Components?.syncMobileBottomNav?.(appState);
+    if (options && options.fromBack && typeof options.restoreScrollY === 'number') {
+      const y = options.restoreScrollY;
+      requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'auto' }));
+    } else {
+      scrollPageToTop();
+    }
   }
 
   /* ------------------------------------------------------------------------
      4. Vista de Herramientas Interactivas
      ------------------------------------------------------------------------ */
-  function openTool(toolId, presetExpr = null) {
+  function openTool(toolId, presetExpr = null, options = {}) {
+    if (!options || !options.fromBack) {
+      pushNavHistory({ view: 'tool', toolId });
+    }
     clearExpandedGraphState();
     syncModalScrollLock();
     appState.currentView = 'tool';
@@ -2270,6 +2252,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const toolNames = {
       'practica-diaria': 'Modo Práctica Diaria',
       diagnostico: 'Mi Ruta y Diagnóstico Inicial',
+      estadisticas: 'Estadísticas y Actividad',
       prepmat: 'PrepMat · Exámenes',
       cuaderno: 'Cuaderno Imprimible (Ejercicios · Solucionario · Milimétricas · Procedimiento · Hojas para Imprimir)',
       formularios: 'Formularios Matemáticos de Estudio e Impresión',
@@ -2297,6 +2280,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     if (toolId === 'practica-diaria' && ns.DailyPracticeTool) ns.DailyPracticeTool.renderDailyPracticeView(main, presetExpr);
     else if (toolId === 'diagnostico' && ns.DiagnosticRoute) ns.DiagnosticRoute.renderDiagnosticView(main, presetExpr);
+    else if (toolId === 'estadisticas' && ns.StatsPanelTool) ns.StatsPanelTool.renderStatsView(main, presetExpr);
     else if (toolId === 'legal' && ns.Views?.Legal) ns.Views.Legal.renderLegalView(main);
     else if (toolId === 'prepmat' && ns.PrepMatTool) ns.PrepMatTool.renderPrepMatView(main, presetExpr);
     else if (toolId === 'cuaderno' && ns.PrintableWorksheetsTool) ns.PrintableWorksheetsTool.renderPrintableWorksheetsView(main, presetExpr);
@@ -2310,7 +2294,30 @@ window.MatInteractiva = window.MatInteractiva || {};
     enhanceHorizontalScrollStrips(main);
     syncFloatingAiFab();
     ns.Views?.Components?.syncMobileBottomNav?.(appState);
-    scrollPageToTop();
+    if (options && options.fromBack && typeof options.restoreScrollY === 'number') {
+      const y = options.restoreScrollY;
+      requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'auto' }));
+    } else {
+      scrollPageToTop();
+    }
+  }
+
+  function navigateBack() {
+    const prev = navHistory.pop();
+    if (!prev) {
+      if (appState.currentView !== 'dashboard') { navigateToDashboard({ fromBack: true }); return true; }
+      return false;
+    }
+    if (prev.view === 'subject' && prev.subjectId) openSubject(prev.subjectId, prev.topicId, prev.tab || 'teoria', { fromBack: true, restoreScrollY: prev.scrollY });
+    else if (prev.view === 'tool' && prev.toolId) openTool(prev.toolId, prev.presetExpr || null, { fromBack: true, restoreScrollY: prev.scrollY });
+    else { navigateToDashboard({ fromBack: true }); if (typeof prev.scrollY === 'number') requestAnimationFrame(() => window.scrollTo({ top: prev.scrollY, behavior: 'auto' })); }
+    syncHeaderBackButton();
+    return true;
+  }
+
+  function refreshOnResume() {
+    updateHeaderStats();
+    renderSidebar();
   }
 
   function openQuickCalculator(returnFocusEl = null) {
@@ -2323,6 +2330,10 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function handleNativeBack() {
+    if (ns.Scratchpad && typeof ns.Scratchpad.isOpen === 'function' && ns.Scratchpad.isOpen()) {
+      ns.Scratchpad.close();
+      return true;
+    }
     if (document.getElementById('matetic-ai-assistant-modal')) {
       ns.AIAssistantUI?.close?.();
       return true;
@@ -2337,8 +2348,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       closeMobileSidebar();
       return true;
     }
-    if (appState.currentView !== 'dashboard') {
-      guardNavigation({ view: 'dashboard' }, () => navigateToDashboard(), null);
+    if (navHistory.size() > 0 || appState.currentView !== 'dashboard') {
+      guardNavigation({ view: 'dashboard' }, () => navigateBack(), null);
       return true;
     }
     if (ns.Native && typeof ns.Native.isNative === 'function' && ns.Native.isNative()) {
@@ -2377,6 +2388,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     refreshScrollStrips: enhanceHorizontalScrollStrips,
     guardNavigation,
     handleNativeBack,
+    navigateBack,
+    refreshOnResume,
     isInstalledAppContext,
     syncFloatingAiFab
   };

@@ -1,0 +1,91 @@
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   android/app/src/main/res/drawable-land-hdpi/splash.png
+	modified:   android/app/src/main/res/drawable-land-mdpi/splash.png
+	modified:   android/app/src/main/res/drawable-land-xhdpi/splash.png
+	modified:   android/app/src/main/res/drawable-land-xxhdpi/splash.png
+	modified:   android/app/src/main/res/drawable-land-xxxhdpi/splash.png
+	modified:   android/app/src/main/res/drawable-port-hdpi/splash.png
+	modified:   android/app/src/main/res/drawable-port-mdpi/splash.png
+	modified:   android/app/src/main/res/drawable-port-xhdpi/splash.png
+	modified:   android/app/src/main/res/drawable-port-xxhdpi/splash.png
+	modified:   android/app/src/main/res/drawable-port-xxxhdpi/splash.png
+	modified:   android/app/src/main/res/drawable/splash.png
+	modified:   android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+	modified:   android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png
+	modified:   android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
+	modified:   android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+	modified:   android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png
+	modified:   android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png
+	modified:   android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+	modified:   android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png
+	modified:   android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png
+	modified:   android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+	modified:   android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png
+	modified:   android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
+	modified:   android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+	modified:   android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
+	modified:   android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+	modified:   css/components.css
+	modified:   css/layout.css
+	modified:   css/tools.css
+	modified:   css/variables.css
+	modified:   docs/CAMBIOS.md
+	modified:   icons/apple-touch-icon.png
+	modified:   icons/icon-192.png
+	modified:   icons/icon-512.png
+	modified:   icons/icon-maskable-512.png
+	modified:   index.html
+	modified:   js/app.js
+	modified:   js/engine/ai-orchestrator.js
+	modified:   js/precache-manifest.js
+	modified:   js/tools/ai-assistant-ui.js
+	modified:   js/tools/calculator.js
+	modified:   js/tools/daily-practice.js
+	modified:   js/tools/diagnostic-route.js
+	modified:   js/tools/tool-artwork.js
+	modified:   js/tools/welcome-tour.js
+	modified:   js/version.js
+	modified:   js/views/dashboard.js
+	modified:   js/views/legal.js
+	modified:   js/views/subject.js
+	modified:   tests/gamification-and-notifications.test.js
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	css/v5-redesign.css
+	docs/v5/
+	icons/matetic-ai-logo.png
+	icons/matetic-ai-star.png
+	icons/matetic-logo.png
+	js/engine/ai-instant-kb.js
+	tests/ai-instant-eval.test.js
+	tools/
+
+no changes added to commit (use "git add" and/or "git commit -a")
+
+=== GIT LOG ===
+06bf64a fix(v3.0.6): eliminate dark print border in @page/@media print and native PrintDocumentAdapter
+d38411f feat(v3.0.5): uncensored AI models, zero-math freeMode, native Android Print, dark mode worksheets fix, and UI polish
+0732fef perf(v3.0.4): shrink APK to 39.95 MB (arm64-v8a + compressed jniLibs) and fix 100% download stalls
+38e40df MateTic v3.0.3: descarga directa de MateTic.apk desde la web sin redirigir a GitHub
+0d5479c MateTic v3.0.2: z-index IA, scroll lateral, sonido máquina real, modelo libre Hugging Face, catálogo IA y actualizador GitHub
+eead96b MateTic v3.0.0: optimización GPU/CPU, IA Instantánea 54 temas, Modo Libre dev, teclado amplio y notificaciones Android
+e56f5c0 MateTic v2.30.0: chats guardados, botón Detener real, nombres amigables con nota !, +1000 sugerencias sin repetición semanal y citas
+a4e3585 MateTic v2.29.0: interfaz minimalista estilo ChatGPT/Gemini/Claude, ML Kit OCR offline, KaTeX multilínea y 5 modelos especializados
+7bb03c3 MateTic v2.28.0: rediseño Gemini de MateTic AI, chat limpio, fix bloque negro Android y grounding híbrido CAS+Qwen
+dd24f55 MateTic v2.27.0: rediseño IA estilo ChatGPT/Gemini, streaming real, fix status bar Android y pulido móvil
+1bf4b1a MateTic v2.26.0: motor nativo llama.cpp, instalador Qwen2.5 (0.5B/1.5B/3B), selector de esfuerzo y motor matematico ampliado
+3eac009 MateTic v2.25.0: IA con texto natural, avisos web/iPhone, proyecto Android (Capacitor) y APK sin referencias PWA
+02e72dc v2.18.0: Menú MathLive de un toque sin ocultar barra superior, botones/impresión corregidos, rediseño tablet horizontal, MateTic AI local y optimizaciones GPU/CPU
+c2057cc v2.17.0: Desplazamiento táctil libre y pinch-to-zoom en diagramas/modales, pie lateral compacto con MateTic AI (estrella azul), Reportar en Ajustes y cero solapamientos en modo compacto
+dccd567 v2.16.0: Desplazamiento táctil libre en visor zoom y menú lateral, filtros 2x2 en Práctica y botón lateral MateTic IA (incentivo Ko-fi)
+423e3ba v2.15.0: Bloqueo de scroll en visor zoom, opción Botones compactos, 3 planes de estudio (Básico/Medio/Avanzado) y 4 sistemas de índice
+d3a0063 v2.14.0: Botones táctiles unificados, 33 logros en Práctica Diaria, meta diaria con bloqueo semanal 7d y cuadrícula 2x2, diagramas más grandes con visor zoom
+9f73f9c v2.13.0: Mejora visual/UX, fórmulas sin cortes, diagramas SVG en 54 temas, fix de avisos, toast diario Ko-fi y PrepMat completo (13 ramas, +52 ejercicios)
+9acee4c v2.12.2: Diseño Sin marco (solo líneas) y cobertura adaptable al ras de hoja (3.5 mm / 99.5vh)
+c544afd v2.12.1: Cobertura completa de hoja al imprimir (margen 4 mm), Nombre/Fecha compacto y color Negro

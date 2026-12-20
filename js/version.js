@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '4.1.8';
-  const APP_RELEASE_DATE = '2026-12-18';
+  const APP_VERSION = '4.2.0';
+  const APP_RELEASE_DATE = '2026-12-20';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '4.2.0',
+      date: '2026-12-20',
+      items: [
+        'PrepMat Pro renovado: bandera para marcar reactivos, navegador de preguntas, Matriz Tiempo vs. Precisión, Respuesta Abierta (MathLive), Detecta el Error, Ordena los Pasos, Constructor Multi-Rama y reto Ghost Run',
+        'Barra superior con buscador expandido en escritorio, tablet y celular, menú lateral contextual, cabeceras de temas compactas con favorito (★) y transición fluida de filtros/índice sin reinicio de scroll',
+        'Notificaciones diarias en Android corregidas: ya no se vuelven a disparar al abrir o usar la aplicación',
+        'Cancelación inmediata en MateTic AI al estar pensando o escribiendo, con aviso en vivo si otro chat sigue generando en segundo plano',
+        'Práctica Diaria simplificada y Evaluación Diagnóstica ampliada a 12, 20 o 30 reactivos con adaptatividad en vivo y Plan de Estudio por Fases',
+        'Pizarrón minimalista Liquid Glass con papel punteado y borrador por bloques/trazos completos optimizado para celular y tablet',
+        'Panel de Estadísticas con calendario de actividad (30/90 días), Repaso Espaciado Inteligente y Ajustes con secciones siempre colapsadas al abrir y cerrar'
+      ]
+    },
     {
       version: '4.1.8',
       date: '2026-12-18',

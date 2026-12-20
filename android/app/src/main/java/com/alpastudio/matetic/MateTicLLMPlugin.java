@@ -854,7 +854,29 @@ public class MateTicLLMPlugin extends Plugin {
         }
 
         inferenceExecutor.execute(() -> {
+            if (stopGenerationRequested.get()) {
+                JSObject earlyStop = new JSObject();
+                earlyStop.put("ok", true);
+                earlyStop.put("stopped", true);
+                earlyStop.put("answerText", "");
+                earlyStop.put("modelId", loadedModelId);
+                earlyStop.put("effort", effort);
+                earlyStop.put("backendUsed", "capacitor-llama");
+                call.resolve(earlyStop);
+                return;
+            }
             synchronized (modelLock) {
+                if (stopGenerationRequested.get()) {
+                    JSObject lockStop = new JSObject();
+                    lockStop.put("ok", true);
+                    lockStop.put("stopped", true);
+                    lockStop.put("answerText", "");
+                    lockStop.put("modelId", loadedModelId);
+                    lockStop.put("effort", effort);
+                    lockStop.put("backendUsed", "capacitor-llama");
+                    call.resolve(lockStop);
+                    return;
+                }
                 if (loadedModel == null) {
                     JSObject err = new JSObject();
                     err.put("ok", false);

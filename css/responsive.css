@@ -1689,7 +1689,7 @@
     overflow: hidden;
   }
   .header-left {
-    flex: 1 1 0%;
+    flex: 0 0 auto;
     min-width: 0;
     gap: 0.45rem;
   }
@@ -1718,9 +1718,10 @@
     flex: 1 1 40%;
   }
   .header-search {
-    flex: 0 1 135px;
-    width: 135px;
-    min-width: 92px;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: none;
   }
   .header-ai-btn span.btn-text {
     display: none;

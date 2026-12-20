@@ -113,15 +113,27 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         })
       : inPlanTopics;
 
+    const isTopicSaved = Boolean(ns.Storage?.isBookmarked?.(`topic:${topic.id}`));
+    const topicIdxInVisible = visibleTopicEntries.findIndex((e) => e.topic.id === topic.id);
+    const prevTopicEntry = topicIdxInVisible > 0 ? visibleTopicEntries[topicIdxInVisible - 1] : null;
+    const nextTopicEntry = topicIdxInVisible >= 0 && topicIdxInVisible < visibleTopicEntries.length - 1 ? visibleTopicEntries[topicIdxInVisible + 1] : null;
+
     main.innerHTML = `
       <!-- Cabecera de la Materia y Selector de Temas -->
       <div class="subject-header-card">
         <div class="subject-header-top">
           <div class="subject-title-group">
-            <div class="subject-big-icon ${ns.ToolArtwork?.getSubjectEmblem ? 'has-artwork' : ''}" ${ns.ToolArtwork?.getSubjectEmblem ? '' : `style="background:${subj.color}"`}>${ns.ToolArtwork?.getSubjectEmblem ? ns.ToolArtwork.getSubjectEmblem(subj.id, 54) : subj.symbol}</div>
+            <div class="subject-big-icon ${ns.ToolArtwork?.getSubjectEmblem ? 'has-artwork' : ''}" ${ns.ToolArtwork?.getSubjectEmblem ? '' : `style="background:${subj.color}"`}>${ns.ToolArtwork?.getSubjectEmblem ? ns.ToolArtwork.getSubjectEmblem(subj.id, 44) : subj.symbol}</div>
             <div class="subject-title-text">
-              <h1>${subj.name}: ${Comp.rich(topic.title)}</h1>
-              <p>${Comp.rich(topic.summary)}</p>
+              <div class="subject-kicker-row">
+                <span class="subject-kicker-label">${subj.name}</span>
+                <button type="button" class="topic-bookmark-btn ${isTopicSaved ? 'is-saved' : ''}" id="btn-topic-bookmark" aria-pressed="${isTopicSaved ? 'true' : 'false'}" title="${isTopicSaved ? 'Quitar de favoritos' : 'Guardar tema en favoritos'}">
+                  <span aria-hidden="true">${isTopicSaved ? '★' : '☆'}</span>
+                  <span class="topic-bookmark-label">${isTopicSaved ? 'Guardado' : 'Guardar'}</span>
+                </button>
+              </div>
+              <h1>${Comp.rich(topic.title)}</h1>
+              <p class="subject-summary-text">${Comp.rich(topic.summary)}</p>
             </div>
           </div>
           <details class="topic-actions-collapsible" ${isCompactPhone ? '' : 'open'}>
@@ -171,95 +183,142 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         </div>
       </div>
 
-      <!-- Pantalla / Panel de Preparación (colapsado por defecto para priorizar contenido) -->
-      <details class="study-prep-card" id="study-prep-panel" ${prepOpen ? 'open' : ''}>
-        <summary class="study-prep-summary">
+      <!-- Pantalla / Panel de Preparación (colapsado por defecto con transición suave) -->
+      <section class="study-prep-card ${prepOpen ? 'is-open' : ''}" id="study-prep-panel" data-open="${prepOpen ? 'true' : 'false'}">
+        <button type="button" class="study-prep-summary" id="btn-study-prep-toggle" aria-expanded="${prepOpen ? 'true' : 'false'}" aria-controls="study-prep-collapse">
           <div class="study-prep-summary-left">
             <span class="study-prep-badge">🎯 Filtros</span>
             <span class="study-prep-status">
-              <span class="map-meta-pill">🧭 ${activeMethodShortLabel}</span>
-              <span class="map-meta-pill">🎚️ ${levelLabels[activeLevel] || 'Todos'}</span>
+              <span class="map-meta-pill" id="prep-status-method">🧭 ${activeMethodShortLabel}</span>
+              <span class="map-meta-pill" id="prep-status-level">🎚️ ${levelLabels[activeLevel] || 'Todos'}</span>
             </span>
           </div>
-          <span class="study-prep-toggle-label">Ajustar <span aria-hidden="true">▾</span></span>
-        </summary>
+          <span class="study-prep-toggle-label">Ajustar <span class="study-prep-chevron" aria-hidden="true">▾</span></span>
+        </button>
 
-        <div class="study-prep-body">
-          <div class="study-prep-row">
-            <div class="study-prep-q">1. ¿Con qué método quieres resolver? <span class="study-prep-hint">(tu elección se recuerda en este tema)</span></div>
-            ${Comp.MethodChipsBar({
-              topic,
-              activeMethodId,
-              attrName: 'data-prep-method',
-              includeAll: true,
-              label: 'Elegir método de resolución del tema'
-            })}
-          </div>
+        <div class="study-prep-collapse" id="study-prep-collapse">
+          <div class="study-prep-collapse-inner">
+            <div class="study-prep-body">
+              <div class="study-prep-row">
+                <div class="study-prep-q">1. ¿Con qué método quieres resolver? <span class="study-prep-hint">(tu elección se recuerda en este tema)</span></div>
+                ${Comp.MethodChipsBar({
+                  topic,
+                  activeMethodId,
+                  attrName: 'data-prep-method',
+                  includeAll: true,
+                  label: 'Elegir método de resolución del tema'
+                })}
+              </div>
 
-          <div class="study-prep-row study-prep-footer-row">
-            <div class="study-prep-level-group">
-              <div class="study-prep-q">2. ¿Con qué nivel practicar?</div>
-              <div class="difficulty-pills" role="group" aria-label="Elegir nivel de dificultad">
-                <button type="button" class="diff-pill ${activeLevel === 'todos' ? 'active' : ''}" data-prep-level="todos">Todos</button>
-                <button type="button" class="diff-pill ${activeLevel === 'basico' ? 'active' : ''}" data-prep-level="basico">Básico</button>
-                <button type="button" class="diff-pill ${activeLevel === 'intermedio' ? 'active' : ''}" data-prep-level="intermedio">Intermedio</button>
-                <button type="button" class="diff-pill ${activeLevel === 'avanzado' ? 'active' : ''}" data-prep-level="avanzado">Avanzado</button>
+              <div class="study-prep-row study-prep-footer-row">
+                <div class="study-prep-level-group">
+                  <div class="study-prep-q">2. ¿Con qué nivel practicar?</div>
+                  <div class="difficulty-pills" role="group" aria-label="Elegir nivel de dificultad">
+                    <button type="button" class="diff-pill ${activeLevel === 'todos' ? 'active' : ''}" data-prep-level="todos">Todos</button>
+                    <button type="button" class="diff-pill ${activeLevel === 'basico' ? 'active' : ''}" data-prep-level="basico">Básico</button>
+                    <button type="button" class="diff-pill ${activeLevel === 'intermedio' ? 'active' : ''}" data-prep-level="intermedio">Intermedio</button>
+                    <button type="button" class="diff-pill ${activeLevel === 'avanzado' ? 'active' : ''}" data-prep-level="avanzado">Avanzado</button>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-prep-start">
+                  ✓ Aplicar filtros
+                </button>
               </div>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-prep-start">
-              ✓ Aplicar filtros
-            </button>
           </div>
         </div>
-      </details>
+      </section>
 
-      <!-- Pestañas Pedagógicas del Tema (Comprimibles al desplazarse) -->
+      <!-- Pestañas Pedagógicas del Tema (Comprimibles suavemente al desplazarse) -->
       <div class="learning-tabs-sentinel" id="learning-tabs-sentinel" aria-hidden="true"></div>
       <div class="learning-tabs-dock" id="learning-tabs-dock">
         <button type="button" class="learning-tabs-pull-tab" id="btn-learning-tabs-toggle" aria-expanded="true" aria-controls="learning-tabs-list" data-active-tab="${appState.activeTab}">
           <span class="learning-tabs-pull-current" id="learning-tabs-pull-current"></span>
           <span class="learning-tabs-pull-action" id="learning-tabs-pull-action">Cambiar ▾</span>
         </button>
-        <div class="learning-tabs" id="learning-tabs-list" role="tablist" aria-label="Secciones de la lección">
-          <button type="button" class="learning-tab-btn is-tab-teoria ${appState.activeTab === 'teoria' ? 'active' : ''}" data-tab="teoria" role="tab" aria-selected="${appState.activeTab === 'teoria' ? 'true' : 'false'}">
-            <span class="tab-icon" aria-hidden="true">📖</span>
-            <span class="tab-label">Teoría</span>
-            <span class="tab-count">${methods.length}</span>
-          </button>
-          <button type="button" class="learning-tab-btn is-tab-ejemplos ${appState.activeTab === 'ejemplos' ? 'active' : ''}" data-tab="ejemplos" role="tab" aria-selected="${appState.activeTab === 'ejemplos' ? 'true' : 'false'}">
-            <span class="tab-icon" aria-hidden="true">🔍</span>
-            <span class="tab-label">Ejemplos</span>
-            <span class="tab-count">${topic.examples.length}</span>
-          </button>
-          <button type="button" class="learning-tab-btn is-tab-ejercicios ${appState.activeTab === 'ejercicios' ? 'active' : ''}" data-tab="ejercicios" role="tab" aria-selected="${appState.activeTab === 'ejercicios' ? 'true' : 'false'}">
-            <span class="tab-icon" aria-hidden="true">✏️</span>
-            <span class="tab-label">Problemas</span>
-            <span class="tab-count">${topic.exercises.length}</span>
-          </button>
-          <button type="button" class="learning-tab-btn is-tab-evaluacion ${appState.activeTab === 'evaluacion' ? 'active' : ''}" data-tab="evaluacion" role="tab" aria-selected="${appState.activeTab === 'evaluacion' ? 'true' : 'false'}">
-            <span class="tab-icon" aria-hidden="true">🏆</span>
-            <span class="tab-label">Exámenes</span>
-            <span class="tab-count">${topic.quiz.length}</span>
-          </button>
+        <div class="learning-tabs-collapse">
+          <div class="learning-tabs-collapse-inner">
+            <div class="learning-tabs" id="learning-tabs-list" role="tablist" aria-label="Secciones de la lección">
+              <button type="button" class="learning-tab-btn is-tab-teoria ${appState.activeTab === 'teoria' ? 'active' : ''}" data-tab="teoria" role="tab" aria-selected="${appState.activeTab === 'teoria' ? 'true' : 'false'}">
+                <span class="tab-icon" aria-hidden="true">📖</span>
+                <span class="tab-label">Teoría</span>
+                <span class="tab-count">${methods.length}</span>
+              </button>
+              <button type="button" class="learning-tab-btn is-tab-ejemplos ${appState.activeTab === 'ejemplos' ? 'active' : ''}" data-tab="ejemplos" role="tab" aria-selected="${appState.activeTab === 'ejemplos' ? 'true' : 'false'}">
+                <span class="tab-icon" aria-hidden="true">🔍</span>
+                <span class="tab-label">Ejemplos</span>
+                <span class="tab-count">${topic.examples.length}</span>
+              </button>
+              <button type="button" class="learning-tab-btn is-tab-ejercicios ${appState.activeTab === 'ejercicios' ? 'active' : ''}" data-tab="ejercicios" role="tab" aria-selected="${appState.activeTab === 'ejercicios' ? 'true' : 'false'}">
+                <span class="tab-icon" aria-hidden="true">✏️</span>
+                <span class="tab-label">Problemas</span>
+                <span class="tab-count">${topic.exercises.length}</span>
+              </button>
+              <button type="button" class="learning-tab-btn is-tab-evaluacion ${appState.activeTab === 'evaluacion' ? 'active' : ''}" data-tab="evaluacion" role="tab" aria-selected="${appState.activeTab === 'evaluacion' ? 'true' : 'false'}">
+                <span class="tab-icon" aria-hidden="true">🏆</span>
+                <span class="tab-label">Exámenes</span>
+                <span class="tab-count">${topic.quiz.length}</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
       <!-- Contenedor Dinámico de la Pestaña Activa -->
       <div id="topic-tab-content"></div>
+
+      ${(prevTopicEntry || nextTopicEntry) ? `
+        <nav class="topic-prev-next-footer no-print" id="topic-prev-next-footer" aria-label="Navegación entre temas">
+          ${prevTopicEntry ? `
+            <button type="button" class="btn btn-outline topic-pn-btn is-prev" data-jump-topic="${prevTopicEntry.topic.id}">
+              <span>← Anterior</span>
+              <strong>${Comp.rich(prevTopicEntry.topic.title)}</strong>
+            </button>
+          ` : '<span></span>'}
+          ${nextTopicEntry ? `
+            <button type="button" class="btn btn-primary topic-pn-btn is-next" data-jump-topic="${nextTopicEntry.topic.id}">
+              <span>Siguiente tema →</span>
+              <strong>${Comp.rich(nextTopicEntry.topic.title)}</strong>
+            </button>
+          ` : '<span></span>'}
+        </nav>
+      ` : ''}
     `;
 
-    function renderActiveTab() {
-      clearExpandedGraphState();
-      syncModalScrollLock();
-      const box = document.getElementById('topic-tab-content');
-      if (!box) return;
+    function syncPrepFiltersDom() {
+      const curMethod = getActiveTopicMethod(appState, topic);
+      const curLevel = getActiveTopicLevel(appState, topic);
+      const curMethodObj = methods.find((m) => m.id === curMethod) || null;
+      const curMethodShort = curMethod === 'todos'
+        ? 'Todos los métodos'
+        : (curMethodObj ? (curMethodObj.shortLabel || curMethodObj.name || curMethodObj.title) : 'Todos los métodos');
+      const mStatusEl = main.querySelector('#prep-status-method');
+      const lStatusEl = main.querySelector('#prep-status-level');
+      if (mStatusEl) mStatusEl.textContent = `🧭 ${curMethodShort}`;
+      if (lStatusEl) lStatusEl.textContent = `🎚️ ${levelLabels[curLevel] || 'Todos'}`;
+      main.querySelectorAll('[data-prep-method]').forEach((b) => {
+        const isAct = (b.getAttribute('data-prep-method') || 'todos') === curMethod;
+        b.classList.toggle('active', isAct);
+        b.classList.toggle('is-active', isAct);
+        b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+      });
+      main.querySelectorAll('[data-prep-level]').forEach((b) => {
+        const isAct = (b.getAttribute('data-prep-level') || 'todos') === curLevel;
+        b.classList.toggle('active', isAct);
+        b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+      });
+    }
 
-      const tabCtx = Object.assign({}, ctx, {
+    function buildTabCtx() {
+      return Object.assign({}, ctx, {
         activeMethodId: getActiveTopicMethod(appState, topic),
         activeLevel: getActiveTopicLevel(appState, topic),
-        onSelectMethod: (nextMethodId) => {
-          setActiveTopicMethod(appState, topic.id, nextMethodId);
-          renderSubjectWorkspace(ctx, subj, topic);
+        getActiveMethodId: () => getActiveTopicMethod(appState, topic),
+        onSelectMethod: (nextMethodId, opts = {}) => {
+          handleMethodOrLevelChange({
+            nextMethodId,
+            skipExercisesReRender: Boolean(opts && opts.inPlace)
+          });
         },
         onSwitchTab: (nextTab, triggerEl) => {
           guardNavigation(
@@ -274,6 +333,38 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           );
         }
       });
+    }
+
+    function handleMethodOrLevelChange({ nextMethodId, nextLevel, skipExercisesReRender = false } = {}) {
+      const savedScrollY = typeof window !== 'undefined' ? (window.scrollY || window.pageYOffset || 0) : 0;
+      if (nextMethodId !== undefined) setActiveTopicMethod(appState, topic.id, nextMethodId);
+      if (nextLevel !== undefined) setActiveTopicLevel(appState, topic.id, nextLevel);
+      syncPrepFiltersDom();
+
+      if (!skipExercisesReRender) {
+        const box = document.getElementById('topic-tab-content');
+        if (appState.activeTab === 'ejercicios' && box && ns.Views.TopicPractice?.updateExercisesInPlace) {
+          ns.Views.TopicPractice.updateExercisesInPlace(box, buildTabCtx(), subj, topic);
+        } else {
+          renderActiveTab();
+        }
+      }
+
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        window.scrollTo(0, savedScrollY);
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => window.scrollTo(0, savedScrollY));
+        }
+      }
+    }
+
+    function renderActiveTab() {
+      clearExpandedGraphState();
+      syncModalScrollLock();
+      const box = document.getElementById('topic-tab-content');
+      if (!box) return;
+
+      const tabCtx = buildTabCtx();
 
       if (appState.activeTab === 'teoria' && ns.Views.TopicTheory) {
         ns.Views.TopicTheory.renderTheoryTab(box, tabCtx, subj, topic);
@@ -320,21 +411,35 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       renderSubjectWorkspace(ctx, subj, topic);
     });
 
-    // Eventos del Panel de Preparación
-    const prepDetails = main.querySelector('#study-prep-panel');
-    prepDetails?.addEventListener('toggle', () => {
+    // Eventos del Panel de Preparación (animación fluida sin reinicio de scroll)
+    const prepPanel = main.querySelector('#study-prep-panel');
+    const prepToggleBtn = main.querySelector('#btn-study-prep-toggle');
+    function setPrepOpen(nextOpen) {
+      const openFlag = Boolean(nextOpen);
       appState.prepOpenedTopics = appState.prepOpenedTopics || {};
       appState.prepDismissedTopics = appState.prepDismissedTopics || {};
-      appState.prepOpenedTopics[topic.id] = prepDetails.open;
-      appState.prepDismissedTopics[topic.id] = !prepDetails.open;
+      appState.prepOpenedTopics[topic.id] = openFlag;
+      appState.prepDismissedTopics[topic.id] = !openFlag;
+      if (prepPanel) {
+        prepPanel.classList.toggle('is-open', openFlag);
+        prepPanel.setAttribute('data-open', openFlag ? 'true' : 'false');
+      }
+      if (prepToggleBtn) {
+        prepToggleBtn.setAttribute('aria-expanded', openFlag ? 'true' : 'false');
+      }
+    }
+
+    prepToggleBtn?.addEventListener('click', () => {
+      haptic('light');
+      const curOpen = Boolean(prepPanel && prepPanel.classList.contains('is-open'));
+      setPrepOpen(!curOpen);
     });
 
     main.querySelectorAll('[data-prep-method]').forEach((btn) => {
       btn.addEventListener('click', () => {
         haptic('light');
         const mId = btn.getAttribute('data-prep-method') || 'todos';
-        setActiveTopicMethod(appState, topic.id, mId);
-        renderSubjectWorkspace(ctx, subj, topic);
+        handleMethodOrLevelChange({ nextMethodId: mId });
       });
     });
 
@@ -342,23 +447,13 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       btn.addEventListener('click', () => {
         haptic('light');
         const lvl = btn.getAttribute('data-prep-level') || 'todos';
-        setActiveTopicLevel(appState, topic.id, lvl);
-        renderSubjectWorkspace(ctx, subj, topic);
+        handleMethodOrLevelChange({ nextLevel: lvl });
       });
     });
 
     main.querySelector('#btn-prep-start')?.addEventListener('click', () => {
       haptic('confirm');
-      appState.prepOpenedTopics = appState.prepOpenedTopics || {};
-      appState.prepDismissedTopics = appState.prepDismissedTopics || {};
-      appState.prepOpenedTopics[topic.id] = false;
-      appState.prepDismissedTopics[topic.id] = true;
-      if (prepDetails) prepDetails.open = false;
-      const tabContent = document.getElementById('topic-tab-content');
-      if (tabContent && typeof tabContent.scrollIntoView === 'function') {
-        const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        tabContent.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-      }
+      setPrepOpen(false);
     });
 
     // Pestañas principales y comportamiento comprimible/extraíble al desplazarse
@@ -483,6 +578,42 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
               const topY = Math.max(0, Math.round(scrollTarget.getBoundingClientRect().top + (window.scrollY || 0) - 82));
               window.scrollTo({ top: topY, behavior: reduced ? 'auto' : 'smooth' });
             }
+          },
+          ev.currentTarget
+        );
+      });
+    });
+
+    main.querySelector('#btn-topic-bookmark')?.addEventListener('click', (ev) => {
+      const btn = ev.currentTarget;
+      haptic('light');
+      const res = ns.Storage?.toggleBookmark?.({
+        id: `topic:${topic.id}`,
+        kind: 'topic',
+        subjectId: subj.id,
+        topicId: topic.id,
+        title: topic.title,
+        subtitle: subj.name
+      });
+      if (btn && res) {
+        btn.classList.toggle('is-saved', res.saved);
+        btn.setAttribute('aria-pressed', res.saved ? 'true' : 'false');
+        btn.title = res.saved ? 'Quitar de favoritos' : 'Guardar tema en favoritos';
+        const ic = btn.querySelector('span');
+        if (ic) ic.textContent = res.saved ? '★' : '☆';
+        const lbl = btn.querySelector('.topic-bookmark-label');
+        if (lbl) lbl.textContent = res.saved ? 'Guardado' : 'Guardar';
+      }
+    });
+
+    main.querySelectorAll('[data-jump-topic]').forEach((btn) => {
+      btn.addEventListener('click', (ev) => {
+        const nextId = btn.getAttribute('data-jump-topic');
+        guardNavigation(
+          { view: 'subject', subjectId: subj.id, topicId: nextId, tab: appState.activeTab || 'teoria' },
+          () => {
+            haptic('confirm');
+            openSubject(subj.id, nextId, appState.activeTab || 'teoria');
           },
           ev.currentTarget
         );

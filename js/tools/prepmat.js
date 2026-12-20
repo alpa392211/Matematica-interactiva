@@ -383,7 +383,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       return { totalPending: nextBank.length, graduated };
     },
 
-    recordExamCompletion(summary) {
+    recordExamCompletion(summary, questions = null) {
       const data = this.getData();
       const today = getTodayString();
       const yesterday = getYesterdayString();
@@ -414,6 +414,26 @@ window.MatInteractiva = window.MatInteractiva || {};
         data.topicStats[tId].correct += entry.correct;
       });
 
+      const checkpoints = (Array.isArray(questions) && ns.PrepMatModes && typeof ns.PrepMatModes.buildGhostCheckpoints === 'function')
+        ? ns.PrepMatModes.buildGhostCheckpoints(questions)
+        : null;
+
+      if (checkpoints) {
+        if (!data.ghostBestByKey) data.ghostBestByKey = {};
+        const gKey = `${summary.topic || 'general'}|${summary.total}`;
+        const prev = data.ghostBestByKey[gKey];
+        const isBetter = !prev || summary.percentage > prev.percentage ||
+          (summary.percentage === prev.percentage && summary.elapsedSeconds < prev.elapsedSeconds);
+        if (isBetter) {
+          data.ghostBestByKey[gKey] = {
+            label: `Tu mejor marca (${summary.percentage}% · ${Math.round(summary.elapsedSeconds || 0)}s)`,
+            percentage: summary.percentage,
+            elapsedSeconds: summary.elapsedSeconds || 0,
+            checkpoints
+          };
+        }
+      }
+
       if (!Array.isArray(data.recentExams)) data.recentExams = [];
       this.pruneExpiredExams(data);
       data.recentExams.unshift({
@@ -425,6 +445,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         total: summary.total,
         percentage: summary.percentage,
         elapsedSeconds: summary.elapsedSeconds,
+        checkpoints,
         date: new Date().toISOString()
       });
       if (data.recentExams.length > 8) {
@@ -433,6 +454,29 @@ window.MatInteractiva = window.MatInteractiva || {};
 
       this.saveData(data);
       return data;
+    },
+
+    getGhostTarget(topic, count) {
+      const data = this.getData();
+      const key = `${topic || 'general'}|${count}`;
+      if (data.ghostBestByKey && data.ghostBestByKey[key]) {
+        return data.ghostBestByKey[key];
+      }
+      if (Array.isArray(data.recentExams)) {
+        const match = data.recentExams.find((r) => r && r.topic === topic && r.total === count && Array.isArray(r.checkpoints));
+        if (match) {
+          return {
+            label: `Marca previa (${match.percentage}% · ${Math.round(match.elapsedSeconds || 0)}s)`,
+            percentage: match.percentage,
+            elapsedSeconds: match.elapsedSeconds || 0,
+            checkpoints: match.checkpoints
+          };
+        }
+      }
+      if (ns.PrepMatModes && typeof ns.PrepMatModes.buildDefaultReferenceGhost === 'function') {
+        return ns.PrepMatModes.buildDefaultReferenceGhost(count, 45);
+      }
+      return null;
     },
 
     resetData() {
@@ -6581,6 +6625,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         userSelectedIndex: null,
         isAnswered: false,
         isCorrect: false,
+        flagged: false,
         timeSpentSeconds: 0
       });
     },
@@ -6609,7 +6654,14 @@ window.MatInteractiva = window.MatInteractiva || {};
         : null;
       const adaptive = Boolean(options.adaptive);
       const errorReview = Boolean(options.errorReview);
-      const topic = options.topic || (profile ? 'profile' : 'general');
+      const specialMode = options.specialMode || null; // 'find_error' | 'order_steps'
+      const answerFormat = options.answerFormat === 'open' ? 'open' : 'choice';
+      const customTopics = Array.isArray(options.customTopics) && options.customTopics.length >= 2
+        ? options.customTopics.slice()
+        : null;
+      const customWeights = options.customWeights && typeof options.customWeights === 'object' ? options.customWeights : {};
+      const ghostMode = Boolean(options.ghostMode);
+      const topic = customTopics ? 'custom' : (options.topic || (profile ? 'profile' : 'general'));
       const level = options.level || (profile ? profile.level : 'all');
       const mode = options.mode || (profile ? 'simulacro' : 'training');
       const styleFilter = options.styleFilter || (profile ? profile.styleFilter : 'mixed');
@@ -6628,7 +6680,31 @@ window.MatInteractiva = window.MatInteractiva || {};
       let examTitle = 'Simulacro General Integrado';
       let adaptiveCurrentDiff = 'media';
 
-      if (errorReview) {
+      if (specialMode === 'find_error' && ns.PrepMatModes && typeof ns.PrepMatModes.generateFindErrorQuestions === 'function') {
+        const requestedCount = Number(options.count) || 10;
+        const topicFilter = customTopics || (topic !== 'general' && topic !== 'profile' && topic !== 'custom' ? [topic] : null);
+        finalQuestions = ns.PrepMatModes.generateFindErrorQuestions(requestedCount, level, topicFilter)
+          .map((q) => Object.assign({}, q, {
+            userSelectedIndex: null,
+            isAnswered: false,
+            isCorrect: false,
+            flagged: false,
+            timeSpentSeconds: 0
+          }));
+        examTitle = 'Detecta el Error en el Procedimiento';
+      } else if (specialMode === 'order_steps' && ns.PrepMatModes && typeof ns.PrepMatModes.generateOrderStepsQuestions === 'function') {
+        const requestedCount = Number(options.count) || 10;
+        const topicFilter = customTopics || (topic !== 'general' && topic !== 'profile' && topic !== 'custom' ? [topic] : null);
+        finalQuestions = ns.PrepMatModes.generateOrderStepsQuestions(requestedCount, level, topicFilter)
+          .map((q) => Object.assign({}, q, {
+            userSelectedIndex: null,
+            isAnswered: false,
+            isCorrect: false,
+            flagged: false,
+            timeSpentSeconds: 0
+          }));
+        examTitle = 'Ordena los Pasos del Procedimiento';
+      } else if (errorReview) {
         const bankItems = PrepMatStorage.getErrorBank().slice(0, Math.min(15, Number(options.count) || 15));
         finalQuestions = bankItems.map((item) => {
           let generated = null;
@@ -6671,7 +6747,10 @@ window.MatInteractiva = window.MatInteractiva || {};
           : (Number(options.count) || 15);
 
         let pool = [...STATIC_BANK];
-        if (topic !== 'general' && topic !== 'profile' && !profile) {
+        if (customTopics) {
+          const cSet = new Set(customTopics);
+          pool = pool.filter((q) => cSet.has(q.topic));
+        } else if (topic !== 'general' && topic !== 'profile' && !profile) {
           pool = pool.filter((q) => q.topic === topic);
         } else if (profile && Array.isArray(profile.topics)) {
           const pSet = new Set(profile.topics);
@@ -6704,9 +6783,17 @@ window.MatInteractiva = window.MatInteractiva || {};
           numMedium = requestedCount - numHard - numEasy;
         }
 
-        const topicIds = profile
+        let topicIds = profile
           ? profile.topics
           : (topic === 'general' ? TOPICS.map((t) => t.id) : [topic]);
+        if (customTopics) {
+          const weighted = [];
+          customTopics.forEach((tId) => {
+            const w = Number(customWeights[tId]) === 2 ? 2 : 1;
+            for (let k = 0; k < w; k++) weighted.push(tId);
+          });
+          topicIds = weighted.length ? weighted : customTopics;
+        }
 
         const buildTier = (difficulty, neededCount) => {
           const tierQuestions = [];
@@ -6757,14 +6844,38 @@ window.MatInteractiva = window.MatInteractiva || {};
 
         finalQuestions = [...selectedEasy, ...selectedMedium, ...selectedHard]
           .slice(0, requestedCount)
-          .map((q) => this.prepareQuestion(q));
+          .map((q) => {
+            const prepped = this.prepareQuestion(q);
+            if (answerFormat === 'open' && ns.PrepMatModes && typeof ns.PrepMatModes.isOpenCompatible === 'function') {
+              if (ns.PrepMatModes.isOpenCompatible(prepped)) {
+                prepped.questionType = 'open';
+                prepped.userOpenInput = '';
+              } else {
+                // Reintentar hasta 15 veces obtener un reactivo compatible con respuesta abierta
+                for (let retry = 0; retry < 15; retry++) {
+                  const alt = this.prepareQuestion(QuestionGenerator.generate(prepped.topic, level, prepped.difficulty || 'media', 'direct'));
+                  if (ns.PrepMatModes.isOpenCompatible(alt)) {
+                    alt.questionType = 'open';
+                    alt.userOpenInput = '';
+                    return alt;
+                  }
+                }
+              }
+            }
+            return prepped;
+          });
 
         const topicMeta = TOPICS.find((t) => t.id === topic);
+        const customNames = customTopics
+          ? customTopics.map((id) => (TOPICS.find((t) => t.id === id) || {}).shortName || id).slice(0, 4)
+          : [];
         examTitle = profile
           ? profile.name
-          : (topic === 'general'
-            ? 'Simulacro General Integrado'
-            : (topicMeta ? topicMeta.name : 'Examen Temático'));
+          : (customTopics
+            ? `Simulacro Multi-Rama (${customNames.join(' · ')})`
+            : (topic === 'general'
+              ? 'Simulacro General Integrado'
+              : (topicMeta ? topicMeta.name : 'Examen Temático')));
       }
 
       if (recycledSeen) {
@@ -6779,6 +6890,8 @@ window.MatInteractiva = window.MatInteractiva || {};
         ? (finalQuestions.length * (profile.secondsPerQuestion || 90))
         : (Number(options.timeLimitSeconds) || finalQuestions.length * 90);
 
+      const ghostTarget = ghostMode ? PrepMatStorage.getGhostTarget(topic, finalQuestions.length) : null;
+
       this.currentExam = {
         title: examTitle,
         topic,
@@ -6786,6 +6899,12 @@ window.MatInteractiva = window.MatInteractiva || {};
         level,
         mode,
         styleFilter,
+        answerFormat,
+        specialMode,
+        customTopics,
+        customWeights,
+        ghostMode,
+        ghostTarget,
         timedMode,
         timeLimitSeconds: timedMode === 'exam' ? totalLimit : 0,
         questionTimeLimitSeconds: timedMode === 'per_question' ? qLimit : 0,
@@ -6874,6 +6993,97 @@ window.MatInteractiva = window.MatInteractiva || {};
       return this.currentExam.currentIndex < this.currentExam.questions.length - 1;
     },
 
+    recordCurrentVisitTime(elapsedTotal = 0) {
+      if (!this.currentExam) return 0;
+      const q = this.getCurrentQuestion();
+      if (!q) return 0;
+      const delta = Math.max(0, elapsedTotal - (this.currentExam.questionStartElapsed || 0));
+      q.timeSpentSeconds = (q.timeSpentSeconds || 0) + delta;
+      this.currentExam.questionStartElapsed = elapsedTotal;
+      return q.timeSpentSeconds;
+    },
+
+    toggleFlag(index = null) {
+      if (!this.currentExam) return false;
+      const idx = index === null || index === undefined ? this.currentExam.currentIndex : index;
+      const q = this.currentExam.questions[idx];
+      if (!q) return false;
+      q.flagged = !q.flagged;
+      return q.flagged;
+    },
+
+    saveSimulacroAnswer(selectedIndex, elapsedTotal = 0) {
+      const q = this.getCurrentQuestion();
+      if (!q || q.timedOut) return null;
+      q.userSelectedIndex = selectedIndex;
+      q.isAnswered = selectedIndex !== null && selectedIndex !== undefined;
+      q.isCorrect = q.isAnswered && selectedIndex === q.correctIndex;
+      this.recordCurrentVisitTime(elapsedTotal);
+      this.currentExam.score = this.currentExam.questions.filter((item) => item.isCorrect).length;
+      return {
+        isCorrect: q.isCorrect,
+        correctIndex: q.correctIndex,
+        explanation: q.explanation,
+        timedOut: Boolean(q.timedOut)
+      };
+    },
+
+    goToQuestion(index, elapsedTotal = 0) {
+      if (!this.currentExam) return null;
+      const total = this.currentExam.questions.length;
+      if (index < 0 || index >= total) return null;
+      this.recordCurrentVisitTime(elapsedTotal);
+      this.currentExam.currentIndex = index;
+      return this.getCurrentQuestion();
+    },
+
+    finalizeSimulacro(elapsedTotal = 0) {
+      if (!this.currentExam) return null;
+      this.recordCurrentVisitTime(elapsedTotal);
+      this.currentExam.elapsedTotalSeconds = elapsedTotal;
+      this.currentExam.score = this.currentExam.questions.filter((item) => item.isCorrect).length;
+      return this.currentExam;
+    },
+
+    submitOpenAnswer(rawInput, elapsedTotal = 0, allowUpdate = false) {
+      const q = this.getCurrentQuestion();
+      if (!q || (q.isAnswered && !allowUpdate)) return null;
+      const evalRes = (ns.PrepMatModes && typeof ns.PrepMatModes.evaluateOpenAnswer === 'function')
+        ? ns.PrepMatModes.evaluateOpenAnswer(rawInput, q)
+        : { isCorrect: false, message: '' };
+      q.userOpenInput = String(rawInput || '').trim();
+      q.isAnswered = q.userOpenInput.length > 0;
+      q.isCorrect = Boolean(evalRes.isCorrect);
+      q.openFeedback = evalRes.message || '';
+      this.recordCurrentVisitTime(elapsedTotal);
+      this.currentExam.score = this.currentExam.questions.filter((item) => item.isCorrect).length;
+      return {
+        isCorrect: q.isCorrect,
+        message: q.openFeedback,
+        explanation: q.explanation,
+        timedOut: Boolean(q.timedOut)
+      };
+    },
+
+    submitOrderAnswer(orderIds, elapsedTotal = 0, allowUpdate = false) {
+      const q = this.getCurrentQuestion();
+      if (!q || (q.isAnswered && !allowUpdate)) return null;
+      const nextOrder = Array.isArray(orderIds) ? orderIds.slice() : (q.userOrder || []);
+      const ok = (ns.PrepMatModes && typeof ns.PrepMatModes.evaluateOrder === 'function')
+        ? ns.PrepMatModes.evaluateOrder(nextOrder, q)
+        : false;
+      q.userOrder = nextOrder;
+      q.isAnswered = true;
+      q.isCorrect = ok;
+      this.recordCurrentVisitTime(elapsedTotal);
+      this.currentExam.score = this.currentExam.questions.filter((item) => item.isCorrect).length;
+      return {
+        isCorrect: q.isCorrect,
+        explanation: q.explanation,
+        timedOut: Boolean(q.timedOut)
+      };
+    },
+
     nextQuestion() {
       if (this.hasNextQuestion()) {
         this.currentExam.currentIndex += 1;
@@ -6902,9 +7112,10 @@ window.MatInteractiva = window.MatInteractiva || {};
           if (q.isCorrect) byDifficulty[q.difficulty].correct++;
         }
         if (!byTopic[q.topic]) {
-          byTopic[q.topic] = { topicName: q.topicName || QuestionGenerator.getTopicName(q.topic), total: 0, correct: 0 };
+          byTopic[q.topic] = { topicName: q.topicName || QuestionGenerator.getTopicName(q.topic), total: 0, correct: 0, totalSeconds: 0 };
         }
         byTopic[q.topic].total++;
+        byTopic[q.topic].totalSeconds += (q.timeSpentSeconds || 0);
         if (q.isCorrect) byTopic[q.topic].correct++;
       });
 
@@ -6916,6 +7127,44 @@ window.MatInteractiva = window.MatInteractiva || {};
       const paceStatus = avgSecondsPerQ <= Math.round(targetSecondsPerQ * 0.75)
         ? 'rapido'
         : (avgSecondsPerQ <= targetSecondsPerQ ? 'en_ritmo' : 'lento');
+
+      const fastThreshold = Math.max(15, Math.min(targetSecondsPerQ, avgSecondsPerQ > 0 ? avgSecondsPerQ : 45));
+      const quadrants = { fastCorrect: 0, slowCorrect: 0, fastWrong: 0, slowWrong: 0 };
+      qs.forEach((q) => {
+        const isFast = (q.timeSpentSeconds || 0) <= fastThreshold;
+        if (q.isCorrect) {
+          if (isFast) quadrants.fastCorrect++;
+          else quadrants.slowCorrect++;
+        } else {
+          if (isFast) quadrants.fastWrong++;
+          else quadrants.slowWrong++;
+        }
+      });
+
+      const matrixTopics = Object.keys(byTopic).map((tId) => {
+        const st = byTopic[tId];
+        const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
+        const avgSec = st.total > 0 ? Math.round(st.totalSeconds / st.total) : 0;
+        let quadrant = 'slowWrong';
+        if (pct >= 70 && avgSec <= fastThreshold) quadrant = 'fastCorrect';
+        else if (pct >= 70) quadrant = 'slowCorrect';
+        else if (avgSec <= fastThreshold) quadrant = 'fastWrong';
+        return {
+          topicId: tId,
+          topicName: st.topicName,
+          pct,
+          avgSec,
+          correct: st.correct,
+          total: st.total,
+          quadrant
+        };
+      });
+
+      const timeAccuracyMatrix = {
+        fastThreshold,
+        quadrants,
+        byTopic: matrixTopics
+      };
 
       const recommendedTopics = Object.keys(byTopic)
         .map((tId) => {
@@ -6932,6 +7181,17 @@ window.MatInteractiva = window.MatInteractiva || {};
           };
         })
         .sort((a, b) => a.pct - b.pct || b.total - a.total);
+
+      const ghostTarget = this.currentExam.ghostTarget || null;
+      const ghostSummary = ghostTarget ? {
+        ghostLabel: ghostTarget.label || 'Tu mejor marca',
+        ghostPct: ghostTarget.percentage || 0,
+        ghostSeconds: ghostTarget.elapsedSeconds || 0,
+        userPct: percentage,
+        userSeconds: elapsedSeconds,
+        won: percentage > (ghostTarget.percentage || 0) ||
+          (percentage === (ghostTarget.percentage || 0) && elapsedSeconds <= (ghostTarget.elapsedSeconds || 0))
+      } : null;
 
       return {
         title: this.currentExam.title,
@@ -6951,7 +7211,9 @@ window.MatInteractiva = window.MatInteractiva || {};
         paceStatus,
         byDifficulty,
         byTopic,
-        recommendedTopics
+        recommendedTopics,
+        timeAccuracyMatrix,
+        ghostSummary
       };
     }
   };
@@ -6965,9 +7227,14 @@ window.MatInteractiva = window.MatInteractiva || {};
     selectedMode: 'training', // 'training' | 'simulacro'
     selectedCount: 15,
     selectedStyleFilter: 'mixed', // 'mixed' | 'word' | 'direct'
+    selectedAnswerFormat: 'choice', // 'choice' | 'open'
+    ghostMode: false,
+    customTopics: ['algebra', 'limites', 'calculo_diferencial'],
+    customWeights: {},
     selectedTimedMode: 'none', // 'none' | 'per_question' | 'exam'
     selectedTopic: 'general',
     selectedOptionIndex: null,
+    openAnswerDraft: '',
     timerInterval: null,
     totalSeconds: 0,
     questionSeconds: 0,
@@ -7221,16 +7488,8 @@ window.MatInteractiva = window.MatInteractiva || {};
 
         <h1 class="prepmat-hero-title">Simulador Analítico de Exámenes</h1>
         <p class="prepmat-hero-desc">
-          Entrena con evaluaciones adaptativas de <strong>${TOPICS.length} ramas matemáticas</strong>, generación paramétrica anti-repetición,
-          curva progresiva de dificultad y justificación analítica paso a paso en cada reactivo.
+          Evalúa tus conocimientos en <strong>${TOPICS.length} ramas matemáticas</strong> con reactivos únicos y desarrollo paso a paso.
         </p>
-
-        <div class="prepmat-hero-features">
-          <span class="prepmat-feature-chip">📚 ${TOPICS.length} ramas oficiales</span>
-          <span class="prepmat-feature-chip">⚡ Dificultad progresiva</span>
-          <span class="prepmat-feature-chip">♾️ Reactivos únicos</span>
-          <span class="prepmat-feature-chip">🧠 Desarrollo paso a paso</span>
-        </div>
       </header>
 
       <div class="prepmat-stats-strip">
@@ -7296,39 +7555,69 @@ window.MatInteractiva = window.MatInteractiva || {};
               `).join('')}
             </div>
           </div>
-
-          <div class="prepmat-control-group">
-            <span class="prepmat-control-title">4. Estilo de Reactivos</span>
-            <div class="prepmat-segmented" role="group" aria-label="Estilo de reactivos">
-              <span class="prepmat-seg-glider" aria-hidden="true"></span>
-              ${[
-                { id: 'mixed', label: '🎯 Mixto' },
-                { id: 'word', label: '📖 Enunciado' },
-                { id: 'direct', label: '⚡ Directo' }
-              ].map((opt) => `
-                <button type="button" class="prepmat-mode-tab ${uiState.selectedStyleFilter === opt.id ? 'active' : ''}" data-pm-style="${opt.id}" aria-pressed="${uiState.selectedStyleFilter === opt.id ? 'true' : 'false'}">
-                  ${opt.label}
-                </button>
-              `).join('')}
-            </div>
-          </div>
-
-          <div class="prepmat-control-group prepmat-control-span2">
-            <span class="prepmat-control-title">5. Cronómetro y Contrarreloj</span>
-            <div class="prepmat-segmented" role="group" aria-label="Modo de cronómetro">
-              <span class="prepmat-seg-glider" aria-hidden="true"></span>
-              ${[
-                { id: 'none', label: '⏱️ Libre (sin límite)' },
-                { id: 'per_question', label: '⏳ Contrarreloj por reactivo (90s)' },
-                { id: 'exam', label: '🚨 Contrarreloj total' }
-              ].map((opt) => `
-                <button type="button" class="prepmat-mode-tab ${uiState.selectedTimedMode === opt.id ? 'active' : ''}" data-pm-timed="${opt.id}" aria-pressed="${uiState.selectedTimedMode === opt.id ? 'true' : 'false'}">
-                  ${opt.label}
-                </button>
-              `).join('')}
-            </div>
-          </div>
         </div>
+
+        <details class="prepmat-advanced-details" id="pm-advanced-details">
+          <summary class="prepmat-advanced-summary">
+            <span>⚙️ Opciones avanzadas (estilo y cronómetro)</span>
+            <span class="dp-advanced-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="prepmat-config-grid prepmat-config-grid--adv">
+            <div class="prepmat-control-group">
+              <span class="prepmat-control-title">Estilo de Reactivos</span>
+              <div class="prepmat-segmented" role="group" aria-label="Estilo de reactivos">
+                <span class="prepmat-seg-glider" aria-hidden="true"></span>
+                ${[
+                  { id: 'mixed', label: '🎯 Mixto' },
+                  { id: 'word', label: '📖 Enunciado' },
+                  { id: 'direct', label: '⚡ Directo' }
+                ].map((opt) => `
+                  <button type="button" class="prepmat-mode-tab ${uiState.selectedStyleFilter === opt.id ? 'active' : ''}" data-pm-style="${opt.id}" aria-pressed="${uiState.selectedStyleFilter === opt.id ? 'true' : 'false'}">
+                    ${opt.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="prepmat-control-group">
+              <span class="prepmat-control-title">Cronómetro</span>
+              <div class="prepmat-segmented" role="group" aria-label="Modo de cronómetro">
+                <span class="prepmat-seg-glider" aria-hidden="true"></span>
+                ${[
+                  { id: 'none', label: '⏱️ Libre' },
+                  { id: 'per_question', label: '⏳ 90s / preg.' },
+                  { id: 'exam', label: '🚨 Total' }
+                ].map((opt) => `
+                  <button type="button" class="prepmat-mode-tab ${uiState.selectedTimedMode === opt.id ? 'active' : ''}" data-pm-timed="${opt.id}" aria-pressed="${uiState.selectedTimedMode === opt.id ? 'true' : 'false'}">
+                    ${opt.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="prepmat-control-group">
+              <span class="prepmat-control-title">Formato de Respuesta</span>
+              <div class="prepmat-segmented" role="group" aria-label="Formato de respuesta">
+                <span class="prepmat-seg-glider" aria-hidden="true"></span>
+                ${[
+                  { id: 'choice', label: '🔘 Opción múltiple' },
+                  { id: 'open', label: '✍️ Respuesta abierta' }
+                ].map((opt) => `
+                  <button type="button" class="prepmat-mode-tab ${uiState.selectedAnswerFormat === opt.id ? 'active' : ''}" data-pm-answer-fmt="${opt.id}" aria-pressed="${uiState.selectedAnswerFormat === opt.id ? 'true' : 'false'}">
+                    ${opt.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="prepmat-control-group">
+              <span class="prepmat-control-title">Reto contra tu Fantasma</span>
+              <button type="button" class="btn btn-outline btn-sm prepmat-ghost-toggle ${uiState.ghostMode ? 'is-active' : ''}" id="pm-toggle-ghost" aria-pressed="${uiState.ghostMode ? 'true' : 'false'}">
+                ${uiState.ghostMode ? '👻 Ghost Run: Activado' : '👻 Activar Ghost Run (vs. tu marca)'}
+              </button>
+            </div>
+          </div>
+        </details>
 
         <div class="prepmat-general-cta">
           <div class="prepmat-general-info">
@@ -7341,48 +7630,109 @@ window.MatInteractiva = window.MatInteractiva || {};
         </div>
       </div>
 
-      <section class="content-card prepmat-special-modes-card" aria-label="Simulacros temáticos y banco de errores">
-        <div class="prepmat-special-head">
-          <div>
+      <details class="content-card prepmat-special-modes-card prepmat-special-details" id="pm-special-modes-details" aria-label="Simulacros temáticos y banco de errores">
+        <summary class="prepmat-special-summary">
+          <div class="prepmat-special-summary-copy">
             <h2 class="prepmat-section-heading no-margin">🎯 Simulacros Temáticos y Banco de Errores</h2>
-            <p class="prepmat-special-sub">Refuerza los reactivos donde fallaste antes o entrena con simulacros especializados por enfoque y ritmo.</p>
+            <p class="prepmat-special-sub">${EXAM_PROFILES.length} especialidades · ${errorBank.length} errores pendientes por repasar</p>
           </div>
-        </div>
+          <span class="dp-advanced-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="prepmat-special-body">
+          <article class="prepmat-smart-card is-errors" style="margin-top:0.85rem;">
+            <div class="prepmat-smart-top">
+              <span class="prepmat-smart-badge">🧠 Banco de Errores de Examen</span>
+              <span class="prepmat-meta-pill" id="pm-error-bank-count">${errorBank.length} pendientes</span>
+            </div>
+            <h3>Repaso Espaciado de Errores</h3>
+            <p>${errorBank.length > 0
+              ? `Tienes ${errorBank.length} reactivos fallados listos para practicar con variantes numéricas nuevas hasta dominarlos.`
+              : 'Cuando falles algún reactivo en PrepMat se guardará aquí automáticamente para reforzarlo después.'}</p>
+            <div class="prepmat-smart-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-pm-start-error-review" ${errorBank.length === 0 ? 'disabled' : ''}>
+                ▶ Repasar errores (${Math.min(15, errorBank.length)})
+              </button>
+              ${errorBank.length > 0 ? '<button type="button" class="btn btn-outline btn-sm" id="btn-pm-clear-errors">Vaciar</button>' : ''}
+            </div>
+          </article>
 
-        <article class="prepmat-smart-card is-errors" style="margin-top:0.85rem;">
-          <div class="prepmat-smart-top">
-            <span class="prepmat-smart-badge">🧠 Banco de Errores de Examen</span>
-            <span class="prepmat-meta-pill" id="pm-error-bank-count">${errorBank.length} pendientes</span>
-          </div>
-          <h3>Repaso Espaciado de Errores</h3>
-          <p>${errorBank.length > 0
-            ? `Tienes ${errorBank.length} reactivos fallados listos para practicar con variantes numéricas nuevas hasta dominarlos.`
-            : 'Cuando falles algún reactivo en PrepMat se guardará aquí automáticamente para reforzarlo después.'}</p>
-          <div class="prepmat-smart-actions">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-pm-start-error-review" ${errorBank.length === 0 ? 'disabled' : ''}>
-              ▶ Repasar errores (${Math.min(15, errorBank.length)})
-            </button>
-            ${errorBank.length > 0 ? '<button type="button" class="btn btn-outline btn-sm" id="btn-pm-clear-errors">Vaciar</button>' : ''}
-          </div>
-        </article>
-
-        <h3 class="prepmat-profiles-heading">📚 Simulacros por Especialidad (${EXAM_PROFILES.length} modalidades)</h3>
-        <div class="prepmat-profiles-grid">
-          ${EXAM_PROFILES.map((prof) => `
+          <div class="prepmat-profiles-grid" style="margin-top:0.85rem;">
             <article class="prepmat-profile-card">
               <div class="prepmat-profile-top">
-                <span class="prepmat-profile-badge">${prof.badge}</span>
-                <span class="prepmat-meta-pill">${(prof.availableCounts || [25, 30, 40]).join(' · ')} reactivos</span>
+                <span class="prepmat-profile-badge">🔎 Análisis de Pasos</span>
+                <span class="prepmat-meta-pill">10 reactivos</span>
               </div>
-              <h4>${prof.name}</h4>
-              <p>${prof.description}</p>
-              <button type="button" class="btn btn-outline btn-sm" data-pm-start-profile="${prof.id}">
-                ⏱️ Elegir longitud e iniciar
+              <h4>Detecta el Error en el Procedimiento</h4>
+              <p>Identifica en qué paso de una resolución ocurrió un fallo algebraico, de signo o de derivación.</p>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-pm-start-find-error">
+                ▶ Iniciar Detecta el Error
               </button>
             </article>
-          `).join('')}
+
+            <article class="prepmat-profile-card">
+              <div class="prepmat-profile-top">
+                <span class="prepmat-profile-badge">🧩 Secuencia Lógica</span>
+                <span class="prepmat-meta-pill">10 reactivos</span>
+              </div>
+              <h4>Ordena los Pasos</h4>
+              <p>Reconstruye el orden lógico correcto de demostraciones, integrales, límites y métodos de Gauss-Jordan.</p>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-pm-start-order-steps">
+                ▶ Iniciar Ordena los Pasos
+              </button>
+            </article>
+          </div>
+
+          <h3 class="prepmat-profiles-heading">📚 Simulacros por Especialidad (${EXAM_PROFILES.length} modalidades)</h3>
+          <div class="prepmat-profiles-grid">
+            ${EXAM_PROFILES.map((prof) => `
+              <article class="prepmat-profile-card">
+                <div class="prepmat-profile-top">
+                  <span class="prepmat-profile-badge">${prof.badge}</span>
+                  <span class="prepmat-meta-pill">${(prof.availableCounts || [25, 30, 40]).join(' · ')} reactivos</span>
+                </div>
+                <h4>${prof.name}</h4>
+                <p>${prof.description}</p>
+                <button type="button" class="btn btn-outline btn-sm" data-pm-start-profile="${prof.id}">
+                  ⏱️ Elegir longitud e iniciar
+                </button>
+              </article>
+            `).join('')}
+          </div>
         </div>
-      </section>
+      </details>
+
+      <details class="content-card prepmat-custom-builder-details" id="pm-custom-builder-details" aria-label="Constructor multi-rama personalizado">
+        <summary class="prepmat-special-summary">
+          <div class="prepmat-special-summary-copy">
+            <h2 class="prepmat-section-heading no-margin">🎛️ Constructor Multi-Rama Personalizado</h2>
+            <p class="prepmat-special-sub">Combina de 2 a 6 materias específicas con peso 1× o 2× para armar tu propio parcial.</p>
+          </div>
+          <span class="dp-advanced-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="prepmat-special-body">
+          <div class="pm-custom-chips" role="group" aria-label="Ramas a incluir">
+            ${TOPICS.map((t) => {
+              const selected = uiState.customTopics.includes(t.id);
+              const w = Number(uiState.customWeights[t.id]) === 2 ? 2 : 1;
+              return `
+                <div class="pm-custom-chip-wrap ${selected ? 'is-selected' : ''}">
+                  <button type="button" class="pm-custom-chip ${selected ? 'is-selected' : ''}" data-pm-custom-topic="${t.id}" aria-pressed="${selected ? 'true' : 'false'}">
+                    <span>${t.icon}</span>
+                    <span>${t.shortName}</span>
+                  </button>
+                  ${selected ? `<button type="button" class="pm-weight-btn" data-pm-custom-weight="${t.id}" title="Cambiar peso en el examen">${w}×</button>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="pm-custom-footer">
+            <span class="prepmat-meta-pill" id="pm-custom-counter">${uiState.customTopics.length} ramas seleccionadas · ${uiState.selectedCount} reactivos</span>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-pm-start-custom" ${uiState.customTopics.length < 2 ? 'disabled' : ''}>
+              ▶ Iniciar Simulacro Multi-Rama (${uiState.selectedCount})
+            </button>
+          </div>
+        </div>
+      </details>
 
       <h2 class="prepmat-section-heading">📚 O elige una rama específica (${TOPICS.length} áreas)</h2>
 
@@ -7471,6 +7821,11 @@ window.MatInteractiva = window.MatInteractiva || {};
       requestAnimationFrame(() => syncSegmentedGliders(container));
     }
     bindGliderResize(() => syncSegmentedGliders(container));
+    container.querySelector('#pm-advanced-details')?.addEventListener('toggle', () => {
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => syncSegmentedGliders(container));
+      }
+    });
 
     const activateSegmentedTab = (selector, onSelect) => {
       container.querySelectorAll(selector).forEach((btn) => {
@@ -7514,6 +7869,79 @@ window.MatInteractiva = window.MatInteractiva || {};
     activateSegmentedTab('[data-pm-timed]', (btn) => {
       uiState.selectedTimedMode = btn.getAttribute('data-pm-timed') || 'none';
     });
+
+    activateSegmentedTab('[data-pm-answer-fmt]', (btn) => {
+      uiState.selectedAnswerFormat = btn.getAttribute('data-pm-answer-fmt') || 'choice';
+    });
+
+    container.querySelector('#pm-toggle-ghost')?.addEventListener('click', (ev) => {
+      haptic('light');
+      uiState.ghostMode = !uiState.ghostMode;
+      const btn = ev.currentTarget;
+      btn.classList.toggle('is-active', uiState.ghostMode);
+      btn.setAttribute('aria-pressed', uiState.ghostMode ? 'true' : 'false');
+      btn.textContent = uiState.ghostMode ? '👻 Ghost Run: Activado' : '👻 Activar Ghost Run (vs. tu marca)';
+    });
+
+    container.querySelector('#btn-pm-start-find-error')?.addEventListener('click', () => {
+      startExam(container, 'general', { specialMode: 'find_error', count: 10, answerFormat: 'choice' });
+    });
+
+    container.querySelector('#btn-pm-start-order-steps')?.addEventListener('click', () => {
+      startExam(container, 'general', { specialMode: 'order_steps', count: 10, answerFormat: 'choice' });
+    });
+
+    const syncCustomBuilderUi = () => {
+      const counter = container.querySelector('#pm-custom-counter');
+      if (counter) counter.textContent = `${uiState.customTopics.length} ramas seleccionadas · ${uiState.selectedCount} reactivos`;
+      const startCustomBtn = container.querySelector('#btn-pm-start-custom');
+      if (startCustomBtn) {
+        startCustomBtn.disabled = uiState.customTopics.length < 2;
+        startCustomBtn.textContent = `▶ Iniciar Simulacro Multi-Rama (${uiState.selectedCount})`;
+      }
+    };
+
+    container.querySelectorAll('[data-pm-custom-topic]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic('light');
+        const id = btn.getAttribute('data-pm-custom-topic');
+        const idx = uiState.customTopics.indexOf(id);
+        if (idx >= 0) {
+          uiState.customTopics.splice(idx, 1);
+        } else if (uiState.customTopics.length < 6) {
+          uiState.customTopics.push(id);
+        } else {
+          showPrepMatNotice('Máximo 6 ramas en el constructor', 'info');
+          return;
+        }
+        const wasOpen = container.querySelector('#pm-custom-builder-details')?.open;
+        renderConfigView(container);
+        if (wasOpen) {
+          const det = container.querySelector('#pm-custom-builder-details');
+          if (det) det.open = true;
+        }
+      });
+    });
+
+    container.querySelectorAll('[data-pm-custom-weight]').forEach((btn) => {
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        haptic('light');
+        const id = btn.getAttribute('data-pm-custom-weight');
+        const nextW = Number(uiState.customWeights[id]) === 2 ? 1 : 2;
+        uiState.customWeights[id] = nextW;
+        btn.textContent = `${nextW}×`;
+      });
+    });
+
+    container.querySelector('#btn-pm-start-custom')?.addEventListener('click', () => {
+      if (uiState.customTopics.length < 2) return;
+      startExam(container, 'custom', {
+        customTopics: uiState.customTopics.slice(),
+        customWeights: Object.assign({}, uiState.customWeights)
+      });
+    });
+    syncCustomBuilderUi();
 
     container.querySelector('#btn-pm-start-general')?.addEventListener('click', () => {
       startExam(container, 'general');
@@ -7639,6 +8067,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       mode: uiState.selectedMode,
       count: uiState.selectedCount,
       styleFilter: uiState.selectedStyleFilter,
+      answerFormat: uiState.selectedAnswerFormat,
+      ghostMode: uiState.ghostMode,
       timedMode: uiState.selectedTimedMode
     }, extraOpts));
 
@@ -7710,9 +8140,9 @@ window.MatInteractiva = window.MatInteractiva || {};
         }
         if (uiState.questionRemainingSeconds === 0) {
           ExamEngine.forceTimeoutCurrentQuestion(uiState.totalSeconds);
-          haptic('incorrect');
+          haptic(exam.mode === 'simulacro' ? 'confirm' : 'incorrect');
           if (exam.mode === 'simulacro') {
-            advanceExam(container);
+            advanceExam(container, { silent: true });
           } else {
             renderExamView(container);
           }
@@ -7735,8 +8165,25 @@ window.MatInteractiva = window.MatInteractiva || {};
     const dMeta = diffLabel(q.difficulty);
     const letters = ['A', 'B', 'C', 'D'];
     const isTraining = exam.mode === 'training';
+    const isSimulacro = exam.mode === 'simulacro';
     const isDone = q.isAnswered;
-    syncExamLockdown(exam.mode === 'simulacro');
+    const isLocked = (isTraining && isDone) || Boolean(q.timedOut);
+    const qType = q.questionType || 'choice';
+    const canNavigateSimulacro = isSimulacro && exam.timedMode !== 'per_question';
+    if (isSimulacro) {
+      uiState.selectedOptionIndex = (q.userSelectedIndex !== null && q.userSelectedIndex !== undefined)
+        ? q.userSelectedIndex
+        : null;
+      uiState.openAnswerDraft = q.userOpenInput || '';
+    } else if (!isDone) {
+      uiState.openAnswerDraft = '';
+    }
+    const flaggedCount = exam.questions.filter((item) => item.flagged).length;
+    const answeredCount = exam.questions.filter((item) => item.isAnswered).length;
+    const ghostHud = (exam.ghostTarget && ns.PrepMatModes && typeof ns.PrepMatModes.compareWithGhost === 'function')
+      ? ns.PrepMatModes.compareWithGhost(exam, exam.currentIndex, uiState.totalSeconds, isSimulacro)
+      : null;
+    syncExamLockdown(isSimulacro);
 
     container.innerHTML = `
       <div class="prepmat-exam-topbar">
@@ -7772,50 +8219,114 @@ window.MatInteractiva = window.MatInteractiva || {};
               🧮 Calculadora
             </button>
           ` : ''}
+          <button type="button" class="btn btn-outline btn-sm" id="btn-pm-scratchpad" title="Abrir pizarrón de apuntes para hacer cuentas">
+            ✏️ Pizarrón
+          </button>
           <button type="button" class="btn btn-outline btn-sm" id="btn-pm-exit-exam">✕ Salir</button>
         </div>
       </div>
 
       <div class="prepmat-exam-progress-bar">
         <div class="prepmat-exam-progress-meta">
-          <strong>Reactivo ${curNum} de ${total}</strong>
+          <strong>Reactivo ${curNum} de ${total}${isSimulacro ? ` · ${answeredCount}/${total} resp.${flaggedCount ? ` · 🚩 ${flaggedCount}` : ''}` : ''}</strong>
           <span>${calcBadgeText(q.calculator)}</span>
         </div>
         <div class="progress-track">
           <div class="progress-fill" data-fill-pct="${pct}"></div>
         </div>
+        ${canNavigateSimulacro ? `
+          <div class="prepmat-question-nav" id="pm-question-nav" role="navigation" aria-label="Navegador de reactivos">
+            ${exam.questions.map((item, idx) => `
+              <button
+                type="button"
+                class="pm-nav-pill ${idx === exam.currentIndex ? 'is-current' : ''} ${item.isAnswered ? 'is-answered' : ''} ${item.flagged ? 'is-flagged' : ''}"
+                data-pm-nav-idx="${idx}"
+                aria-label="Ir al reactivo ${idx + 1}${item.flagged ? ' (marcado)' : ''}"
+                aria-current="${idx === exam.currentIndex ? 'step' : 'false'}">
+                ${idx + 1}
+              </button>
+            `).join('')}
+          </div>
+        ` : ''}
       </div>
 
       <article class="content-card prepmat-question-card">
+        ${ghostHud ? `
+          <div class="prepmat-ghost-hud" role="status">
+            <span>👻 <strong>${ghostHud.label}</strong></span>
+            <span class="prepmat-ghost-delta ${ghostHud.aheadInTime ? 'is-ahead' : 'is-behind'}">
+              ${ghostHud.aheadInTime ? `⚡ ${Math.abs(ghostHud.timeDeltaSec)}s adelante` : `⏳ +${ghostHud.timeDeltaSec}s atrás`}
+              ${ghostHud.scoreDelta !== null ? ` · ${ghostHud.scoreDelta >= 0 ? `+${ghostHud.scoreDelta}` : ghostHud.scoreDelta} aciertos` : ''}
+            </span>
+          </div>
+        ` : ''}
+
         <div class="prepmat-question-statement">${renderRich(q.question)}</div>
 
-        <div class="prepmat-options-grid" role="radiogroup" aria-label="Opciones de respuesta">
-          <span class="prepmat-opt-glider" aria-hidden="true"></span>
-          ${q.options.map((opt, idx) => {
-            let cls = '';
-            if (!isDone && uiState.selectedOptionIndex === idx) cls = 'selected';
-            if (isDone) {
-              if (idx === q.correctIndex) cls = 'correct';
-              else if (idx === q.userSelectedIndex) cls = 'wrong';
-            }
-            return `
-              <button
-                type="button"
-                class="prepmat-option-btn ${cls}"
-                data-pm-opt="${idx}"
-                aria-pressed="${(!isDone && uiState.selectedOptionIndex === idx) ? 'true' : 'false'}"
-                ${isDone ? 'disabled' : ''}>
-                <span class="option-letter">${letters[idx]}</span>
-                <span class="prepmat-option-label">${renderOptionContent(opt)}</span>
-              </button>
-            `;
-          }).join('')}
-        </div>
+        ${qType === 'open' ? `
+          <div class="prepmat-open-box">
+            <label class="prepmat-control-title" for="pm-open-answer-input">✍️ Escribe tu resultado (ej. 3/4, 2x+1, sqrt(2))</label>
+            <div class="prepmat-open-input-row">
+              <div id="pm-open-math-mount" class="prepmat-open-mount" data-placeholder="Escribe tu respuesta matemática..."></div>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-pm-open-vkb" title="Mostrar teclado matemático">⌨️ Teclado</button>
+            </div>
+            <div id="pm-open-vkb-drawer" class="prepmat-open-vkb" hidden></div>
+          </div>
+        ` : (qType === 'order_steps' ? `
+          <div class="prepmat-order-list" id="pm-order-list" role="list" aria-label="Pasos a ordenar">
+            ${(q.userOrder || q.shuffledSteps.map((s) => s.id)).map((stepId, pos) => {
+              const stepObj = q.orderedSteps.find((s) => s.id === stepId) || { id: stepId, text: '' };
+              const isPosOk = isTraining && isDone && q.orderedSteps[pos] && q.orderedSteps[pos].id === stepId;
+              const isPosBad = isTraining && isDone && (!q.orderedSteps[pos] || q.orderedSteps[pos].id !== stepId);
+              return `
+                <div class="pm-order-card ${isPosOk ? 'is-ok' : ''} ${isPosBad ? 'is-bad' : ''}" role="listitem" data-pm-step-id="${stepId}">
+                  <span class="pm-order-num">${pos + 1}</span>
+                  <div class="pm-order-text">${renderRich(stepObj.text)}</div>
+                  ${!isLocked ? `
+                    <div class="pm-order-controls">
+                      <button type="button" class="btn btn-outline btn-sm" data-pm-step-up="${pos}" ${pos === 0 ? 'disabled' : ''} aria-label="Subir paso ${pos + 1}">↑</button>
+                      <button type="button" class="btn btn-outline btn-sm" data-pm-step-down="${pos}" ${pos === (q.orderedSteps.length - 1) ? 'disabled' : ''} aria-label="Bajar paso ${pos + 1}">↓</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="prepmat-options-grid" role="radiogroup" aria-label="Opciones de respuesta">
+            <span class="prepmat-opt-glider" aria-hidden="true"></span>
+            ${q.options.map((opt, idx) => {
+              let cls = '';
+              if (!isLocked && uiState.selectedOptionIndex === idx) cls = 'selected';
+              if (isTraining && isDone) {
+                if (idx === q.correctIndex) cls = 'correct';
+                else if (idx === q.userSelectedIndex) cls = 'wrong';
+              }
+              return `
+                <button
+                  type="button"
+                  class="prepmat-option-btn ${cls}"
+                  data-pm-opt="${idx}"
+                  aria-pressed="${(!isLocked && uiState.selectedOptionIndex === idx) ? 'true' : 'false'}"
+                  ${isLocked ? 'disabled' : ''}>
+                  <span class="option-letter">${letters[idx]}</span>
+                  <span class="prepmat-option-label">${renderOptionContent(opt)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `)}
 
-        ${isDone ? `
+        ${(isTraining && isDone) ? `
           <div class="feedback-banner ${q.isCorrect ? 'success' : 'error'}">
             <div>
-              <strong>${q.isCorrect ? '✓ ¡Respuesta Correcta!' : `✕ Respuesta Incorrecta (la opción correcta es ${letters[q.correctIndex]})`}</strong>
+              <strong>${q.isCorrect
+                ? '✓ ¡Respuesta Correcta!'
+                : (qType === 'open'
+                  ? `✕ Respuesta Incorrecta (esperada: ${renderOptionContent(q.options[q.correctIndex])})`
+                  : (qType === 'order_steps'
+                    ? '✕ El orden lógico no coincide todavía'
+                    : `✕ Respuesta Incorrecta (la opción correcta es ${letters[q.correctIndex]})`))}</strong>
             </div>
           </div>
           <div class="prepmat-explanation-box">
@@ -7825,17 +8336,29 @@ window.MatInteractiva = window.MatInteractiva || {};
         ` : ''}
 
         <div class="prepmat-exam-actions">
-          <span class="prepmat-kbd-hint">Atajos: teclas 1–4 o A–D para elegir · Enter para confirmar</span>
+          <div class="prepmat-exam-actions-left">
+            ${isSimulacro ? `
+              <button type="button" class="btn btn-outline btn-sm prepmat-flag-btn ${q.flagged ? 'is-flagged' : ''}" id="btn-pm-flag" aria-pressed="${q.flagged ? 'true' : 'false'}">
+                ${q.flagged ? '🚩 Marcada' : '🚩 Marcar para revisar'}
+              </button>
+            ` : `<span class="prepmat-kbd-hint">${qType === 'open' ? 'Escribe tu respuesta y pulsa Enter' : (qType === 'order_steps' ? 'Usa ↑ y ↓ para ordenar los pasos' : 'Atajos: teclas 1–4 o A–D para elegir · Enter para confirmar')}</span>`}
+          </div>
           <div class="prepmat-action-btns">
-            ${!isDone ? `
-              <button type="button" class="btn btn-primary" id="btn-pm-submit-opt" ${uiState.selectedOptionIndex === null ? 'disabled' : ''}>
+            ${canNavigateSimulacro ? `
+              <button type="button" class="btn btn-outline btn-sm" id="btn-pm-prev-q" ${exam.currentIndex === 0 ? 'disabled' : ''}>← Anterior</button>
+              <button type="button" class="btn btn-primary" id="btn-pm-submit-opt" ${(qType === 'choice' && uiState.selectedOptionIndex === null) || (qType === 'open' && !String(uiState.openAnswerDraft || '').trim()) ? 'disabled' : ''}>
+                ${ExamEngine.hasNextQuestion() ? 'Guardar y siguiente →' : 'Guardar respuesta ✓'}
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-pm-finish-simulacro">✓ Entregar simulacro</button>
+            ` : (!(isTraining && isDone) ? `
+              <button type="button" class="btn btn-primary" id="btn-pm-submit-opt" ${(qType === 'choice' && uiState.selectedOptionIndex === null) || (qType === 'open' && !String(uiState.openAnswerDraft || '').trim()) ? 'disabled' : ''}>
                 ${isTraining ? '✓ Comprobar respuesta' : (ExamEngine.hasNextQuestion() ? 'Confirmar y siguiente →' : 'Confirmar y finalizar ✓')}
               </button>
             ` : `
               <button type="button" class="btn btn-primary" id="btn-pm-next-q">
                 ${ExamEngine.hasNextQuestion() ? 'Siguiente reactivo →' : '📊 Ver Diagnóstico Final'}
               </button>
-            `}
+            `)}
           </div>
         </div>
       </article>
@@ -7849,18 +8372,144 @@ window.MatInteractiva = window.MatInteractiva || {};
     bindGliderResize(() => syncExamOptionGlider(container, false));
 
     const selectExamOption = (idx) => {
-      if (q.isAnswered) return;
+      if (isLocked) return;
       uiState.selectedOptionIndex = idx;
+      if (isSimulacro) {
+        ExamEngine.saveSimulacroAnswer(idx, uiState.totalSeconds);
+      }
       haptic('light');
       container.querySelectorAll('[data-pm-opt]').forEach((btn) => {
         const match = Number(btn.getAttribute('data-pm-opt')) === idx;
         btn.classList.toggle('selected', match);
         btn.setAttribute('aria-pressed', match ? 'true' : 'false');
       });
+      const navPill = container.querySelector(`[data-pm-nav-idx="${exam.currentIndex}"]`);
+      if (navPill) navPill.classList.add('is-answered');
       const submitBtn = container.querySelector('#btn-pm-submit-opt');
       if (submitBtn) submitBtn.disabled = false;
       syncExamOptionGlider(container, true);
     };
+
+    if (qType === 'open') {
+      const mountEl = container.querySelector('#pm-open-math-mount');
+      const submitBtn = container.querySelector('#btn-pm-submit-opt');
+      const syncOpenDraft = (val) => {
+        uiState.openAnswerDraft = String(val || '');
+        if (submitBtn) submitBtn.disabled = !uiState.openAnswerDraft.trim();
+      };
+      if (mountEl) {
+        let ctrl = null;
+        if (ns.MathInput && typeof ns.MathInput.createMathFieldController === 'function') {
+          ctrl = ns.MathInput.createMathFieldController(mountEl, {
+            initialValue: uiState.openAnswerDraft || '',
+            disabled: isLocked,
+            onChange: (val) => syncOpenDraft(val),
+            onSubmit: () => container.querySelector('#btn-pm-submit-opt')?.click()
+          });
+          const vkbDrawer = container.querySelector('#pm-open-vkb-drawer');
+          const vkbBtn = container.querySelector('#btn-pm-open-vkb');
+          if (vkbBtn && vkbDrawer && typeof ns.MathInput.renderVisualKeyboard === 'function') {
+            ns.MathInput.renderVisualKeyboard(vkbDrawer, () => ctrl, { compact: true });
+            vkbBtn.addEventListener('click', () => {
+              vkbDrawer.hidden = !vkbDrawer.hidden;
+            });
+          } else if (vkbBtn) {
+            vkbBtn.hidden = true;
+          }
+        } else {
+          mountEl.innerHTML = `<input type="text" id="pm-open-answer-input" class="ws-input-control" value="${String(uiState.openAnswerDraft || '').replace(/"/g, '&quot;')}" placeholder="Escribe tu respuesta..." ${isLocked ? 'disabled' : ''} />`;
+          const inp = mountEl.querySelector('#pm-open-answer-input');
+          inp?.addEventListener('input', (ev) => syncOpenDraft(ev.target.value));
+          inp?.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' && uiState.openAnswerDraft.trim()) {
+              ev.preventDefault();
+              container.querySelector('#btn-pm-submit-opt')?.click();
+            }
+          });
+          const vkbBtn = container.querySelector('#btn-pm-open-vkb');
+          if (vkbBtn) vkbBtn.hidden = true;
+        }
+      }
+    }
+
+    if (qType === 'order_steps' && !isLocked) {
+      const swapStep = (fromPos, toPos) => {
+        const curOrder = (q.userOrder || q.shuffledSteps.map((s) => s.id)).slice();
+        if (toPos < 0 || toPos >= curOrder.length) return;
+        [curOrder[fromPos], curOrder[toPos]] = [curOrder[toPos], curOrder[fromPos]];
+        q.userOrder = curOrder;
+        haptic('light');
+        renderExamView(container);
+      };
+      container.querySelectorAll('[data-pm-step-up]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = Number(btn.getAttribute('data-pm-step-up'));
+          swapStep(p, p - 1);
+        });
+      });
+      container.querySelectorAll('[data-pm-step-down]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = Number(btn.getAttribute('data-pm-step-down'));
+          swapStep(p, p + 1);
+        });
+      });
+    }
+
+    const requestSubmitSimulacro = (triggerEl) => {
+      const pending = exam.questions.filter((item) => !item.isAnswered).length;
+      const flagged = exam.questions.filter((item) => item.flagged).length;
+      const doSubmit = () => {
+        ExamEngine.finalizeSimulacro(uiState.totalSeconds);
+        finishExam(container);
+      };
+      if ((pending > 0 || flagged > 0) && ns.App && typeof ns.App.confirmAction === 'function') {
+        const parts = [];
+        if (pending > 0) parts.push(`${pending} sin responder`);
+        if (flagged > 0) parts.push(`${flagged} marcados para revisar`);
+        ns.App.confirmAction({
+          title: '¿Entregar simulacro?',
+          message: `Tienes ${parts.join(' y ')}. ¿Deseas entregar el simulacro ahora?`,
+          confirmText: '✓ Entregar ahora',
+          cancelText: 'Seguir revisando',
+          returnFocusEl: triggerEl || null,
+          onConfirm: doSubmit
+        });
+      } else {
+        doSubmit();
+      }
+    };
+
+    container.querySelector('#btn-pm-flag')?.addEventListener('click', (ev) => {
+      haptic('light');
+      const nowFlagged = ExamEngine.toggleFlag(exam.currentIndex);
+      const btn = ev.currentTarget;
+      btn.classList.toggle('is-flagged', nowFlagged);
+      btn.setAttribute('aria-pressed', nowFlagged ? 'true' : 'false');
+      btn.textContent = nowFlagged ? '🚩 Marcada' : '🚩 Marcar para revisar';
+      container.querySelector(`[data-pm-nav-idx="${exam.currentIndex}"]`)?.classList.toggle('is-flagged', nowFlagged);
+    });
+
+    container.querySelectorAll('[data-pm-nav-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetIdx = Number(btn.getAttribute('data-pm-nav-idx'));
+        if (Number.isNaN(targetIdx) || targetIdx === exam.currentIndex) return;
+        haptic('light');
+        ExamEngine.goToQuestion(targetIdx, uiState.totalSeconds);
+        renderExamView(container);
+      });
+    });
+
+    container.querySelector('#btn-pm-prev-q')?.addEventListener('click', () => {
+      if (exam.currentIndex <= 0) return;
+      haptic('light');
+      ExamEngine.goToQuestion(exam.currentIndex - 1, uiState.totalSeconds);
+      renderExamView(container);
+    });
+
+    container.querySelector('#btn-pm-finish-simulacro')?.addEventListener('click', (ev) => {
+      haptic('confirm');
+      requestSubmitSimulacro(ev.currentTarget);
+    });
 
     container.querySelectorAll('[data-pm-opt]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -7897,6 +8546,14 @@ window.MatInteractiva = window.MatInteractiva || {};
       }
     });
 
+    container.querySelector('#btn-pm-scratchpad')?.addEventListener('click', () => {
+      haptic('light');
+      ns.Scratchpad?.open?.({
+        title: `PrepMat · Reactivo ${curNum}/${total}`,
+        promptHtml: renderRich(q.question)
+      });
+    });
+
     container.querySelector('#btn-pm-open-calc')?.addEventListener('click', (ev) => {
       if (ns.App && typeof ns.App.openQuickCalculator === 'function') {
         ns.App.openQuickCalculator(ev.currentTarget);
@@ -7931,23 +8588,72 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function confirmOption(container) {
-    if (uiState.selectedOptionIndex === null) return;
     const exam = ExamEngine.currentExam;
-    const res = ExamEngine.submitAnswer(uiState.selectedOptionIndex, uiState.totalSeconds);
-    if (!res) return;
+    const q = ExamEngine.getCurrentQuestion();
+    if (!exam || !q) return;
+    const qType = q.questionType || 'choice';
+    if (qType === 'choice' && uiState.selectedOptionIndex === null) return;
+    if (qType === 'open' && !String(uiState.openAnswerDraft || '').trim()) return;
 
-    if (res.isCorrect) haptic('correct');
-    else haptic('incorrect');
+    const finishOrAdvanceSimulacro = () => {
+      haptic('confirm');
+      if (ExamEngine.hasNextQuestion()) {
+        advanceExam(container, { silent: true });
+      } else if (exam.timedMode === 'per_question') {
+        ExamEngine.finalizeSimulacro(uiState.totalSeconds);
+        finishExam(container);
+      } else {
+        const pending = exam.questions.filter((item) => !item.isAnswered).length;
+        const flagged = exam.questions.filter((item) => item.flagged).length;
+        if ((pending > 0 || flagged > 0) && ns.App && typeof ns.App.confirmAction === 'function') {
+          container.querySelector('#btn-pm-finish-simulacro')?.click();
+        } else {
+          ExamEngine.finalizeSimulacro(uiState.totalSeconds);
+          finishExam(container);
+        }
+      }
+    };
+
+    if (qType === 'open') {
+      const res = ExamEngine.submitOpenAnswer(uiState.openAnswerDraft, uiState.totalSeconds, exam.mode === 'simulacro');
+      if (!res) return;
+      if (exam.mode === 'simulacro') {
+        finishOrAdvanceSimulacro();
+      } else {
+        haptic(res.isCorrect ? 'correct' : 'incorrect');
+        renderExamView(container);
+      }
+      return;
+    }
+
+    if (qType === 'order_steps') {
+      const res = ExamEngine.submitOrderAnswer(q.userOrder || q.shuffledSteps.map((s) => s.id), uiState.totalSeconds, exam.mode === 'simulacro');
+      if (!res) return;
+      if (exam.mode === 'simulacro') {
+        finishOrAdvanceSimulacro();
+      } else {
+        haptic(res.isCorrect ? 'correct' : 'incorrect');
+        renderExamView(container);
+      }
+      return;
+    }
 
     if (exam.mode === 'simulacro') {
-      advanceExam(container);
-    } else {
-      renderExamView(container);
+      const res = ExamEngine.saveSimulacroAnswer(uiState.selectedOptionIndex, uiState.totalSeconds);
+      if (!res) return;
+      finishOrAdvanceSimulacro();
+      return;
     }
+
+    const res = ExamEngine.submitAnswer(uiState.selectedOptionIndex, uiState.totalSeconds);
+    if (!res) return;
+    if (res.isCorrect) haptic('correct');
+    else haptic('incorrect');
+    renderExamView(container);
   }
 
-  function advanceExam(container) {
-    haptic('light');
+  function advanceExam(container, opts = {}) {
+    if (!opts.silent) haptic('light');
     if (ExamEngine.hasNextQuestion()) {
       ExamEngine.nextQuestion();
       uiState.selectedOptionIndex = null;
@@ -7968,7 +8674,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const exam = ExamEngine.currentExam;
     const summary = ExamEngine.computeSummary();
     uiState.lastSummary = summary;
-    PrepMatStorage.recordExamCompletion(summary);
+    PrepMatStorage.recordExamCompletion(summary, exam ? exam.questions : null);
     const errRes = exam
       ? PrepMatStorage.recordErrorBankUpdate(exam.questions, Boolean(exam.errorReview))
       : { graduated: 0 };
@@ -8017,6 +8723,21 @@ window.MatInteractiva = window.MatInteractiva || {};
           ${uiState.lastGraduatedErrors > 0 ? `<span class="prepmat-graduated-pill">✓ ${uiState.lastGraduatedErrors} ${uiState.lastGraduatedErrors === 1 ? 'error dominado' : 'errores dominados'}</span>` : ''}
         </div>
       </div>
+
+      ${summary.ghostSummary ? `
+        <section class="content-card prepmat-ghost-result-card ${summary.ghostSummary.won ? 'is-won' : 'is-lost'}" aria-label="Resultado Ghost Run">
+          <div class="prepmat-ghost-res-row">
+            <div>
+              <strong>${summary.ghostSummary.won ? '🏆 ¡Venciste a tu Fantasma!' : '👻 Tu Fantasma conservó la marca'}</strong>
+              <p class="theory-paragraph no-margin">
+                Tú: <strong>${summary.ghostSummary.userPct}%</strong> en <strong>${formatTimer(summary.ghostSummary.userSeconds)}</strong> ·
+                ${summary.ghostSummary.ghostLabel} (${summary.ghostSummary.ghostPct}% en ${formatTimer(summary.ghostSummary.ghostSeconds)})
+              </p>
+            </div>
+            <span class="prepmat-meta-pill">${summary.ghostSummary.won ? '✨ Nuevo récord' : '↻ Sigue intentando'}</span>
+          </div>
+        </section>
+      ` : ''}
 
       ${(summary.recommendedTopics && summary.recommendedTopics.length) ? `
         <section class="content-card prepmat-study-route-card">
@@ -8107,6 +8828,40 @@ window.MatInteractiva = window.MatInteractiva || {};
         </section>
       </div>
 
+      ${summary.timeAccuracyMatrix ? `
+        <section class="content-card prepmat-time-matrix-card" aria-label="Matriz Tiempo vs Precisión">
+          <div class="prepmat-matrix-head">
+            <h2>⏱️ Matriz Tiempo vs. Precisión</h2>
+            <span class="prepmat-meta-pill">Umbral ágil: ≤ ${summary.timeAccuracyMatrix.fastThreshold}s/reactivo</span>
+          </div>
+          <div class="prepmat-time-matrix-grid">
+            ${[
+              { key: 'fastCorrect', title: '⚡ Dominio ágil', sub: 'Rápido y correcto', cls: 'is-fast-ok' },
+              { key: 'slowCorrect', title: '🎯 Seguro pero lento', sub: 'Correcto, mejorar agilidad', cls: 'is-slow-ok' },
+              { key: 'fastWrong', title: '⚠️ Impulsivo / descuido', sub: 'Rápido con error, leer con calma', cls: 'is-fast-bad' },
+              { key: 'slowWrong', title: '📚 Reforzar concepto', sub: 'Lento con error, estudiar teoría', cls: 'is-slow-bad' }
+            ].map((quad) => {
+              const count = summary.timeAccuracyMatrix.quadrants[quad.key] || 0;
+              const topicsInQuad = summary.timeAccuracyMatrix.byTopic.filter((t) => t.quadrant === quad.key);
+              return `
+                <article class="pm-matrix-quad ${quad.cls}">
+                  <div class="pm-matrix-quad-top">
+                    <strong>${quad.title}</strong>
+                    <span class="pm-matrix-count">${count}</span>
+                  </div>
+                  <small>${quad.sub}</small>
+                  ${topicsInQuad.length ? `
+                    <div class="pm-matrix-chips">
+                      ${topicsInQuad.map((t) => `<span class="pm-matrix-chip">${t.topicName} · ${t.pct}% · ${t.avgSec}s</span>`).join('')}
+                    </div>
+                  ` : ''}
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      ` : ''}
+
       <section class="content-card">
         <h2>🔍 Revisión Analítica Detallada (${exam.questions.length} reactivos)</h2>
         <div class="prepmat-review-list">
@@ -8122,8 +8877,19 @@ window.MatInteractiva = window.MatInteractiva || {};
               </div>
               <div class="prepmat-review-q">${renderRich(q.question)}</div>
               <div class="prepmat-review-answers">
-                <span>Tu respuesta: <strong>${q.userSelectedIndex !== null ? letters[q.userSelectedIndex] : 'Sin responder'}</strong> ${q.userSelectedIndex !== null ? renderOptionContent(q.options[q.userSelectedIndex]) : ''}</span>
-                <span>Respuesta correcta: <strong>${letters[q.correctIndex]}</strong> ${renderOptionContent(q.options[q.correctIndex])}</span>
+                ${q.questionType === 'open' ? `
+                  <span>Tu respuesta: <strong>${q.userOpenInput ? renderRich(`$${q.userOpenInput}$`) : 'Sin responder'}</strong></span>
+                  <span>Respuesta correcta: ${renderOptionContent(q.options[q.correctIndex])}</span>
+                ` : (q.questionType === 'order_steps' ? `
+                  <span>Tu secuencia: <strong>${(q.userOrder || []).map((id) => {
+                    const idx = q.orderedSteps ? q.orderedSteps.findIndex((s) => s.id === id) : -1;
+                    return idx >= 0 ? `Paso ${idx + 1}` : id;
+                  }).join(' → ') || 'Sin ordenar'}</strong></span>
+                  <span>Secuencia correcta: <strong>${(q.orderedSteps || []).map((_, i) => `Paso ${i + 1}`).join(' → ')}</strong></span>
+                ` : `
+                  <span>Tu respuesta: <strong>${q.userSelectedIndex !== null ? letters[q.userSelectedIndex] : 'Sin responder'}</strong> ${q.userSelectedIndex !== null ? renderOptionContent(q.options[q.userSelectedIndex]) : ''}</span>
+                  <span>Respuesta correcta: <strong>${letters[q.correctIndex]}</strong> ${renderOptionContent(q.options[q.correctIndex])}</span>
+                `)}
               </div>
               <div class="prepmat-explanation-box">
                 <div class="prepmat-explanation-head">📐 Explicación Analítica</div>

@@ -3252,6 +3252,18 @@ window.MatInteractiva = window.MatInteractiva || {};
         const code = favBtn.getAttribute('data-fs-fav');
         if (!code) return;
         const nowFav = toggleFavorite(code);
+        if (ns.Storage && typeof ns.Storage.toggleBookmark === 'function' && ns.Storage.isBookmarked(`formula:${code}`) !== nowFav) {
+          const cardEl = favBtn.closest('.fs-formula-card');
+          const fTitle = cardEl?.querySelector('.fs-formula-name')?.textContent?.trim() || `Fórmula ${code}`;
+          ns.Storage.toggleBookmark({
+            id: `formula:${code}`,
+            kind: 'formula',
+            subjectId: sheetState.selectedSubjectId || '',
+            topicId: code,
+            title: fTitle,
+            subtitle: `Formulario · ${code}`
+          });
+        }
         favBtn.classList.toggle('active', nowFav);
         favBtn.classList.toggle('is-fav', nowFav);
         favBtn.setAttribute('aria-pressed', nowFav ? 'true' : 'false');

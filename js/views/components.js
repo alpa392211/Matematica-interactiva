@@ -504,6 +504,115 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     };
   }
 
+  function syncMobileBottomNav(appState) {
+    if (typeof document === 'undefined' || !document.body) return;
+    const nav = document.getElementById('mobile-bottom-nav');
+    if (!nav) return;
+
+    const st = appState || {};
+    const isExamLock = document.body.classList.contains('exam-lockdown-active');
+    const isAiStudio = st.currentView === 'tool' && st.activeToolId === 'matetic-ai';
+    if (isExamLock || isAiStudio) {
+      nav.hidden = true;
+      document.body.classList.remove('has-mobile-bottom-nav');
+      return;
+    }
+
+    nav.hidden = false;
+    document.body.classList.add('has-mobile-bottom-nav');
+
+    const activeKey = st.currentView === 'dashboard'
+      ? 'dashboard'
+      : st.currentView === 'subject'
+        ? 'study'
+        : (st.activeToolId === 'prepmat' ? 'prepmat' : '');
+
+    nav.querySelectorAll('[data-mbn-action]').forEach((btn) => {
+      const k = btn.getAttribute('data-mbn-action');
+      const on = Boolean(activeKey && k === activeKey);
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-current', on ? 'page' : 'false');
+    });
+  }
+
+  function bindTouchDrawerGestures({ closeSidebar, closeDialog }) {
+    if (typeof document === 'undefined') return;
+    const sidebarEl = document.getElementById('app-sidebar');
+    if (sidebarEl && typeof closeSidebar === 'function') {
+      let sx = 0, sy = 0, tracking = false;
+      sidebarEl.addEventListener('touchstart', (ev) => {
+        if (!sidebarEl.classList.contains('open') || ev.touches.length !== 1) return;
+        sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; tracking = true;
+      }, { passive: true });
+      sidebarEl.addEventListener('touchend', (ev) => {
+        if (!tracking || !ev.changedTouches.length) return;
+        tracking = false;
+        const dx = ev.changedTouches[0].clientX - sx, dy = Math.abs(ev.changedTouches[0].clientY - sy);
+        if (dx < -56 && dy < 45) closeSidebar();
+      }, { passive: true });
+    }
+    if (typeof closeDialog === 'function') {
+      document.querySelectorAll('.sheet-modal-head').forEach((headEl) => {
+        let sy = 0, sx = 0, tracking = false;
+        headEl.addEventListener('touchstart', (ev) => {
+          if (ev.touches.length !== 1) return;
+          sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; tracking = true;
+        }, { passive: true });
+        headEl.addEventListener('touchend', (ev) => {
+          if (!tracking || !ev.changedTouches.length) return;
+          tracking = false;
+          const dy = ev.changedTouches[0].clientY - sy, dx = Math.abs(ev.changedTouches[0].clientX - sx);
+          if (dy > 58 && dx < 45) {
+            const dlg = headEl.closest('[role="dialog"]');
+            if (dlg) closeDialog(dlg);
+          }
+        }, { passive: true });
+      });
+    }
+  }
+
+  function bindMobileNavAndSearch({ haptic, guardNavigation, navigateToDashboard, openSubject, openTool, openMobileSidebar, closeSearchDropdown, searchInp, getLastVisited }) {
+    if (typeof document === 'undefined') return;
+    document.getElementById('mobile-bottom-nav')?.addEventListener('click', (ev) => {
+      const btn = ev.target?.closest?.('[data-mbn-action]');
+      if (!btn) return;
+      const action = btn.getAttribute('data-mbn-action');
+      haptic('light');
+      if (action === 'dashboard') guardNavigation({ view: 'dashboard' }, () => navigateToDashboard(), btn);
+      else if (action === 'study') {
+        const last = getLastVisited() || { subjectId: 'limites', topicId: 'lim-1', tab: 'teoria' };
+        guardNavigation({ view: 'subject', subjectId: last.subjectId, topicId: last.topicId, tab: last.tab || 'teoria' }, () => openSubject(last.subjectId, last.topicId, last.tab || 'teoria'), btn);
+      } else if (action === 'prepmat') guardNavigation({ view: 'tool', toolId: 'prepmat' }, () => openTool('prepmat'), btn);
+      else if (action === 'menu') openMobileSidebar();
+    });
+    const headerSearchEl = document.querySelector('.header-search');
+    const searchToggleBtn = document.getElementById('btn-header-search-toggle');
+    if (searchToggleBtn && headerSearchEl && searchInp) {
+      searchToggleBtn.addEventListener('click', () => {
+        haptic('light');
+        const nextOpen = !headerSearchEl.classList.contains('is-expanded');
+        headerSearchEl.classList.toggle('is-expanded', nextOpen);
+        if (nextOpen) setTimeout(() => searchInp.focus(), 30); else closeSearchDropdown();
+      });
+      document.addEventListener('click', (ev) => {
+        if (headerSearchEl.classList.contains('is-expanded') && !headerSearchEl.contains(ev.target) && !searchToggleBtn.contains(ev.target)) headerSearchEl.classList.remove('is-expanded');
+      });
+    }
+  }
+
+  function createNavHistory(maxSize = 15) {
+    const stack = [];
+    return {
+      size: () => stack.length,
+      push(cur, nextTarget) {
+        if (cur.view === nextTarget.view && cur.subjectId === (nextTarget.subjectId || null) && cur.topicId === (nextTarget.topicId || null) && cur.toolId === (nextTarget.toolId || null)) return;
+        stack.push(cur);
+        if (stack.length > maxSize) stack.shift();
+      },
+      pop: () => stack.pop() || null
+    };
+  }
+
   ns.Views.Components = {
     rich,
     renderTex,
@@ -517,6 +626,10 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     captureScrollBeforeOpen,
     centerOnOpen,
     restoreOnClose,
-    initCollapsibleViewportUX
+    initCollapsibleViewportUX,
+    syncMobileBottomNav,
+    bindTouchDrawerGestures,
+    bindMobileNavAndSearch,
+    createNavHistory
   };
 })(window.MatInteractiva);
