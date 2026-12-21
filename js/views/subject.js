@@ -113,7 +113,6 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         })
       : inPlanTopics;
 
-    const isTopicSaved = Boolean(ns.Storage?.isBookmarked?.(`topic:${topic.id}`));
     const topicIdxInVisible = visibleTopicEntries.findIndex((e) => e.topic.id === topic.id);
     const prevTopicEntry = topicIdxInVisible > 0 ? visibleTopicEntries[topicIdxInVisible - 1] : null;
     const nextTopicEntry = topicIdxInVisible >= 0 && topicIdxInVisible < visibleTopicEntries.length - 1 ? visibleTopicEntries[topicIdxInVisible + 1] : null;
@@ -127,10 +126,6 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
             <div class="subject-title-text">
               <div class="subject-kicker-row">
                 <span class="subject-kicker-label">${subj.name}</span>
-                <button type="button" class="topic-bookmark-btn ${isTopicSaved ? 'is-saved' : ''}" id="btn-topic-bookmark" aria-pressed="${isTopicSaved ? 'true' : 'false'}" title="${isTopicSaved ? 'Quitar de favoritos' : 'Guardar tema en favoritos'}">
-                  <span aria-hidden="true">${isTopicSaved ? '★' : '☆'}</span>
-                  <span class="topic-bookmark-label">${isTopicSaved ? 'Guardado' : 'Guardar'}</span>
-                </button>
               </div>
               <h1>${Comp.rich(topic.title)}</h1>
               <p class="subject-summary-text">${Comp.rich(topic.summary)}</p>
@@ -582,28 +577,6 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           ev.currentTarget
         );
       });
-    });
-
-    main.querySelector('#btn-topic-bookmark')?.addEventListener('click', (ev) => {
-      const btn = ev.currentTarget;
-      haptic('light');
-      const res = ns.Storage?.toggleBookmark?.({
-        id: `topic:${topic.id}`,
-        kind: 'topic',
-        subjectId: subj.id,
-        topicId: topic.id,
-        title: topic.title,
-        subtitle: subj.name
-      });
-      if (btn && res) {
-        btn.classList.toggle('is-saved', res.saved);
-        btn.setAttribute('aria-pressed', res.saved ? 'true' : 'false');
-        btn.title = res.saved ? 'Quitar de favoritos' : 'Guardar tema en favoritos';
-        const ic = btn.querySelector('span');
-        if (ic) ic.textContent = res.saved ? '★' : '☆';
-        const lbl = btn.querySelector('.topic-bookmark-label');
-        if (lbl) lbl.textContent = res.saved ? 'Guardado' : 'Guardar';
-      }
     });
 
     main.querySelectorAll('[data-jump-topic]').forEach((btn) => {

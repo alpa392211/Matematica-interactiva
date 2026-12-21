@@ -5,6 +5,14 @@ Este archivo documenta de forma acumulativa cada fase ejecutada, sus archivos mo
 > **Nota de marca**: A partir de la Fase 15 el proyecto se llama **MateTic** (*Matemáticas Interactivas*, desarrollado por **ALPA Studio**). Las entradas históricas ya escritas en `docs/CAMBIOS.md` y `docs/CAMBIOS_CONTENIDO.md` conservan la denominación previa al cambio de nombre.
 
 ---
+## v4.2.3 — Emblemas sin recorte, gliders aislados, botón Detener único en IA y controles MathLive simplificados
+  - Corregido `.subject-big-icon` en temas de estudio (`border-radius: 12px` / `10px` en móvil, `overflow: visible` en `.has-artwork`) para que el emblema SVG redondeado no sea recortado por un marco circular.
+  - Eliminado el botón `#btn-topic-bookmark` (*Guardar*) de los encabezados de temas de estudio; favoritos permanece únicamente en Formularios.
+  - MateTic AI: eliminado el botón duplicado *Detener* dentro de la burbuja de pensamiento (`data-ai-stop-thinking`), dejando únicamente el botón inferior `#btn-ai-send`.
+  - Corregido `syncLiquidGlider` y los manejadores de IA, Cuadernos Imprimibles y Formularios para que un deslizador solo anime cuando cambia su propia posición y nunca mueva otros grupos.
+  - Restaurados el teclado virtual nativo de MathLive y el menú de tres barras (`☰`) en todos los campos `<math-field>` (incluyendo PrepMat y MateTic AI), eliminando el tercer botón redundante `.mat-native-kb-toggle`.
+  - Archivos: `css/components.css`, `css/v5-redesign.css`, `css/tools.css`, `css/responsive.css`, `js/views/subject.js`, `js/views/components.js`, `js/engine/math-input.js`, `js/tools/prepmat.js`, `js/tools/ai-assistant-ui.js`, `js/tools/printable-worksheets.js`, `js/tools/formula-sheets.js`, `tests/v420-features.test.js`, `js/version.js`, `package.json`, `android/app/build.gradle`, `android/app/src/main/java/com/alpastudio/matetic/MateTicUpdaterPlugin.java`.
+
 ## v4.2.2 — Liquid Gliders globales, PrepMat MathLive/KaTeX, recarga parcial en imprimibles y MateTic AI minimalista
   - Corregido el estado de la barra inferior móvil al cancelar el aviso de salida de un tema de estudio: permanece en Estudiar y solo desliza el Liquid Glider tras confirmar.
   - Extendida la animación deslizante Liquid Glider (`syncLiquidGlider`) a la barra inferior móvil, selectores de MateTic AI (estilo, pensamiento, longitud y filtros de modelos), Cuadernos Imprimibles y Formularios.

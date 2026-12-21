@@ -1029,14 +1029,11 @@ window.MatInteractiva = window.MatInteractiva || {};
       mf.smartSuperscript = true;
       mf.removeExtraneousParentheses = false;
       mf.mathVirtualKeyboardPolicy = 'manual';
-      if (isTouchPrimaryDevice() || opts.noNativeKb) {
+      if (isTouchPrimaryDevice()) {
         mf.setAttribute('inputmode', 'none');
       }
 
-      if (opts.disableMenu || opts.noNativeKb) {
-        mf.menuItems = [];
-      } else {
-        mf.menuItems = [
+      mf.menuItems = [
         { label: 'Cortar', id: 'cut', onMenuSelect: () => mf.executeCommand?.('cutToClipboard') },
         { label: 'Copiar', id: 'copy', onMenuSelect: () => mf.executeCommand?.('copyToClipboard') },
         { label: 'Pegar', id: 'paste', onMenuSelect: () => mf.executeCommand?.('pasteFromClipboard') },
@@ -1053,9 +1050,8 @@ window.MatInteractiva = window.MatInteractiva || {};
             } catch (_) {}
           }
         }
-        ];
-        bindMathFieldMenuSingleTap(mf);
-      }
+      ];
+      bindMathFieldMenuSingleTap(mf);
 
       const baseShortcuts = mf.inlineShortcuts || {};
       mf.inlineShortcuts = Object.assign({}, baseShortcuts, {
@@ -1302,17 +1298,14 @@ window.MatInteractiva = window.MatInteractiva || {};
     let suppressInputEvent = false;
 
     function setupDOM() {
-      const noNativeKb = Boolean(options.disableNativeKeyboard || options.hideNativeToggle);
       mountEl.innerHTML = `
-        <div class="mathlive-field-wrapper ${options.compact ? 'is-compact' : ''} ${noNativeKb ? 'is-no-native-kb' : ''}" data-mathlive-ready="true">
+        <div class="mathlive-field-wrapper ${options.compact ? 'is-compact' : ''}" data-mathlive-ready="true">
           <math-field
             id="${fieldId}"
             class="mat-math-field ${options.compact ? 'mat-math-field-compact' : ''}"
             virtual-keyboard-mode="manual"
             aria-label="${ariaLabel.replace(/"/g, '&quot;')}"
           >${initialLatex}</math-field>
-          <button type="button" class="mat-native-kb-toggle" aria-pressed="false"
-            title="Usar el teclado del teléfono (letras)" aria-label="Alternar teclado del teléfono">⌨</button>
           <input
             type="text"
             id="${fallbackId}"
@@ -1321,7 +1314,6 @@ window.MatInteractiva = window.MatInteractiva || {};
             placeholder="${placeholderText.replace(/"/g, '&quot;')}"
             autocomplete="off"
             spellcheck="false"
-            ${noNativeKb ? 'inputmode="none" readonly' : ''}
             style="display:none;"
           />
         </div>
@@ -1330,24 +1322,10 @@ window.MatInteractiva = window.MatInteractiva || {};
       mfEl = mountEl.querySelector('math-field');
       fallbackInput = mountEl.querySelector('.mat-fallback-input');
 
-      const nativeKbBtn = mountEl.querySelector('.mat-native-kb-toggle');
-      if (nativeKbBtn && !noNativeKb) {
-        nativeKbBtn.addEventListener('mousedown', (ev) => ev.preventDefault());
-        nativeKbBtn.addEventListener('click', () => {
-          const wantsNative = nativeKbBtn.getAttribute('aria-pressed') !== 'true';
-          nativeKbBtn.setAttribute('aria-pressed', wantsNative ? 'true' : 'false');
-          if (mfEl) {
-            mfEl.setAttribute('inputmode', wantsNative ? 'text' : 'none');
-            mfEl.blur?.();
-            mfEl.focus?.();
-          }
-        });
-      }
-
       const activateMathLive = () => {
         if (!mfEl || isUpgraded) return;
         isUpgraded = true;
-        configureMathFieldElement(mfEl, { noNativeKb, disableMenu: Boolean(options.disableMenu || noNativeKb) });
+        configureMathFieldElement(mfEl);
         mfEl.style.display = 'block';
         if (fallbackInput) fallbackInput.style.display = 'none';
 

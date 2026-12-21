@@ -867,14 +867,6 @@ window.MatInteractiva = window.MatInteractiva || {};
       inputEl.style.height = `${Math.min(108, Math.max(36, inputEl.scrollHeight))}px`;
     }
 
-    function bindThinkingStopBtn(bubbleEl, genRef = null) {
-      bubbleEl?.querySelector('[data-ai-stop-thinking]')?.addEventListener('click', () => {
-        ns.Haptics?.light?.();
-        const target = genRef || activeGeneration;
-        if (target) finalizeStoppedGeneration(target);
-      });
-    }
-
     function setSendButtonState(stopping) {
       if (!sendBtn) return;
       const isThisStopping = Boolean(stopping);
@@ -1142,11 +1134,9 @@ window.MatInteractiva = window.MatInteractiva || {};
             <div class="ai-thinking-row">
               <span class="ai-thinking-dots" aria-hidden="true"><span></span><span></span><span></span></span>
               <span>Pensando (${escapeHtml(item.effort || currentEffort)})…</span>
-              <button type="button" class="ai-inline-stop-btn" data-ai-stop-thinking>■ Detener</button>
             </div>
             <div class="ai-bubble-text ai-stream-live">${liveText ? renderRichParagraphs(liveText) : ''}</div>
           `;
-          bindThinkingStopBtn(thinkingBubble, activeGeneration);
           row.appendChild(avatar);
           row.appendChild(thinkingBubble);
           threadEl.appendChild(row);
@@ -1682,9 +1672,13 @@ window.MatInteractiva = window.MatInteractiva || {};
       closeAllPopovers();
     });
 
-    const syncAiOptionsGliders = (animate) => {
+    const syncAiOptionsGliders = (animate, onlyGroupEl = null) => {
       const syncFn = ns.Views?.Components?.syncLiquidGlider;
       if (typeof syncFn !== 'function') return;
+      if (onlyGroupEl) {
+        syncFn(onlyGroupEl, '.settings-seg-btn.is-active', '.lg-liquid-glider', animate);
+        return;
+      }
       root.querySelectorAll('#ai-options-popover .lg-liquid-group').forEach((grp) => {
         syncFn(grp, '.settings-seg-btn.is-active', '.lg-liquid-glider', animate);
       });
@@ -1735,7 +1729,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           b.classList.toggle('is-active', active);
           b.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
-        syncAiOptionsGliders(true);
+        syncAiOptionsGliders(true, btn.closest('.lg-liquid-group'));
         syncOptionsPillLabel();
       });
     });
@@ -1753,7 +1747,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
-      syncAiOptionsGliders(animate);
+      syncAiOptionsGliders(animate, root.querySelector('.ai-effort-switch.lg-liquid-group'));
       syncOptionsPillLabel();
       syncPrecisionNotice();
     };
@@ -1773,7 +1767,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
-      syncAiOptionsGliders(animate);
+      syncAiOptionsGliders(animate, root.querySelector('.ai-length-switch.lg-liquid-group'));
       syncOptionsPillLabel();
       syncPrecisionNotice();
     };
@@ -2139,7 +2133,6 @@ window.MatInteractiva = window.MatInteractiva || {};
         <div class="ai-thinking-row">
           <span class="ai-thinking-dots" aria-hidden="true"><span></span><span></span><span></span></span>
           <span>Pensando (${escapeHtml(usedEffort)})…</span>
-          <button type="button" class="ai-inline-stop-btn" data-ai-stop-thinking>■ Detener</button>
         </div>
         <div class="ai-bubble-text ai-stream-live"></div>
       `;
@@ -2179,7 +2172,6 @@ window.MatInteractiva = window.MatInteractiva || {};
         pendingEntry
       };
       activeGeneration = thisGen;
-      bindThinkingStopBtn(thinkingBubble, thisGen);
       if (mountedSurface) {
         mountedSurface.chatId = targetChatId;
         mountedSurface.thinkingBubble = thinkingBubble;

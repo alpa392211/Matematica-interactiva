@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '4.2.2';
+  const APP_VERSION = '4.2.3';
   const APP_RELEASE_DATE = '2026-12-20';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '4.2.3',
+      date: '2026-12-20',
+      items: [
+        'Corregido el marco del emblema en los temas de estudio: ahora mantiene su forma de cuadrado redondeado para que no se recorten los bordes del logotipo',
+        'Eliminado el botón redundante Guardar en los encabezados de temas de estudio, manteniendo favoritos exclusivamente en Formularios',
+        'MateTic AI: eliminado el botón Detener duplicado dentro de la burbuja de pensamiento (ahora se detiene únicamente desde el botón inferior)',
+        'Corregidos todos los controles deslizables Liquid Glider (IA, Cuadernos Imprimibles y Formularios): al pulsar un grupo, los demás permanecen completamente quietos',
+        'Restaurado el teclado virtual matemático de MathLive y el botón de tres barras (☰) en todos los campos matemáticos (incluyendo PrepMat y MateTic AI)',
+        'Eliminado el tercer botón duplicado de teclado táctil en los campos MathLive para dejar únicamente el botón del teclado y las tres barritas',
+        'Verificación completa de precache offline, consistencia de versión y suite matemática'
+      ]
+    },
     {
       version: '4.2.2',
       date: '2026-12-20',

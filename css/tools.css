@@ -1755,7 +1755,8 @@ body.has-expanded-graph .content-card {
 /* --------------------------------------------------------------------------
    5. Componente <math-field> (MathLive) y Teclado Matemático Visual (6 Categorías)
    -------------------------------------------------------------------------- */
-math-field::part(menu-toggle) {
+math-field::part(menu-toggle),
+math-field::part(virtual-keyboard-toggle) {
   pointer-events: auto;
   touch-action: manipulation;
 }
@@ -5092,17 +5093,35 @@ html[data-theme="dark"] .pm-weight-btn {
   min-height: 120px;
   font-size: 1.38rem;
 }
-.prepmat-open-mount math-field::part(menu-toggle),
-.prepmat-open-mount math-field::part(virtual-keyboard-toggle),
-.mathlive-field-wrapper.is-no-native-kb math-field::part(menu-toggle),
-.mathlive-field-wrapper.is-no-native-kb math-field::part(virtual-keyboard-toggle) {
-  display: none !important;
-}
 .prepmat-open-controls-bar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+.prepmat-open-controls-bar .btn-outline {
+  color: var(--text-main);
+  background: var(--bg-surface-alt);
+  border-color: var(--border-medium);
+}
+.prepmat-open-controls-bar .btn-outline:hover:not(:disabled),
+.prepmat-open-controls-bar .btn-outline[aria-pressed="true"],
+.prepmat-open-controls-bar .btn-outline.active {
+  color: var(--primary-700, #4338ca);
+  background: var(--primary-50, rgba(99, 102, 241, 0.14));
+  border-color: var(--primary-500, #6366f1);
+}
+html[data-theme="dark"] .prepmat-open-controls-bar .btn-outline {
+  color: #f1f5f9;
+  background: rgba(30, 41, 59, 0.85);
+  border-color: rgba(148, 163, 184, 0.35);
+}
+html[data-theme="dark"] .prepmat-open-controls-bar .btn-outline:hover:not(:disabled),
+html[data-theme="dark"] .prepmat-open-controls-bar .btn-outline[aria-pressed="true"],
+html[data-theme="dark"] .prepmat-open-controls-bar .btn-outline.active {
+  color: #ffffff;
+  background: rgba(99, 102, 241, 0.28);
+  border-color: #818cf8;
 }
 .prepmat-open-vkb {
   width: 100%;

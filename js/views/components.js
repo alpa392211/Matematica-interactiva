@@ -515,13 +515,26 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     if (!activeBtn || activeBtn.offsetWidth <= 0 || activeBtn.offsetHeight <= 0) {
       glider.classList.remove('is-ready', 'is-liquid-moving');
       groupEl.classList.remove('has-glider');
+      delete glider.dataset.lgPos;
       return;
     }
     const x = activeBtn.offsetLeft;
     const y = activeBtn.offsetTop;
     const w = activeBtn.offsetWidth;
     const h = activeBtn.offsetHeight;
-    if (!animate) {
+    const nextPos = `${x},${y},${w},${h}`;
+    const prevPos = glider.dataset.lgPos || '';
+    const isAlreadyReady = glider.classList.contains('is-ready');
+
+    if (isAlreadyReady && prevPos === nextPos) {
+      // No cambió de posición ni tamaño: no disparar animación ni estiramiento en este grupo
+      return;
+    }
+
+    glider.dataset.lgPos = nextPos;
+    const shouldAnimate = Boolean(animate && isAlreadyReady && prevPos && prevPos !== nextPos);
+
+    if (!shouldAnimate) {
       glider.classList.add('is-no-anim');
     } else {
       glider.classList.remove('is-no-anim');
@@ -531,13 +544,18 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     glider.style.transform = `translate3d(${x}px, ${y}px, 0)`;
     glider.classList.add('is-ready');
     groupEl.classList.add('has-glider');
-    if (!animate) {
+    if (!shouldAnimate) {
       void glider.offsetWidth;
       glider.classList.remove('is-no-anim');
     } else {
+      if (glider._lgMoveTimer) clearTimeout(glider._lgMoveTimer);
       glider.classList.remove('is-liquid-moving');
       void glider.offsetWidth;
       glider.classList.add('is-liquid-moving');
+      glider._lgMoveTimer = setTimeout(() => {
+        glider.classList.remove('is-liquid-moving');
+        glider._lgMoveTimer = null;
+      }, 450);
     }
   }
 

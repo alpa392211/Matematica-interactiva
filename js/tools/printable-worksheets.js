@@ -1098,9 +1098,13 @@ window.MatInteractiva = window.MatInteractiva || {};
     bindWorksheetEvents(container);
   }
 
-  function syncWorksheetGliders(container, animate) {
+  function syncWorksheetGliders(container, animate, onlyGroupEl = null) {
     const syncFn = ns.Views?.Components?.syncLiquidGlider;
     if (typeof syncFn !== 'function' || !container) return;
+    if (onlyGroupEl) {
+      syncFn(onlyGroupEl, '.ws-pill-btn.active', '.lg-liquid-glider', animate);
+      return;
+    }
     container.querySelectorAll('.ws-density-pills.lg-liquid-group').forEach((grp) => {
       syncFn(grp, '.ws-pill-btn.active', '.lg-liquid-glider', animate);
     });
@@ -1118,7 +1122,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     restoreScrollY(prevScrollY);
   }
 
-  function syncControlsAndRefreshPreview(container, animateGlider = true) {
+  function syncControlsAndRefreshPreview(container, animateGlider = true, activeGroupEl = null) {
     const prevScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
     const engine = ns.WorksheetEngine;
     const sizeSpec = engine.getPageSizeSpec(wsState.pageSize);
@@ -1201,7 +1205,11 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (subEl) subEl.textContent = text;
     });
 
-    syncWorksheetGliders(container, animateGlider);
+    if (activeGroupEl) {
+      syncWorksheetGliders(container, animateGlider, activeGroupEl);
+    } else {
+      syncWorksheetGliders(container, animateGlider);
+    }
     refreshMountOnly(container);
     restoreScrollY(prevScrollY);
   }
@@ -1326,21 +1334,21 @@ window.MatInteractiva = window.MatInteractiva || {};
     container.querySelectorAll('[data-ws-per-page]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.perPage = ns.WorksheetEngine.normalizeExercisePerPage(btn.getAttribute('data-ws-per-page'));
-        syncControlsAndRefreshPreview(container, true);
+        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
       });
     });
 
     container.querySelectorAll('[data-ws-sol-per-page]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.solutionPerPage = ns.WorksheetEngine.normalizeSolutionPerPage(btn.getAttribute('data-ws-sol-per-page'));
-        syncControlsAndRefreshPreview(container, true);
+        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
       });
     });
 
     container.querySelectorAll('[data-ws-paper-style]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.paperStyle = btn.getAttribute('data-ws-paper-style');
-        syncControlsAndRefreshPreview(container, true);
+        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
       });
     });
 
@@ -1427,7 +1435,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     container.querySelectorAll('[data-ws-milli-coverage]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.milliCoverage = btn.getAttribute('data-ws-milli-coverage') === 'region' ? 'region' : 'full';
-        syncControlsAndRefreshPreview(container, true);
+        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
       });
     });
 
@@ -1455,14 +1463,14 @@ window.MatInteractiva = window.MatInteractiva || {};
     container.querySelectorAll('[data-ws-milli-color]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.milliColor = btn.getAttribute('data-ws-milli-color');
-        syncControlsAndRefreshPreview(container, true);
+        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
       });
     });
 
     container.querySelectorAll('[data-ws-milli-copies]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.milliCopies = Number(btn.getAttribute('data-ws-milli-copies')) || 1;
-        syncControlsAndRefreshPreview(container, true);
+        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
       });
     });
 
@@ -1485,21 +1493,21 @@ window.MatInteractiva = window.MatInteractiva || {};
     container.querySelectorAll('[data-ws-proc-steps]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.procSteps = Number(btn.getAttribute('data-ws-proc-steps')) || 6;
-        syncControlsAndRefreshPreview(container, true);
+        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
       });
     });
 
     container.querySelectorAll('[data-ws-proc-bg]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.procWorkBg = btn.getAttribute('data-ws-proc-bg') || 'grid';
-        syncControlsAndRefreshPreview(container, true);
+        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
       });
     });
 
     container.querySelectorAll('[data-ws-proc-copies]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.procCopies = Number(btn.getAttribute('data-ws-proc-copies')) || 1;
-        syncControlsAndRefreshPreview(container, true);
+        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
       });
     });
 
@@ -1527,7 +1535,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     container.querySelectorAll('[data-ws-nb-type]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.nbType = btn.getAttribute('data-ws-nb-type') || 'raya';
-        syncControlsAndRefreshPreview(container, true);
+        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
       });
     });
 
@@ -1554,14 +1562,14 @@ window.MatInteractiva = window.MatInteractiva || {};
     container.querySelectorAll('[data-ws-nb-color]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.nbColor = btn.getAttribute('data-ws-nb-color') || 'azul';
-        syncControlsAndRefreshPreview(container, true);
+        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
       });
     });
 
     container.querySelectorAll('[data-ws-nb-copies]').forEach((btn) => {
       btn.addEventListener('click', () => {
         wsState.nbCopies = Number(btn.getAttribute('data-ws-nb-copies')) || 1;
-        syncControlsAndRefreshPreview(container, true);
+        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
       });
     });
 

@@ -738,6 +738,9 @@ html[data-theme="dark"] .dash-prepmat-star-badge {
 .prepmat-brand-emblem:has(> .tool-artwork-svg) {
   background: transparent !important;
   border: none !important;
+  box-shadow: none !important;
+  overflow: visible;
+  border-radius: 12px;
   padding: 0;
 }
 
@@ -973,7 +976,7 @@ html[data-theme="dark"] .dash-prepmat-star-badge {
 .subject-big-icon {
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-lg);
+  border-radius: 12px;
   background: linear-gradient(135deg, var(--primary-700), var(--primary-500));
   color: #ffffff;
   display: flex;

@@ -3197,16 +3197,21 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
   }
 
-  function syncFormulaGliders(container, animate) {
+  function syncFormulaGliders(container, animate, onlyGroupEl = null) {
     const syncFn = ns.Views?.Components?.syncLiquidGlider;
     if (typeof syncFn !== 'function' || !container) return;
+    if (onlyGroupEl) {
+      const activeSel = onlyGroupEl.classList.contains('fs-modality-switch') ? '.fs-modality-btn.active' : '.fs-filter-pill.active';
+      syncFn(onlyGroupEl, activeSel, '.lg-liquid-glider', animate);
+      return;
+    }
     const modSwitch = container.querySelector('.fs-modality-switch.lg-liquid-group');
     if (modSwitch) syncFn(modSwitch, '.fs-modality-btn.active', '.lg-liquid-glider', animate);
     const kindGroup = container.querySelector('.fs-kind-filter-group.lg-liquid-group');
     if (kindGroup) syncFn(kindGroup, '.fs-filter-pill.active', '.lg-liquid-glider', animate);
   }
 
-  function syncFormulaControlsAndRefresh(container, animateGlider = true) {
+  function syncFormulaControlsAndRefresh(container, animateGlider = true, activeGroupEl = null) {
     const prevScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
     const activeModObj = FORMULA_SHEETS_DATA.find(m => m.id === sheetState.selectedSubjectId) || FORMULA_SHEETS_DATA[0];
 
@@ -3236,7 +3241,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         ? `📚 Módulo: ${activeModObj.moduleNumber}. ${activeModObj.shortName} (cambiar módulo)`
         : '📚 Compendio general (filtrar por módulo)';
     }
-    syncFormulaGliders(container, animateGlider);
+    syncFormulaGliders(container, animateGlider, activeGroupEl);
     refreshDocumentMount(container);
     if (typeof window !== 'undefined') {
       window.scrollTo(0, prevScrollY);
@@ -3434,7 +3439,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       btn.addEventListener('click', () => {
         const mode = btn.getAttribute('data-fs-modality');
         sheetState.modality = mode === 'all' ? 'all' : 'single';
-        syncFormulaControlsAndRefresh(container, true);
+        syncFormulaControlsAndRefresh(container, true, btn.closest('.lg-liquid-group'));
       });
     });
 
@@ -3445,7 +3450,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         sheetState.kindFilter = ['all', 'formula', 'method', 'favorites'].includes(nextFilter)
           ? nextFilter
           : 'all';
-        syncFormulaControlsAndRefresh(container, true);
+        syncFormulaControlsAndRefresh(container, true, btn.closest('.lg-liquid-group'));
       });
     });
 

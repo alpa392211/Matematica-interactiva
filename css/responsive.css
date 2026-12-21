@@ -88,32 +88,7 @@
   margin-bottom: 0;
 }
 
-/* Botón para alternar el teclado nativo del teléfono (solo se muestra en pantallas táctiles) */
-.mat-native-kb-toggle {
-  display: none;
-}
-
-@media (pointer: coarse) {
-  .mat-native-kb-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    min-width: 44px;
-    min-height: 44px;
-    margin-left: 0.25rem;
-    border: 1px solid var(--primary-200);
-    border-radius: var(--radius-md);
-    background: var(--primary-50);
-    color: var(--primary-700);
-    font-size: 1.1rem;
-    cursor: pointer;
-  }
-  .mat-native-kb-toggle[aria-pressed="true"] {
-    background: var(--primary-600);
-    color: #FFFFFF;
-  }
-}
+/* Controles de <math-field>: solo se mantienen los 2 botones nativos de MathLive (teclado virtual y 3 barritas ☰) */
 
 /* --------------------------------------------------------------------------
    1. Tabletas y celulares (<= 1024px)
@@ -1170,11 +1145,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
   }
-  .mat-native-kb-toggle {
-    min-width: 44px;
-    min-height: 44px;
-  }
-
   /* Teclado oscuro nativo de MathLive (.ML__keyboard) */
   :root,
   body,

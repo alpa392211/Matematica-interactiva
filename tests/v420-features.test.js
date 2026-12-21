@@ -197,10 +197,11 @@ test('DiagnosticRoute: soporta 12/20/30 reactivos, plan por fases y sin listener
   assert.ok(plan.nextStep && plan.nextStep.topicId);
 });
 
-test('AIAssistantUI: incluye botón detener inline e indicador de carga solo en lista de chats (sin banner superior)', () => {
+test('AIAssistantUI: detiene desde el botón inferior (sin duplicado arriba) y muestra estado en lista de chats', () => {
   const aiSrc = fs.readFileSync(path.join(ROOT_DIR, 'js/tools/ai-assistant-ui.js'), 'utf8');
-  assert.match(aiSrc, /data-ai-stop-thinking/);
+  assert.match(aiSrc, /setSendButtonState/);
   assert.match(aiSrc, /ai-chat-item-generating/);
+  assert.doesNotMatch(aiSrc, /data-ai-stop-thinking/);
   assert.doesNotMatch(aiSrc, /id="ai-bg-generation-banner"/);
   assert.match(aiSrc, /finalizeStoppedGeneration/);
 });

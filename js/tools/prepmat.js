@@ -8415,9 +8415,6 @@ window.MatInteractiva = window.MatInteractiva || {};
             initialCasValue: uiState.openAnswerDraft || '',
             placeholder: 'Escribe tu respuesta matemática...',
             compact: false,
-            hideNativeToggle: true,
-            disableNativeKeyboard: true,
-            disableMenu: true,
             onChange: (val) => syncOpenDraft(val),
             onSubmit: () => container.querySelector('#btn-pm-submit-opt')?.click()
           });
