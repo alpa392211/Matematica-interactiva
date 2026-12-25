@@ -27,6 +27,13 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     return String(str ?? '').replace(/"/g, '&quot;');
   }
 
+  function richOnce(str) {
+    const s = String(str ?? '');
+    if (!s) return '';
+    if (s.includes('class="katex') || s.includes('class="m-rendered')) return s;
+    return rich(s);
+  }
+
   /**
    * Chip seleccionable para métodos de resolución.
    */
@@ -39,8 +46,8 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         class="method-chip ${active ? 'is-active' : ''}"
         ${attrName}="${escapeAttr(id)}"
         aria-pressed="${active ? 'true' : 'false'}">
-        ${badge ? `<span class="method-chip-badge">${badge}</span>` : ''}
-        <span class="method-chip-label">${label}</span>
+        ${badge ? `<span class="method-chip-badge">${richOnce(badge)}</span>` : ''}
+        <span class="method-chip-label">${richOnce(label)}</span>
         ${solverDot}
         ${countHtml}
       </button>
@@ -92,8 +99,8 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
             ${icon ? `<span class="study-accordion-icon" aria-hidden="true">${icon}</span>` : ''}
             <div class="study-accordion-titles">
               <div class="study-accordion-title-line">
-                ${badge ? `<span class="study-accordion-badge">${badge}</span>` : ''}
-                <span class="study-accordion-title">${title}</span>
+                ${badge ? `<span class="study-accordion-badge">${richOnce(badge)}</span>` : ''}
+                <span class="study-accordion-title">${richOnce(title)}</span>
               </div>
               ${subtitle ? `<span class="study-accordion-subtitle">${subtitle}</span>` : ''}
             </div>
@@ -116,7 +123,11 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         <div class="step-number-badge">${stepNumber}</div>
         <div class="step-body">
           <div class="step-explanation">${rich(title)}</div>
-          ${math ? `<div class="step-math-work">${renderTex(math, true)}</div>` : ''}
+          ${math
+            ? (unlocked
+                ? `<div class="step-math-work">${renderTex(math, true)}</div>`
+                : `<div class="step-math-work" data-lazy-step-math="${escapeAttr(math)}"></div>`)
+            : ''}
           ${reason ? `<div class="step-reason">${rich(reason)}</div>` : ''}
         </div>
       </div>
@@ -672,7 +683,14 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       syncMobileBottomNav(_lastMbnAppState);
     });
     if (typeof window !== 'undefined') {
-      window.addEventListener('resize', () => syncMobileBottomNavGlider(document.getElementById('mobile-bottom-nav'), false));
+      let mbnResizeTimer = null;
+      window.addEventListener('resize', () => {
+        if (mbnResizeTimer) clearTimeout(mbnResizeTimer);
+        mbnResizeTimer = setTimeout(() => {
+          mbnResizeTimer = null;
+          syncMobileBottomNavGlider(document.getElementById('mobile-bottom-nav'), false);
+        }, 100);
+      }, { passive: true });
     }
     const headerSearchEl = document.querySelector('.header-search');
     const searchToggleBtn = document.getElementById('btn-header-search-toggle');

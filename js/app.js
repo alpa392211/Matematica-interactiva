@@ -58,35 +58,47 @@ window.MatInteractiva = window.MatInteractiva || {};
     return 'auto';
   }
 
+  let themeRefreshRafId = null;
+
+  function isElementVisibleInViewport(el) {
+    if (!el || typeof el.getBoundingClientRect !== 'function') return false;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return false;
+    const vh = (typeof window !== 'undefined' && window.innerHeight) || 0;
+    const vw = (typeof window !== 'undefined' && window.innerWidth) || 0;
+    return !(vh > 0 && (rect.bottom <= 0 || rect.top >= vh)) && !(vw > 0 && (rect.right <= 0 || rect.left >= vw));
+  }
+
   function applyThemeVisualRefresh() {
-    syncThemeButton();
-    syncThemeSegmentedControl();
-    applySavedBgPresets();
-    if (ns.DemoAnimations && typeof ns.DemoAnimations.refreshAllThemes === 'function') {
-      ns.DemoAnimations.refreshAllThemes();
-    }
-    if (ns.GrapherTool && typeof ns.GrapherTool.drawGraph === 'function') {
-      ns.GrapherTool.drawGraph();
-    }
-    if (ns.LessonGraphs && typeof ns.LessonGraphs.redrawAllVisible === 'function') {
-      ns.LessonGraphs.redrawAllVisible();
-    }
+    syncThemeButton(); syncThemeSegmentedControl();
+    applySavedBgPresets({ skipAmbientRefresh: true });
+    const redrawCanvases = () => {
+      themeRefreshRafId = null;
+      ns.AmbientBackground?.refreshTheme?.();
+      ns.DemoAnimations?.refreshAllThemes?.();
+      if (ns.GrapherTool?.drawGraph) {
+        const graphCanvas = document.getElementById('math-graph-canvas') || document.getElementById('grapher-canvas');
+        if (graphCanvas && isElementVisibleInViewport(graphCanvas)) ns.GrapherTool.drawGraph();
+      }
+      ns.LessonGraphs?.redrawAllVisible?.();
+    };
+    if (typeof requestAnimationFrame === 'function') {
+      if (themeRefreshRafId !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(themeRefreshRafId);
+      themeRefreshRafId = requestAnimationFrame(redrawCanvases);
+    } else redrawCanvases();
   }
 
   function setThemeMode(mode) {
     const normalized = mode === 'dark' || mode === 'light' ? mode : 'auto';
-    if (normalized === 'auto') {
-      document.documentElement.removeAttribute('data-theme');
-      try {
-        window.localStorage.removeItem(THEME_STORAGE_KEY);
-      } catch (_) {}
-    } else {
-      document.documentElement.setAttribute('data-theme', normalized);
-      try {
-        window.localStorage.setItem(THEME_STORAGE_KEY, normalized);
-      } catch (_) {}
-    }
+    const html = document.documentElement;
+    html.classList.add('theme-switching');
+    try {
+      if (normalized === 'auto') { html.removeAttribute('data-theme'); window.localStorage.removeItem(THEME_STORAGE_KEY); }
+      else { html.setAttribute('data-theme', normalized); window.localStorage.setItem(THEME_STORAGE_KEY, normalized); }
+    } catch (_) {}
     applyThemeVisualRefresh();
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove('theme-switching')));
+    else html.classList.remove('theme-switching');
   }
 
   function syncThemeButton() {
@@ -370,16 +382,30 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   let floatingMenuRafPending = false;
+  let lastAiFabScrollY = 0;
 
   function syncFloatingMenuButton() {
     if (typeof document === 'undefined' || typeof window === 'undefined') return;
+    const winScroll = window.scrollY || window.pageYOffset || 0;
+    const mainContent = document.querySelector('.main-content');
+    const mainScroll = mainContent ? mainContent.scrollTop : 0;
     const topHeader = document.querySelector('.top-header');
     if (topHeader) {
-      const winScroll = window.scrollY || window.pageYOffset || 0;
-      const mainContent = document.querySelector('.main-content');
-      const mainScroll = mainContent ? mainContent.scrollTop : 0;
       topHeader.classList.toggle('is-scrolled', winScroll > 44 || mainScroll > 44);
     }
+    const y = Math.max(winScroll, mainScroll);
+    const delta = y - lastAiFabScrollY;
+    const aiFab = document.getElementById('btn-floating-matetic-ai');
+    if (aiFab && !aiFab.hidden) {
+      if (y <= 80) {
+        aiFab.classList.remove('is-scroll-hidden');
+      } else if (delta > 10) {
+        aiFab.classList.add('is-scroll-hidden');
+      } else if (delta < -6) {
+        aiFab.classList.remove('is-scroll-hidden');
+      }
+    }
+    lastAiFabScrollY = y;
   }
 
   function scheduleSyncFloatingMenuButton() {
@@ -457,6 +483,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       document.documentElement.classList.remove('has-open-overlay');
       document.body.classList.remove('has-open-overlay');
       setOverlayTouchGuard(false);
+      ns.AmbientBackground?.resumeIfNeeded?.();
     } else {
       setOverlayTouchGuard(hasOverlay);
     }
@@ -565,7 +592,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const BTN_SELECTOR = [
       'button, [role="button"], [role="tab"], [role="switch"], summary, .btn, .nav-item, .topic-selector-btn, .learning-tab-btn, .diff-pill, .lesson-toc-btn',
       '.calc-key, .calc-fn-tab, .calc-fn-chip, .quick-tool-btn, .theme-toggle-btn, .sidebar-settings-btn, .sidebar-report-btn, .kofi-support-btn',
-      '.prepmat-option-btn, .prepmat-card-btn, .prepmat-mode-tab, .settings-bg-swatch-btn, .numerus-module-btn, .mvk-tab-btn, .mvk-key-btn, .mvk-close-btn',
+      '.prepmat-option-btn, .prepmat-card-btn, .prepmat-mode-tab, .settings-bg-swatch-btn, .mvk-tab-btn, .mvk-key-btn, .mvk-close-btn',
       '.keypad-chip, .solver-op-btn, .solver-example-chip, .editor-mode-btn, .editor-chip, .symbol-insert-btn, .map-topic-name, .map-topic-link-btn, .route-step-btn, .fs-nav-btn, .graph-gesture-dismiss, .hscroll-arrow'
     ].join(', ');
 
@@ -646,6 +673,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       entry.returnFocusEl.focus();
     }
     if (activeDialogStack.length === 0) {
+      ns.AmbientBackground?.resumeIfNeeded?.();
       if (pendingAutoWhatsNew && !whatsNewShownThisSession) setTimeout(() => maybeAutoShowWhatsNew(), 60);
       else ns.KofiReminder?.resumePendingToast?.(2500);
     }
@@ -742,6 +770,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function refreshCurrentView() {
+    invalidateProgressStatsCache();
     updateHeaderStats();
     renderSidebar();
     if (appState.currentView === 'dashboard') {
@@ -922,82 +951,29 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     bindConfirmModalEvents();
 
-    btnOpenSettings?.addEventListener('click', () => {
-      closeMobileSidebar({ skipScrollLock: true });
-      syncPreferenceSwitches({ lightweight: true });
-      syncPwaAndOfflineUI();
-      haptic('confirm');
-      openAccessibleDialog(settingsModal, { returnFocusEl: btnOpenSettings });
-    });
-
-    btnCloseSettings?.addEventListener('click', () => {
-      haptic('confirm');
-      closeAccessibleDialog(settingsModal);
-    });
-
-    settingsModal?.addEventListener('click', (ev) => {
-      if (ev.target === settingsModal) {
-        closeAccessibleDialog(settingsModal);
-      }
-    });
-
+    btnOpenSettings?.addEventListener('click', () => { closeMobileSidebar({ skipScrollLock: true }); syncPreferenceSwitches({ lightweight: true }); syncPwaAndOfflineUI(); haptic('confirm'); openAccessibleDialog(settingsModal, { returnFocusEl: btnOpenSettings }); });
+    btnCloseSettings?.addEventListener('click', () => { haptic('confirm'); closeAccessibleDialog(settingsModal); });
+    settingsModal?.addEventListener('click', (ev) => { if (ev.target === settingsModal) closeAccessibleDialog(settingsModal); });
     const btnHaptics = document.getElementById('btn-toggle-haptics');
     btnHaptics?.addEventListener('click', () => {
       if (!ns.Preferences || btnHaptics.disabled) return;
-      const cur = ns.Preferences.getPreferences();
-      const next = !cur.hapticsEnabled;
-      ns.Preferences.setPreference('hapticsEnabled', next);
-      syncPreferenceSwitches();
-      if (next) haptic('confirm');
+      const next = !ns.Preferences.getPreferences().hapticsEnabled;
+      ns.Preferences.setPreference('hapticsEnabled', next); syncPreferenceSwitches(); if (next) haptic('confirm');
     });
-
     const btnSound = document.getElementById('btn-toggle-sound');
     if (btnSound && ns.Preferences) {
-      const syncSound = () => {
-        const on = ns.Preferences.getPreferences().soundEnabled !== false;
-        btnSound.classList.toggle('is-on', on);
-        btnSound.setAttribute('aria-checked', String(on));
-      };
+      const syncSound = () => { const on = ns.Preferences.getPreferences().soundEnabled !== false; btnSound.classList.toggle('is-on', on); btnSound.setAttribute('aria-checked', String(on)); };
       syncSound();
-      btnSound.addEventListener('click', () => {
-        const next = ns.Preferences.getPreferences().soundEnabled === false;
-        ns.Preferences.setPreference('soundEnabled', next);
-        syncSound();
-        if (next && ns.Sounds) ns.Sounds.play('confirm');
-      });
+      btnSound.addEventListener('click', () => { const next = ns.Preferences.getPreferences().soundEnabled === false; ns.Preferences.setPreference('soundEnabled', next); syncSound(); if (next && ns.Sounds) ns.Sounds.play('confirm'); });
     }
-
-    const btnAmbient = document.getElementById('btn-toggle-ambient');
-    btnAmbient?.addEventListener('click', () => {
+    document.getElementById('btn-toggle-ambient')?.addEventListener('click', () => {
       if (!ns.Preferences) return;
-      const cur = ns.Preferences.getPreferences();
-      const next = !cur.ambientBgEnabled;
-      ns.Preferences.setPreference('ambientBgEnabled', next);
-      syncPreferenceSwitches();
-      haptic('light');
-      if (ns.AmbientBackground && typeof ns.AmbientBackground.setEnabled === 'function') {
-        ns.AmbientBackground.setEnabled(next);
-      }
+      const next = !ns.Preferences.getPreferences().ambientBgEnabled;
+      ns.Preferences.setPreference('ambientBgEnabled', next); syncPreferenceSwitches(); haptic('light'); ns.AmbientBackground?.setEnabled?.(next);
     });
-
-    document.getElementById('btn-toggle-show-theme-btn')?.addEventListener('click', () => {
-      if (!ns.Preferences) return;
-      ns.Preferences.setPreference('showThemeButton', ns.Preferences.getPreferences().showThemeButton === false);
-      syncPreferenceSwitches(); haptic('light');
-    });
-    document.getElementById('btn-toggle-floating-ai')?.addEventListener('click', () => {
-      if (!ns.Preferences) return;
-      ns.Preferences.setPreference('floatingAiButton', ns.Preferences.getPreferences().floatingAiButton === false);
-      syncPreferenceSwitches(); haptic('light');
-    });
-
-    document.querySelectorAll('[data-theme-choice]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        haptic('light');
-        const choice = btn.getAttribute('data-theme-choice') || 'auto';
-        setThemeMode(choice);
-      });
-    });
+    document.getElementById('btn-toggle-show-theme-btn')?.addEventListener('click', () => { if (!ns.Preferences) return; ns.Preferences.setPreference('showThemeButton', ns.Preferences.getPreferences().showThemeButton === false); syncPreferenceSwitches(); haptic('light'); });
+    document.getElementById('btn-toggle-floating-ai')?.addEventListener('click', () => { if (!ns.Preferences) return; ns.Preferences.setPreference('floatingAiButton', ns.Preferences.getPreferences().floatingAiButton === false); syncPreferenceSwitches(); haptic('light'); });
+    document.querySelectorAll('[data-theme-choice]').forEach(btn => btn.addEventListener('click', () => { haptic('light'); setThemeMode(btn.getAttribute('data-theme-choice') || 'auto'); }));
 
     document.querySelectorAll('[data-bg-light-choice]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1033,64 +1009,6 @@ window.MatInteractiva = window.MatInteractiva || {};
           ns.Preferences.setPreference('fontFamily', fontId);
         }
         applySavedFont();
-      });
-    });
-
-    const numerusModal = document.getElementById('numerus-cas-modal');
-    const closeNumerusModal = () => {
-      haptic('light');
-      closeAccessibleDialog(numerusModal);
-    };
-    document.getElementById('btn-close-numerus-cas')?.addEventListener('click', closeNumerusModal);
-    numerusModal?.addEventListener('click', (ev) => {
-      if (ev.target === numerusModal) closeNumerusModal();
-    });
-
-    const CAS_MODULES_INFO = {
-      calculadora: {
-        title: 'Calculadora Simbólica CAS',
-        desc: 'Motor de simplificación exacta, radicales, fracciones racionales y expresiones paso a paso.'
-      },
-      calculo: {
-        title: 'Cálculo Simbólico Diferencial e Integral',
-        desc: 'Derivadas de orden superior, integrales indefinidas/definidas exactas, límites y series de Taylor.'
-      },
-      graficas: {
-        title: 'Graficador Científico Avanzado',
-        desc: 'Trazado interactivo con múltiples curvas, intersecciones, extremos locales, tangentes e integrales.'
-      },
-      ecuaciones: {
-        title: 'Solucionador de Ecuaciones y Sistemas',
-        desc: 'Resolución simbólica exacta de ecuaciones algebraicas, exponenciales, trigonométricas y sistemas lineales.'
-      },
-      matrices: {
-        title: 'Álgebra Matricial y Eigenvalores',
-        desc: 'Operaciones con matrices, determinantes, inversas, eliminación gaussiana y descomposición espectral.'
-      },
-      estadistica: {
-        title: 'Estadística Descriptiva e Inferencial',
-        desc: 'Medidas de dispersión, regresiones polinómicas, intervalos de confianza y pruebas de hipótesis.'
-      },
-      tablas: {
-        title: 'Tablas Numéricas Dinámicas',
-        desc: 'Evaluación tabular de funciones $f(x)$, $f\'(x)$ y diferencias finitas con paso personalizable.'
-      },
-      probabilidad: {
-        title: 'Distribuciones y Probabilidad',
-        desc: 'Combinatoria avanzada y distribuciones Binomial, Poisson, Normal, t-Student y Chi-cuadrada.'
-      }
-    };
-
-    numerusModal?.querySelectorAll('[data-cas-mod]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        haptic('light');
-        numerusModal.querySelectorAll('[data-cas-mod]').forEach(b => b.classList.remove('is-selected'));
-        btn.classList.add('is-selected');
-        const info = CAS_MODULES_INFO[btn.getAttribute('data-cas-mod')] || CAS_MODULES_INFO.calculadora;
-        const preview = document.getElementById('numerus-module-preview');
-        if (preview) {
-          preview.innerHTML = `<strong>${info.title}</strong><span>${ns.MathRenderer ? ns.MathRenderer.formatRichText(info.desc) : info.desc}</span>`;
-        }
       });
     });
 
@@ -1332,6 +1250,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const shouldShow = prefs.floatingAiButton !== false && !hasOverlay;
     fab.hidden = !shouldShow;
     fab.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
+    if (!shouldShow) fab.classList.remove('is-scroll-hidden');
   }
 
   function syncPwaAndOfflineUI() {
@@ -1695,55 +1614,65 @@ window.MatInteractiva = window.MatInteractiva || {};
     ns.ReportProblem?.initUI?.({ openDialog: openAccessibleDialog, closeDialog: closeAccessibleDialog, closeSidebar: closeMobileSidebar, haptic, getCurrentView: () => (appState && appState.currentView) || '' });
     bindGlobalButtonPhysicsAndScrollGuard();
     initPwaSupport();
-    ns.AmbientBackground?.init?.();
-    ns.refreshGlobalHeaderStats = () => { renderSidebar(); updateHeaderStats(); };
+    let ambientInitDone = false;
+    const startAmbientBg = () => {
+      if (ambientInitDone) return;
+      ambientInitDone = true;
+      const runAmbient = () => {
+        try { ns.AmbientBackground?.init?.(); } catch (_) {}
+      };
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(runAmbient, { timeout: 600 });
+      else runAmbient();
+    };
+    if (!document.getElementById('app-splash')) startAmbientBg();
+    else { window.addEventListener('matetic:splash-done', startAmbientBg, { once: true }); setTimeout(startAmbientBg, 1350); }
+    ns.refreshGlobalHeaderStats = () => { invalidateProgressStatsCache(); renderSidebar(); updateHeaderStats(); };
     if (ns.MorningNotifications?.initMorningScheduler) ns.MorningNotifications.initMorningScheduler(() => { if (appState.currentView === 'dashboard') navigateToDashboard(); });
-    renderSidebar();
-    updateHeaderStats();
     bindGlobalHeaderEvents();
     ns.Views?.Components?.initCollapsibleViewportUX?.();
     navigateToDashboard();
-
-    const prefs = (ns.Preferences && typeof ns.Preferences.getPreferences === 'function')
-      ? ns.Preferences.getPreferences()
-      : { welcomeTourCompleted: true };
-
-    if (!prefs.welcomeTourCompleted && ns.WelcomeTour && typeof ns.WelcomeTour.start === 'function') {
-      startWelcomeTour({ isFirstVisit: true });
-    } else {
+    const prefs = ns.Preferences?.getPreferences?.() || { welcomeTourCompleted: true };
+    if (!prefs.welcomeTourCompleted && typeof ns.WelcomeTour?.start === 'function') startWelcomeTour({ isFirstVisit: true });
+    else {
       maybeAutoShowWhatsNew();
       if (activeDialogStack.length === 0) {
-        const showedPlan = ns.StudyPlans?.maybeShowFirstLaunchModal?.({
-          onSelect: () => { renderSidebar(); if (appState.currentView === 'dashboard') navigateToDashboard(); },
-          onClose: () => ns.DiagnosticRoute?.maybeShowFirstLaunchModal?.({ onStart: () => openTool('diagnostico') })
-        });
+        const showedPlan = ns.StudyPlans?.maybeShowFirstLaunchModal?.({ onSelect: () => { renderSidebar(); if (appState.currentView === 'dashboard') navigateToDashboard(); }, onClose: () => ns.DiagnosticRoute?.maybeShowFirstLaunchModal?.({ onStart: () => openTool('diagnostico') }) });
         if (!showedPlan) ns.DiagnosticRoute?.maybeShowFirstLaunchModal?.({ onStart: () => openTool('diagnostico') });
       }
     }
     ns.KofiReminder?.scheduleToast?.({
       delayMs: 4500,
       canShow: () => !isWelcomeTourActive() && activeDialogStack.length === 0 && !hasActivePrepMatExam() && !hasActiveSubjectQuiz() && !document.body.classList.contains('has-expanded-graph') && !document.getElementById('study-plan-modal') && !document.getElementById('app-splash') && !document.body.classList.contains('exam-lockdown-active') && !document.body.classList.contains('has-open-overlay') && !document.querySelector('.ai-assistant-composer:focus-within, #app-sidebar.is-open, #app-sidebar.open'),
-      onPrefsChanged: syncPreferenceSwitches,
-      haptic
+      onPrefsChanged: syncPreferenceSwitches, haptic
     });
-
-    const warmCachesInIdle = () => {
-      try { ns.SmartSearch?.buildIndex?.(); } catch (_) {}
-      try { ns.AIDomainGuard?.buildMathVocabulary?.(); } catch (_) {}
-    };
-    if (typeof window.requestIdleCallback === 'function') {
-      window.requestIdleCallback(warmCachesInIdle, { timeout: 1500 });
-    } else {
-      setTimeout(warmCachesInIdle, 700);
-    }
+    const warmCachesInIdle = () => { try { ns.SmartSearch?.buildIndex?.(); } catch (_) {} try { ns.AIDomainGuard?.buildMathVocabulary?.(); } catch (_) {} };
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(warmCachesInIdle, { timeout: 1500 });
+    else setTimeout(warmCachesInIdle, 700);
   }
 
-  /* ------------------------------------------------------------------------
-     1. Menú Lateral y Cabecera Superior
-     ------------------------------------------------------------------------ */
+  /* Menú Lateral y Cabecera Superior */
+  let progressStatsCache = null, progressStatsCacheClearScheduled = false;
+  function invalidateProgressStatsCache() { progressStatsCache = null; }
+  function scheduleProgressStatsCacheClear() {
+    if (progressStatsCacheClearScheduled) return;
+    progressStatsCacheClearScheduled = true;
+    const clear = () => { progressStatsCacheClearScheduled = false; progressStatsCache = null; };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(clear);
+    else if (typeof setTimeout === 'function') setTimeout(clear, 0);
+    else clear();
+  }
+  function getCachedProgressStats(curriculum) {
+    const list = Array.isArray(curriculum) ? curriculum : [], key = list.map((s) => s.id).join(',');
+    if (progressStatsCache?.has(key)) return progressStatsCache.get(key);
+    const stats = ns.Storage.computeProgressStats(list);
+    if (!progressStatsCache) progressStatsCache = new Map();
+    progressStatsCache.set(key, stats); scheduleProgressStatsCacheClear();
+    return stats;
+  }
+
   function renderSidebar() {
     const curriculum = ns.StudyPlans?.filterSubjects ? ns.StudyPlans.filterSubjects(ns.Curriculum || []) : (ns.Curriculum || []);
-    const stats = ns.Storage.computeProgressStats(curriculum);
+    const stats = getCachedProgressStats(curriculum);
     const navContainer = document.getElementById('sidebar-nav-container');
     document.getElementById('btn-sidebar-matetic-ia')?.classList.toggle('is-active', appState.currentView === 'tool' && appState.activeToolId === 'matetic-ai');
     if (!navContainer) return;
@@ -1827,24 +1756,13 @@ window.MatInteractiva = window.MatInteractiva || {};
       <div class="nav-tools-section"><div class="nav-section-title">Herramientas Interactivas</div>
         <div class="nav-prepmat-featured-wrap"><button class="nav-item nav-item-prepmat ${isPrepMatActive ? 'active' : ''}" data-nav-tool="prepmat"><span class="nav-icon has-artwork" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('prepmat') : '🎓'}</span><span class="nav-label">PrepMat · Exámenes</span><span class="nav-badge nav-badge-prepmat">PRO</span></button></div>
         <div class="nav-subsection-label">Impresión, Gráficas y Referencia</div><ul class="nav-list">${visualToolsList.map(renderToolNavBtn).join('')}</ul>
-        <div class="nav-subsection-label">Cálculo y Resolución</div><ul class="nav-list">${calcToolsList.map(renderToolNavBtn).join('')}
-          <li><button class="nav-item nav-item-cas" id="btn-sidebar-numerus-cas" type="button"><span class="nav-icon has-artwork" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getMiniIcon('numerus-cas') : '⚛️'}</span><span class="nav-label">Calculadora con Álgebra Computacional</span><span class="nav-badge nav-badge-cas">CAS</span></button></li>
-        </ul></div>`;
+        <div class="nav-subsection-label">Cálculo y Resolución</div><ul class="nav-list">${calcToolsList.map(renderToolNavBtn).join('')}</ul></div>`;
     if (topHost && restHost) { topHost.innerHTML = topHtml; restHost.innerHTML = restHtml; } else { navContainer.innerHTML = topHtml + restHtml; }
 
     const pctText = document.getElementById('sidebar-global-pct');
     const pctFill = document.getElementById('sidebar-global-fill');
     if (pctText) pctText.textContent = `${stats.globalPercentage}%`;
     if (pctFill) pctFill.style.width = `${stats.globalPercentage}%`;
-
-    navContainer.querySelector('#btn-sidebar-numerus-cas')?.addEventListener('click', () => {
-      haptic('confirm');
-      const triggerEl = document.getElementById('btn-sidebar-numerus-cas');
-      closeMobileSidebar();
-      openAccessibleDialog(document.getElementById('numerus-cas-modal'), {
-        returnFocusEl: triggerEl
-      });
-    });
 
     navContainer.querySelector('[data-nav-dashboard]')?.addEventListener('click', (ev) => {
       closeMobileSidebar();
@@ -1875,7 +1793,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function updateHeaderStats() {
-    const stats = ns.Storage.computeProgressStats(ns.Curriculum || []);
+    const stats = getCachedProgressStats(ns.Curriculum || []);
     const xpEl = document.getElementById('header-xp-pill');
     const streakEl = document.getElementById('header-streak-pill');
     const lvl = stats.levelInfo ? stats.levelInfo.level : 1;
@@ -1920,6 +1838,34 @@ window.MatInteractiva = window.MatInteractiva || {};
     });
   }
 
+  let sidebarAnimTimer = null;
+  let sidebarAnimEndHandler = null;
+
+  function markSidebarAnimating(sidebar) {
+    if (!sidebar) return;
+    sidebar.classList.add('is-animating');
+    if (sidebarAnimTimer) clearTimeout(sidebarAnimTimer);
+    if (sidebarAnimEndHandler) {
+      sidebar.removeEventListener('transitionend', sidebarAnimEndHandler);
+    }
+    const finish = () => {
+      if (sidebarAnimTimer) {
+        clearTimeout(sidebarAnimTimer);
+        sidebarAnimTimer = null;
+      }
+      if (sidebarAnimEndHandler) {
+        sidebar.removeEventListener('transitionend', sidebarAnimEndHandler);
+        sidebarAnimEndHandler = null;
+      }
+      sidebar.classList.remove('is-animating');
+    };
+    sidebarAnimEndHandler = (ev) => {
+      if (!ev || ev.target === sidebar) finish();
+    };
+    sidebar.addEventListener('transitionend', sidebarAnimEndHandler);
+    sidebarAnimTimer = setTimeout(finish, 320);
+  }
+
   function openMobileSidebar() {
     if (typeof window !== 'undefined' && window.innerWidth > 1024) {
       const collapsed = document.body.classList.toggle('sidebar-desktop-collapsed');
@@ -1928,7 +1874,9 @@ window.MatInteractiva = window.MatInteractiva || {};
       return;
     }
     haptic('confirm');
-    document.getElementById('app-sidebar')?.classList.add('open');
+    const sidebar = document.getElementById('app-sidebar');
+    markSidebarAnimating(sidebar);
+    sidebar?.classList.add('open');
     document.getElementById('sidebar-overlay')?.classList.add('active');
     document.getElementById('btn-open-sidebar')?.setAttribute('aria-expanded', 'true');
     document.getElementById('btn-floating-open-sidebar')?.setAttribute('aria-expanded', 'true');
@@ -1936,12 +1884,19 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function closeMobileSidebar(opts = null) {
-    document.getElementById('app-sidebar')?.classList.remove('open');
+    const sidebar = document.getElementById('app-sidebar');
+    if (sidebar && sidebar.classList.contains('open')) {
+      markSidebarAnimating(sidebar);
+    }
+    sidebar?.classList.remove('open');
     document.getElementById('sidebar-overlay')?.classList.remove('active');
     document.getElementById('btn-open-sidebar')?.setAttribute('aria-expanded', 'false');
     document.getElementById('btn-floating-open-sidebar')?.setAttribute('aria-expanded', 'false');
     const skipScrollLock = Boolean(opts && opts.skipScrollLock === true);
-    if (!skipScrollLock) syncModalScrollLock();
+    if (!skipScrollLock) {
+      syncModalScrollLock();
+      ns.AmbientBackground?.resumeIfNeeded?.();
+    }
   }
 
   function bindGlobalHeaderEvents() {
@@ -2024,17 +1979,22 @@ window.MatInteractiva = window.MatInteractiva || {};
     };
     syncSearchPlaceholder();
 
+    let globalResizeTimer = null;
     window.addEventListener('resize', () => {
-      if (window.innerWidth > 1024) closeMobileSidebar();
-      if (window.innerWidth >= 768) {
-        document.querySelectorAll(MOBILE_ONLY_DETAILS_SEL).forEach((el) => {
-          el.open = true;
-        });
-      }
-      syncSearchPlaceholder();
-      scheduleSyncFloatingMenuButton();
-      enhanceHorizontalScrollStrips(document);
-    });
+      if (globalResizeTimer) clearTimeout(globalResizeTimer);
+      globalResizeTimer = setTimeout(() => {
+        globalResizeTimer = null;
+        if (window.innerWidth > 1024) closeMobileSidebar();
+        if (window.innerWidth >= 768) {
+          document.querySelectorAll(MOBILE_ONLY_DETAILS_SEL).forEach((el) => {
+            el.open = true;
+          });
+        }
+        syncSearchPlaceholder();
+        scheduleSyncFloatingMenuButton();
+        enhanceHorizontalScrollStrips(document);
+      }, 150);
+    }, { passive: true });
     syncFloatingMenuButton();
     document.addEventListener('keydown', (ev) => {
       if (ev.key === 'Tab') {
@@ -2149,8 +2109,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       scrollPageToTop,
       clearExpandedGraphState,
       syncModalScrollLock,
-      renderSidebar,
-      updateHeaderStats,
+      renderSidebar: () => { invalidateProgressStatsCache(); renderSidebar(); },
+      updateHeaderStats: () => { invalidateProgressStatsCache(); updateHeaderStats(); },
       syncFloatingMenuButton,
       onRefreshDashboard: navigateToDashboard
     };
@@ -2206,6 +2166,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     if (!options || !options.previewOnly) {
       ns.Storage.markTopicStudied(subj.id, topic.id, topic.title);
+      invalidateProgressStatsCache();
     }
     renderSidebar();
     updateHeaderStats();
@@ -2316,6 +2277,7 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function refreshOnResume() {
+    invalidateProgressStatsCache();
     updateHeaderStats();
     renderSidebar();
   }

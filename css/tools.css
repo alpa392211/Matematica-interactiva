@@ -502,7 +502,7 @@ body.has-expanded-graph .content-card {
   border-radius: var(--radius-xl);
   padding: 1.5rem;
   box-shadow: var(--shadow-glass-sm);
-  transition: box-shadow 260ms var(--ease-out-expo), border-color 260ms ease;
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .calc-screen {
@@ -665,11 +665,10 @@ body.has-expanded-graph .content-card {
   font-size: 0.92rem;
   font-weight: 600;
   color: var(--text-main);
-  transition: transform 200ms var(--ease-spring), background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 180ms ease;
+  transition: transform 0.14s ease, opacity 0.14s ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  will-change: transform;
 }
 
 .calc-key:hover {
@@ -747,9 +746,7 @@ body.has-expanded-graph .content-card {
 .calc-fn-sheet-backdrop {
   position: fixed;
   inset: 0;
-  background: var(--lg-backdrop-bg);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: rgba(10, 15, 30, 0.48);
   z-index: 260;
   display: flex;
   align-items: flex-end;
@@ -760,9 +757,7 @@ body.has-expanded-graph .content-card {
 .calc-fn-sheet {
   width: 100%;
   max-height: 78dvh;
-  background: var(--lg-modal-scrim), var(--lg-modal-bg);
-  -webkit-backdrop-filter: blur(var(--lg-blur-modal)) saturate(var(--lg-sat-nav));
-  backdrop-filter: blur(var(--lg-blur-modal)) saturate(var(--lg-sat-nav));
+  background: var(--bg-surface-solid);
   border-top: 1px solid var(--lg-border-outer);
   border-radius: var(--radius-glass) var(--radius-glass) 0 0;
   box-shadow: var(--shadow-glass-lg);
@@ -833,7 +828,7 @@ body.has-expanded-graph .content-card {
   font-size: 0.78rem;
   font-weight: 700;
   white-space: nowrap;
-  transition: transform 280ms var(--ease-spring), background 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 220ms var(--ease-out-expo);
+  transition: transform 280ms var(--ease-spring);
 }
 
 .calc-fn-tab.active {
@@ -862,7 +857,7 @@ body.has-expanded-graph .content-card {
   justify-content: center;
   gap: 0.08rem;
   text-align: left;
-  transition: all var(--transition-fast);
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .calc-fn-chip:hover {
@@ -938,7 +933,7 @@ body.has-expanded-graph .content-card {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  transition: background var(--transition-fast), border-color var(--transition-fast);
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .calc-history-item:hover {
@@ -1000,7 +995,7 @@ body.has-expanded-graph .content-card {
   color: var(--text-secondary);
   font-size: 0.72rem;
   font-weight: 600;
-  transition: all var(--transition-fast);
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .calc-hist-btn:hover {
@@ -1023,7 +1018,7 @@ body.has-expanded-graph .content-card {
   margin-bottom: 1.35rem;
   border: 1px solid var(--primary-200);
   background: var(--bg-surface);
-  transition: all var(--transition-fast);
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .editor-guide-card.is-collapsed {
@@ -1067,7 +1062,7 @@ body.has-expanded-graph .content-card {
   flex-direction: column;
   gap: 0.45rem;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: transform 0.14s ease, opacity 0.14s ease;
   box-shadow: var(--shadow-xs);
 }
 
@@ -1198,7 +1193,7 @@ body.has-expanded-graph .content-card {
   flex-direction: column;
   gap: 0.35rem;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .editor-example-chip:hover {
@@ -1274,7 +1269,7 @@ body.has-expanded-graph .content-card {
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--text-main);
-  transition: all var(--transition-fast);
+  transition: transform 0.14s ease, opacity 0.14s ease;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -1394,7 +1389,7 @@ body.has-expanded-graph .content-card {
   border: 2px solid var(--primary-300);
   border-radius: var(--radius-md);
   padding: 0.15rem 0.35rem;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .editor-input-field-shell:focus-within {
@@ -1488,7 +1483,7 @@ body.has-expanded-graph .content-card {
   overflow-y: hidden;
   scrollbar-width: thin;
   scrollbar-color: var(--border-medium) transparent;
-  transition: border-color var(--transition-fast), background var(--transition-fast);
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .editor-preview-stage .katex-display {
@@ -1636,9 +1631,7 @@ body.has-expanded-graph .content-card {
 .quick-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: var(--lg-backdrop-bg);
-  -webkit-backdrop-filter: blur(var(--lg-blur-backdrop)) saturate(145%);
-  backdrop-filter: blur(var(--lg-blur-backdrop)) saturate(145%);
+  background: rgba(10, 15, 30, 0.48);
   z-index: 200;
   display: none;
   align-items: center;
@@ -1657,9 +1650,7 @@ body.has-expanded-graph .content-card {
 
 .quick-modal-window {
   position: relative;
-  background: var(--lg-modal-scrim), var(--lg-modal-bg);
-  -webkit-backdrop-filter: blur(var(--lg-blur-modal)) saturate(var(--lg-sat-nav));
-  backdrop-filter: blur(var(--lg-blur-modal)) saturate(var(--lg-sat-nav));
+  background: var(--bg-surface-solid);
   border: 1px solid var(--lg-border-outer);
   width: 100%;
   max-width: 960px;
@@ -1688,13 +1679,15 @@ body.has-expanded-graph .content-card {
 }
 
 .quick-modal-header {
-  padding: 1rem 1.5rem;
+  padding: 0.65rem 1rem;
   background: transparent;
   border-bottom: 1px solid var(--border-light);
   color: var(--text-main);
   display: flex;
   align-items: center;
+  flex-wrap: nowrap;
   justify-content: space-between;
+  gap: 0.5rem;
   position: relative;
   z-index: 1;
 }
@@ -1710,8 +1703,21 @@ body.has-expanded-graph .content-card {
 }
 
 .quick-modal-title {
-  font-size: 1rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.96rem;
   color: var(--text-main);
+}
+
+#btn-close-quick-modal {
+  flex-shrink: 0;
+  white-space: nowrap;
+  min-height: 32px !important;
+  padding: 0.25rem 0.65rem !important;
+  font-size: 0.82rem;
 }
 
 .quick-modal-body {
@@ -1771,7 +1777,7 @@ math-field::part(virtual-keyboard-toggle) {
   border-radius: var(--radius-md);
   padding: 0.2rem 0.5rem;
   min-height: 50px;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .mathlive-field-wrapper.is-compact {
@@ -1912,10 +1918,7 @@ math-field::part(virtual-keyboard-toggle) {
   pointer-events: none;
   z-index: 0;
   opacity: 0;
-  transition: transform 240ms var(--ease-apple-spring, cubic-bezier(0.22, 1, 0.36, 1)),
-              width 240ms var(--ease-apple-spring, cubic-bezier(0.22, 1, 0.36, 1)),
-              height 240ms var(--ease-apple-spring, cubic-bezier(0.22, 1, 0.36, 1)),
-              opacity 160ms ease;
+  transition: transform 240ms var(--ease-apple-spring, cubic-bezier(0.22, 1, 0.36, 1)), width 240ms var(--ease-apple-spring, cubic-bezier(0.22, 1, 0.36, 1)), opacity 160ms ease;
 }
 
 .mvk-tab-btn {
@@ -1931,7 +1934,7 @@ math-field::part(virtual-keyboard-toggle) {
   border: 1px solid var(--border-medium);
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: transform 0.14s ease, opacity 0.14s ease;
   color: var(--text-secondary);
   text-align: center;
 }
@@ -2003,7 +2006,7 @@ math-field::part(virtual-keyboard-toggle) {
   border-bottom: 2px solid var(--border-medium);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease;
+  transition: transform 0.08s ease;
   color: var(--text-main);
   user-select: none;
 }
@@ -2204,7 +2207,7 @@ math-field::part(virtual-keyboard-toggle) {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 180ms var(--ease-spring), background 160ms ease, border-color 160ms ease, color 160ms ease;
+  transition: transform 180ms var(--ease-spring);
 }
 
 .solver-op-btn:hover {
@@ -2597,11 +2600,7 @@ math-field::part(virtual-keyboard-toggle) {
   border-radius: var(--radius-full);
   opacity: 0;
   will-change: transform, width, height;
-  transition:
-    transform 0.44s cubic-bezier(0.22, 1.28, 0.36, 1),
-    width 0.38s cubic-bezier(0.22, 1.28, 0.36, 1),
-    height 0.38s cubic-bezier(0.22, 1.28, 0.36, 1),
-    opacity 0.2s ease;
+  transition: transform 0.44s cubic-bezier(0.22, 1.28, 0.36, 1), width 0.38s cubic-bezier(0.22, 1.28, 0.36, 1), opacity 0.2s ease;
 }
 
 .prepmat-seg-glider::before {
@@ -2639,7 +2638,7 @@ math-field::part(virtual-keyboard-toggle) {
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
-  transition: color 0.25s ease;
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .prepmat-mode-tab.active {
@@ -2714,7 +2713,7 @@ math-field::part(virtual-keyboard-toggle) {
   justify-content: space-between;
   gap: 0.8rem;
   box-shadow: var(--shadow-xs);
-  transition: transform 260ms var(--ease-spring), border-color 180ms ease, box-shadow 220ms ease;
+  transition: transform 260ms var(--ease-spring);
 }
 
 .prepmat-topic-card:hover {
@@ -2948,11 +2947,7 @@ math-field::part(virtual-keyboard-toggle) {
   border-radius: var(--radius-lg);
   opacity: 0;
   will-change: transform, width, height, opacity;
-  transition:
-    transform 0.44s cubic-bezier(0.22, 1.24, 0.36, 1),
-    width 0.38s cubic-bezier(0.22, 1.24, 0.36, 1),
-    height 0.38s cubic-bezier(0.22, 1.24, 0.36, 1),
-    opacity 0.22s ease;
+  transition: transform 0.44s cubic-bezier(0.22, 1.24, 0.36, 1), width 0.38s cubic-bezier(0.22, 1.24, 0.36, 1), opacity 0.22s ease;
 }
 
 .prepmat-opt-glider::before {
@@ -2994,7 +2989,7 @@ math-field::part(virtual-keyboard-toggle) {
   text-align: left;
   cursor: pointer;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-  transition: border-color 0.22s ease, background-color 0.22s ease, transform 0.18s cubic-bezier(0.22, 1.28, 0.36, 1), box-shadow 0.22s ease;
+  transition: transform 0.18s cubic-bezier(0.22, 1.28, 0.36, 1);
 }
 
 .prepmat-option-btn:hover:not(:disabled) {
@@ -3349,7 +3344,7 @@ math-field::part(virtual-keyboard-toggle) {
   flex-shrink: 0;
   white-space: nowrap;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
-  transition: background-color 150ms ease, transform 140ms ease, border-color 150ms ease;
+  transition: transform 140ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -3408,7 +3403,7 @@ math-field::part(virtual-keyboard-toggle) {
   text-align: left;
   cursor: pointer;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
-  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s var(--ease-spring);
+  transition: transform 0.14s var(--ease-spring);
 }
 
 .dp-mode-card:hover {
@@ -3514,7 +3509,7 @@ details.dp-advanced > summary,
   font-weight: 700;
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.16s ease, color 0.16s ease;
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .dp-advanced-summary-text {
@@ -3611,7 +3606,7 @@ details.dp-advanced > div {
   color: var(--text-main);
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.16s ease;
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .dp-badges-summary-left {
@@ -4273,7 +4268,7 @@ html[data-theme="dark"] .prepmat-lockdown-badge {
 .diag-map-node {
   cursor: pointer;
   outline: none;
-  transition: opacity 150ms ease, filter 150ms ease;
+  transition: opacity 150ms ease;
 }
 
 .diag-map-node:hover,
@@ -4301,7 +4296,7 @@ html[data-theme="dark"] .prepmat-lockdown-badge {
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
-  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .diag-map-chip.is-selected {
@@ -4385,7 +4380,7 @@ html[data-theme="dark"] .diag-detail-stage.is-ok { color: #6ee7b7; }
   background: var(--bg-surface-alt);
   color: var(--text-main);
   cursor: pointer;
-  transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+  transition: transform 150ms ease;
 }
 
 .prepmat-count-choice-btn:hover {
@@ -4480,7 +4475,7 @@ body.exam-lockdown-active .prepmat-exam-timers #btn-pm-exit-exam { display: none
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 .prepmat-history-del-btn:hover,
 .prepmat-history-del-btn:focus-visible {
@@ -4541,7 +4536,7 @@ body.exam-lockdown-active .prepmat-exam-timers #btn-pm-exit-exam { display: none
   height: 7px;
   border-radius: 999px;
   background: rgba(148, 163, 184, 0.28);
-  transition: background 220ms ease, transform 220ms ease;
+  transition: transform 220ms ease;
 }
 .dp-seg-dot.is-current {
   background: var(--primary-400, #818cf8);
@@ -4667,16 +4662,14 @@ body.exam-lockdown-active .prepmat-exam-timers #btn-pm-exit-exam { display: none
   gap: 0.3rem;
   padding: 0.35rem 0.65rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: var(--bg-surface-solid);
+  border: 1px solid rgba(15, 23, 42, 0.12);
   box-shadow: 0 8px 28px rgba(15, 23, 42, 0.1);
   max-width: calc(100vw - 1.5rem);
 }
 [data-theme="dark"] .sp-pill {
-  background: rgba(15, 23, 42, 0.78);
-  border-color: rgba(248, 250, 252, 0.12);
+  background: var(--bg-surface-solid);
+  border-color: rgba(248, 250, 252, 0.14);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
 }
 .sp-pill--top {
@@ -4720,7 +4713,7 @@ body.exam-lockdown-active .prepmat-exam-timers #btn-pm-exit-exam { display: none
   background: transparent;
   color: inherit;
   cursor: pointer;
-  transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+  transition: transform 0.12s ease;
 }
 .sp-icon-btn:hover:not(:disabled),
 .sp-size-btn:hover:not(:disabled) {
@@ -4751,7 +4744,7 @@ body.exam-lockdown-active .prepmat-exam-timers #btn-pm-exit-exam { display: none
   background: var(--dot-color, currentColor);
   cursor: pointer;
   margin: 0 0.12rem;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.15s ease;
 }
 .sp-color-dot.active {
   transform: scale(1.16);
@@ -4952,7 +4945,7 @@ body.exam-lockdown-active .prepmat-exam-timers #btn-pm-exit-exam { display: none
   border: 1.5px solid var(--border-light);
   background: var(--bg-surface-alt);
   overflow: hidden;
-  transition: border-color 0.2s ease, transform 0.16s cubic-bezier(0.22, 1.28, 0.36, 1), box-shadow 0.2s ease;
+  transition: transform 0.16s cubic-bezier(0.22, 1.28, 0.36, 1);
 }
 .pm-custom-card:hover {
   border-color: var(--primary-400);
@@ -5078,7 +5071,7 @@ html[data-theme="dark"] .pm-weight-btn {
 .prepmat-open-mount {
   width: 100%;
   min-width: 0;
-  transition: min-height 0.25s ease;
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 .prepmat-open-mount math-field,
 .prepmat-open-mount .mat-math-field {
@@ -5086,7 +5079,7 @@ html[data-theme="dark"] .pm-weight-btn {
   min-height: 64px;
   font-size: 1.2rem;
   padding: 0.65rem 0.9rem;
-  transition: min-height 0.25s ease, font-size 0.2s ease;
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 .prepmat-open-mount.is-expanded math-field,
 .prepmat-open-mount.is-expanded .mat-math-field {

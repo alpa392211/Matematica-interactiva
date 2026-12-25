@@ -784,6 +784,503 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
   ];
 
+  const SHORT_GREETING_RE = /^(?:hola|buenos\s+dias|buenas\s+tardes|buenas\s+noches|hey|que\s+tal|saludos|buenas|gracias|muchas\s+gracias|ok|vale|entendido|perfecto|listo)(?:\s+(?:matetic|ia|ai|profe|tutor|amigo))?[!.?\s]*$/i;
+  const CAPABILITY_QUERY_RE = /\b(que puedes hacer|que sabes hacer|que puedes resolver|capacidades|alcance|como funcionas|ayuda)\b/i;
+
+  const CURATED_STUDY_TOPIC_SYNONYMS = {
+    'not-1': {
+      keywords: ['notacion', 'conectores', 'logicos', 'cuantificadores', 'intervalos', 'conjuntos', 'redaccion', 'formal', 'demostracion'],
+      synonyms: ['notacion matematica', 'conectores logicos', 'si y solo si', 'para todo', 'existe al menos uno', 'por lo tanto', 'redaccion formal'],
+      concepts: ['implicacion', 'equivalencia', 'cuantificador universal', 'cuantificador existencial', 'de morgan', 'pertenencia', 'inclusion', 'intervalo abierto', 'intervalo cerrado']
+    },
+    'arit-1': {
+      keywords: ['numeros', 'reales', 'jerarquia', 'pemdas', 'exponentes', 'potencias', 'signos', 'radicales', 'operaciones'],
+      synonyms: ['orden de operaciones', 'leyes de los exponentes', 'leyes de exponentes', 'leyes de los signos', 'numeros reales', 'jerarquia de operaciones', 'aritmetica basica', 'porcentaje', 'porcentajes'],
+      concepts: ['pemdas', 'potencia fraccionaria', 'exponente negativo', 'exponente cero', 'regla de signos', 'radical']
+    },
+    'arit-2': {
+      keywords: ['divisibilidad', 'fracciones', 'fraccion', 'quebrados', 'proporciones', 'proporcionalidad', 'mcd', 'mcm', 'primos', 'factores'],
+      synonyms: ['quebrados', 'suma de fracciones', 'resta de fracciones', 'fracciones complejas', 'maximo comun divisor', 'minimo comun multiplo', 'regla de tres', 'factores primos', 'descomposicion prima'],
+      concepts: ['mcd', 'mcm', 'teorema fundamental de la aritmetica', 'numeros primos', 'fraccion impropia', 'proporcionalidad', 'euclides']
+    },
+    'arit-3': {
+      keywords: ['sucesiones', 'progresiones', 'progresion', 'sumatorias', 'sumatoria', 'sigma', 'combinatoria', 'permutaciones', 'combinaciones', 'factorial'],
+      synonyms: ['progresion aritmetica', 'progresion geometrica', 'suma de gauss', 'termino general', 'conteo y combinatoria', 'factorial de'],
+      concepts: ['sigma', 'permutacion', 'combinacion', 'serie geometrica finita', 'newton', 'binomio', 'factorial']
+    },
+    'alg-1': {
+      keywords: ['factorizacion', 'factorizar', 'trinomio', 'trinomios', 'polinomio', 'productos', 'notables', 'agrupacion', 'cubos'],
+      synonyms: ['factorizacion completa', 'diferencia de cuadrados', 'trinomio cuadrado perfecto', 'factor comun', 'suma de cubos', 'diferencia de cubos', 'productos notables', 'metodo ac'],
+      concepts: ['diferencia de cuadrados', 'factor comun', 'agrupacion', 'binomio al cuadrado', 'binomio al cubo', 'tcp']
+    },
+    'alg-2': {
+      keywords: ['racionalizacion', 'racionalizar', 'conjugado', 'raices', 'radicales', 'denominador', 'numerador'],
+      synonyms: ['binomio conjugado', 'racionalizar denominador', 'simplificar radicales', 'simplifica raiz', 'eliminar raices'],
+      concepts: ['conjugado', 'racionalizacion', 'raiz cuadrada', 'raiz cubica', 'radical']
+    },
+    'alg-3': {
+      keywords: ['ecuacion', 'ecuaciones', 'lineal', 'lineales', 'cuadratica', 'cuadraticas', 'sistema', 'sistemas', 'discriminante', 'despejar'],
+      synonyms: ['ecuacion cuadratica', 'ecuaciones cuadraticas', 'ecuacion lineal', 'ecuaciones lineales', 'formula general', 'chicharronera', 'formula chicharronera', 'sistema 2x2', 'sistema de ecuaciones', 'completar el cuadrado'],
+      concepts: ['discriminante', 'producto cero', 'sustitucion', 'reduccion', 'igualacion', 'baskara', 'bhaskara']
+    },
+    'alg-4': {
+      keywords: ['desigualdades', 'desigualdad', 'inecuaciones', 'inecuacion', 'valor', 'absoluto', 'intervalo', 'intervalos'],
+      synonyms: ['valor absoluto', 'inecuacion lineal', 'inecuacion cuadratica', 'inecuacion racional', 'puntos criticos', 'recta numerica'],
+      concepts: ['inecuacion', 'desigualdad', 'valor absoluto', 'signos en intervalos', 'conjunto solucion']
+    },
+    'alg-5': {
+      keywords: ['polinomios', 'ruffini', 'residuo', 'division', 'sintetica', 'complejos', 'imaginario', 'raices'],
+      synonyms: ['division sintetica', 'regla de ruffini', 'teorema del residuo', 'teorema del factor', 'numeros complejos', 'raices racionales', 'unidad imaginaria', 'grado superior'],
+      concepts: ['ruffini', 'teorema fundamental del algebra', 'raices complejas', 'conjugado complejo', 'modulo complejo']
+    },
+    'geo-1': {
+      keywords: ['triangulo', 'triangulos', 'pitagoras', 'hipotenusa', 'cateto', 'catetos', 'area', 'areas', 'volumen', 'volumenes', 'perimetro'],
+      synonyms: ['teorema de pitagoras', 'triangulo rectangulo', 'ternas pitagoricas', 'area de un triangulo', 'volumen de cilindro', 'volumen de cono', 'volumen de esfera', 'semejanza de triangulos'],
+      concepts: ['pitagoras', 'heron', 'hipotenusa', 'catetos', 'prismas', 'piramide', 'esfera', 'cono', 'cilindro']
+    },
+    'geo-2': {
+      keywords: ['pendiente', 'recta', 'distancia', 'puntos', 'punto', 'medio', 'perpendicular', 'paralela'],
+      synonyms: ['distancia entre dos puntos', 'punto medio', 'ecuacion de la recta', 'punto pendiente', 'rectas perpendiculares', 'rectas paralelas', 'recta normal'],
+      concepts: ['pendiente ordenada al origen', 'forma general de la recta', 'distancia punto recta']
+    },
+    'geo-3': {
+      keywords: ['circunferencia', 'poligonos', 'poligono', 'semejanza', 'tales', 'solidos', '3d', 'arcos', 'sector', 'cuerda'],
+      synonyms: ['circunferencia euclidiana', 'poligonos regulares', 'teorema de tales', 'geometria solida', 'angulo central', 'angulo inscrito', 'potencia de un punto'],
+      concepts: ['diagonales', 'angulos interiores', 'longitud de arco', 'sector circular', 'solidos platonicos', 'euler poliedros']
+    },
+    'ga-1': {
+      keywords: ['lugares', 'geometricos', 'recta', 'razon', 'angulo', 'familias', 'segmento', 'bisectriz', 'mediatriz'],
+      synonyms: ['lugar geometrico', 'lugares geometricos', 'angulo entre rectas', 'division de segmento', 'familia de rectas', 'recta avanzada'],
+      concepts: ['forma normal', 'hessen', 'mediatriz', 'bisectriz', 'colinealidad']
+    },
+    'ga-2': {
+      keywords: ['circunferencia', 'centro', 'radio', 'ordinaria', 'canonica', 'tangente', 'conica'],
+      synonyms: ['ecuacion de la circunferencia', 'circunferencia ordinaria', 'circunferencia general', 'centro y radio', 'familia de circunferencias'],
+      concepts: ['eje radical', 'completar trinomios', 'tangente a circunferencia']
+    },
+    'ga-3': {
+      keywords: ['parabola', 'vertice', 'foco', 'directriz', 'lado', 'recto', 'traslaciones'],
+      synonyms: ['ecuacion de la parabola', 'foco y directriz', 'lado recto', 'parabola horizontal', 'parabola vertical'],
+      concepts: ['directriz', 'parametro p', 'traslacion de ejes', 'funcion cuadratica parabola']
+    },
+    'ga-4': {
+      keywords: ['elipse', 'focos', 'excentricidad', 'semieje', 'ejes', 'conica'],
+      synonyms: ['ecuacion de la elipse', 'focos de la elipse', 'excentricidad de la elipse', 'eje mayor', 'eje menor'],
+      concepts: ['elipse', 'excentricidad', 'lado recto elipse', 'distancia focal']
+    },
+    'ga-5': {
+      keywords: ['hiperbola', 'asintotas', 'equilatera', 'focos', 'vertices', 'conjugado'],
+      synonyms: ['ecuacion de la hiperbola', 'hiperbola equilatera', 'asintotas de la hiperbola', 'eje transverso', 'eje conjugado'],
+      concepts: ['hiperbola', 'rectangulo fundamental', 'excentricidad mayor que 1']
+    },
+    'ga-6': {
+      keywords: ['general', 'segundo', 'grado', 'discriminante', 'rotacion', 'ejes', 'conicas', 'conica'],
+      synonyms: ['ecuacion general de segundo grado', 'rotacion de ejes', 'clasificacion de conicas', 'eliminar termino xy', 'discriminante de conicas'],
+      concepts: ['invariante b2-4ac', 'rotacion de ejes', 'secciones conicas', 'traslacion y rotacion']
+    },
+    'ga-7': {
+      keywords: ['polares', 'polar', 'parametricas', 'parametrica', 'cardioide', 'rosa', 'espiral', 'curva'],
+      synonyms: ['coordenadas polares', 'ecuaciones parametricas', 'conversion polar cartesiana', 'curvas parametricas', 'curvas polares'],
+      concepts: ['cardioide', 'lemniscata', 'cicloide', 'parametro t', 'simetria polar']
+    },
+    'trig-1': {
+      keywords: ['trigonometria', 'seno', 'coseno', 'tangente', 'cotangente', 'secante', 'cosecante', 'radian', 'radianes', 'grados', 'unitario'],
+      synonyms: ['razones trigonometricas', 'circulo unitario', 'soh cah toa', 'sohcahtoa', 'convertir radianes', 'grados a radianes', 'angulos notables', 'que es un radian'],
+      concepts: ['radianes', 'cuadrantes', 'triangulo rectangulo', 'angulos de referencia', 'sen', 'cos', 'tan']
+    },
+    'trig-2': {
+      keywords: ['identidades', 'identidad', 'pitagorica', 'doble', 'mitad', 'cosenos', 'senos', 'trigonometricas'],
+      synonyms: ['identidades trigonometricas', 'identidades de trigonometria', 'ley de cosenos', 'ley de senos', 'angulo doble', 'reduccion de potencias', 'identidad pitagorica'],
+      concepts: ['identidades pitagoricas', 'suma de angulos', 'ley de senos', 'ley de cosenos', 'conjugado trigonometrico']
+    },
+    'trig-3': {
+      keywords: ['ecuaciones', 'trigonometricas', 'inversas', 'arcsin', 'arccos', 'arctan', 'periodicas', 'periodo', 'amplitud'],
+      synonyms: ['ecuaciones trigonometricas', 'funciones inversas trigonometricas', 'arcoseno', 'arcocoseno', 'arcotangente', 'solucion general trigonometrica'],
+      concepts: ['arcsin', 'arccos', 'arctan', 'periodicidad', 'amplitud', 'desfase', 'frecuencia angular']
+    },
+    'func-1': {
+      keywords: ['dominio', 'rango', 'composicion', 'inversa', 'biyectiva', 'inyectiva', 'sobreyectiva', 'funcion'],
+      synonyms: ['dominio y rango', 'funcion inversa', 'composicion de funciones', 'prueba de la recta vertical', 'restricciones de dominio', 'f compuesta con g'],
+      concepts: ['dominio', 'rango', 'codominio', 'biyectiva', 'inyectiva', 'sobreyectiva', 'imagen']
+    },
+    'func-2': {
+      keywords: ['exponencial', 'exponenciales', 'logaritmo', 'logaritmos', 'logaritmica', 'euler', 'ln', 'log', 'neperiano'],
+      synonyms: ['funciones exponenciales', 'funciones logaritmicas', 'propiedades de logaritmos', 'ecuaciones exponenciales', 'ecuaciones logaritmicas', 'logaritmo natural', 'numero de euler', 'cambio de base'],
+      concepts: ['logaritmo', 'exponencial', 'base e', 'crecimiento exponencial', 'decaimiento']
+    },
+    'func-3': {
+      keywords: ['polinomial', 'polinomiales', 'racional', 'racionales', 'trozos', 'asintota', 'asintotas', 'hueco', 'transformaciones', 'desplazamiento'],
+      synonyms: ['funcion racional', 'dominio de una funcion racional', 'funcion a trozos', 'funciones a trozos', 'transformaciones graficas', 'asintotas y huecos', 'multiplicidad de ceros'],
+      concepts: ['comportamiento extremo', 'termino lider', 'paridad', 'par e impar', 'simetria grafica']
+    },
+    'lim-1': {
+      keywords: ['limite', 'limites', 'laterales', 'epsilon', 'delta', 'definicion', 'sustitucion', 'directa'],
+      synonyms: ['concepto de limite', 'limites laterales', 'definicion epsilon delta', 'leyes de limites', 'que es un limite', 'limite por la izquierda', 'limite por la derecha'],
+      concepts: ['epsilon-delta', 'limites laterales', 'sustitucion directa', 'existencia del limite']
+    },
+    'lim-2': {
+      keywords: ['indeterminacion', 'indeterminaciones', 'factorizacion', 'racionalizacion', 'limite', 'limites', '0/0'],
+      synonyms: ['indeterminacion 0/0', 'limites por factorizacion', 'limites por racionalizacion', 'forma 0/0', 'cancelar factor nulo', 'hueco removible'],
+      concepts: ['indeterminacion 0/0', 'factor nulo', 'conjugado en limites']
+    },
+    'lim-3': {
+      keywords: ['infinito', 'infinitos', 'asintota', 'asintotas', 'horizontal', 'vertical', 'oblicua', 'limite', 'limites'],
+      synonyms: ['limites al infinito', 'limites infinitos', 'asintota horizontal', 'asintota vertical', 'asintota oblicua', 'indeterminacion infinito sobre infinito'],
+      concepts: ['asintotas', 'termino dominante', 'mayor potencia']
+    },
+    'lim-4': {
+      keywords: ['trigonometricos', 'continuidad', 'discontinuidad', 'removible', 'salto', 'sandwich', 'emparedado', 'limite'],
+      synonyms: ['limites trigonometricos', 'continuidad y discontinuidad', 'tipos de discontinuidad', 'discontinuidad removible', 'discontinuidad de salto', 'teorema del emparedado', 'teorema del sandwich'],
+      concepts: ['sen(x)/x', 'continuidad', 'discontinuidad evitable', 'discontinuidad infinita', 'valor intermedio', 'bolzano']
+    },
+    'lim-5': {
+      keywords: ['hopital', 'lhopital', 'indeterminadas', 'avanzadas', 'ordenes', 'infinito', 'limite'],
+      synonyms: ['regla de l hopital', 'regla de lhopital', 'lhopital', 'formas indeterminadas', 'indeterminacion 1 a la infinito', 'infinito menos infinito'],
+      concepts: ['lhopital', '0/0', 'inf/inf', 'ordenes de infinito', 'logaritmo en limites']
+    },
+    'der-1': {
+      keywords: ['derivada', 'definicion', 'cociente', 'incremental', 'secante', 'tangente', 'razon', 'cambio', 'velocidad', 'instantanea'],
+      synonyms: ['concepto de derivada', 'que es una derivada', 'definicion de derivada', 'derivada por definicion', 'derivada por limites', 'razon de cambio instantanea', 'velocidad instantanea', 'pendiente de la tangente'],
+      concepts: ['cociente incremental', 'diferenciabilidad', 'recta secante', 'recta tangente', 'leibniz', 'newton']
+    },
+    'der-2': {
+      keywords: ['derivadas', 'derivacion', 'potencia', 'producto', 'cociente', 'cadena', 'regla', 'reglas', 'formula', 'formulas'],
+      synonyms: ['reglas de derivacion', 'formulas de derivadas', 'regla de la cadena', 'regla del producto', 'regla del cociente', 'regla de la potencia', 'derivada de x', 'derivar'],
+      concepts: ['regla de la cadena', 'regla del producto', 'regla del cociente', 'regla de la potencia', 'segunda derivada', 'tercera derivada']
+    },
+    'der-3': {
+      keywords: ['implicita', 'trigonometricas', 'exponenciales', 'logaritmicas', 'trascendentes', 'tangente', 'normal', 'derivacion'],
+      synonyms: ['derivacion implicita', 'derivadas trigonometricas', 'derivadas exponenciales', 'derivadas logaritmicas', 'derivacion logaritmica', 'recta tangente y normal', 'ecuacion de la recta tangente'],
+      concepts: ['derivacion implicita', 'recta normal', 'recta tangente', 'derivada de sen', 'derivada de ln', 'derivada de e^x']
+    },
+    'der-4': {
+      keywords: ['maximos', 'minimos', 'extremos', 'concavidad', 'inflexion', 'optimizacion', 'crecimiento', 'decrecimiento', 'monotonia'],
+      synonyms: ['maximos y minimos', 'puntos de inflexion', 'criterio de la primera derivada', 'criterio de la segunda derivada', 'problemas de optimizacion', 'puntos criticos', 'concavidad hacia arriba'],
+      concepts: ['puntos criticos', 'extremos locales', 'extremos absolutos', 'punto de inflexion', 'concavidad', 'optimizacion', 'monotonia']
+    },
+    'der-5': {
+      keywords: ['razones', 'relacionadas', 'diferenciales', 'aproximacion', 'lineal', 'taylor', 'maclaurin'],
+      synonyms: ['razones relacionadas', 'razones de cambio relacionadas', 'polinomio de taylor', 'serie de taylor', 'maclaurin', 'aproximacion lineal', 'linealizacion', 'diferencial dy'],
+      concepts: ['tasas relacionadas', 'taylor', 'maclaurin', 'aproximacion lineal', 'estimacion de error']
+    },
+    'der-6': {
+      keywords: ['curvatura', 'tangentes', 'conicas', 'parametricas', 'polares', 'evoluta', 'radio'],
+      synonyms: ['tangentes a conicas', 'derivadas parametricas', 'derivadas polares', 'radio de curvatura', 'recta tangente a conica'],
+      concepts: ['curvatura', 'desdoblamiento', 'pendiente polar', 'segunda derivada parametrica']
+    },
+    'int-1': {
+      keywords: ['integral', 'integrales', 'antiderivada', 'antiderivadas', 'primitiva', 'indefinida', 'constante', 'integracion', 'integrar'],
+      synonyms: ['concepto de integral', 'que es una integral', 'integral indefinida', 'formulas de integrales', 'reglas de integracion', 'constante de integracion', 'primitiva'],
+      concepts: ['antiderivada', 'primitiva', 'constante c', 'integracion directa', 'linealidad']
+    },
+    'int-2': {
+      keywords: ['sustitucion', 'variable', 'partes', 'ilate', 'liate', 'u-sub', 'metodo', 'metodos'],
+      synonyms: ['integracion por partes', 'cambio de variable', 'metodo de sustitucion', 'regla ilate', 'integracion por sustitucion', 'sustitucion u'],
+      concepts: ['ilate', 'cambio de variable', 'u dv', 'integracion tabular', 'por partes']
+    },
+    'int-3': {
+      keywords: ['definida', 'definidas', 'riemann', 'barrow', 'fundamental', 'area', 'bajo', 'curva'],
+      synonyms: ['integral definida', 'integrales definidas', 'teorema fundamental del calculo', 'regla de barrow', 'sumas de riemann', 'area bajo la curva', 'valor promedio'],
+      concepts: ['riemann', 'barrow', 'teorema fundamental', 'area bajo la curva', 'simetria par impar']
+    },
+    'int-4': {
+      keywords: ['trigonometricas', 'sustitucion', 'trigonometrica', 'fracciones', 'parciales', 'potencias'],
+      synonyms: ['integrales trigonometricas', 'sustitucion trigonometrica', 'fracciones parciales', 'descomposicion en fracciones parciales'],
+      concepts: ['fracciones parciales', 'sustitucion trigonometrica', 'triangulo auxiliar', 'potencias de seno y coseno']
+    },
+    'int-5': {
+      keywords: ['volumen', 'volumenes', 'revolucion', 'discos', 'arandelas', 'cascarones', 'capas', 'cilindricos', 'secciones'],
+      synonyms: ['volumenes de revolucion', 'solido de revolucion', 'metodo de discos', 'metodo de arandelas', 'cascarones cilindricos', 'secciones transversales', 'eje de giro'],
+      concepts: ['discos', 'arandelas', 'cascarones', 'pappus', 'solidos de revolucion']
+    },
+    'int-6': {
+      keywords: ['longitud', 'arco', 'superficies', 'polares', 'impropias', 'impropia', 'converge', 'diverge'],
+      synonyms: ['longitud de arco', 'area en polares', 'areas polares', 'integrales impropias', 'integral impropia', 'superficie de revolucion'],
+      concepts: ['longitud de arco', 'integral impropia', 'convergencia de integral', 'limites infinitos de integracion']
+    },
+    'calc-1': {
+      keywords: ['area', 'curvas', 'cinematica', 'posicion', 'velocidad', 'aceleracion', 'desplazamiento', 'distancia', 'movimiento', 'fisica', 'mru', 'mruv', 'mrua', 'rapidez'],
+      synonyms: ['area entre curvas', 'area entre dos curvas', 'aplicaciones en cinematica', 'velocidad y aceleracion', 'distancia recorrida', 'movimiento rectilineo', 'caida libre', 'tiro parabolico'],
+      concepts: ['cinematica', 'velocidad', 'aceleracion', 'desplazamiento', 'posicion s(t)', 'fisica', 'mru', 'mruv', 'fuerza', 'energia cinetica', 'trabajo']
+    },
+    'calc-2': {
+      keywords: ['edo', 'diferencial', 'diferenciales', 'separables', 'separable', 'crecimiento', 'decaimiento', 'pvi', 'newton', 'enfriamiento'],
+      synonyms: ['ecuacion diferencial separable', 'ecuaciones diferenciales separables', 'variables separables', 'problema de valor inicial', 'ley de enfriamiento', 'crecimiento poblacional', 'decaimiento radiactivo'],
+      concepts: ['separables', 'pvi', 'modelo exponencial', 'modelo logistico', 'vida media']
+    },
+    'calc-3': {
+      keywords: ['serie', 'series', 'convergencia', 'divergencia', 'potencias', 'radio', 'criterio', 'cociente', 'raiz', 'alternante', 'leibniz'],
+      synonyms: ['series numericas', 'criterios de convergencia', 'series de potencias', 'radio de convergencia', 'serie armonica', 'p-serie', 'criterio del cociente', 'criterio de la razon', 'serie telescopica'],
+      concepts: ['convergencia', 'divergencia', 'criterio de la integral', 'comparacion', 'leibniz', 'serie geometrica', 'intervalo de convergencia']
+    },
+    'calc-4': {
+      keywords: ['multivariable', 'parcial', 'parciales', 'gradiente', 'cuadricas', 'nivel', 'direccional', 'plano', 'tangente'],
+      synonyms: ['calculo multivariable', 'derivadas parciales', 'derivada parcial', 'vector gradiente', 'derivada direccional', 'curvas de nivel', 'superficies cuadricas', 'plano tangente'],
+      concepts: ['gradiente', 'nabla', 'paraboloide', 'elipsoide', 'hiperboloide', 'regla de la cadena multivariable']
+    },
+    'calc-5': {
+      keywords: ['multiples', 'doble', 'dobles', 'triple', 'triples', 'fubini', 'hessiano', 'lagrange', 'multiplicadores', 'jacobiano'],
+      synonyms: ['integrales multiples', 'integral doble', 'integral triple', 'teorema de fubini', 'multiplicadores de lagrange', 'matriz hessiana', 'optimizacion en varias variables', 'coordenadas cilindricas', 'coordenadas esfericas'],
+      concepts: ['fubini', 'hessiano', 'lagrange', 'jacobiano', 'doble en polares', 'puntos silla']
+    },
+    'calc-6': {
+      keywords: ['edo', 'integrante', 'exactas', 'exacta', 'homogeneas', 'homogenea', 'bernoulli', 'segundo', 'orden', 'coeficientes'],
+      synonyms: ['factor integrante', 'ecuacion diferencial exacta', 'ecuaciones exactas', 'ecuacion de bernoulli', 'edo de segundo orden', 'edo lineal', 'coeficientes constantes', 'ecuacion caracteristica'],
+      concepts: ['factor integrante', 'bernoulli', 'wronskiano', 'homogenea', 'particular', 'edo']
+    },
+    'lin-1': {
+      keywords: ['vector', 'vectores', 'punto', 'escalar', 'cruz', 'vectorial', 'norma', 'unitario', 'ortogonal', 'plano', 'proyeccion'],
+      synonyms: ['producto punto', 'producto escalar', 'producto cruz', 'producto vectorial', 'vectores en r2', 'vectores en r3', 'vector unitario', 'rectas y planos en el espacio', 'angulo entre vectores'],
+      concepts: ['norma', 'ortogonales', 'proyeccion ortogonal', 'producto mixto', 'triple producto escalar', 'ecuacion del plano']
+    },
+    'lin-2': {
+      keywords: ['matriz', 'matrices', 'gauss', 'jordan', 'aumentada', 'sistema', 'sistemas', '3x3', 'transpuesta', 'traza', 'pivote', 'rango'],
+      synonyms: ['eliminacion de gauss', 'gauss jordan', 'multiplicacion de matrices', 'operaciones matriciales', 'sistemas 3x3', 'matriz aumentada', 'algebra de matrices'],
+      concepts: ['gauss-jordan', 'matriz escalonada', 'transpuesta', 'traza', 'rango de matriz', 'eliminacion gaussiana']
+    },
+    'lin-3': {
+      keywords: ['determinante', 'determinantes', 'inversa', 'cramer', 'eigenvalor', 'eigenvalores', 'eigenvector', 'eigenvectores', 'autovalor', 'autovector', 'sarrus', 'cofactores'],
+      synonyms: ['regla de cramer', 'matriz inversa', 'regla de sarrus', 'valores propios', 'vectores propios', 'determinante 2x2', 'determinante 3x3', 'polinomio caracteristico'],
+      concepts: ['sarrus', 'cofactores', 'adjunta', 'cramer', 'eigenvalores', 'autovalores', 'diagonalizacion', 'invertible']
+    },
+    'prob-1': {
+      keywords: ['estadistica', 'descriptiva', 'frecuencia', 'frecuencias', 'media', 'promedio', 'mediana', 'moda', 'varianza', 'desviacion', 'cuartil', 'cuartiles', 'dispersion'],
+      synonyms: ['estadistica descriptiva', 'tabla de frecuencias', 'medidas de tendencia central', 'desviacion estandar', 'media mediana y moda', 'rango intercuartilico', 'datos agrupados'],
+      concepts: ['varianza', 'desviacion estandar', 'frecuencia acumulada', 'cuartiles', 'percentiles', 'coeficiente de variacion']
+    },
+    'prob-2': {
+      keywords: ['probabilidad', 'bayes', 'condicional', 'independientes', 'mutuamente', 'excluyentes', 'laplace', 'kolmogorov', 'union', 'interseccion'],
+      synonyms: ['teorema de bayes', 'probabilidad condicional', 'eventos independientes', 'probabilidad total', 'regla de laplace', 'mutuamente excluyentes'],
+      concepts: ['bayes', 'kolmogorov', 'complemento', 'probabilidad a priori', 'arbol de probabilidad']
+    },
+    'prob-3': {
+      keywords: ['aleatoria', 'aleatorias', 'esperanza', 'binomial', 'normal', 'gaussiana', 'estandar', 'tipificacion', 'distribucion', 'distribuciones', 'bernoulli'],
+      synonyms: ['variable aleatoria', 'variables aleatorias', 'esperanza matematica', 'valor esperado', 'distribucion binomial', 'distribucion normal', 'campana de gauss', 'puntaje z', 'regla empirica'],
+      concepts: ['binomial', 'normal estandar', 'tipificacion z', 'esperanza e[x]', '68 95 99.7', 'limite central']
+    }
+  };
+
+  const TOPIC_STOPWORDS = new Set([
+    'para', 'como', 'desde', 'hasta', 'entre', 'sobre', 'paso', 'pasos', 'tema', 'temas',
+    'forma', 'formas', 'metodo', 'metodos', 'todos', 'todas', 'este', 'esta', 'estos',
+    'estas', 'donde', 'cuando', 'cual', 'cuales', 'que', 'con', 'sin', 'por', 'una',
+    'uno', 'unos', 'unas', 'del', 'las', 'los', 'mas', 'muy', 'todo', 'esto', 'algo',
+    'dame', 'explica', 'explicame', 'calcula', 'resuelve', 'resolver', 'ejemplo', 'ejemplos',
+    'formula', 'formulas', 'concepto', 'definicion', 'sobre', 'usar', 'hacer', 'quiero',
+    'saber', 'puedes', 'ayuda', 'esta', 'ese', 'esa', 'eso', 'hay', 'son', 'ser'
+  ]);
+
+  const BROAD_SUBJECT_WORDS = new Set(['algebra', 'geometria', 'calculo', 'matematica', 'matematicas', 'analitica', 'ecuacion', 'ecuaciones', 'funcion', 'funciones', 'regla', 'reglas', 'ley', 'leyes', 'teorema', 'teoremas', 'propiedad', 'propiedades', 'orden', 'general', 'completa', 'avanzada', 'basica']);
+
+  let cachedStudyTopicIndex = null;
+  let cachedStudyIndexCurrRef = null;
+  let cachedStudyIndexCount = -1;
+
+  function normalizeTopicText(text) {
+    return String(text || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/l['’]?\s*h[oô]pital/g, 'lhopital')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function escapeRegExp(str) {
+    return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function containsNormalizedTerm(hay, term) {
+    if (!hay || !term) return false;
+    const t = term.trim();
+    if (!t) return false;
+    const re = new RegExp(`(?:^|[^a-z0-9])${escapeRegExp(t)}(?:$|[^a-z0-9])`);
+    return re.test(hay);
+  }
+
+  function buildStudyTopicIndex(curriculum) {
+    const curr = Array.isArray(curriculum) ? curriculum : (Array.isArray(ns.Curriculum) ? ns.Curriculum : []);
+    const totalCount = curr.reduce((acc, s) => acc + (Array.isArray(s.topics) ? s.topics.length : 0), 0);
+    if (cachedStudyTopicIndex && cachedStudyIndexCurrRef === curr && cachedStudyIndexCount === totalCount) {
+      return cachedStudyTopicIndex;
+    }
+
+    const index = [];
+    for (const subj of curr) {
+      const subjNorm = normalizeTopicText(subj.name);
+      for (const topic of (subj.topics || [])) {
+        const curated = CURATED_STUDY_TOPIC_SYNONYMS[topic.id] || { keywords: [], synonyms: [], concepts: [] };
+        const kwSet = new Set();
+        const synSet = new Set();
+        const conSet = new Set();
+
+        for (const k of (curated.keywords || [])) {
+          const nk = normalizeTopicText(k);
+          if (nk) kwSet.add(nk);
+        }
+        const titleNorm = normalizeTopicText(topic.title);
+        for (const tok of titleNorm.replace(/[^a-z0-9\s/]/g, ' ').split(/\s+/)) {
+          if (tok.length >= 4 && !TOPIC_STOPWORDS.has(tok)) kwSet.add(tok);
+        }
+
+        for (const s of (curated.synonyms || [])) {
+          const nsStr = normalizeTopicText(s);
+          if (nsStr) synSet.add(nsStr);
+        }
+        for (const c of (curated.concepts || [])) {
+          const nc = normalizeTopicText(c);
+          if (nc) conSet.add(nc);
+        }
+
+        const methods = ns.getTopicMethods ? ns.getTopicMethods(topic) : (topic.methods || topic.solvingApproaches || []);
+        for (const m of methods) {
+          if (m && m.badge) {
+            const mb = normalizeTopicText(m.badge).replace(/\$.*?\$/g, ' ').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+            if (mb.length >= 5 && mb.length <= 40) conSet.add(mb);
+          }
+        }
+
+        index.push({
+          moduleId: subj.id,
+          subjectId: subj.id,
+          topicId: topic.id,
+          title: topic.title,
+          subjectName: subj.name,
+          _titleNorm: titleNorm,
+          _subjNorm: subjNorm,
+          keywords: Array.from(kwSet),
+          synonyms: Array.from(synSet),
+          concepts: Array.from(conSet)
+        });
+      }
+    }
+
+    cachedStudyTopicIndex = index;
+    cachedStudyIndexCurrRef = curr;
+    cachedStudyIndexCount = totalCount;
+    return index;
+  }
+
+  function getStudyTopicIndex() {
+    return buildStudyTopicIndex(ns.Curriculum);
+  }
+
+  function normalizeTopicJump(candidate) {
+    if (!candidate || !candidate.subjectId || !candidate.topicId) return null;
+    const index = getStudyTopicIndex();
+    const hit = index.find((item) => item.subjectId === candidate.subjectId && item.topicId === candidate.topicId);
+    if (!hit) return null;
+    return {
+      moduleId: hit.moduleId,
+      subjectId: hit.subjectId,
+      topicId: hit.topicId,
+      title: hit.title,
+      subjectName: hit.subjectName
+    };
+  }
+
+  function detectStudyTopic(query, answerText = '', context = {}) {
+    if (context && context.freeMode === true) return null;
+    const qNorm = normalizeTopicText(query).replace(/^[¡¿\s]+/, '');
+    if (!qNorm) return null;
+    if (SHORT_GREETING_RE.test(qNorm) || CAPABILITY_QUERY_RE.test(qNorm)) return null;
+
+    const index = getStudyTopicIndex();
+    if (!index.length) return null;
+
+    if (/\b(este\s+tema|tema\s+actual|esta\s+leccion|esta\s+materia)\b/i.test(qNorm) && context && context.topicId) {
+      const ctxHit = index.find((item) => item.topicId === context.topicId);
+      if (ctxHit) {
+        return {
+          moduleId: ctxHit.moduleId,
+          subjectId: ctxHit.subjectId,
+          topicId: ctxHit.topicId,
+          title: ctxHit.title,
+          subjectName: ctxHit.subjectName
+        };
+      }
+    }
+
+    const aNorm = normalizeTopicText(String(answerText || '').replace(/\\[a-z]+/g, ' ').replace(/[$*`_{}]/g, ' '));
+    const scores = [];
+
+    for (const entry of index) {
+      let qScore = 0;
+      let aScore = 0;
+
+      if (entry._titleNorm && entry._titleNorm.length >= 5 && qNorm.includes(entry._titleNorm)) {
+        qScore += 14;
+      }
+
+      for (const syn of entry.synonyms) {
+        if (containsNormalizedTerm(qNorm, syn)) {
+          qScore += syn.includes(' ') ? 8 : 5;
+        }
+        if (aNorm && containsNormalizedTerm(aNorm, syn)) {
+          aScore += syn.includes(' ') ? 4.2 : 1.5;
+        }
+      }
+
+      for (const con of entry.concepts) {
+        if (containsNormalizedTerm(qNorm, con)) {
+          qScore += con.includes(' ') ? 7 : 4.5;
+        }
+        if (aNorm && containsNormalizedTerm(aNorm, con)) {
+          aScore += con.includes(' ') ? 3.5 : 1.2;
+        }
+      }
+
+      for (const kw of entry.keywords) {
+        if (kw.length < 3 || TOPIC_STOPWORDS.has(kw)) continue;
+        if (containsNormalizedTerm(qNorm, kw)) {
+          qScore += BROAD_SUBJECT_WORDS.has(kw) ? 1.5 : (kw.length >= 7 ? 3.5 : 2.8);
+        }
+        if (aNorm && containsNormalizedTerm(aNorm, kw)) {
+          aScore += BROAD_SUBJECT_WORDS.has(kw) ? 0.3 : 0.7;
+        }
+      }
+
+      if (entry._subjNorm && entry._subjNorm.length >= 5 && containsNormalizedTerm(qNorm, entry._subjNorm)) {
+        qScore += 2.2;
+      }
+      if (aNorm && entry._titleNorm && entry._titleNorm.length >= 8 && aNorm.includes(entry._titleNorm)) {
+        aScore += 4.5;
+      }
+
+      const cappedAScore = Math.min(6, aScore);
+      const total = qScore + cappedAScore;
+      if (total > 0) {
+        scores.push({ entry, total, qScore, aScore: cappedAScore });
+      }
+    }
+
+    if (!scores.length) return null;
+    scores.sort((a, b) => (b.total - a.total) || (b.qScore - a.qScore));
+
+    const best = scores[0];
+    const second = scores[1] || null;
+    if (best.total < 4) return null;
+
+    if (second) {
+      const gap = best.total - second.total;
+      const sameSubject = best.entry.subjectId === second.entry.subjectId;
+      if (!sameSubject) {
+        const minGap = best.total >= 6 ? 1.0 : 1.5;
+        if (gap < minGap) return null;
+      } else if (best.total < 4.5 && gap < 0.5) {
+        return null;
+      }
+    }
+
+    return {
+      moduleId: best.entry.moduleId,
+      subjectId: best.entry.subjectId,
+      topicId: best.entry.topicId,
+      title: best.entry.title,
+      subjectName: best.entry.subjectName
+    };
+  }
+
   function findEncyclopediaMatch(query) {
     const qNorm = String(query || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     for (const item of CONCEPT_ENCYCLOPEDIA) {
@@ -964,6 +1461,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       for (const topic of (subj.topics || [])) {
         const tFormulas = extractTopicFormulas(topic);
         if (!tFormulas.length && !hasSheetModule) continue;
+        const topicTitleNorm = cleanNorm(topic.title);
         const topicText = cleanNorm([
           topic.title,
           topic.summary || '',
@@ -972,8 +1470,9 @@ window.MatInteractiva = window.MatInteractiva || {};
         ].join(' '));
         let score = 0;
         for (const tk of tokens) {
-          if (topicText.includes(tk)) score += 3;
-          else if (subjText.includes(tk)) score += 2;
+          if (subjText.includes(tk)) score += 4;
+          if (topicTitleNorm.includes(tk)) score += 4;
+          else if (topicText.includes(tk)) score += 2;
           if (tFormulas.some((f) => cleanNorm(f.name).includes(tk))) score += 2;
         }
         if (score > bestScore) {
@@ -1065,6 +1564,27 @@ window.MatInteractiva = window.MatInteractiva || {};
       .replace(/^y\s*=\s*/i, '')
       .replace(/d\s*\/\s*dx\s*/i, '')
       .trim());
+
+    // -1) Saludos breves y agradecimientos con bienvenida cálida de tutor matemático
+    const greetingNorm = norm.replace(/^[¡¿\s]+/, '');
+    if (SHORT_GREETING_RE.test(greetingNorm)) {
+      const isThanks = /^(?:gracias|muchas\s+gracias|ok|vale|entendido|perfecto|listo)\b/i.test(greetingNorm);
+      return {
+        isGreeting: true,
+        structured: {
+          es_matematicas: true,
+          tema_relacionado: 'MateTic AI',
+          expresion_canonica: '',
+          pasos: [],
+          sugerencia_herramienta: 'ninguna'
+        },
+        answerText: isThanks
+          ? '¡Con gusto! Cuando tengas otra duda de matemáticas, ecuaciones, derivadas, integrales o física, escríbela aquí.'
+          : '¡Hola! Soy MateTic AI, tu tutor de matemáticas. Puedo resolver derivadas, integrales, límites, ecuaciones, factorización, geometría, probabilidad o física paso a paso, y explicarte los 54 temas del currículo.',
+        topicJump: null,
+        mathVerified: false
+      };
+    }
 
     // 0) Preguntas sobre capacidades y límites del asistente
     if (/\b(que puedes hacer|que sabes hacer|que puedes resolver|capacidades|alcance|como funcionas|ayuda)\b/i.test(norm)) {
@@ -1925,6 +2445,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           sugerencia_herramienta: match.topic.graphPreset ? 'graficador' : 'formularios'
         },
         answerText: `**${match.topic.title}** (${match.subj.name}): ${match.topic.summary || simpleExp || ''}`,
+        topicJump: { subjectId: match.subj.id, topicId: match.topic.id, title: match.topic.title },
         graphExpr: /\b(grafica|graficar|dibuja|traza|curva|plano)\b/i.test(norm) ? (match.topic.graphPreset || null) : null,
         mathVerified: true
       }, effortId);
@@ -2035,20 +2556,11 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (detCandidate && resolvedLength === 'corta' && Array.isArray(detCandidate.structured?.pasos) && detCandidate.structured.pasos.length > 2) {
       detCandidate.structured.pasos = detCandidate.structured.pasos.slice(0, 2);
     }
-    const isOffTopicFree = freeMode;
-    const topicMatch = !freeMode ? findBestCurriculumMatch(query, activeCtx) : null;
-    const topicJump = (!freeMode && topicMatch && topicMatch.subj && topicMatch.topic)
-      ? {
-          subjectId: topicMatch.subj.id,
-          topicId: topicMatch.topic.id,
-          title: topicMatch.topic.title,
-          subjectName: topicMatch.subj.name
-        }
-      : null;
     const hasVerifiedHint = Boolean(
       !freeMode &&
       detCandidate &&
       !detCandidate.cannotSolveDirectly &&
+      !detCandidate.isGreeting &&
       (detCandidate.mathVerified || detCandidate.isEncyclopedia)
     );
     const verifiedHint = hasVerifiedHint
@@ -2199,6 +2711,16 @@ window.MatInteractiva = window.MatInteractiva || {};
       };
     }
 
+    let finalTopicJump = null;
+    if (!freeMode) {
+      if (rawResult && rawResult.topicJump && rawResult.topicJump.subjectId && rawResult.topicJump.topicId) {
+        finalTopicJump = normalizeTopicJump(rawResult.topicJump);
+      }
+      if (!finalTopicJump) {
+        finalTopicJump = detectStudyTopic(query, verification.sanitizedText, activeCtx);
+      }
+    }
+
     return {
       ok: true,
       blocked: false,
@@ -2209,7 +2731,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       backendUsed: rawResult.backendUsed || activeBackend,
       profile,
       graphExpr: rawResult.graphExpr || null,
-      topicJump,
+      topicJump: finalTopicJump,
       limitsApplied: {
         maxContextTokens: LIMITS.maxContextTokens,
         maxOutputTokens,
@@ -2240,6 +2762,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     solveDeterministically,
     normalizeNaturalMath,
     sanitizeLlmAnswer,
+    detectStudyTopic,
+    getStudyTopicIndex,
     ask
   };
 })(window.MatInteractiva);

@@ -29,7 +29,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     pool: null,
     selectedIds: new Set(),
     selectorSearch: '',
-    selectorOpen: true,
+    selectorOpen: false,
+    advancedOpen: false,
     perPage: 4,              // 1 | 2 | 4 | 6 | 8
     solutionPerPage: 2,      // 1 | 2 (estrictamente máximo 2 para legibilidad)
     paperStyle: 'grid-plane',// 'blank' | 'grid' | 'lined' | 'grid-plane'
@@ -68,6 +69,47 @@ window.MatInteractiva = window.MatInteractiva || {};
     // Impresión ahorro de tinta / alto contraste B&N
     inkSaver: false
   };
+
+  const delegatedContainers = new WeakSet();
+  const debounceTimers = {};
+
+  function scheduleDebounced(key, fn, delayMs) {
+    if (debounceTimers[key]) {
+      clearTimeout(debounceTimers[key]);
+      delete debounceTimers[key];
+    }
+    debounceTimers[key] = setTimeout(() => {
+      delete debounceTimers[key];
+      fn();
+    }, delayMs);
+  }
+
+  function clearDebounceTimers() {
+    Object.keys(debounceTimers).forEach((key) => {
+      clearTimeout(debounceTimers[key]);
+      delete debounceTimers[key];
+    });
+  }
+
+  function getExerciseSearchText(ex) {
+    return `${toPlainOptionLabel(ex.title)} ${toPlainOptionLabel(ex.topicTitle)} ${ex.statement || ''} ${ex.index}`.toLowerCase();
+  }
+
+  function filterManualSelectorItemsInPlace(container) {
+    const q = wsState.selectorSearch.trim().toLowerCase();
+    container.querySelectorAll('.ws-manual-item').forEach((item) => {
+      if (!q) {
+        item.hidden = false;
+        item.style.display = '';
+        return;
+      }
+      const haystack = item.getAttribute('data-ws-search') || '';
+      const exIdx = item.getAttribute('data-ws-index') || '';
+      const isHidden = !(haystack.includes(q) || exIdx === q);
+      item.hidden = isHidden;
+      item.style.display = isHidden ? 'none' : '';
+    });
+  }
 
   function getAppName() {
     return (ns.Version && ns.Version.APP_NAME) || 'MateTic';
@@ -251,7 +293,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (!selected.length) {
       return `
         <div class="ws-empty-state">
-          <p>No hay ejercicios seleccionados. Marca al menos uno en el <strong>Selector Manual de 30 Ejercicios</strong> arriba.</p>
+          <p>No hay ejercicios seleccionados. Marca al menos uno en <strong>Opciones avanzadas y selección manual</strong>.</p>
         </div>
       `;
     }
@@ -521,13 +563,6 @@ window.MatInteractiva = window.MatInteractiva || {};
   function renderManualSelectorHtml() {
     if (!wsState.pool) ensurePool(12);
     const q = wsState.selectorSearch.trim().toLowerCase();
-    const filtered = wsState.pool.exercises.filter((ex) => {
-      if (!q) return true;
-      return toPlainOptionLabel(ex.title).toLowerCase().includes(q) ||
-        toPlainOptionLabel(ex.topicTitle).toLowerCase().includes(q) ||
-        ex.statement.toLowerCase().includes(q) ||
-        String(ex.index) === q;
-    });
     const selCount = getSelectedExercises().length;
     const pagesNeeded = selCount ? Math.ceil(selCount / wsState.perPage) : 0;
 
@@ -562,10 +597,12 @@ window.MatInteractiva = window.MatInteractiva || {};
           </div>
 
           <div class="ws-manual-grid">
-            ${filtered.map((ex) => {
+            ${wsState.pool.exercises.map((ex) => {
               const checked = wsState.selectedIds.has(ex.id);
+              const searchText = getExerciseSearchText(ex);
+              const isHidden = Boolean(q && !(searchText.includes(q) || String(ex.index) === q));
               return `
-                <label class="ws-manual-item ${checked ? 'is-checked' : ''}">
+                <label class="ws-manual-item ${checked ? 'is-checked' : ''}" data-ws-search="${escapeHtml(searchText)}" data-ws-index="${ex.index}" ${isHidden ? 'hidden style="display:none;"' : ''}>
                   <input type="checkbox" class="ws-manual-checkbox" data-ws-check="${ex.id}" ${checked ? 'checked' : ''} />
                   <div class="ws-manual-item-content">
                     <div class="ws-manual-item-head">
@@ -630,85 +667,91 @@ window.MatInteractiva = window.MatInteractiva || {};
       ensurePool(12);
     }
 
+    clearDebounceTimers();
     syncDynamicPageSizeStyle(wsState.pageSize);
 
     const engine = ns.WorksheetEngine;
-    const selectedCount = getSelectedExercises().length;
-    const exPagesCount = selectedCount ? Math.ceil(selectedCount / wsState.perPage) : 0;
     const topicsForSubj = getAvailableTopicsForSubject(wsState.subjectId);
     const sizeSpec = engine.getPageSizeSpec(wsState.pageSize);
     const maxCustomH = wsState.milliHeader ? Math.floor(sizeSpec.usableHWithHeader / 10) : Math.floor(sizeSpec.usableH / 10);
-    const nbTypeObj = engine.NOTEBOOK_TYPES.find((t) => t.id === wsState.nbType) || engine.NOTEBOOK_TYPES[0];
-    const nbColorObj = engine.NOTEBOOK_COLORS[wsState.nbColor] || engine.NOTEBOOK_COLORS.azul;
 
-    container.innerHTML = `
-      <div class="ws-workspace" data-ws-active-tab="${wsState.activeTab}">
-        <!-- Cabecera de Herramienta -->
-        <section class="subject-header-card no-print">
-          <div class="subject-header-top">
-            <div class="subject-header-title-wrap">
-              <div class="subject-header-symbol" style="background: linear-gradient(135deg, #0369A1, #1D4ED8);">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('cuaderno', 48) : '🖨️'}</div>
-              <div>
-                <h1 class="subject-header-title">Cuaderno y Hojas Imprimibles</h1>
-                <p class="subject-header-desc">
-                  Prepara e imprime con ajuste automático al tamaño de hoja que elijas en el menú desplegable: <strong>ejercicios a lápiz</strong>,
-                  <strong>solucionario paso a paso</strong>, <strong>hojas milimétricas exactas</strong>, <strong>hojas de procedimiento</strong> y <strong>hojas de raya o cuadrícula</strong>.
-                </p>
-              </div>
-            </div>
-            <div class="fs-header-print-actions">
-              <button type="button" class="btn btn-primary" id="btn-ws-print-active">
-                ${getActivePrintButtonLabel()}
-              </button>
+    const renderSubjectTopicEssentialHtml = () => `
+      <div class="ws-control-group ws-essential-subject-topic">
+        <label class="ws-control-label" for="ws-subject-select">Materia / Tema</label>
+        <div class="ws-subject-topic-pair">
+          <select id="ws-subject-select" class="ws-input-control" aria-label="Materia del cuaderno">
+            ${Object.entries(engine.SUBJECT_LABELS).map(([id, label]) => `
+              <option value="${id}" ${wsState.subjectId === id ? 'selected' : ''}>${escapeHtml(label)}</option>
+            `).join('')}
+          </select>
+          <select id="ws-topic-select" class="ws-input-control" aria-label="Tema específico">
+            <option value="todos" ${wsState.topicId === 'todos' ? 'selected' : ''}>Todos los temas</option>
+            ${topicsForSubj.map((t) => `
+              <option value="${t.id}" ${wsState.topicId === t.id ? 'selected' : ''}>${escapeHtml(toPlainOptionLabel(t.title))}</option>
+            `).join('')}
+          </select>
+        </div>
+      </div>
+    `;
+
+    const renderPrintActionEssentialHtml = () => `
+      <div class="ws-control-group ws-essential-action">
+        <button type="button" class="btn btn-primary" id="btn-ws-print-active">
+          ${getActivePrintButtonLabel()}
+        </button>
+      </div>
+    `;
+
+    let controlsPanelHtml = '';
+
+    if (wsState.activeTab === 'ejercicios') {
+      controlsPanelHtml = `
+        <div class="ws-essentials-grid">
+          ${renderSubjectTopicEssentialHtml()}
+
+          <div class="ws-control-group">
+            <span class="ws-control-label">Ejercicios por hoja</span>
+            <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Ejercicios por página">
+              <span class="lg-liquid-glider" aria-hidden="true"></span>
+              ${engine.ALLOWED_EXERCISE_PER_PAGE.map((n) => `
+                <button type="button" class="ws-pill-btn ${wsState.perPage === n ? 'active' : ''}" data-ws-per-page="${n}">
+                  ${n}
+                </button>
+              `).join('')}
             </div>
           </div>
-        </section>
 
-        <!-- Pestañas de Impresión Separada (5 módulos) -->
-        <div class="ws-tabs-bar no-print" role="tablist" aria-label="Secciones de impresión separada">
-          <button type="button" role="tab" aria-selected="${wsState.activeTab === 'ejercicios'}" class="ws-tab-btn ${wsState.activeTab === 'ejercicios' ? 'active' : ''}" data-ws-tab="ejercicios">
-            <span class="ws-tab-title">📝 1. Ejercicios a Lápiz</span>
-            <span class="ws-tab-sub">${selectedCount} ejercicios · ${wsState.perPage}/hoja (${exPagesCount} hojas)</span>
-          </button>
-          <button type="button" role="tab" aria-selected="${wsState.activeTab === 'solucionario'}" class="ws-tab-btn ${wsState.activeTab === 'solucionario' ? 'active' : ''}" data-ws-tab="solucionario">
-            <span class="ws-tab-title">✅ 2. Solucionario Aparte</span>
-            <span class="ws-tab-sub">Máx. ${wsState.solutionPerPage}/hoja · Sin saltarse pasos</span>
-          </button>
-          <button type="button" role="tab" aria-selected="${wsState.activeTab === 'milimetrica'}" class="ws-tab-btn ${wsState.activeTab === 'milimetrica' ? 'active' : ''}" data-ws-tab="milimetrica">
-            <span class="ws-tab-title">📐 3. Hojas Milimétricas</span>
-            <span class="ws-tab-sub">${escapeHtml(sizeSpec.label.split(' ')[0])} · ${wsState.milliCoverage === 'full' ? 'Hoja completa' : 'Área específica'}</span>
-          </button>
-          <button type="button" role="tab" aria-selected="${wsState.activeTab === 'procedimiento'}" class="ws-tab-btn ${wsState.activeTab === 'procedimiento' ? 'active' : ''}" data-ws-tab="procedimiento">
-            <span class="ws-tab-title">📋 4. Hoja de Procedimiento</span>
-            <span class="ws-tab-sub">Plantilla paso a paso · ${wsState.procPerPage}/hoja</span>
-          </button>
-          <button type="button" role="tab" aria-selected="${wsState.activeTab === 'hojas'}" class="ws-tab-btn ${wsState.activeTab === 'hojas' ? 'active' : ''}" data-ws-tab="hojas">
-            <span class="ws-tab-title">🗒️ 5. Hojas para Imprimir</span>
-            <span class="ws-tab-sub">${escapeHtml(nbTypeObj.shortLabel)} · ${escapeHtml(nbColorObj.label.split(' ')[0])}</span>
-          </button>
+          <div class="ws-control-group">
+            <span class="ws-control-label">Estilo del espacio</span>
+            <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Estilo del espacio de escritura">
+              <span class="lg-liquid-glider" aria-hidden="true"></span>
+              <button type="button" class="ws-pill-btn ${wsState.paperStyle === 'blank' ? 'active' : ''}" data-ws-paper-style="blank">Blanco</button>
+              <button type="button" class="ws-pill-btn ${wsState.paperStyle === 'grid' ? 'active' : ''}" data-ws-paper-style="grid">Cuadrícula</button>
+              <button type="button" class="ws-pill-btn ${wsState.paperStyle === 'lined' ? 'active' : ''}" data-ws-paper-style="lined">Renglones</button>
+              <button type="button" class="ws-pill-btn ${wsState.paperStyle === 'grid-plane' ? 'active' : ''}" data-ws-paper-style="grid-plane">Cuad. + Plano</button>
+            </div>
+          </div>
+
+          ${renderPrintActionEssentialHtml()}
         </div>
 
-        <!-- Panel de Controles Específico de la Pestaña -->
-        <section class="content-card ws-controls-panel no-print">
-          ${(wsState.activeTab === 'ejercicios' || wsState.activeTab === 'solucionario') ? `
+        <details class="ws-advanced-accordion no-print" id="ws-advanced-options" ${wsState.advancedOpen ? 'open' : ''}>
+          <summary>Opciones avanzadas y selección manual</summary>
+          <div class="ws-advanced-body">
             <div class="ws-controls-grid">
               <div class="ws-control-group">
-                <label class="ws-control-label" for="ws-subject-select">Materia del cuaderno</label>
-                <select id="ws-subject-select" class="ws-input-control">
-                  ${Object.entries(engine.SUBJECT_LABELS).map(([id, label]) => `
-                    <option value="${id}" ${wsState.subjectId === id ? 'selected' : ''}>${escapeHtml(label)}</option>
-                  `).join('')}
-                </select>
+                <label class="ws-control-label" for="ws-custom-title">Título personalizado del encabezado</label>
+                <input
+                  type="text"
+                  id="ws-custom-title"
+                  class="ws-input-control"
+                  value="${escapeHtml(wsState.customTitle)}"
+                  placeholder="Ej. Tarea 4 — Secciones Cónicas y Derivadas" />
               </div>
 
               <div class="ws-control-group">
-                <label class="ws-control-label" for="ws-topic-select">Tema específico</label>
-                <select id="ws-topic-select" class="ws-input-control">
-                  <option value="todos" ${wsState.topicId === 'todos' ? 'selected' : ''}>Todos los temas de esta materia</option>
-                  ${topicsForSubj.map((t) => `
-                    <option value="${t.id}" ${wsState.topicId === t.id ? 'selected' : ''}>${escapeHtml(toPlainOptionLabel(t.title))}</option>
-                  `).join('')}
-                </select>
+                <label class="ws-control-label" for="ws-page-size-select">Tamaño de hoja (<span class="ws-page-size-dims">${escapeHtml(sizeSpec.dimsLabel)}</span>)</label>
+                ${renderPageSizeSelectHtml()}
               </div>
 
               <div class="ws-control-group">
@@ -722,85 +765,21 @@ window.MatInteractiva = window.MatInteractiva || {};
               </div>
 
               <div class="ws-control-group">
-                <label class="ws-control-label" for="ws-style-select">Enfoque de ejercicios</label>
+                <label class="ws-control-label" for="ws-style-select">Estilo (directos / aplicados)</label>
                 <select id="ws-style-select" class="ws-input-control">
                   <option value="todos" ${wsState.styleFilter === 'todos' ? 'selected' : ''}>Mixto (Directos + Aplicados)</option>
-                  <option value="directo" ${wsState.styleFilter === 'directo' ? 'selected' : ''}>∑ Puramente matemáticos (Directos)</option>
-                  <option value="aplicado" ${wsState.styleFilter === 'aplicado' ? 'selected' : ''}>🌍 Aplicados / contextuales</option>
+                  <option value="directo" ${wsState.styleFilter === 'directo' ? 'selected' : ''}>∑ Directos</option>
+                  <option value="aplicado" ${wsState.styleFilter === 'aplicado' ? 'selected' : ''}>🌍 Aplicados</option>
                 </select>
-              </div>
-
-              <div class="ws-control-group">
-                <label class="ws-control-label" for="ws-custom-title">Título personalizado del encabezado</label>
-                <input
-                  type="text"
-                  id="ws-custom-title"
-                  class="ws-input-control"
-                  value="${escapeHtml(wsState.customTitle)}"
-                  placeholder="Ej. Tarea 4 — Secciones Cónicas y Derivadas" />
               </div>
             </div>
 
             <div class="ws-controls-row-secondary">
-              <div class="ws-control-group">
-                <label class="ws-control-label" for="ws-page-size-select">Tamaño de hoja para imprimir</label>
-                ${renderPageSizeSelectHtml()}
-              </div>
-
-              ${wsState.activeTab === 'ejercicios' ? `
-                <div class="ws-control-group">
-                  <span class="ws-control-label">¿Cuántos ejercicios caben por hoja?</span>
-                  <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Ejercicios por página">
-                    <span class="lg-liquid-glider" aria-hidden="true"></span>
-                    ${engine.ALLOWED_EXERCISE_PER_PAGE.map((n) => `
-                      <button type="button" class="ws-pill-btn ${wsState.perPage === n ? 'active' : ''}" data-ws-per-page="${n}">
-                        ${n} / hoja
-                      </button>
-                    `).join('')}
-                  </div>
-                </div>
-
-                <div class="ws-control-group">
-                  <span class="ws-control-label">Estilo del espacio para escribir a lápiz</span>
-                  <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Estilo del espacio de escritura">
-                    <span class="lg-liquid-glider" aria-hidden="true"></span>
-                    <button type="button" class="ws-pill-btn ${wsState.paperStyle === 'blank' ? 'active' : ''}" data-ws-paper-style="blank">Blanco</button>
-                    <button type="button" class="ws-pill-btn ${wsState.paperStyle === 'grid' ? 'active' : ''}" data-ws-paper-style="grid">Cuadrícula</button>
-                    <button type="button" class="ws-pill-btn ${wsState.paperStyle === 'lined' ? 'active' : ''}" data-ws-paper-style="lined">Renglones</button>
-                    <button type="button" class="ws-pill-btn ${wsState.paperStyle === 'grid-plane' ? 'active' : ''}" data-ws-paper-style="grid-plane">Cuadrícula + Plano</button>
-                  </div>
-                </div>
-              ` : `
-                <div class="ws-control-group">
-                  <span class="ws-control-label">Ejercicios resueltos por hoja (máx. 2 para máxima legibilidad)</span>
-                  <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Soluciones por hoja">
-                    <span class="lg-liquid-glider" aria-hidden="true"></span>
-                    <button type="button" class="ws-pill-btn ${wsState.solutionPerPage === 1 ? 'active' : ''}" data-ws-sol-per-page="1">1 por hoja (Ultra amplio)</button>
-                    <button type="button" class="ws-pill-btn ${wsState.solutionPerPage === 2 ? 'active' : ''}" data-ws-sol-per-page="2">2 por hoja (Máximo recomendado)</button>
-                  </div>
-                </div>
-
-                <div class="ws-control-group">
-                  <span class="ws-control-label">Vista en pantalla (en impresión siempre salen todos)</span>
-                  <div class="ws-density-pills">
-                    <button type="button" class="btn btn-outline btn-sm" id="btn-ws-expand-all-sol">👁️ Expandir todos</button>
-                    <button type="button" class="btn btn-outline btn-sm" id="btn-ws-collapse-all-sol">🙈 Ocultar todos</button>
-                  </div>
-                </div>
-              `}
-
               <div class="ws-control-actions-right">
-                ${wsState.activeTab === 'ejercicios' ? `
-                  <label class="ws-checkbox-inline">
-                    <input type="checkbox" id="ws-toggle-method-hints" ${wsState.showMethodHints ? 'checked' : ''} />
-                    <span>Sugerir métodos</span>
-                  </label>
-                ` : `
-                  <label class="ws-checkbox-inline">
-                    <input type="checkbox" id="ws-toggle-all-methods" ${wsState.showAllMethods ? 'checked' : ''} />
-                    <span>Incluir todos los métodos</span>
-                  </label>
-                `}
+                <label class="ws-checkbox-inline">
+                  <input type="checkbox" id="ws-toggle-method-hints" ${wsState.showMethodHints ? 'checked' : ''} />
+                  <span>Sugerir métodos</span>
+                </label>
                 <label class="ws-checkbox-inline">
                   <input type="checkbox" id="ws-toggle-student-header" ${wsState.showStudentHeader ? 'checked' : ''} />
                   <span>Datos del alumno</span>
@@ -810,15 +789,48 @@ window.MatInteractiva = window.MatInteractiva || {};
                 </button>
               </div>
             </div>
-          ` : wsState.activeTab === 'milimetrica' ? `
+
+            ${renderManualSelectorHtml()}
+          </div>
+        </details>
+      `;
+    } else if (wsState.activeTab === 'solucionario') {
+      controlsPanelHtml = `
+        <div class="ws-essentials-grid">
+          ${renderSubjectTopicEssentialHtml()}
+
+          <div class="ws-control-group">
+            <span class="ws-control-label">Soluciones por hoja (máx. 2)</span>
+            <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Soluciones por hoja">
+              <span class="lg-liquid-glider" aria-hidden="true"></span>
+              <button type="button" class="ws-pill-btn ${wsState.solutionPerPage === 1 ? 'active' : ''}" data-ws-sol-per-page="1">1 / hoja</button>
+              <button type="button" class="ws-pill-btn ${wsState.solutionPerPage === 2 ? 'active' : ''}" data-ws-sol-per-page="2">2 / hoja</button>
+            </div>
+          </div>
+
+          <div class="ws-control-group">
+            <span class="ws-control-label">Vista en pantalla</span>
+            <div class="ws-density-pills">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-ws-expand-all-sol">👁️ Expandir todos</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-ws-collapse-all-sol">🙈 Ocultar todos</button>
+            </div>
+          </div>
+
+          ${renderPrintActionEssentialHtml()}
+        </div>
+
+        <details class="ws-advanced-accordion no-print" id="ws-advanced-options" ${wsState.advancedOpen ? 'open' : ''}>
+          <summary>Opciones avanzadas y selección manual</summary>
+          <div class="ws-advanced-body">
             <div class="ws-controls-grid">
               <div class="ws-control-group">
-                <label class="ws-control-label" for="ws-milli-type">Diseño de hoja milimétrica</label>
-                <select id="ws-milli-type" class="ws-input-control">
-                  ${engine.MILLIMETER_TYPES.map((t) => `
-                    <option value="${t.id}" ${wsState.milliType === t.id ? 'selected' : ''}>${escapeHtml(t.label)}</option>
-                  `).join('')}
-                </select>
+                <label class="ws-control-label" for="ws-custom-title">Título personalizado del encabezado</label>
+                <input
+                  type="text"
+                  id="ws-custom-title"
+                  class="ws-input-control"
+                  value="${escapeHtml(wsState.customTitle)}"
+                  placeholder="Ej. Tarea 4 — Secciones Cónicas y Derivadas" />
               </div>
 
               <div class="ws-control-group">
@@ -827,16 +839,91 @@ window.MatInteractiva = window.MatInteractiva || {};
               </div>
 
               <div class="ws-control-group">
-                <span class="ws-control-label">Adaptación de la cuadrícula</span>
-                <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Cobertura de la cuadrícula milimétrica">
-                  <span class="lg-liquid-glider" aria-hidden="true"></span>
-                  <button type="button" class="ws-pill-btn ${wsState.milliCoverage === 'full' ? 'active' : ''}" data-ws-milli-coverage="full">
-                    📄 Hoja completa (con margen)
-                  </button>
-                  <button type="button" class="ws-pill-btn ${wsState.milliCoverage === 'region' ? 'active' : ''}" data-ws-milli-coverage="region">
-                    ✂️ Área específica
-                  </button>
-                </div>
+                <label class="ws-control-label" for="ws-difficulty-select">Dificultad de la serie de 30</label>
+                <select id="ws-difficulty-select" class="ws-input-control">
+                  <option value="progresiva" ${wsState.difficulty === 'progresiva' ? 'selected' : ''}>Progresiva (Básico → Avanzado)</option>
+                  <option value="basico" ${wsState.difficulty === 'basico' ? 'selected' : ''}>Solo Básico</option>
+                  <option value="intermedio" ${wsState.difficulty === 'intermedio' ? 'selected' : ''}>Solo Intermedio</option>
+                  <option value="avanzado" ${wsState.difficulty === 'avanzado' ? 'selected' : ''}>Solo Avanzado</option>
+                </select>
+              </div>
+
+              <div class="ws-control-group">
+                <label class="ws-control-label" for="ws-style-select">Estilo (directos / aplicados)</label>
+                <select id="ws-style-select" class="ws-input-control">
+                  <option value="todos" ${wsState.styleFilter === 'todos' ? 'selected' : ''}>Mixto (Directos + Aplicados)</option>
+                  <option value="directo" ${wsState.styleFilter === 'directo' ? 'selected' : ''}>∑ Directos</option>
+                  <option value="aplicado" ${wsState.styleFilter === 'aplicado' ? 'selected' : ''}>🌍 Aplicados</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="ws-controls-row-secondary">
+              <div class="ws-control-actions-right">
+                <label class="ws-checkbox-inline">
+                  <input type="checkbox" id="ws-toggle-all-methods" ${wsState.showAllMethods ? 'checked' : ''} />
+                  <span>Incluir todos los métodos</span>
+                </label>
+                <label class="ws-checkbox-inline">
+                  <input type="checkbox" id="ws-toggle-student-header" ${wsState.showStudentHeader ? 'checked' : ''} />
+                  <span>Datos del alumno</span>
+                </label>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-ws-new-series">
+                  🔄 Nueva serie de 30
+                </button>
+              </div>
+            </div>
+          </div>
+        </details>
+      `;
+    } else if (wsState.activeTab === 'milimetrica') {
+      controlsPanelHtml = `
+        <div class="ws-essentials-grid">
+          <div class="ws-control-group">
+            <label class="ws-control-label" for="ws-milli-type">Diseño de hoja milimétrica</label>
+            <select id="ws-milli-type" class="ws-input-control">
+              ${engine.MILLIMETER_TYPES.map((t) => `
+                <option value="${t.id}" ${wsState.milliType === t.id ? 'selected' : ''}>${escapeHtml(t.label)}</option>
+              `).join('')}
+            </select>
+          </div>
+
+          <div class="ws-control-group">
+            <span class="ws-control-label">Cobertura</span>
+            <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Cobertura de la cuadrícula milimétrica">
+              <span class="lg-liquid-glider" aria-hidden="true"></span>
+              <button type="button" class="ws-pill-btn ${wsState.milliCoverage === 'full' ? 'active' : ''}" data-ws-milli-coverage="full">
+                Hoja completa
+              </button>
+              <button type="button" class="ws-pill-btn ${wsState.milliCoverage === 'region' ? 'active' : ''}" data-ws-milli-coverage="region">
+                Área específica
+              </button>
+            </div>
+          </div>
+
+          <div class="ws-control-group">
+            <span class="ws-control-label">Color técnico</span>
+            <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Color de hoja milimétrica">
+              <span class="lg-liquid-glider" aria-hidden="true"></span>
+              ${Object.entries(engine.MILLIMETER_THEMES).map(([k, info]) => `
+                <button type="button" class="ws-pill-btn ${wsState.milliColor === k ? 'active' : ''}" data-ws-milli-color="${k}">
+                  <span class="ws-color-dot" style="background:${info.mm10};"></span>
+                  ${escapeHtml(info.label.split(' ')[0])}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${renderPrintActionEssentialHtml()}
+        </div>
+
+        <details class="ws-advanced-accordion no-print" id="ws-advanced-options" ${wsState.advancedOpen ? 'open' : ''}>
+          <summary>Opciones avanzadas y medidas del área</summary>
+          <div class="ws-advanced-body">
+            <div class="ws-controls-grid">
+              <div class="ws-control-group">
+                <label class="ws-control-label" for="ws-page-size-select">Tamaño de hoja (<span class="ws-page-size-dims">${escapeHtml(sizeSpec.dimsLabel)}</span>)</label>
+                ${renderPageSizeSelectHtml()}
               </div>
 
               <div class="ws-control-group" id="ws-milli-region-group" ${wsState.milliCoverage === 'region' ? '' : 'hidden'}>
@@ -867,19 +954,6 @@ window.MatInteractiva = window.MatInteractiva || {};
 
             <div class="ws-controls-row-secondary">
               <div class="ws-control-group">
-                <span class="ws-control-label">Color técnico de impresión</span>
-                <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Color de hoja milimétrica">
-                  <span class="lg-liquid-glider" aria-hidden="true"></span>
-                  ${Object.entries(engine.MILLIMETER_THEMES).map(([k, info]) => `
-                    <button type="button" class="ws-pill-btn ${wsState.milliColor === k ? 'active' : ''}" data-ws-milli-color="${k}">
-                      <span class="ws-color-dot" style="background:${info.mm10};"></span>
-                      ${escapeHtml(info.label.split(' ')[0])}
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
-
-              <div class="ws-control-group">
                 <span class="ws-control-label">Cantidad de hojas</span>
                 <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Cantidad de hojas milimétricas">
                   <span class="lg-liquid-glider" aria-hidden="true"></span>
@@ -898,32 +972,53 @@ window.MatInteractiva = window.MatInteractiva || {};
                 </label>
               </div>
             </div>
-          ` : wsState.activeTab === 'procedimiento' ? `
+          </div>
+        </details>
+      `;
+    } else if (wsState.activeTab === 'procedimiento') {
+      controlsPanelHtml = `
+        <div class="ws-essentials-grid">
+          <div class="ws-control-group">
+            <span class="ws-control-label">Ejercicios por hoja</span>
+            <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Bloques de procedimiento por hoja">
+              <span class="lg-liquid-glider" aria-hidden="true"></span>
+              <button type="button" class="ws-pill-btn ${wsState.procPerPage === 1 ? 'active' : ''}" data-ws-proc-per="1">1 / hoja</button>
+              <button type="button" class="ws-pill-btn ${wsState.procPerPage === 2 ? 'active' : ''}" data-ws-proc-per="2">2 / hoja</button>
+            </div>
+          </div>
+
+          <div class="ws-control-group">
+            <span class="ws-control-label">Pasos numerados</span>
+            <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Cantidad de pasos numerados">
+              <span class="lg-liquid-glider" aria-hidden="true"></span>
+              ${[4, 6, 8].map((n) => `
+                <button type="button" class="ws-pill-btn ${wsState.procSteps === n ? 'active' : ''}" data-ws-proc-steps="${n}" ${wsState.procPerPage === 2 && n > 4 ? 'disabled title="En modo 2/hoja se usan 4 pasos compactos"' : ''}>
+                  ${n} pasos
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="ws-control-group">
+            <span class="ws-control-label">Fondo del área</span>
+            <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Fondo del área de procedimiento">
+              <span class="lg-liquid-glider" aria-hidden="true"></span>
+              <button type="button" class="ws-pill-btn ${wsState.procWorkBg === 'grid' ? 'active' : ''}" data-ws-proc-bg="grid">Cuadrícula</button>
+              <button type="button" class="ws-pill-btn ${wsState.procWorkBg === 'lined' ? 'active' : ''}" data-ws-proc-bg="lined">Renglones</button>
+              <button type="button" class="ws-pill-btn ${wsState.procWorkBg === 'blank' ? 'active' : ''}" data-ws-proc-bg="blank">Blanco</button>
+            </div>
+          </div>
+
+          ${renderPrintActionEssentialHtml()}
+        </div>
+
+        <details class="ws-advanced-accordion no-print" id="ws-advanced-options" ${wsState.advancedOpen ? 'open' : ''}>
+          <summary>Opciones avanzadas</summary>
+          <div class="ws-advanced-body">
             <div class="ws-controls-grid">
               <div class="ws-control-group">
                 <label class="ws-control-label" for="ws-page-size-select">Tamaño de hoja (<span class="ws-page-size-dims">${escapeHtml(sizeSpec.dimsLabel)}</span>)</label>
                 ${renderPageSizeSelectHtml()}
-              </div>
-
-              <div class="ws-control-group">
-                <span class="ws-control-label">Ejercicios por hoja de procedimiento</span>
-                <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Bloques de procedimiento por hoja">
-                  <span class="lg-liquid-glider" aria-hidden="true"></span>
-                  <button type="button" class="ws-pill-btn ${wsState.procPerPage === 1 ? 'active' : ''}" data-ws-proc-per="1">1 por hoja (Amplio)</button>
-                  <button type="button" class="ws-pill-btn ${wsState.procPerPage === 2 ? 'active' : ''}" data-ws-proc-per="2">2 por hoja (Compacto)</button>
-                </div>
-              </div>
-
-              <div class="ws-control-group">
-                <span class="ws-control-label">Filas numeradas de procedimiento</span>
-                <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Cantidad de pasos numerados">
-                  <span class="lg-liquid-glider" aria-hidden="true"></span>
-                  ${[4, 6, 8].map((n) => `
-                    <button type="button" class="ws-pill-btn ${wsState.procSteps === n ? 'active' : ''}" data-ws-proc-steps="${n}" ${wsState.procPerPage === 2 && n > 4 ? 'disabled title="En modo 2/hoja se usan 4 pasos compactos"' : ''}>
-                      ${n} pasos
-                    </button>
-                  `).join('')}
-                </div>
               </div>
 
               <div class="ws-control-group">
@@ -938,16 +1033,6 @@ window.MatInteractiva = window.MatInteractiva || {};
             </div>
 
             <div class="ws-controls-row-secondary">
-              <div class="ws-control-group">
-                <span class="ws-control-label">Fondo del área de cálculo</span>
-                <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Fondo del área de procedimiento">
-                  <span class="lg-liquid-glider" aria-hidden="true"></span>
-                  <button type="button" class="ws-pill-btn ${wsState.procWorkBg === 'grid' ? 'active' : ''}" data-ws-proc-bg="grid">Cuadrícula</button>
-                  <button type="button" class="ws-pill-btn ${wsState.procWorkBg === 'lined' ? 'active' : ''}" data-ws-proc-bg="lined">Renglones</button>
-                  <button type="button" class="ws-pill-btn ${wsState.procWorkBg === 'blank' ? 'active' : ''}" data-ws-proc-bg="blank">Blanco</button>
-                </div>
-              </div>
-
               <div class="ws-control-group">
                 <span class="ws-control-label">Copias a imprimir</span>
                 <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Cantidad de hojas de procedimiento">
@@ -979,29 +1064,53 @@ window.MatInteractiva = window.MatInteractiva || {};
                 </label>
               </div>
             </div>
-          ` : `
+          </div>
+        </details>
+      `;
+    } else {
+      controlsPanelHtml = `
+        <div class="ws-essentials-grid">
+          <div class="ws-control-group">
+            <span class="ws-control-label">Tipo de hoja</span>
+            <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Tipo de rayado o cuadrícula">
+              <span class="lg-liquid-glider" aria-hidden="true"></span>
+              ${engine.NOTEBOOK_TYPES.map((t) => `
+                <button type="button" class="ws-pill-btn ${wsState.nbType === t.id ? 'active' : ''}" data-ws-nb-type="${t.id}" title="${escapeHtml(t.desc)}">
+                  ${escapeHtml(t.shortLabel)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="ws-control-group">
+            <label class="ws-control-label" for="ws-nb-design">Diseño de la hoja</label>
+            <select id="ws-nb-design" class="ws-input-control">
+              ${engine.NOTEBOOK_DESIGNS.map((d) => `
+                <option value="${d.id}" ${wsState.nbDesign === d.id ? 'selected' : ''}>${escapeHtml(d.label)}</option>
+              `).join('')}
+            </select>
+          </div>
+
+          <div class="ws-control-group">
+            <span class="ws-control-label">Color de líneas</span>
+            <div class="ws-density-pills ws-color-pills lg-liquid-group" role="group" aria-label="Color de la hoja para imprimir">
+              <span class="lg-liquid-glider" aria-hidden="true"></span>
+              ${Object.values(engine.NOTEBOOK_COLORS).map((c) => `
+                <button type="button" class="ws-pill-btn ${wsState.nbColor === c.id ? 'active' : ''}" data-ws-nb-color="${c.id}">
+                  <span class="ws-color-dot" style="background:${c.border};"></span>
+                  ${escapeHtml(c.label.split(' ')[0])}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${renderPrintActionEssentialHtml()}
+        </div>
+
+        <details class="ws-advanced-accordion no-print" id="ws-advanced-options" ${wsState.advancedOpen ? 'open' : ''}>
+          <summary>Opciones avanzadas y encabezado</summary>
+          <div class="ws-advanced-body">
             <div class="ws-controls-grid ws-nb-top-grid">
-              <div class="ws-control-group">
-                <span class="ws-control-label">Tipo de hoja</span>
-                <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Tipo de rayado o cuadrícula">
-                  <span class="lg-liquid-glider" aria-hidden="true"></span>
-                  ${engine.NOTEBOOK_TYPES.map((t) => `
-                    <button type="button" class="ws-pill-btn ${wsState.nbType === t.id ? 'active' : ''}" data-ws-nb-type="${t.id}" title="${escapeHtml(t.desc)}">
-                      ${escapeHtml(t.shortLabel)}
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
-
-              <div class="ws-control-group">
-                <label class="ws-control-label" for="ws-nb-design">Diseño de la hoja</label>
-                <select id="ws-nb-design" class="ws-input-control">
-                  ${engine.NOTEBOOK_DESIGNS.map((d) => `
-                    <option value="${d.id}" ${wsState.nbDesign === d.id ? 'selected' : ''}>${escapeHtml(d.label)}</option>
-                  `).join('')}
-                </select>
-              </div>
-
               <div class="ws-control-group">
                 <label class="ws-control-label" for="ws-page-size-select">Tamaño de hoja (<span class="ws-page-size-dims">${escapeHtml(sizeSpec.dimsLabel)}</span>)</label>
                 ${renderPageSizeSelectHtml()}
@@ -1043,19 +1152,6 @@ window.MatInteractiva = window.MatInteractiva || {};
 
             <div class="ws-controls-row-secondary">
               <div class="ws-control-group">
-                <span class="ws-control-label">Color de líneas y diseño</span>
-                <div class="ws-density-pills ws-color-pills lg-liquid-group" role="group" aria-label="Color de la hoja para imprimir">
-                  <span class="lg-liquid-glider" aria-hidden="true"></span>
-                  ${Object.values(engine.NOTEBOOK_COLORS).map((c) => `
-                    <button type="button" class="ws-pill-btn ${wsState.nbColor === c.id ? 'active' : ''}" data-ws-nb-color="${c.id}">
-                      <span class="ws-color-dot" style="background:${c.border};"></span>
-                      ${escapeHtml(c.label.split(' ')[0])}
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
-
-              <div class="ws-control-group">
                 <span class="ws-control-label">Cantidad de hojas</span>
                 <div class="ws-density-pills lg-liquid-group" role="group" aria-label="Cantidad de hojas para imprimir">
                   <span class="lg-liquid-glider" aria-hidden="true"></span>
@@ -1074,11 +1170,42 @@ window.MatInteractiva = window.MatInteractiva || {};
                 </label>
               </div>
             </div>
-          `}
+          </div>
+        </details>
+      `;
+    }
+
+    container.innerHTML = `
+      <div class="ws-workspace" data-ws-active-tab="${wsState.activeTab}">
+        <!-- Cabecera de Herramienta -->
+        <section class="subject-header-card no-print">
+          <div class="subject-header-top">
+            <div class="subject-header-title-wrap">
+              <div class="subject-header-symbol has-artwork">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('cuaderno', 48) : '🖨️'}</div>
+              <div>
+                <h1 class="subject-header-title">Cuaderno y Hojas Imprimibles</h1>
+                <p class="subject-header-desc">
+                  Prepara e imprime con ajuste automático al tamaño de hoja que elijas: <strong>ejercicios a lápiz</strong>,
+                  <strong>solucionario paso a paso</strong>, <strong>hojas milimétricas</strong>, <strong>procedimiento</strong> y <strong>raya o cuadrícula</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
         </section>
 
-        <!-- Selector Manual de 30 Ejercicios (visible en pestaña de Ejercicios) -->
-        ${wsState.activeTab === 'ejercicios' ? renderManualSelectorHtml() : ''}
+        <!-- Pestañas Compactas de Impresión Separada (5 módulos) -->
+        <div class="ws-tabs-bar ws-tabs-compact no-print" role="tablist" aria-label="Secciones de impresión separada">
+          <button type="button" role="tab" aria-selected="${wsState.activeTab === 'ejercicios'}" class="ws-tab-btn ${wsState.activeTab === 'ejercicios' ? 'active' : ''}" data-ws-tab="ejercicios">Ejercicios</button>
+          <button type="button" role="tab" aria-selected="${wsState.activeTab === 'solucionario'}" class="ws-tab-btn ${wsState.activeTab === 'solucionario' ? 'active' : ''}" data-ws-tab="solucionario">Solucionario</button>
+          <button type="button" role="tab" aria-selected="${wsState.activeTab === 'milimetrica'}" class="ws-tab-btn ${wsState.activeTab === 'milimetrica' ? 'active' : ''}" data-ws-tab="milimetrica">Milimétricas</button>
+          <button type="button" role="tab" aria-selected="${wsState.activeTab === 'procedimiento'}" class="ws-tab-btn ${wsState.activeTab === 'procedimiento' ? 'active' : ''}" data-ws-tab="procedimiento">Procedimiento</button>
+          <button type="button" role="tab" aria-selected="${wsState.activeTab === 'hojas'}" class="ws-tab-btn ${wsState.activeTab === 'hojas' ? 'active' : ''}" data-ws-tab="hojas">Hojas</button>
+        </div>
+
+        <!-- Panel de Controles Específico de la Pestaña -->
+        <section class="content-card ws-controls-panel no-print">
+          ${controlsPanelHtml}
+        </section>
 
         <!-- Área Imprimible Exclusiva de la Pestaña Activa -->
         <div id="ws-printable-mount" class="ws-printable-mount">
@@ -1126,11 +1253,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     const prevScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
     const engine = ns.WorksheetEngine;
     const sizeSpec = engine.getPageSizeSpec(wsState.pageSize);
-    const maxCustomH = wsState.pageSize === 'oficio' ? 33 : wsState.pageSize === 'a4' ? 27.5 : 25.5;
-    const nbTypeObj = engine.NOTEBOOK_TYPES.find((t) => t.id === wsState.nbType) || engine.NOTEBOOK_TYPES[0];
-    const nbColorObj = engine.NOTEBOOK_COLORS[wsState.nbColor] || engine.NOTEBOOK_COLORS.azul;
-    const selCount = getSelectedExercises().length;
-    const exPagesCount = selCount ? Math.ceil(selCount / wsState.perPage) : 0;
+    const maxCustomH = wsState.milliHeader ? Math.floor(sizeSpec.usableHWithHeader / 10) : Math.floor(sizeSpec.usableH / 10);
 
     container.querySelectorAll('.ws-page-size-dims').forEach((el) => {
       el.textContent = sizeSpec.dimsLabel;
@@ -1192,18 +1315,6 @@ window.MatInteractiva = window.MatInteractiva || {};
         customHInp.value = String(maxCustomH);
       }
     }
-
-    const tabSubs = {
-      ejercicios: `${selCount} ejercicios · ${wsState.perPage}/hoja (${exPagesCount} hojas)`,
-      solucionario: `Máx. ${wsState.solutionPerPage}/hoja · Sin saltarse pasos`,
-      milimetrica: `${sizeSpec.label.split(' ')[0]} · ${wsState.milliCoverage === 'full' ? 'Hoja completa' : 'Área específica'}`,
-      procedimiento: `Plantilla paso a paso · ${wsState.procPerPage}/hoja`,
-      hojas: `${nbTypeObj.shortLabel} · ${nbColorObj.label.split(' ')[0]}`
-    };
-    Object.entries(tabSubs).forEach(([tabKey, text]) => {
-      const subEl = container.querySelector(`[data-ws-tab="${tabKey}"] .ws-tab-sub`);
-      if (subEl) subEl.textContent = text;
-    });
 
     if (activeGroupEl) {
       syncWorksheetGliders(container, animateGlider, activeGroupEl);
@@ -1272,7 +1383,110 @@ window.MatInteractiva = window.MatInteractiva || {};
     notice.textContent = message;
   }
 
+  function bindDelegatedWorksheetEvents(container) {
+    if (delegatedContainers.has(container)) return;
+    delegatedContainers.add(container);
+
+    container.addEventListener('click', (ev) => {
+      const target = ev.target && typeof ev.target.closest === 'function' ? ev.target : null;
+      if (!target) return;
+
+      const tabBtn = target.closest('[data-ws-tab]');
+      if (tabBtn && container.contains(tabBtn)) {
+        wsState.activeTab = tabBtn.getAttribute('data-ws-tab');
+        rerenderPreservingScroll(container);
+        return;
+      }
+
+      const pickBtn = target.closest('[data-ws-pick-n]');
+      if (pickBtn && container.contains(pickBtn) && wsState.pool) {
+        const n = Number(pickBtn.getAttribute('data-ws-pick-n'));
+        wsState.selectedIds = new Set(
+          wsState.pool.exercises.slice(0, Math.max(0, Math.min(30, n))).map((e) => e.id)
+        );
+        container.querySelectorAll('[data-ws-check]').forEach((cb) => {
+          const id = cb.getAttribute('data-ws-check');
+          const checked = wsState.selectedIds.has(id);
+          cb.checked = checked;
+          cb.closest('.ws-manual-item')?.classList.toggle('is-checked', checked);
+        });
+        refreshMountOnly(container);
+        return;
+      }
+
+      const pillBtn = target.closest('.ws-pill-btn');
+      if (!pillBtn || !container.contains(pillBtn) || pillBtn.disabled) return;
+      const groupEl = pillBtn.closest('.lg-liquid-group');
+
+      if (pillBtn.hasAttribute('data-ws-per-page')) {
+        wsState.perPage = ns.WorksheetEngine.normalizeExercisePerPage(pillBtn.getAttribute('data-ws-per-page'));
+        syncControlsAndRefreshPreview(container, true, groupEl);
+      } else if (pillBtn.hasAttribute('data-ws-sol-per-page')) {
+        wsState.solutionPerPage = ns.WorksheetEngine.normalizeSolutionPerPage(pillBtn.getAttribute('data-ws-sol-per-page'));
+        syncControlsAndRefreshPreview(container, true, groupEl);
+      } else if (pillBtn.hasAttribute('data-ws-paper-style')) {
+        wsState.paperStyle = pillBtn.getAttribute('data-ws-paper-style');
+        syncControlsAndRefreshPreview(container, true, groupEl);
+      } else if (pillBtn.hasAttribute('data-ws-milli-coverage')) {
+        wsState.milliCoverage = pillBtn.getAttribute('data-ws-milli-coverage') === 'region' ? 'region' : 'full';
+        if (wsState.milliCoverage === 'region') {
+          wsState.advancedOpen = true;
+          const adv = container.querySelector('#ws-advanced-options');
+          if (adv && !adv.open) adv.open = true;
+        }
+        syncControlsAndRefreshPreview(container, true, groupEl);
+      } else if (pillBtn.hasAttribute('data-ws-milli-color')) {
+        wsState.milliColor = pillBtn.getAttribute('data-ws-milli-color');
+        syncControlsAndRefreshPreview(container, true, groupEl);
+      } else if (pillBtn.hasAttribute('data-ws-milli-copies')) {
+        wsState.milliCopies = Number(pillBtn.getAttribute('data-ws-milli-copies')) || 1;
+        syncControlsAndRefreshPreview(container, true, groupEl);
+      } else if (pillBtn.hasAttribute('data-ws-proc-per')) {
+        wsState.procPerPage = Number(pillBtn.getAttribute('data-ws-proc-per')) === 2 ? 2 : 1;
+        if (wsState.procPerPage === 2 && wsState.procSteps > 4) {
+          wsState.procSteps = 4;
+        }
+        syncControlsAndRefreshPreview(container, true);
+      } else if (pillBtn.hasAttribute('data-ws-proc-steps')) {
+        wsState.procSteps = Number(pillBtn.getAttribute('data-ws-proc-steps')) || 6;
+        syncControlsAndRefreshPreview(container, true, groupEl);
+      } else if (pillBtn.hasAttribute('data-ws-proc-bg')) {
+        wsState.procWorkBg = pillBtn.getAttribute('data-ws-proc-bg') || 'grid';
+        syncControlsAndRefreshPreview(container, true, groupEl);
+      } else if (pillBtn.hasAttribute('data-ws-proc-copies')) {
+        wsState.procCopies = Number(pillBtn.getAttribute('data-ws-proc-copies')) || 1;
+        syncControlsAndRefreshPreview(container, true, groupEl);
+      } else if (pillBtn.hasAttribute('data-ws-nb-type')) {
+        wsState.nbType = pillBtn.getAttribute('data-ws-nb-type') || 'raya';
+        syncControlsAndRefreshPreview(container, true, groupEl);
+      } else if (pillBtn.hasAttribute('data-ws-nb-color')) {
+        wsState.nbColor = pillBtn.getAttribute('data-ws-nb-color') || 'azul';
+        syncControlsAndRefreshPreview(container, true, groupEl);
+      } else if (pillBtn.hasAttribute('data-ws-nb-copies')) {
+        wsState.nbCopies = Number(pillBtn.getAttribute('data-ws-nb-copies')) || 1;
+        syncControlsAndRefreshPreview(container, true, groupEl);
+      }
+    });
+
+    container.addEventListener('change', (ev) => {
+      const cb = ev.target && typeof ev.target.closest === 'function'
+        ? ev.target.closest('[data-ws-check]')
+        : null;
+      if (!cb || !container.contains(cb)) return;
+      const id = cb.getAttribute('data-ws-check');
+      if (cb.checked) {
+        wsState.selectedIds.add(id);
+      } else {
+        wsState.selectedIds.delete(id);
+      }
+      cb.closest('.ws-manual-item')?.classList.toggle('is-checked', cb.checked);
+      refreshMountOnly(container);
+    });
+  }
+
   function bindWorksheetEvents(container) {
+    bindDelegatedWorksheetEvents(container);
+
     container.querySelector('#btn-ws-print-active')?.addEventListener('click', async () => {
       syncDynamicPageSizeStyle(wsState.pageSize);
       if (ns.Native && typeof ns.Native.print === 'function') {
@@ -1288,11 +1502,16 @@ window.MatInteractiva = window.MatInteractiva || {};
       }
     });
 
-    container.querySelectorAll('[data-ws-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        wsState.activeTab = btn.getAttribute('data-ws-tab');
-        rerenderPreservingScroll(container);
-      });
+    const advancedEl = container.querySelector('#ws-advanced-options');
+    advancedEl?.addEventListener('toggle', () => {
+      wsState.advancedOpen = advancedEl.open;
+      if (advancedEl.open) {
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => syncWorksheetGliders(container, false));
+        } else {
+          syncWorksheetGliders(container, false);
+        }
+      }
     });
 
     container.querySelector('#ws-page-size-select')?.addEventListener('change', (ev) => {
@@ -1328,28 +1547,7 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     container.querySelector('#ws-custom-title')?.addEventListener('input', (ev) => {
       wsState.customTitle = ev.target.value;
-      refreshMountOnly(container);
-    });
-
-    container.querySelectorAll('[data-ws-per-page]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        wsState.perPage = ns.WorksheetEngine.normalizeExercisePerPage(btn.getAttribute('data-ws-per-page'));
-        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
-      });
-    });
-
-    container.querySelectorAll('[data-ws-sol-per-page]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        wsState.solutionPerPage = ns.WorksheetEngine.normalizeSolutionPerPage(btn.getAttribute('data-ws-sol-per-page'));
-        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
-      });
-    });
-
-    container.querySelectorAll('[data-ws-paper-style]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        wsState.paperStyle = btn.getAttribute('data-ws-paper-style');
-        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
-      });
+      scheduleDebounced('customTitle', () => refreshMountOnly(container), 180);
     });
 
     container.querySelector('#ws-toggle-student-header')?.addEventListener('change', (ev) => {
@@ -1394,49 +1592,13 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     container.querySelector('#ws-selector-search')?.addEventListener('input', (ev) => {
       wsState.selectorSearch = ev.target.value;
-      const curPos = ev.target.selectionStart;
-      rerenderPreservingScroll(container);
-      const nextInp = container.querySelector('#ws-selector-search');
-      if (nextInp) {
-        nextInp.focus();
-        try { nextInp.setSelectionRange(curPos, curPos); } catch (_) {}
-      }
-    });
-
-    container.querySelectorAll('[data-ws-pick-n]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const n = Number(btn.getAttribute('data-ws-pick-n'));
-        wsState.selectedIds = new Set(
-          wsState.pool.exercises.slice(0, Math.max(0, Math.min(30, n))).map((e) => e.id)
-        );
-        rerenderPreservingScroll(container);
-      });
-    });
-
-    container.querySelectorAll('[data-ws-check]').forEach((cb) => {
-      cb.addEventListener('change', () => {
-        const id = cb.getAttribute('data-ws-check');
-        if (cb.checked) {
-          wsState.selectedIds.add(id);
-        } else {
-          wsState.selectedIds.delete(id);
-        }
-        cb.closest('.ws-manual-item')?.classList.toggle('is-checked', cb.checked);
-        refreshMountOnly(container);
-      });
+      scheduleDebounced('selectorSearch', () => filterManualSelectorItemsInPlace(container), 150);
     });
 
     // Controles de hojas milimétricas (Pestaña 3)
     container.querySelector('#ws-milli-type')?.addEventListener('change', (ev) => {
       wsState.milliType = ev.target.value;
       syncControlsAndRefreshPreview(container, false);
-    });
-
-    container.querySelectorAll('[data-ws-milli-coverage]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        wsState.milliCoverage = btn.getAttribute('data-ws-milli-coverage') === 'region' ? 'region' : 'full';
-        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
-      });
     });
 
     container.querySelector('#ws-milli-region')?.addEventListener('change', (ev) => {
@@ -1448,7 +1610,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       const val = Number(ev.target.value);
       if (Number.isFinite(val) && val >= 6 && val <= 19) {
         wsState.milliCustomW = val;
-        refreshMountOnly(container);
+        scheduleDebounced('milliCustomW', () => refreshMountOnly(container), 180);
       }
     });
 
@@ -1456,22 +1618,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       const val = Number(ev.target.value);
       if (Number.isFinite(val) && val >= 6 && val <= 33) {
         wsState.milliCustomH = val;
-        refreshMountOnly(container);
+        scheduleDebounced('milliCustomH', () => refreshMountOnly(container), 180);
       }
-    });
-
-    container.querySelectorAll('[data-ws-milli-color]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        wsState.milliColor = btn.getAttribute('data-ws-milli-color');
-        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
-      });
-    });
-
-    container.querySelectorAll('[data-ws-milli-copies]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        wsState.milliCopies = Number(btn.getAttribute('data-ws-milli-copies')) || 1;
-        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
-      });
     });
 
     container.querySelector('#ws-toggle-milli-header')?.addEventListener('change', (ev) => {
@@ -1480,40 +1628,9 @@ window.MatInteractiva = window.MatInteractiva || {};
     });
 
     // Controles de Hoja de Procedimiento (Pestaña 4)
-    container.querySelectorAll('[data-ws-proc-per]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        wsState.procPerPage = Number(btn.getAttribute('data-ws-proc-per')) === 2 ? 2 : 1;
-        if (wsState.procPerPage === 2 && wsState.procSteps > 4) {
-          wsState.procSteps = 4;
-        }
-        syncControlsAndRefreshPreview(container, true);
-      });
-    });
-
-    container.querySelectorAll('[data-ws-proc-steps]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        wsState.procSteps = Number(btn.getAttribute('data-ws-proc-steps')) || 6;
-        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
-      });
-    });
-
-    container.querySelectorAll('[data-ws-proc-bg]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        wsState.procWorkBg = btn.getAttribute('data-ws-proc-bg') || 'grid';
-        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
-      });
-    });
-
-    container.querySelectorAll('[data-ws-proc-copies]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        wsState.procCopies = Number(btn.getAttribute('data-ws-proc-copies')) || 1;
-        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
-      });
-    });
-
     container.querySelector('#ws-proc-title')?.addEventListener('input', (ev) => {
       wsState.procTitle = ev.target.value;
-      refreshMountOnly(container);
+      scheduleDebounced('procTitle', () => refreshMountOnly(container), 180);
     });
 
     container.querySelector('#ws-proc-just')?.addEventListener('change', (ev) => {
@@ -1532,13 +1649,6 @@ window.MatInteractiva = window.MatInteractiva || {};
     });
 
     // Controles de Hojas para Imprimir (Pestaña 5)
-    container.querySelectorAll('[data-ws-nb-type]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        wsState.nbType = btn.getAttribute('data-ws-nb-type') || 'raya';
-        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
-      });
-    });
-
     container.querySelector('#ws-nb-design')?.addEventListener('change', (ev) => {
       wsState.nbDesign = ev.target.value || 'margen';
       syncControlsAndRefreshPreview(container, false);
@@ -1551,26 +1661,12 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     container.querySelector('#ws-nb-name')?.addEventListener('input', (ev) => {
       wsState.nbName = ev.target.value;
-      refreshMountOnly(container);
+      scheduleDebounced('nbName', () => refreshMountOnly(container), 180);
     });
 
     container.querySelector('#ws-nb-date')?.addEventListener('input', (ev) => {
       wsState.nbDate = ev.target.value;
-      refreshMountOnly(container);
-    });
-
-    container.querySelectorAll('[data-ws-nb-color]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        wsState.nbColor = btn.getAttribute('data-ws-nb-color') || 'azul';
-        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
-      });
-    });
-
-    container.querySelectorAll('[data-ws-nb-copies]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        wsState.nbCopies = Number(btn.getAttribute('data-ws-nb-copies')) || 1;
-        syncControlsAndRefreshPreview(container, true, btn.closest('.lg-liquid-group'));
-      });
+      scheduleDebounced('nbDate', () => refreshMountOnly(container), 180);
     });
 
     container.querySelector('#ws-nb-show-header')?.addEventListener('change', (ev) => {

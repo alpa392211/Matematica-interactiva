@@ -7459,6 +7459,14 @@ window.MatInteractiva = window.MatInteractiva || {};
     try { ns.App?.syncFloatingAiFab?.(); } catch (_) {}
   }
 
+  function resetPrepMatScroll() {
+    try {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } catch (_) {
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+    }
+  }
+
   function renderConfigView(container) {
     clearTimerAndKeys();
     syncExamLockdown(false);
@@ -7472,7 +7480,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       <header class="prepmat-hero-header">
         <div class="prepmat-hero-top">
           <div class="prepmat-brand-lockup">
-            <div class="prepmat-brand-emblem" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('prepmat', 48) : '🎓'}</div>
+            <div class="prepmat-brand-emblem has-artwork" aria-hidden="true">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('prepmat', 48) : '🎓'}</div>
             <div class="prepmat-brand-text">
               <span class="prepmat-brand-eyebrow">MATETIC · EVALUACIÓN ADAPTATIVA</span>
               <div class="prepmat-wordmark-row">
@@ -7861,6 +7869,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       container.querySelectorAll('[data-pm-start-topic]').forEach((cardBtn) => {
         cardBtn.textContent = `▶ Evaluar (${uiState.selectedCount})`;
       });
+      syncCustomBuilderUi();
     });
 
     activateSegmentedTab('[data-pm-style]', (btn) => {
@@ -7907,32 +7916,52 @@ window.MatInteractiva = window.MatInteractiva || {};
         haptic('light');
         const id = btn.getAttribute('data-pm-custom-topic');
         const idx = uiState.customTopics.indexOf(id);
+        let isSelected = false;
         if (idx >= 0) {
           uiState.customTopics.splice(idx, 1);
+          isSelected = false;
         } else if (uiState.customTopics.length < 6) {
           uiState.customTopics.push(id);
+          isSelected = true;
         } else {
           showPrepMatNotice('Máximo 6 ramas en el constructor', 'info');
           return;
         }
-        const wasOpen = container.querySelector('#pm-custom-builder-details')?.open;
-        renderConfigView(container);
-        if (wasOpen) {
-          const det = container.querySelector('#pm-custom-builder-details');
-          if (det) det.open = true;
+        btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        const checkEl = btn.querySelector('.pm-custom-check');
+        if (checkEl) checkEl.textContent = isSelected ? '✓' : '+';
+        const card = btn.closest('.pm-custom-card');
+        if (card) {
+          card.classList.toggle('is-selected', isSelected);
+          const existingWeightBtn = card.querySelector('[data-pm-custom-weight]');
+          if (isSelected && !existingWeightBtn) {
+            const w = Number(uiState.customWeights[id]) === 2 ? 2 : 1;
+            const weightBtn = document.createElement('button');
+            weightBtn.type = 'button';
+            weightBtn.className = 'pm-weight-btn';
+            weightBtn.setAttribute('data-pm-custom-weight', id);
+            weightBtn.title = 'Cambiar peso en el examen';
+            weightBtn.textContent = `Peso ${w}×`;
+            card.appendChild(weightBtn);
+          } else if (!isSelected && existingWeightBtn) {
+            existingWeightBtn.remove();
+          }
         }
+        syncCustomBuilderUi();
       });
     });
 
-    container.querySelectorAll('[data-pm-custom-weight]').forEach((btn) => {
-      btn.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        haptic('light');
-        const id = btn.getAttribute('data-pm-custom-weight');
-        const nextW = Number(uiState.customWeights[id]) === 2 ? 1 : 2;
-        uiState.customWeights[id] = nextW;
-        btn.textContent = `Peso ${nextW}×`;
-      });
+    container.querySelector('.pm-custom-grid')?.addEventListener('click', (ev) => {
+      const btn = ev.target && typeof ev.target.closest === 'function'
+        ? ev.target.closest('[data-pm-custom-weight]')
+        : null;
+      if (!btn) return;
+      ev.stopPropagation();
+      haptic('light');
+      const id = btn.getAttribute('data-pm-custom-weight');
+      const nextW = Number(uiState.customWeights[id]) === 2 ? 1 : 2;
+      uiState.customWeights[id] = nextW;
+      btn.textContent = `Peso ${nextW}×`;
     });
 
     container.querySelector('#btn-pm-start-custom')?.addEventListener('click', () => {
@@ -8089,6 +8118,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     syncExamLockdown(exam.mode === 'simulacro');
     startTimerLoop(container);
     renderExamView(container);
+    resetPrepMatScroll();
   }
 
   function startTimerLoop(container) {
@@ -8170,6 +8200,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     const isDone = q.isAnswered;
     const isLocked = (isTraining && isDone) || Boolean(q.timedOut);
     const qType = q.questionType || 'choice';
+    const isChoiceLike = qType === 'choice' || qType === 'find_error';
+    const isSubmitDisabled = (isChoiceLike && uiState.selectedOptionIndex === null) || (qType === 'open' && !String(uiState.openAnswerDraft || '').trim());
     const canNavigateSimulacro = isSimulacro && exam.timedMode !== 'per_question';
     if (isSimulacro) {
       uiState.selectedOptionIndex = (q.userSelectedIndex !== null && q.userSelectedIndex !== undefined)
@@ -8348,12 +8380,12 @@ window.MatInteractiva = window.MatInteractiva || {};
           <div class="prepmat-action-btns">
             ${canNavigateSimulacro ? `
               <button type="button" class="btn btn-outline btn-sm" id="btn-pm-prev-q" ${exam.currentIndex === 0 ? 'disabled' : ''}>← Anterior</button>
-              <button type="button" class="btn btn-primary" id="btn-pm-submit-opt" ${(qType === 'choice' && uiState.selectedOptionIndex === null) || (qType === 'open' && !String(uiState.openAnswerDraft || '').trim()) ? 'disabled' : ''}>
+              <button type="button" class="btn btn-primary" id="btn-pm-submit-opt" ${isSubmitDisabled ? 'disabled' : ''}>
                 ${ExamEngine.hasNextQuestion() ? 'Guardar y siguiente →' : 'Guardar respuesta ✓'}
               </button>
               <button type="button" class="btn btn-outline btn-sm" id="btn-pm-finish-simulacro">✓ Entregar simulacro</button>
             ` : (!(isTraining && isDone) ? `
-              <button type="button" class="btn btn-primary" id="btn-pm-submit-opt" ${(qType === 'choice' && uiState.selectedOptionIndex === null) || (qType === 'open' && !String(uiState.openAnswerDraft || '').trim()) ? 'disabled' : ''}>
+              <button type="button" class="btn btn-primary" id="btn-pm-submit-opt" ${isSubmitDisabled ? 'disabled' : ''}>
                 ${isTraining ? '✓ Comprobar respuesta' : (ExamEngine.hasNextQuestion() ? 'Confirmar y siguiente →' : 'Confirmar y finalizar ✓')}
               </button>
             ` : `
@@ -8526,6 +8558,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         haptic('light');
         ExamEngine.goToQuestion(targetIdx, uiState.totalSeconds);
         renderExamView(container);
+        resetPrepMatScroll();
       });
     });
 
@@ -8534,6 +8567,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       haptic('light');
       ExamEngine.goToQuestion(exam.currentIndex - 1, uiState.totalSeconds);
       renderExamView(container);
+      resetPrepMatScroll();
     });
 
     container.querySelector('#btn-pm-finish-simulacro')?.addEventListener('click', (ev) => {
@@ -8622,13 +8656,15 @@ window.MatInteractiva = window.MatInteractiva || {};
     const q = ExamEngine.getCurrentQuestion();
     if (!exam || !q) return;
     const qType = q.questionType || 'choice';
-    if (qType === 'choice' && uiState.selectedOptionIndex === null) return;
+    const isChoiceLike = qType === 'choice' || qType === 'find_error';
+    if (isChoiceLike && uiState.selectedOptionIndex === null) return;
     if (qType === 'open' && !String(uiState.openAnswerDraft || '').trim()) return;
 
     const finishOrAdvanceSimulacro = () => {
       haptic('confirm');
       if (ExamEngine.hasNextQuestion()) {
         advanceExam(container, { silent: true });
+        resetPrepMatScroll();
       } else if (exam.timedMode === 'per_question') {
         ExamEngine.finalizeSimulacro(uiState.totalSeconds);
         finishExam(container);
@@ -8692,6 +8728,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         uiState.questionRemainingSeconds = ExamEngine.currentExam.questionTimeLimitSeconds || 90;
       }
       renderExamView(container);
+      resetPrepMatScroll();
     } else {
       finishExam(container);
     }
@@ -8712,6 +8749,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     uiState.lastXpEarned = grantMateticXP(summary);
     haptic(summary.percentage >= 60 ? 'achievement' : 'confirm');
     renderResultsView(container);
+    resetPrepMatScroll();
   }
 
   function renderResultsView(container) {
@@ -8730,6 +8768,41 @@ window.MatInteractiva = window.MatInteractiva || {};
       : summary.percentage >= 60
         ? '👏 ¡Buen desempeño analítico!'
         : '📚 Oportunidad de refuerzo conceptual';
+
+    const seenBranchIds = new Set();
+    const unifiedBranches = Object.keys(summary.byTopic || {})
+      .filter((tId) => {
+        if (seenBranchIds.has(tId)) return false;
+        seenBranchIds.add(tId);
+        return true;
+      })
+      .map((tId) => {
+        const st = summary.byTopic[tId];
+        const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
+        const tMeta = TOPICS.find((t) => t.id === tId);
+        return {
+          topicId: tId,
+          topicName: st.topicName || (tMeta ? tMeta.name : tId),
+          correct: st.correct,
+          total: st.total,
+          pct,
+          curriculum: tMeta ? tMeta.curriculum : null
+        };
+      })
+      .sort((a, b) => a.pct - b.pct || b.total - a.total || a.topicName.localeCompare(b.topicName));
+
+    const highPriorityCount = unifiedBranches.filter((b) => b.pct < 60).length;
+    const reinforceCount = unifiedBranches.filter((b) => b.pct >= 60 && b.pct < 80).length;
+    const paceLabel = summary.paceStatus === 'rapido'
+      ? '⚡ Rápido'
+      : summary.paceStatus === 'en_ritmo'
+        ? '✅ En ritmo ideal'
+        : '⏳ Conviene practicar velocidad';
+    const priorityInsight = highPriorityCount > 0
+      ? `${highPriorityCount} ${highPriorityCount === 1 ? 'rama requiere' : 'ramas requieren'} prioridad alta${reinforceCount > 0 ? ` y ${reinforceCount} reforzar` : ''}.`
+      : reinforceCount > 0
+        ? `${reinforceCount} ${reinforceCount === 1 ? 'rama conviene' : 'ramas convienen'} reforzar para alcanzar dominio.`
+        : 'Excelente dominio general; mantén tu nivel con los formularios de referencia.';
 
     container.innerHTML = `
       <div class="content-card prepmat-results-hero">
@@ -8769,86 +8842,39 @@ window.MatInteractiva = window.MatInteractiva || {};
         </section>
       ` : ''}
 
-      ${(summary.recommendedTopics && summary.recommendedTopics.length) ? `
-        <section class="content-card prepmat-study-route-card">
+      ${unifiedBranches.length ? `
+        <section class="content-card prepmat-study-route-card" aria-label="Plan de refuerzo, ritmo y diagnóstico por rama">
           <div class="prepmat-route-head">
             <div>
-              <h2>🗺️ ${summary.adaptive ? 'Ruta de Estudio Personalizada (Diagnóstico)' : 'Plan de Refuerzo y Ritmo'}</h2>
+              <h2>🗺️ ${summary.adaptive ? 'Ruta de Estudio Personalizada y Diagnóstico por Rama' : 'Plan de Refuerzo, Ritmo y Diagnóstico por Rama'}</h2>
               <p class="theory-paragraph no-margin">
-                Ritmo: <strong>${summary.avgSecondsPerQ}s/reactivo</strong> (${summary.paceStatus === 'rapido' ? '⚡ Rápido' : summary.paceStatus === 'en_ritmo' ? '✅ En ritmo ideal' : '⏳ Conviene practicar velocidad'}).
-                ${summary.recommendedTopics.some((r) => r.pct < 80) ? 'Prioriza los temas con menor dominio usando Teoría y Formularios:' : 'Excelente dominio general; mantén tu nivel con los formularios de referencia:'}
+                Ritmo: <strong>${summary.avgSecondsPerQ}s/reactivo</strong> (${paceLabel}). ${priorityInsight}
               </p>
             </div>
           </div>
           <div class="prepmat-route-list">
-            ${summary.recommendedTopics.slice(0, 4).map((rec) => `
-              <div class="prepmat-route-item">
-                <div>
-                  <strong>${rec.topicName}</strong>
-                  <span class="prepmat-route-score">${rec.correct}/${rec.total} (${rec.pct}%)</span>
-                </div>
-                ${rec.curriculum ? `
-                  <div class="prepmat-route-btns">
-                    <button type="button" class="btn btn-outline btn-sm" data-pm-res-subj="${rec.curriculum.subjectId}" data-pm-res-topic="${rec.curriculum.topicId}">📖 Teoría</button>
-                    <button type="button" class="btn btn-outline btn-sm" data-pm-open-formulas="${rec.curriculum.subjectId}">📄 Fórmulas</button>
-                  </div>
-                ` : ''}
-              </div>
-            `).join('')}
-          </div>
-        </section>
-      ` : ''}
-
-      <div class="prepmat-diag-grid">
-        <section class="content-card">
-          <h2>📊 Desempeño por Dificultad</h2>
-          <div class="prepmat-breakdown-list">
-            ${[
-              { id: 'sencilla', name: 'Base / Fundamentos' },
-              { id: 'media', name: 'Intermedio' },
-              { id: 'alta', name: 'Desafío Analítico' }
-            ].filter((d) => summary.byDifficulty[d.id] && summary.byDifficulty[d.id].total > 0).map((d) => {
-              const st = summary.byDifficulty[d.id];
-              const pct = Math.round((st.correct / st.total) * 100);
+            ${unifiedBranches.map((branch) => {
+              const priorityBadge = branch.pct < 60
+                ? { text: 'Prioridad alta', cls: 'avanzado' }
+                : branch.pct < 80
+                  ? { text: 'Reforzar', cls: 'intermedio' }
+                  : { text: 'Dominado', cls: 'basico' };
               return `
-                <div class="prepmat-breakdown-row">
-                  <div class="prepmat-breakdown-meta">
-                    <span>${d.name}</span>
-                    <strong>${st.correct}/${st.total} (${pct}%)</strong>
+                <div class="prepmat-route-item" style="flex-direction:column;align-items:stretch;gap:0.45rem;">
+                  <div class="prepmat-breakdown-meta" style="align-items:center;flex-wrap:wrap;">
+                    <span style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+                      <strong>${branch.topicName}</strong>
+                      <span class="badge-level ${priorityBadge.cls}">${priorityBadge.text}</span>
+                    </span>
+                    <strong>${branch.correct}/${branch.total} (${branch.pct}%)</strong>
                   </div>
                   <div class="progress-track">
-                    <div class="progress-fill" data-fill-pct="${pct}"></div>
+                    <div class="progress-fill" data-fill-pct="${branch.pct}"></div>
                   </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </section>
-
-        <section class="content-card">
-          <h2>🧭 Diagnóstico por Rama y Repaso</h2>
-          <div class="prepmat-breakdown-list">
-            ${Object.keys(summary.byTopic).map((tId) => {
-              const st = summary.byTopic[tId];
-              const pct = Math.round((st.correct / st.total) * 100);
-              const tMeta = TOPICS.find((t) => t.id === tId);
-              return `
-                <div class="prepmat-breakdown-row">
-                  <div class="prepmat-breakdown-meta">
-                    <span>${st.topicName}</span>
-                    <strong>${st.correct}/${st.total} (${pct}%)</strong>
-                  </div>
-                  <div class="progress-track">
-                    <div class="progress-fill" data-fill-pct="${pct}"></div>
-                  </div>
-                  ${(pct < 80 && tMeta && tMeta.curriculum) ? `
-                    <div class="prepmat-review-chip-row">
-                      <button type="button" class="btn btn-outline btn-sm prepmat-review-chip" data-pm-res-subj="${tMeta.curriculum.subjectId}" data-pm-res-topic="${tMeta.curriculum.topicId}">
-                        📖 ${tMeta.curriculum.label}
-                      </button>
-                      <button type="button" class="btn btn-outline btn-sm prepmat-review-chip" data-pm-open-formulas="${tMeta.curriculum.subjectId}">
-                        📄 Fórmulas
-                      </button>
+                  ${branch.curriculum ? `
+                    <div class="prepmat-route-btns">
+                      <button type="button" class="btn btn-outline btn-sm" data-pm-res-subj="${branch.curriculum.subjectId}" data-pm-res-topic="${branch.curriculum.topicId}">📖 Teoría</button>
+                      <button type="button" class="btn btn-outline btn-sm" data-pm-open-formulas="${branch.curriculum.subjectId}">📄 Fórmulas</button>
                     </div>
                   ` : ''}
                 </div>
@@ -8856,7 +8882,32 @@ window.MatInteractiva = window.MatInteractiva || {};
             }).join('')}
           </div>
         </section>
-      </div>
+      ` : ''}
+
+      <section class="content-card" style="margin-bottom:1.25rem;">
+        <h2>📊 Desempeño por Dificultad</h2>
+        <div class="prepmat-breakdown-list">
+          ${[
+            { id: 'sencilla', name: 'Base / Fundamentos' },
+            { id: 'media', name: 'Intermedio' },
+            { id: 'alta', name: 'Desafío Analítico' }
+          ].filter((d) => summary.byDifficulty[d.id] && summary.byDifficulty[d.id].total > 0).map((d) => {
+            const st = summary.byDifficulty[d.id];
+            const pct = Math.round((st.correct / st.total) * 100);
+            return `
+              <div class="prepmat-breakdown-row">
+                <div class="prepmat-breakdown-meta">
+                  <span>${d.name}</span>
+                  <strong>${st.correct}/${st.total} (${pct}%)</strong>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" data-fill-pct="${pct}"></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </section>
 
       ${summary.timeAccuracyMatrix ? `
         <section class="content-card prepmat-time-matrix-card" aria-label="Matriz Tiempo vs Precisión">

@@ -549,8 +549,36 @@ window.MatInteractiva = window.MatInteractiva || {};
     return (f1 - 8 * f2 + 8 * f3 - f4) / (12 * h);
   }
 
+  function isRemovableHoleAtPoint(fn, x, low, high) {
+    const atLeft = x <= low + 1e-7;
+    const atRight = x >= high - 1e-7;
+    if (atLeft || atRight) {
+      const dir = atLeft ? 1 : -1;
+      const v1 = fn(x + dir * 1e-4);
+      const v2 = fn(x + dir * 1e-5);
+      if (!isFinite(v1) || !isFinite(v2) || Math.abs(v2) >= 1e4) return { ok: false, value: NaN };
+      if (Math.abs(v2) > 5 * Math.max(1, Math.abs(v1))) return { ok: false, value: NaN };
+      if (Math.abs(v2 - v1) > 0.25 * Math.max(1, Math.abs(v2))) return { ok: false, value: NaN };
+      return { ok: true, value: v2 };
+    }
+    const yL1 = fn(x - 1e-4);
+    const yR1 = fn(x + 1e-4);
+    const yL2 = fn(x - 1e-5);
+    const yR2 = fn(x + 1e-5);
+    if (!isFinite(yL1) || !isFinite(yR1) || !isFinite(yL2) || !isFinite(yR2)) {
+      return { ok: false, value: NaN };
+    }
+    if (Math.abs(yL2) >= 1e4 || Math.abs(yR2) >= 1e4) return { ok: false, value: NaN };
+    if (Math.abs(yL2 - yR2) > 1e-2 * Math.max(1, Math.abs(yL2))) return { ok: false, value: NaN };
+    if (Math.abs(yL2) > 5 * Math.max(1, Math.abs(yL1)) || Math.abs(yR2) > 5 * Math.max(1, Math.abs(yR1))) {
+      return { ok: false, value: NaN };
+    }
+    return { ok: true, value: 0.5 * (yL2 + yR2) };
+  }
+
   function numericalIntegral(fn, a, b, n = 200) {
     if (a === b) return 0;
+    if (!isFinite(a) || !isFinite(b)) return NaN;
     const sign = a > b ? -1 : 1;
     const low = Math.min(a, b);
     const high = Math.max(a, b);
@@ -562,13 +590,204 @@ window.MatInteractiva = window.MatInteractiva || {};
       const x = low + i * h;
       let y = fn(x);
       if (!isFinite(y)) {
-        y = fn(x + 1e-7);
-        if (!isFinite(y)) y = 0;
+        const hole = isRemovableHoleAtPoint(fn, x, low, high);
+        if (!hole.ok) return NaN;
+        y = hole.value;
       }
       const weight = (i === 0 || i === steps) ? 1 : (i % 2 === 1 ? 4 : 2);
       sum += weight * y;
     }
     return sign * (h / 3) * sum;
+  }
+
+  /**
+   * Detecta asíntotas verticales o rupturas de dominio en [a, b] para evitar
+   * reportar resultados falsos de Simpson en integrales impropias/divergentes.
+   * No marca huecos removibles (p. ej. (x^2 - 4)/(x - 2) en x = 2).
+   */
+  function hasIntegralDiscontinuity(expr, fn, a, b, y0 = 1) {
+    if (a === b || !isFinite(a) || !isFinite(b)) {
+      return { discontinuous: false };
+    }
+    const low = Math.min(a, b);
+    const high = Math.max(a, b);
+    let evalFn = typeof fn === 'function' ? fn : null;
+    if (!evalFn) {
+      try {
+        const compiled = compileFunction(expr, 'RAD');
+        evalFn = (t) => compiled(t, { y: y0 });
+      } catch (_) {
+        return { discontinuous: false };
+      }
+    }
+
+    const addPrecise = (list, val) => {
+      if (!isFinite(val)) return;
+      if (!list.some((r) => Math.abs(r - val) < 1e-5)) {
+        list.push(val);
+      }
+    };
+
+    // Check 1: raíces de denominadores en el AST sobre [low - 1e-6, high + 1e-6]
+    let targetExpr = String(expr ?? '').trim();
+    if (/^(limite|lim|derivada|deriv|d\/dx|integral|int)\s*\(/i.test(targetExpr) || /\\lim(?![a-zA-Z])/.test(targetExpr)) {
+      const extracted = extractGrapherPayload(targetExpr);
+      if (extracted && extracted.expr) targetExpr = extracted.expr;
+    }
+
+    let ast = null;
+    try {
+      ast = parseToAST(targetExpr);
+    } catch (_) {
+      ast = null;
+    }
+
+    if (ast) {
+      const denNodes = collectDenominatorNodes(ast, []);
+      if (denNodes.length) {
+        const scanMin = low - 1e-6;
+        const scanMax = high + 1e-6;
+        const subDivs = 240;
+        const step = (scanMax - scanMin) / subDivs;
+        const phi = (Math.sqrt(5) - 1) / 2;
+        const denScope = { x: 0, y: y0, c: 0 };
+
+        for (const denNode of denNodes) {
+          const denFn = (x) => {
+            try {
+              denScope.x = x;
+              denScope.y = y0;
+              return evalAST(denNode, denScope, 'RAD');
+            } catch (_) {
+              return NaN;
+            }
+          };
+
+          const candidates = [];
+          findRoots(denFn, scanMin, scanMax, subDivs).forEach((r) => addPrecise(candidates, r));
+
+          // Barrido exacto de enteros y puntos medios
+          for (let xi = Math.ceil(scanMin); xi <= Math.floor(scanMax); xi++) {
+            const dv = denFn(xi);
+            if (isFinite(dv) && Math.abs(dv) < 1e-8) {
+              addPrecise(candidates, xi);
+            }
+          }
+          for (let i = 0; i < subDivs; i++) {
+            const xPrev = scanMin + i * step;
+            const xMid = xPrev + 0.5 * step;
+            const xNext = xPrev + step;
+            const aPrev = Math.abs(denFn(xPrev));
+            const aCurr = Math.abs(denFn(xMid));
+            const aNext = Math.abs(denFn(xNext));
+            if (isFinite(aPrev) && isFinite(aCurr) && isFinite(aNext) &&
+                aCurr <= aPrev && aCurr <= aNext && aCurr < 0.25) {
+              let lo = xPrev;
+              let hi = xNext;
+              let m1 = hi - phi * (hi - lo);
+              let m2 = lo + phi * (hi - lo);
+              let f1 = Math.abs(denFn(m1));
+              let f2 = Math.abs(denFn(m2));
+              for (let it = 0; it < 30; it++) {
+                if (!isFinite(f1) || !isFinite(f2)) break;
+                if (f1 < f2) {
+                  hi = m2; m2 = m1; f2 = f1;
+                  m1 = hi - phi * (hi - lo); f1 = Math.abs(denFn(m1));
+                } else {
+                  lo = m1; m1 = m2; f1 = f2;
+                  m2 = lo + phi * (hi - lo); f2 = Math.abs(denFn(m2));
+                }
+              }
+              const xMinLocal = 0.5 * (lo + hi);
+              if (Math.abs(denFn(xMinLocal)) < 1e-5) {
+                addPrecise(candidates, xMinLocal);
+              }
+            }
+          }
+
+          for (const xr of candidates) {
+            if (xr < low - 1e-7 || xr > high + 1e-7) continue;
+            // Verificar que el denominador realmente se anule cerca de xr
+            if (isFinite(denFn(xr)) && Math.abs(denFn(xr)) > 1e-3 && isFinite(evalFn(xr))) continue;
+
+            const sides = xr <= low + 1e-7 ? [1] : (xr >= high - 1e-7 ? [-1] : [-1, 1]);
+            for (const dir of sides) {
+              const v1 = evalFn(xr + dir * 1e-4);
+              const v2 = evalFn(xr + dir * 1e-6);
+              if (!isFinite(v1) || !isFinite(v2) ||
+                  Math.abs(v1) > 1e4 || Math.abs(v2) > 1e4 ||
+                  Math.abs(v2) > 5 * Math.max(1, Math.abs(v1))) {
+                return { discontinuous: true, point: xr, reason: 'asintota' };
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Check 2: muestreo denso (400 intervalos) para rupturas de dominio y polos (p. ej. tan(x), ln(x), sqrt(x-1))
+    const intervals = 400;
+    const h = (high - low) / intervals;
+    let prevX = low;
+    let prevY = evalFn(low);
+    if (!isFinite(prevY)) {
+      const hole = isRemovableHoleAtPoint(evalFn, low, low, high);
+      if (!hole.ok) {
+        return { discontinuous: true, point: low, reason: 'dominio' };
+      }
+      prevY = hole.value;
+    }
+
+    for (let i = 1; i <= intervals; i++) {
+      const x = i === intervals ? high : low + i * h;
+      let y = evalFn(x);
+      if (!isFinite(y)) {
+        const hole = isRemovableHoleAtPoint(evalFn, x, low, high);
+        if (!hole.ok) {
+          return { discontinuous: true, point: x, reason: 'dominio' };
+        }
+        y = hole.value;
+      }
+
+      if (Math.abs(prevY) > 500 && Math.abs(y) > 500 && prevY * y < 0) {
+        return { discontinuous: true, point: 0.5 * (prevX + x), reason: 'asintota' };
+      }
+
+      if (prevY * y < 0 && Math.abs(y - prevY) > 100) {
+        let lo = prevX;
+        let hi = x;
+        let fLo = prevY;
+        for (let it = 0; it < 14; it++) {
+          const mid = 0.5 * (lo + hi);
+          const fMid = evalFn(mid);
+          if (!isFinite(fMid) || Math.abs(fMid) > 1e4) {
+            return { discontinuous: true, point: mid, reason: 'asintota' };
+          }
+          if (fLo * fMid <= 0) {
+            hi = mid;
+          } else {
+            lo = mid;
+            fLo = fMid;
+          }
+        }
+      }
+
+      const mid = 0.5 * (prevX + x);
+      const ym = evalFn(mid);
+      if (!isFinite(ym)) {
+        const hole = isRemovableHoleAtPoint(evalFn, mid, low, high);
+        if (!hole.ok) {
+          return { discontinuous: true, point: mid, reason: 'dominio' };
+        }
+      } else if (Math.abs(ym) > 1e4) {
+        return { discontinuous: true, point: mid, reason: 'asintota' };
+      }
+
+      prevX = x;
+      prevY = y;
+    }
+
+    return { discontinuous: false };
   }
 
   function findRoots(fn, xMin = -10, xMax = 10, subdivisions = 250) {
@@ -1275,7 +1494,14 @@ window.MatInteractiva = window.MatInteractiva || {};
           if (fnKind === 'integral' || fnKind === 'int') {
             const low = args.length >= 3 ? evaluate(args[1], { x: x0, y: y0 }) : 0;
             const high = args.length >= 3 ? evaluate(args[2], { x: x0, y: y0 }) : x0;
-            const area = numericalIntegral(t => fn(t, { y: y0 }), low, high);
+            const boundLow = Math.min(low, high);
+            const boundHigh = Math.max(low, high);
+            const integrandFn = t => fn(t, { y: y0 });
+            const disc = hasIntegralDiscontinuity(innerExpr, integrandFn, boundLow, boundHigh, y0);
+            const area = disc.discontinuous ? NaN : numericalIntegral(integrandFn, low, high);
+            const integralMath = (disc.discontinuous || !Number.isFinite(area))
+              ? '\\text{No integrable (discontinuidad en el intervalo)}'
+              : `\\int_{${formatNumber(low, 3)}}^{${formatNumber(high, 3)}} f(x)\\,dx = ${formatNumber(area, 5)}`;
             return {
               ok: true,
               kind: 'calculo_integral',
@@ -1290,7 +1516,7 @@ window.MatInteractiva = window.MatInteractiva || {};
               cards: [
                 {
                   label: `Integral definida desde $a = ${formatNumber(low, 3)}$ hasta $b = ${formatNumber(high, 3)}$`,
-                  math: `\\int_{${formatNumber(low, 3)}}^{${formatNumber(high, 3)}} f(x)\\,dx = ${formatNumber(area, 5)}`
+                  math: integralMath
                 },
                 {
                   label: `Valor del integrando en $x_0 = ${x0}$`,
@@ -1374,7 +1600,14 @@ window.MatInteractiva = window.MatInteractiva || {};
       const fn = compileFunction(cleanExpr, 'RAD');
       const val = fn(x0, { y: y0 });
       const deriv = numericalDerivative(t => fn(t, { y: y0 }), x0);
-      const integral0ToX = numericalIntegral(t => fn(t, { y: y0 }), 0, x0);
+      const boundLow = Math.min(0, x0);
+      const boundHigh = Math.max(0, x0);
+      const integrandFn = t => fn(t, { y: y0 });
+      const disc = hasIntegralDiscontinuity(cleanExpr, integrandFn, boundLow, boundHigh, y0);
+      const integral0ToX = disc.discontinuous ? NaN : numericalIntegral(integrandFn, 0, x0);
+      const integralMath = (disc.discontinuous || !Number.isFinite(integral0ToX))
+        ? '\\text{No integrable (discontinuidad en el intervalo)}'
+        : `\\int_{0}^{${x0}} f(t)\\,dt = ${formatNumber(integral0ToX, 5)}`;
 
       const fPos = fn(1.7, { y: y0 });
       const fNeg = fn(-1.7, { y: y0 });
@@ -1399,7 +1632,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           },
           {
             label: `Integral definida de $0$ a $${x0}$`,
-            math: `\\int_{0}^{${x0}} f(t)\\,dt = ${formatNumber(integral0ToX, 5)}`
+            math: integralMath
           },
           {
             label: 'Simetría / Paridad',
@@ -1422,6 +1655,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     compileFunction,
     numericalDerivative,
     numericalIntegral,
+    hasIntegralDiscontinuity,
     findRoots,
     findRemovableDiscontinuities,
     formatNumber,

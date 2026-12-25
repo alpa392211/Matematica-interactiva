@@ -386,9 +386,6 @@
       }
     });
 
-    if (typeof window !== 'undefined') {
-      window.addEventListener('resize', resizeCanvas);
-    }
     return overlay;
   }
 
@@ -404,6 +401,10 @@
     state.overlayEl.hidden = false;
     state.overlayEl.classList.add('open');
     document.body.style.overflow = 'hidden';
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('resize', resizeCanvas);
+      window.addEventListener('resize', resizeCanvas, { passive: true });
+    }
     requestAnimationFrame(() => {
       resizeCanvas();
       syncToolbarState();
@@ -413,6 +414,9 @@
 
   function close() {
     state.isOpen = false;
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('resize', resizeCanvas);
+    }
     if (state.overlayEl) {
       state.overlayEl.classList.remove('open');
       state.overlayEl.hidden = true;

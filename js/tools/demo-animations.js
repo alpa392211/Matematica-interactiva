@@ -1154,8 +1154,10 @@ window.MatInteractiva = window.MatInteractiva || {};
       syncPlayState();
     });
 
+    let resizeTimer = null;
     const onVisibility = () => {
       if (!document.body.contains(cardEl)) {
+        clearTimeout(resizeTimer);
         document.removeEventListener('visibilitychange', onVisibility);
         window.removeEventListener('resize', onResize);
         window.removeEventListener('orientationchange', onResize);
@@ -1165,12 +1167,17 @@ window.MatInteractiva = window.MatInteractiva || {};
     };
     const onResize = () => {
       if (!document.body.contains(cardEl)) {
+        clearTimeout(resizeTimer);
         document.removeEventListener('visibilitychange', onVisibility);
         window.removeEventListener('resize', onResize);
         window.removeEventListener('orientationchange', onResize);
         return;
       }
-      inst.redraw();
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (!document.body.contains(cardEl)) return;
+        inst.redraw();
+      }, 120);
     };
 
     if (typeof IntersectionObserver === 'function') {
@@ -1201,8 +1208,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
 
     document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('resize', onResize);
-    window.addEventListener('orientationchange', onResize);
+    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('orientationchange', onResize, { passive: true });
 
     mountedInstances.add(inst);
     syncSize();
@@ -1212,10 +1219,15 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function refreshAllThemes() {
+    const vh = typeof window !== 'undefined' ? (window.innerHeight || 0) : 0;
     for (const inst of mountedInstances) {
       if (!document.body.contains(inst.cardEl)) {
         mountedInstances.delete(inst);
         continue;
+      }
+      if (vh > 0 && typeof inst.cardEl.getBoundingClientRect === 'function') {
+        const rect = inst.cardEl.getBoundingClientRect();
+        if (rect.bottom <= 0 || rect.top >= vh) continue;
       }
       inst.redraw();
     }

@@ -198,8 +198,9 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   /**
-   * Convierte fracciones con paréntesis posiblemente anidados `(numerador)/(denominador)`
-   * o `(numerador)/denominadorSimple` a `\frac{numerador}{denominador}`.
+   * Convierte una cadena del tipo `(numerador)/(denominador)` o `(numerador)/denominadorSimple`
+   * a `\frac{numerador}{denominador}` sin apropiarse del argumento `(arg)` de una función
+   * precedente (como `sen(x)/x`, `cos(x)/2`, `ln(x)/x`).
    */
   function convertBalancedParenFractions(str) {
     let s = str;
@@ -207,6 +208,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       let changed = false;
       for (let i = 0; i < s.length; i++) {
         if (s[i] === '(') {
+          if (i > 0 && /[a-zA-Z]/.test(s[i - 1])) continue;
           const leftGrp = extractParenGroup(s, i);
           if (!leftGrp) continue;
           let k = leftGrp.endIdx;
@@ -406,6 +408,109 @@ window.MatInteractiva = window.MatInteractiva || {};
     };
   }
 
+  const PLAIN_FN_LATEX_MAP = {
+    arcsen: '\\operatorname{arcsen}',
+    asin: '\\operatorname{arcsen}',
+    arccos: '\\arccos',
+    acos: '\\arccos',
+    arctg: '\\operatorname{arctg}',
+    atan: '\\arctan',
+    sen: '\\operatorname{sen}',
+    sin: '\\operatorname{sen}',
+    cos: '\\cos',
+    tan: '\\tan',
+    tg: '\\tan',
+    sec: '\\sec',
+    csc: '\\csc',
+    cot: '\\cot',
+    ln: '\\ln',
+    log: '\\log'
+  };
+
+  function protectSegments(str, store, matcher) {
+    return str.replace(matcher, (m) => {
+      const idx = store.length;
+      store.push(m);
+      return `\uE000${idx}\uE001`;
+    });
+  }
+
+  function restoreSegments(str, store) {
+    let out = str;
+    for (let pass = 0; pass < 4 && out.includes('\uE000'); pass++) {
+      out = out.replace(/\uE000(\d+)\uE001/g, (_m, idx) => store[Number(idx)] ?? '');
+    }
+    return out;
+  }
+
+  /**
+   * Protege bloques `\begin{...}...\end{...}` y comandos textuales (`\text{...}`,
+   * `\operatorname{...}`, etc.) para sanitizar `pi`/`inf`, `\\cmd` y doble `\operatorname`.
+   */
+  function sanitizeLatexPreview(input) {
+    let s = String(input || '');
+    if (!s) return '';
+
+    // 1. Desenvolver \operatorname{\operatorname{...}} anidados de forma repetida
+    for (let pass = 0; pass < 6; pass++) {
+      const next = s.replace(/\\operatorname\s*\{\s*\\operatorname\s*\{([^{}]*)\}\s*\}/g, '\\operatorname{$1}');
+      if (next === s) break;
+      s = next;
+    }
+
+    // 2. Proteger entornos \begin{...}...\end{...} (no romper separadores de fila `\\`)
+    const envStore = [];
+    s = protectSegments(s, envStore, /\\begin\{([a-zA-Z*]+)\}[\s\S]*?\\end\{\1\}/g);
+
+    // 3. Corregir escapes accidentales \\pi, \\infty, \\sin, ... fuera de entornos
+    s = s.replace(/\\\\(pi|infty|sin|cos|tan|cot|sec|csc|ln|log)(?![a-zA-Z])/g, '\\$1');
+
+    // 4. Proteger \text{...}, \operatorname{...}, \mathrm{...}, \textbf{...}, \mbox{...}
+    const textStore = [];
+    let walked = '';
+    let i = 0;
+    while (i < s.length) {
+      if (s[i] === '\\') {
+        const m = s.slice(i).match(/^\\(text|operatorname|mathrm|textbf|mbox)\s*\{/);
+        if (m) {
+          const braceIdx = i + m[0].length - 1;
+          const grp = extractBracedGroup(s, braceIdx);
+          if (grp) {
+            const idx = textStore.length;
+            textStore.push(s.slice(i, grp.endIdx));
+            walked += `\uE002${idx}\uE003`;
+            i = grp.endIdx;
+            continue;
+          }
+        }
+      }
+      walked += s[i++];
+    }
+    s = walked;
+
+    // 5. Convertir pi -> \pi e inf/infinito -> \infty (incluyendo pegados a dígitos) sin tocar \comandos
+    s = s.replace(/(^|[^\\a-zA-Z])pi(?![a-zA-Z])/g, '$1\\pi');
+    s = s.replace(/(^|[^\\a-zA-Z])inf(?:inito)?(?![a-zA-Z])/gi, '$1\\infty');
+
+    // 6. Restaurar bloques protegidos (sanitizando también pi/inf dentro de entornos, pero sin tocar `\\` de fila)
+    s = s.replace(/\uE002(\d+)\uE003/g, (_m, idx) => textStore[Number(idx)] ?? '');
+    if (envStore.length) {
+      s = s.replace(/\uE000(\d+)\uE001/g, (_m, idx) => {
+        const envBlock = envStore[Number(idx)] ?? '';
+        return envBlock;
+      });
+    }
+
+    // Asegurar de nuevo que no queden \operatorname{\operatorname{...}} anidados
+    for (let pass = 0; pass < 4; pass++) {
+      const next = s.replace(/\\operatorname\s*\{\s*\\operatorname\s*\{([^{}]*)\}\s*\}/g, '\\operatorname{$1}');
+      if (next === s) break;
+      s = next;
+    }
+
+    return s;
+  }
+
   /**
    * Convierte una expresión algebraica escrita por el estudiante (p. ej. "(x^2 - 4)/(x - 2)",
    * "raiz(3, x^2)", "lim((x^2-4)/(x-2), x->2)", "derivada(x^3 - 3x)", "integral(x^2, 0, 3)")
@@ -418,14 +523,21 @@ window.MatInteractiva = window.MatInteractiva || {};
     // Reemplazar casillas vacías explícitas `□` por `\square`
     s = s.replace(/□/g, '\\square');
 
-    // Si ya contiene comandos LaTeX explícitos (\frac, \int, \lim, \sqrt{, \sum),
-    // igual sanitizamos llaves vacías `{}` u operadores al final para que nunca se rompa la vista previa.
-    if (/\\(frac|dfrac|int|lim|sum|sqrt|left|right|begin|text|mathbb)/.test(s)) {
+    // Si ya contiene comandos LaTeX explícitos (\frac, \int, \lim, \sqrt{, \sum, \operatorname, \sin, \cos, \pi, \infty),
+    // igual sanitizamos llaves vacías `{}`, operadores finales, pi/inf y doble \operatorname.
+    if (/\\(frac|dfrac|int|lim|sum|sqrt|left|right|begin|text|mathbb|operatorname|sin|cos|pi|infty)/.test(s)) {
       s = s.replace(/\{\s*\}/g, '{\\square}');
       s = s.replace(/\[\s*\]/g, '[\\square]');
       s = s.replace(/([+\-*/^=])\s*$/, '$1 \\square');
-      return s;
+      return sanitizeLatexPreview(s);
     }
+
+    const protectedTokens = [];
+    const stash = (latex) => {
+      const idx = protectedTokens.length;
+      protectedTokens.push(latex);
+      return `\uE000${idx}\uE001`;
+    };
 
     // 1. Estructuras naturales de Cálculo:
     // 1a. Límite natural: lim(f(x), x -> a) o limite(f(x), x -> a)
@@ -435,13 +547,14 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (args.length >= 2 && args[1].trim()) {
         let rawTarget = args[1].trim()
           .replace(/->|→/g, ' \\to ')
-          .replace(/\binfinito\b|\binf\b|∞/gi, '\\infty');
+          .replace(/(^|[^\\a-zA-Z])inf(?:inito)?(?![a-zA-Z])|∞/gi, '$1\\infty')
+          .replace(/(^|[^\\a-zA-Z])pi(?![a-zA-Z])/g, '$1\\pi');
         if (!rawTarget.includes('\\to')) {
           rawTarget = `x \\to ${rawTarget}`;
         }
         targetPart = rawTarget;
       }
-      return `\\lim_{${targetPart}} \\left(${exprPart}\\right)`;
+      return stash(`\\lim_{${targetPart}} \\left(${exprPart}\\right)`);
     });
 
     // 1b. Derivada natural: derivada(f(x)) o deriv(f(x)) o d/dx(f(x))
@@ -449,7 +562,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     s = replaceBalancedFunctionCalls(s, ['derivada', 'deriv'], (_fn, args) => {
       const exprPart = (args[0] && args[0].trim()) ? algebraicToLatex(args[0]) : '\\square';
       const varPart = (args[1] && args[1].trim()) ? args[1].trim() : 'x';
-      return `\\frac{d}{d${varPart}}\\left[${exprPart}\\right]`;
+      return stash(`\\frac{d}{d${varPart}}\\left[${exprPart}\\right]`);
     });
 
     // 1c. Integral natural: integral(f(x)) o integral(f(x), a, b) o int(...)
@@ -459,10 +572,10 @@ window.MatInteractiva = window.MatInteractiva || {};
         const low = args[1].trim() ? algebraicToLatex(args[1].trim()) : '\\square';
         const high = args[2].trim() ? algebraicToLatex(args[2].trim()) : '\\square';
         const diffVar = (args[3] && args[3].trim()) ? args[3].trim() : 'x';
-        return `\\int_{${low}}^{${high}} \\left(${exprPart}\\right)\\,d${diffVar}`;
+        return stash(`\\int_{${low}}^{${high}} \\left(${exprPart}\\right)\\,d${diffVar}`);
       }
       const diffVar = (args.length === 2 && args[1].trim()) ? args[1].trim() : 'x';
-      return `\\int \\left(${exprPart}\\right)\\,d${diffVar}`;
+      return stash(`\\int \\left(${exprPart}\\right)\\,d${diffVar}`);
     });
 
     // 2. Raíces cuadradas, cúbicas y n-ésimas con paréntesis balanceados:
@@ -471,27 +584,31 @@ window.MatInteractiva = window.MatInteractiva || {};
     s = replaceBalancedFunctionCalls(s, ['root', 'raiz', 'sqrt', 'cbrt'], (fn, args) => {
       if (fn === 'cbrt') {
         const rad = (args[0] && args[0].trim()) ? algebraicToLatex(args[0]) : '\\square';
-        return `\\sqrt[3]{${rad}}`;
+        return stash(`\\sqrt[3]{${rad}}`);
       }
       if (args.length >= 2) {
         const idx = args[0].trim() ? algebraicToLatex(args[0]) : '\\square';
         const rad = args[1].trim() ? algebraicToLatex(args[1]) : '\\square';
-        return `\\sqrt[${idx}]{${rad}}`;
+        return stash(`\\sqrt[${idx}]{${rad}}`);
       }
       const rad = (args[0] && args[0].trim()) ? algebraicToLatex(args[0]) : '\\square';
-      return `\\sqrt{${rad}}`;
+      return stash(`\\sqrt{${rad}}`);
     });
 
-    // 3. Valor absoluto: abs(x) y |x|
+    // 3. Valor absoluto: abs(x) y |x| (protegidos para evitar doble \left\left|)
     s = replaceBalancedFunctionCalls(s, ['abs'], (_fn, args) => {
       const inner = (args[0] && args[0].trim()) ? algebraicToLatex(args[0]) : '\\square';
-      return `\\left|${inner}\\right|`;
+      return stash(`\\left|${inner}\\right|`);
     });
     s = s.replace(/\|([^|]+)\|/g, (_m, inner) => {
-      return `\\left|${inner.trim() || '\\square'}\\right|`;
+      const cleaned = inner.trim() ? algebraicToLatex(inner.trim()) : '\\square';
+      return stash(`\\left|${cleaned}\\right|`);
     });
     if ((s.match(/\|/g) || []).length === 1) {
-      s = s.replace(/\|(.*)$/, (_m, rest) => `\\left|${rest.trim() || '\\square'}\\right|`);
+      s = s.replace(/\|(.*)$/, (_m, rest) => {
+        const cleaned = rest.trim() ? algebraicToLatex(rest.trim()) : '\\square';
+        return stash(`\\left|${cleaned}\\right|`);
+      });
     }
 
     // 4. Paréntesis vacíos `()` -> `(\square)`
@@ -513,31 +630,24 @@ window.MatInteractiva = window.MatInteractiva || {};
     s = s.replace(/\^\s*\(([^()]*)\)/g, (_m, exp) => `^{${exp.trim() || '\\square'}}`);
     s = s.replace(/\^\s*$/g, '^{\\square}');
 
-    // 9. Funciones trigonométricas, logarítmicas y constantes
+    // 9. Funciones trigonométricas, logarítmicas y constantes (en una sola pasada,
+    //    sin coincidir tras `\` ni dentro de `\operatorname{...}`, aceptando multiplicación
+    //    implícita con dígitos como `2sen(x)` o `2pi`).
     s = s
-      .replace(/\barcsen\b/gi, '\\operatorname{arcsen}')
-      .replace(/\basin\b/gi, '\\operatorname{arcsen}')
-      .replace(/\barccos\b/gi, '\\arccos')
-      .replace(/\bacos\b/gi, '\\arccos')
-      .replace(/\barctg\b/gi, '\\operatorname{arctg}')
-      .replace(/\batan\b/gi, '\\arctan')
-      .replace(/\bsen\b/gi, '\\operatorname{sen}')
-      .replace(/\bsin\b/gi, '\\operatorname{sen}')
-      .replace(/\bcos\b/gi, '\\cos')
-      .replace(/\btan\b/gi, '\\tan')
-      .replace(/\btg\b/gi, '\\tan')
-      .replace(/\bsec\b/gi, '\\sec')
-      .replace(/\bcsc\b/gi, '\\csc')
-      .replace(/\bcot\b/gi, '\\cot')
-      .replace(/\bln\b/gi, '\\ln')
-      .replace(/\blog\b/gi, '\\log')
-      .replace(/\bpi\b/gi, '\\pi')
-      .replace(/\binf(inito)?\b/gi, '\\infty')
+      .replace(
+        /(^|[^\\a-zA-Z])(arcsen|asin|arccos|acos|arctg|atan|sen|sin|cos|tan|tg|sec|csc|cot|ln|log)(?![a-zA-Z])/gi,
+        (_m, pre, fn) => pre + (PLAIN_FN_LATEX_MAP[fn.toLowerCase()] || fn)
+      )
+      .replace(/(^|[^\\a-zA-Z])pi(?![a-zA-Z])/g, '$1\\pi')
+      .replace(/(^|[^\\a-zA-Z])inf(?:inito)?(?![a-zA-Z])/gi, '$1\\infty')
       .replace(/->|→/g, ' \\to ')
       .replace(/<=/g, ' \\leq ')
       .replace(/>=/g, ' \\geq ')
       .replace(/!=/g, ' \\neq ')
       .replace(/\+-/g, ' \\pm ');
+
+    // Restaurar fragmentos protegidos antes del paso de productos implícitos
+    s = restoreSegments(s, protectedTokens);
 
     // 10. Producto asterisco:
     // Entre número y variable (2*x -> 2x), entre dos números o paréntesis (* -> \cdot)
@@ -557,7 +667,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       s += ')'.repeat(openParens);
     }
 
-    return s;
+    return sanitizeLatexPreview(s);
   }
 
   /**
@@ -1002,13 +1112,16 @@ window.MatInteractiva = window.MatInteractiva || {};
     //    output:'html' evita duplicar el árbol MathML oculto y reduce ~50 % los nodos DOM en móviles.
     if (hasKatex && !normalized.includes('\\square')) {
       try {
-        const html = window.katex.renderToString(normalized, {
+        let html = window.katex.renderToString(normalized, {
           displayMode: Boolean(displayMode),
           output: 'html',
           throwOnError: true,
           strict: false,
           trust: true
         });
+        if (displayMode && normalized.length > 65 && html.includes('class="katex-display"')) {
+          html = html.replace(/\bclass="katex-display(?=["\s])/, 'class="katex-display is-long-display');
+        }
         return lruSet(mathRenderCache, cacheKey, html);
       } catch (_) {
         // Si alguna expresión híbrida falla en KaTeX, continuar al motor recursivo nativo
@@ -1018,6 +1131,25 @@ window.MatInteractiva = window.MatInteractiva || {};
     // 2. Motor recursivo nativo de llaves balanceadas (100% libre de comandos crudos y con soporte de \square)
     const fallbackHtml = `<span class="m-rendered ${displayMode ? 'm-display' : ''}">${parseLatexRecursive(normalized)}</span>`;
     return lruSet(mathRenderCache, cacheKey, fallbackHtml);
+  }
+
+  /**
+   * Marca contenedores matemáticos en bloque (.katex-display / .step-math-work)
+   * que desbordan horizontalmente para activar pistas visuales de desplazamiento.
+   */
+  function markScrollableMath(rootEl) {
+    if (typeof document === 'undefined') return 0;
+    const scope = rootEl && typeof rootEl.querySelectorAll === 'function' ? rootEl : document;
+    let marked = 0;
+    scope.querySelectorAll('.katex-display, .step-math-work').forEach((el) => {
+      if (el.scrollWidth > el.clientWidth + 2) {
+        el.setAttribute('data-scrollable-math', 'true');
+        marked++;
+      } else if (el.hasAttribute('data-scrollable-math')) {
+        el.removeAttribute('data-scrollable-math');
+      }
+    });
+    return marked;
   }
 
   /**
@@ -1241,16 +1373,27 @@ window.MatInteractiva = window.MatInteractiva || {};
       }
       const latex = unicodeMathToLatex(trimmed);
       if (!latex) return match;
+      const trimmedLatex = latex.trim();
       if (hasKatex) {
-        try {
-          window.katex.renderToString(latex, { displayMode: false, throwOnError: true, strict: false, trust: true });
-        } catch (_) {
-          return match;
+        const probeKey = `I:K:${trimmedLatex}`;
+        if (lruGet(mathRenderCache, probeKey) === undefined) {
+          try {
+            const rendered = window.katex.renderToString(trimmedLatex, {
+              displayMode: false,
+              output: 'html',
+              throwOnError: true,
+              strict: false,
+              trust: true
+            });
+            lruSet(mathRenderCache, probeKey, rendered);
+          } catch (_) {
+            return match;
+          }
         }
       }
       const leading = match.slice(0, match.indexOf(trimmed));
       const trailing = match.slice(match.indexOf(trimmed) + trimmed.length);
-      return `${leading}$${latex}$${trailing}`;
+      return `${leading}$${trimmedLatex}$${trailing}`;
     });
   }
 
@@ -1314,6 +1457,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     formatRichText,
     unicodeMathToLatex,
     parseLatexRecursive,
+    sanitizeLatexPreview,
+    markScrollableMath,
     clearRenderCache
   };
 })(window.MatInteractiva);

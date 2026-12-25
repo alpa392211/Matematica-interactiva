@@ -675,7 +675,13 @@ body::before {
     radial-gradient(circle at 88% 14%, var(--lg-ambient-2) 0%, transparent 44%),
     radial-gradient(circle at 50% 92%, var(--lg-ambient-3) 0%, transparent 50%);
   animation: lgAmbientAura 18s ease-in-out infinite;
-  transition: background-color 320ms ease;
+}
+
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+  animation: none !important;
 }
 
 button, input, select, textarea {

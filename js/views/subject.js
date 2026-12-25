@@ -85,7 +85,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
     };
 
     const activeMethodShortLabel = activeMethodObj
-      ? activeMethodObj.badge.replace(/^Forma\s+\d+\s*·\s*/i, '')
+      ? (String(activeMethodObj.badge || activeMethodObj.shortLabel || activeMethodObj.name || '').replace(/^Forma\s+\d+\s*·\s*/i, '').trim() || 'Método activo')
       : `Todos (${methods.length})`;
 
     const studyPlansApi = ns.StudyPlans || null;
@@ -184,7 +184,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           <div class="study-prep-summary-left">
             <span class="study-prep-badge">🎯 Filtros</span>
             <span class="study-prep-status">
-              <span class="map-meta-pill" id="prep-status-method">🧭 ${activeMethodShortLabel}</span>
+              <span class="map-meta-pill" id="prep-status-method">🧭 ${Comp.rich(activeMethodShortLabel)}</span>
               <span class="map-meta-pill" id="prep-status-level">🎚️ ${levelLabels[activeLevel] || 'Todos'}</span>
             </span>
           </div>
@@ -286,10 +286,12 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       const curMethodObj = methods.find((m) => m.id === curMethod) || null;
       const curMethodShort = curMethod === 'todos'
         ? 'Todos los métodos'
-        : (curMethodObj ? (curMethodObj.shortLabel || curMethodObj.name || curMethodObj.title) : 'Todos los métodos');
+        : (curMethodObj
+            ? (String(curMethodObj.badge || curMethodObj.shortLabel || curMethodObj.name || '').replace(/^Forma\s+\d+\s*·\s*/i, '').trim() || 'Método activo')
+            : 'Todos los métodos');
       const mStatusEl = main.querySelector('#prep-status-method');
       const lStatusEl = main.querySelector('#prep-status-level');
-      if (mStatusEl) mStatusEl.textContent = `🧭 ${curMethodShort}`;
+      if (mStatusEl) mStatusEl.innerHTML = '🧭 ' + Comp.rich(curMethodShort);
       if (lStatusEl) lStatusEl.textContent = `🎚️ ${levelLabels[curLevel] || 'Todos'}`;
       main.querySelectorAll('[data-prep-method]').forEach((b) => {
         const isAct = (b.getAttribute('data-prep-method') || 'todos') === curMethod;
@@ -302,6 +304,46 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         b.classList.toggle('active', isAct);
         b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
       });
+    }
+
+    const tabsDock = main.querySelector('#learning-tabs-dock');
+    const tabsSentinel = main.querySelector('#learning-tabs-sentinel');
+    const pullBtn = main.querySelector('#btn-learning-tabs-toggle');
+    const pullCurrentEl = main.querySelector('#learning-tabs-pull-current');
+    const pullActionEl = main.querySelector('#learning-tabs-pull-action');
+
+    const tabMetaMap = {
+      teoria: { icon: '📖', label: 'Teoría', count: methods.length },
+      ejemplos: { icon: '🔍', label: 'Ejemplos', count: topic.examples.length },
+      ejercicios: { icon: '✏️', label: 'Problemas', count: topic.exercises.length },
+      evaluacion: { icon: '🏆', label: 'Exámenes', count: topic.quiz.length }
+    };
+
+    function syncTabsPullSummary() {
+      const info = tabMetaMap[appState.activeTab] || tabMetaMap.teoria;
+      if (pullCurrentEl) {
+        pullCurrentEl.textContent = `${info.icon} ${info.label} · ${info.count}`;
+      }
+      if (pullBtn) {
+        pullBtn.setAttribute('data-active-tab', appState.activeTab || 'teoria');
+      }
+    }
+
+    function applyTabSwitch(nextTab) {
+      appState.activeTab = nextTab;
+      main.querySelectorAll('.learning-tab-btn, [data-tab]').forEach((b) => {
+        const isAct = b.getAttribute('data-tab') === nextTab;
+        b.classList.toggle('active', isAct);
+        b.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      });
+      syncTabsPullSummary();
+      renderActiveTab();
+      const scrollTarget = tabsSentinel || document.getElementById('topic-tab-content');
+      if (scrollTarget && typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const topY = Math.max(0, Math.round(scrollTarget.getBoundingClientRect().top + (window.scrollY || 0) - 82));
+        window.scrollTo({ top: topY, behavior: reduced ? 'auto' : 'smooth' });
+      }
     }
 
     function buildTabCtx() {
@@ -320,9 +362,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
             { view: 'subject', subjectId: subj.id, topicId: topic.id, tab: nextTab },
             () => {
               haptic('light');
-              appState.activeTab = nextTab;
-              renderSubjectWorkspace(ctx, subj, topic);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              applyTabSwitch(nextTab);
             },
             triggerEl
           );
@@ -369,6 +409,14 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         ns.Views.TopicPractice.renderExercisesTab(box, tabCtx, subj, topic);
       } else if (appState.activeTab === 'evaluacion' && ns.Views.Quiz) {
         ns.Views.Quiz.renderQuizTab(box, tabCtx, subj, topic);
+      }
+
+      if (ns.MathRenderer && typeof ns.MathRenderer.markScrollableMath === 'function') {
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => ns.MathRenderer.markScrollableMath(box));
+        } else {
+          ns.MathRenderer.markScrollableMath(box);
+        }
       }
     }
 
@@ -451,51 +499,24 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       setPrepOpen(false);
     });
 
-    // Pestañas principales y comportamiento comprimible/extraíble al desplazarse
-    const tabsDock = main.querySelector('#learning-tabs-dock');
-    const tabsSentinel = main.querySelector('#learning-tabs-sentinel');
-    const pullBtn = main.querySelector('#btn-learning-tabs-toggle');
-    const pullCurrentEl = main.querySelector('#learning-tabs-pull-current');
-    const pullActionEl = main.querySelector('#learning-tabs-pull-action');
-
-    const tabMetaMap = {
-      teoria: { icon: '📖', label: 'Teoría', count: methods.length },
-      ejemplos: { icon: '🔍', label: 'Ejemplos', count: topic.examples.length },
-      ejercicios: { icon: '✏️', label: 'Problemas', count: topic.exercises.length },
-      evaluacion: { icon: '🏆', label: 'Exámenes', count: topic.quiz.length }
-    };
-
-    function syncTabsPullSummary() {
-      const info = tabMetaMap[appState.activeTab] || tabMetaMap.teoria;
-      if (pullCurrentEl) {
-        pullCurrentEl.textContent = `${info.icon} ${info.label} · ${info.count}`;
-      }
-      if (pullBtn) {
-        pullBtn.setAttribute('data-active-tab', appState.activeTab || 'teoria');
-      }
-    }
-
-    function setDockExpanded(expanded) {
-      if (!tabsDock) return;
-      tabsDock.classList.toggle('is-dock-expanded', Boolean(expanded));
-      if (pullBtn) {
-        pullBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-      }
-      if (pullActionEl) {
-        pullActionEl.textContent = expanded ? '▴ Cerrar' : 'Cambiar ▾';
-      }
-    }
-
+    // Pestañas principales: la barra inferior usa position: sticky en CSS,
+    // por lo que se desactiva el colapso flotante conservando el DOM y accesibilidad.
     syncTabsPullSummary();
 
     if (tabsDock) {
       tabsDock.style.removeProperty('--lt-h');
+      tabsDock.classList.remove('is-dock-collapsed', 'is-dock-expanded', 'is-dock-returning');
+    }
+    if (pullBtn) {
+      pullBtn.setAttribute('aria-expanded', 'true');
+    }
+    if (pullActionEl) {
+      pullActionEl.textContent = 'Cambiar ▾';
     }
     if (main._learningTabsResizeCleanup) {
       try { main._learningTabsResizeCleanup(); } catch (_) {}
       main._learningTabsResizeCleanup = null;
     }
-
     if (main._learningTabsObserver) {
       try { main._learningTabsObserver.disconnect(); } catch (_) {}
       main._learningTabsObserver = null;
@@ -505,49 +526,6 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       main._learningTabsScrollCleanup = null;
     }
 
-    if (tabsDock && tabsSentinel) {
-      if (typeof IntersectionObserver === 'function') {
-        const obs = new IntersectionObserver((entries) => {
-          const entry = entries[0];
-          if (!entry) return;
-          const passedTop = !entry.isIntersecting && entry.boundingClientRect.top < 95;
-          if (passedTop) {
-            if (!tabsDock.classList.contains('is-dock-collapsed')) {
-              tabsDock.classList.add('is-dock-collapsed');
-              setDockExpanded(false);
-            }
-          } else {
-            const wasCollapsed = tabsDock.classList.contains('is-dock-collapsed');
-            tabsDock.classList.remove('is-dock-collapsed');
-            setDockExpanded(false);
-            if (wasCollapsed) {
-              tabsDock.classList.add('is-dock-returning');
-              if (tabsDock._returnTimer) clearTimeout(tabsDock._returnTimer);
-              tabsDock._returnTimer = setTimeout(() => { tabsDock.classList.remove('is-dock-returning'); }, 360);
-            }
-            if (pullBtn) pullBtn.setAttribute('aria-expanded', 'true');
-          }
-        }, { threshold: 0, rootMargin: '-88px 0px 0px 0px' });
-        obs.observe(tabsSentinel);
-        main._learningTabsObserver = obs;
-      } else {
-        const onScroll = () => {
-          const rect = tabsSentinel.getBoundingClientRect();
-          const passedTop = rect.top < 88;
-          tabsDock.classList.toggle('is-dock-collapsed', passedTop);
-          if (!passedTop) setDockExpanded(false);
-        };
-        window.addEventListener('scroll', onScroll, { passive: true });
-        main._learningTabsScrollCleanup = () => window.removeEventListener('scroll', onScroll);
-      }
-    }
-
-    pullBtn?.addEventListener('click', () => {
-      haptic('light');
-      const isExpanded = Boolean(tabsDock && tabsDock.classList.contains('is-dock-expanded'));
-      setDockExpanded(!isExpanded);
-    });
-
     main.querySelectorAll('[data-tab]').forEach((btn) => {
       btn.addEventListener('click', (ev) => {
         const nextTab = btn.getAttribute('data-tab');
@@ -555,24 +533,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
           { view: 'subject', subjectId: subj.id, topicId: topic.id, tab: nextTab },
           () => {
             haptic('light');
-            appState.activeTab = nextTab;
-            main.querySelectorAll('[data-tab]').forEach((b) => {
-              b.classList.remove('active');
-              b.setAttribute('aria-selected', 'false');
-            });
-            btn.classList.add('active');
-            btn.setAttribute('aria-selected', 'true');
-            syncTabsPullSummary();
-            if (tabsDock && tabsDock.classList.contains('is-dock-collapsed')) {
-              setDockExpanded(false);
-            }
-            renderActiveTab();
-            const scrollTarget = tabsSentinel || document.getElementById('topic-tab-content');
-            if (scrollTarget && typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
-              const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-              const topY = Math.max(0, Math.round(scrollTarget.getBoundingClientRect().top + (window.scrollY || 0) - 82));
-              window.scrollTo({ top: topY, behavior: reduced ? 'auto' : 'smooth' });
-            }
+            applyTabSwitch(nextTab);
           },
           ev.currentTarget
         );

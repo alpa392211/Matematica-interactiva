@@ -469,7 +469,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (el.id === 'btn-theme-toggle' || el.hasAttribute('data-theme-choice')) {
       return 'theme';
     }
-    if (el.classList.contains('kofi-support-btn') || el.id === 'btn-kofi-support' || el.id === 'btn-numerus-kofi') {
+    if (el.classList.contains('kofi-support-btn') || el.id === 'btn-kofi-support') {
       return 'kofi';
     }
     if (el.classList.contains('sidebar-settings-btn') || el.id === 'btn-open-settings') {

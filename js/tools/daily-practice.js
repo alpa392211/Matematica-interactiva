@@ -279,30 +279,8 @@ window.MatInteractiva = window.MatInteractiva || {};
           </div>
 
           ${dpState.mode === 'materia' ? `
-            <div class="dp-filter-grid">
-              <div class="ws-control-group">
-                <label class="ws-control-label" for="dp-subject-select">Materia (${curriculum.length} disponibles)</label>
-                <select id="dp-subject-select" class="ws-input-control">
-                  <option value="todos" ${dpState.subjectId === 'todos' ? 'selected' : ''}>Todas las materias (mixto)</option>
-                  ${curriculum.map((s) => `
-                    <option value="${s.id}" ${dpState.subjectId === s.id ? 'selected' : ''}>${escapeHtml(s.symbol)} ${escapeHtml(s.name)}</option>
-                  `).join('')}
-                </select>
-              </div>
-
-              <div class="ws-control-group">
-                <label class="ws-control-label" for="dp-topic-select">Tema específico</label>
-                <select id="dp-topic-select" class="ws-input-control">
-                  <option value="todos" ${dpState.topicId === 'todos' ? 'selected' : ''}>Todos los temas de la materia</option>
-                  ${topicGroups.map((g) => (
-                    dpState.subjectId === 'todos'
-                      ? `<optgroup label="${escapeHtml(g.subject.name)}">${g.topics.map((t) => `<option value="${t.id}" ${dpState.topicId === t.id ? 'selected' : ''}>${escapeHtml(t.title)}</option>`).join('')}</optgroup>`
-                      : g.topics.map((t) => `<option value="${t.id}" ${dpState.topicId === t.id ? 'selected' : ''}>${escapeHtml(t.title)}</option>`).join('')
-                  )).join('')}
-                </select>
-              </div>
-            </div>
-          ` : ''}
+            <div id="dp-filter-slot">${renderMateriaFilterGridHtml(curriculum, topicGroups)}</div>
+          ` : '<div id="dp-filter-slot"></div>'}
 
           <details class="dp-advanced" id="dp-advanced" ${dpState.advOpen ? 'open' : ''}>
             <summary class="dp-advanced-summary">
@@ -683,100 +661,223 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
   }
 
-  function bindLobbyEvents(container) {
+  function renderMateriaFilterGridHtml(curriculum, topicGroups) {
+    return `
+      <div class="dp-filter-grid">
+        <div class="ws-control-group">
+          <label class="ws-control-label" for="dp-subject-select">Materia (${curriculum.length} disponibles)</label>
+          <select id="dp-subject-select" class="ws-input-control">
+            <option value="todos" ${dpState.subjectId === 'todos' ? 'selected' : ''}>Todas las materias (mixto)</option>
+            ${curriculum.map((s) => `
+              <option value="${s.id}" ${dpState.subjectId === s.id ? 'selected' : ''}>${escapeHtml(s.symbol)} ${escapeHtml(s.name)}</option>
+            `).join('')}
+          </select>
+        </div>
+
+        <div class="ws-control-group">
+          <label class="ws-control-label" for="dp-topic-select">Tema específico</label>
+          <select id="dp-topic-select" class="ws-input-control">
+            <option value="todos" ${dpState.topicId === 'todos' ? 'selected' : ''}>Todos los temas de la materia</option>
+            ${topicGroups.map((g) => (
+              dpState.subjectId === 'todos'
+                ? `<optgroup label="${escapeHtml(g.subject.name)}">${g.topics.map((t) => `<option value="${t.id}" ${dpState.topicId === t.id ? 'selected' : ''}>${escapeHtml(t.title)}</option>`).join('')}</optgroup>`
+                : g.topics.map((t) => `<option value="${t.id}" ${dpState.topicId === t.id ? 'selected' : ''}>${escapeHtml(t.title)}</option>`).join('')
+            )).join('')}
+          </select>
+        </div>
+      </div>
+    `;
+  }
+
+  function syncLobbyControls(container, rebuildFilters = false) {
+    const curriculum = Array.isArray(ns.Curriculum) ? ns.Curriculum : [];
+    const matchingCount = ns.Gamification && typeof ns.Gamification.countMatchingPracticeExercises === 'function'
+      ? ns.Gamification.countMatchingPracticeExercises(curriculum, {
+          subjectId: dpState.mode === 'errores' ? 'todos' : dpState.subjectId,
+          topicId: dpState.mode === 'errores' ? 'todos' : dpState.topicId,
+          difficulty: dpState.difficulty,
+          styleFilter: dpState.styleFilter
+        })
+      : 0;
+
+    const heroInfo = container.querySelector('.dp-start-hero-info');
+    if (heroInfo) {
+      const strongEl = heroInfo.querySelector('strong');
+      const spanEl = heroInfo.querySelector('span');
+      if (strongEl) {
+        strongEl.textContent = dpState.mode === 'errores' ? 'Repaso de errores' : dpState.mode === 'materia' ? 'Práctica enfocada' : 'Sesión rápida de hoy';
+      }
+      if (spanEl) {
+        spanEl.textContent = `${dpState.sessionLength} reactivos (~${Math.max(2, Math.round(dpState.sessionLength * 0.6))} min) · ${matchingCount} disponibles`;
+      }
+    }
+
+    container.querySelectorAll('[data-dp-mode]').forEach((btn) => {
+      const active = btn.getAttribute('data-dp-mode') === dpState.mode;
+      btn.classList.toggle('active', active);
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+      const badge = btn.querySelector('.dp-mode-badge');
+      if (badge) badge.textContent = active ? 'Seleccionado ✓' : 'Elegir →';
+    });
+
+    if (rebuildFilters) {
+      const slot = container.querySelector('#dp-filter-slot');
+      if (slot) {
+        slot.innerHTML = dpState.mode === 'materia'
+          ? renderMateriaFilterGridHtml(curriculum, getTopicsForSelectedSubject(curriculum))
+          : '';
+      }
+    } else {
+      const subjSel = container.querySelector('#dp-subject-select');
+      const topicSel = container.querySelector('#dp-topic-select');
+      if (subjSel && subjSel.value !== dpState.subjectId) subjSel.value = dpState.subjectId;
+      if (topicSel && topicSel.value !== dpState.topicId) topicSel.value = dpState.topicId;
+    }
+
     container.querySelectorAll('[data-dp-preset]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      const p = QUICK_TOPIC_PRESETS.find((x) => x.id === btn.getAttribute('data-dp-preset'));
+      const isActive = p && (
+        (p.id === 'mixto' && dpState.mode === 'mixto' && dpState.subjectId === 'todos' && dpState.topicId === 'todos') ||
+        (p.id !== 'mixto' && dpState.mode !== 'errores' && dpState.subjectId === p.subjectId && dpState.topicId === p.topicId)
+      );
+      btn.classList.toggle('active', Boolean(isActive));
+      btn.classList.toggle('is-active', Boolean(isActive));
+    });
+
+    container.querySelectorAll('[data-dp-diff]').forEach((btn) => {
+      const active = btn.getAttribute('data-dp-diff') === dpState.difficulty;
+      btn.classList.toggle('active', active);
+      btn.classList.toggle('is-active', active);
+    });
+    container.querySelectorAll('[data-dp-style]').forEach((btn) => {
+      const active = btn.getAttribute('data-dp-style') === dpState.styleFilter;
+      btn.classList.toggle('active', active);
+      btn.classList.toggle('is-active', active);
+    });
+    container.querySelectorAll('[data-dp-hearts]').forEach((btn) => {
+      const active = (btn.getAttribute('data-dp-hearts') === 'true') === dpState.heartMode;
+      btn.classList.toggle('active', active);
+      btn.classList.toggle('is-active', active);
+    });
+    container.querySelectorAll('[data-dp-len]').forEach((btn) => {
+      const active = (Number(btn.getAttribute('data-dp-len')) || 5) === dpState.sessionLength;
+      btn.classList.toggle('active', active);
+      btn.classList.toggle('is-active', active);
+    });
+    const advSub = container.querySelector('.dp-advanced-summary-text small');
+    if (advSub) {
+      advSub.textContent = `Atajos de tema, dificultad, estilo y cantidad (${dpState.sessionLength})`;
+    }
+  }
+
+  function bindLobbyEvents(container) {
+    const ws = container.querySelector('.dp-workspace');
+    if (!ws) return;
+
+    ws.addEventListener('click', (ev) => {
+      const spacedBtn = ev.target.closest('[data-dp-spaced-subj]');
+      if (spacedBtn) {
+        haptic('confirm');
+        startSession(container, {
+          mode: 'materia',
+          subjectId: spacedBtn.getAttribute('data-dp-spaced-subj'),
+          topicId: spacedBtn.getAttribute('data-dp-spaced-topic')
+        });
+        return;
+      }
+
+      if (ev.target.closest('#btn-dp-start')) {
+        haptic('confirm');
+        startSession(container);
+        return;
+      }
+
+      const presetBtn = ev.target.closest('[data-dp-preset]');
+      if (presetBtn) {
         haptic('light');
-        const id = btn.getAttribute('data-dp-preset');
+        const id = presetBtn.getAttribute('data-dp-preset');
         const p = QUICK_TOPIC_PRESETS.find((x) => x.id === id);
         if (!p) return;
+        const modeChanged = dpState.mode !== p.mode || dpState.subjectId !== p.subjectId;
         dpState.mode = p.mode;
         dpState.subjectId = p.subjectId;
         dpState.topicId = p.topicId;
-        renderDailyPracticeView(container);
-      });
-    });
+        syncLobbyControls(container, modeChanged);
+        return;
+      }
 
-    container.querySelectorAll('[data-dp-mode]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      const modeBtn = ev.target.closest('[data-dp-mode]');
+      if (modeBtn) {
         haptic('light');
-        dpState.mode = btn.getAttribute('data-dp-mode') || 'mixto';
+        const nextMode = modeBtn.getAttribute('data-dp-mode') || 'mixto';
+        const modeChanged = dpState.mode !== nextMode;
+        dpState.mode = nextMode;
         if (dpState.mode === 'mixto') {
           dpState.subjectId = 'todos';
           dpState.topicId = 'todos';
         }
-        renderDailyPracticeView(container);
-      });
-    });
-
-    container.querySelector('#dp-subject-select')?.addEventListener('change', (ev) => {
-      dpState.subjectId = ev.target.value;
-      dpState.topicId = 'todos';
-      if (dpState.subjectId !== 'todos') dpState.mode = 'materia';
-      renderDailyPracticeView(container);
-    });
-
-    container.querySelector('#dp-topic-select')?.addEventListener('change', (ev) => {
-      const nextTopicId = ev.target.value;
-      dpState.topicId = nextTopicId;
-      if (nextTopicId !== 'todos') {
-        dpState.mode = 'materia';
-        const curriculum = Array.isArray(ns.Curriculum) ? ns.Curriculum : [];
-        const owner = curriculum.find((s) => (s.topics || []).some((t) => t.id === nextTopicId));
-        if (owner) dpState.subjectId = owner.id;
+        syncLobbyControls(container, modeChanged);
+        return;
       }
-      renderDailyPracticeView(container);
-    });
 
-    container.querySelectorAll('[data-dp-diff]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      const diffBtn = ev.target.closest('[data-dp-diff]');
+      if (diffBtn) {
         haptic('light');
-        dpState.difficulty = btn.getAttribute('data-dp-diff') || 'todas';
-        renderDailyPracticeView(container);
-      });
-    });
+        dpState.difficulty = diffBtn.getAttribute('data-dp-diff') || 'todas';
+        syncLobbyControls(container, false);
+        return;
+      }
 
-    container.querySelectorAll('[data-dp-style]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      const styleBtn = ev.target.closest('[data-dp-style]');
+      if (styleBtn) {
         haptic('light');
-        dpState.styleFilter = btn.getAttribute('data-dp-style') || 'todos';
-        renderDailyPracticeView(container);
-      });
-    });
+        dpState.styleFilter = styleBtn.getAttribute('data-dp-style') || 'todos';
+        syncLobbyControls(container, false);
+        return;
+      }
 
-    container.querySelectorAll('[data-dp-hearts]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      const heartsBtn = ev.target.closest('[data-dp-hearts]');
+      if (heartsBtn) {
         haptic('light');
-        dpState.heartMode = btn.getAttribute('data-dp-hearts') === 'true';
-        renderDailyPracticeView(container);
-      });
-    });
+        dpState.heartMode = heartsBtn.getAttribute('data-dp-hearts') === 'true';
+        syncLobbyControls(container, false);
+        return;
+      }
 
-    container.querySelectorAll('[data-dp-len]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      const lenBtn = ev.target.closest('[data-dp-len]');
+      if (lenBtn) {
         haptic('light');
-        dpState.sessionLength = Number(btn.getAttribute('data-dp-len')) || 5;
-        renderDailyPracticeView(container);
-      });
+        dpState.sessionLength = Number(lenBtn.getAttribute('data-dp-len')) || 5;
+        syncLobbyControls(container, false);
+      }
     });
 
-    container.querySelectorAll('[data-dp-spaced-subj]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        haptic('confirm');
-        startSession(container, {
-          mode: 'materia',
-          subjectId: btn.getAttribute('data-dp-spaced-subj'),
-          topicId: btn.getAttribute('data-dp-spaced-topic')
-        });
-      });
+    ws.addEventListener('change', (ev) => {
+      if (ev.target && ev.target.id === 'dp-subject-select') {
+        dpState.subjectId = ev.target.value;
+        dpState.topicId = 'todos';
+        if (dpState.subjectId !== 'todos') dpState.mode = 'materia';
+        syncLobbyControls(container, true);
+      } else if (ev.target && ev.target.id === 'dp-topic-select') {
+        const nextTopicId = ev.target.value;
+        dpState.topicId = nextTopicId;
+        let subjChanged = false;
+        if (nextTopicId !== 'todos') {
+          dpState.mode = 'materia';
+          const curriculum = Array.isArray(ns.Curriculum) ? ns.Curriculum : [];
+          const owner = curriculum.find((s) => (s.topics || []).some((t) => t.id === nextTopicId));
+          if (owner && dpState.subjectId !== owner.id) {
+            dpState.subjectId = owner.id;
+            subjChanged = true;
+          }
+        }
+        syncLobbyControls(container, subjChanged);
+      }
     });
 
     container.querySelector('#dp-advanced')?.addEventListener('toggle', (e) => { dpState.advOpen = e.currentTarget.open; });
     container.querySelector('#dp-badges-details')?.addEventListener('toggle', (e) => { dpState.badgesOpen = e.currentTarget.open; });
-    container.querySelector('#btn-dp-start')?.addEventListener('click', () => {
-      haptic('confirm');
-      startSession(container);
-    });
   }
 
   function getCurrentStudentAnswer(container) {

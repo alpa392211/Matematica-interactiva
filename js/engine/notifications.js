@@ -616,7 +616,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       dayIndex: 4,
       dayName: 'Jueves',
       title: '☕ Impulsa nuevas herramientas',
-      body: 'Seguimos creando más temas, gráficas explicativas y NUMERUS CAS. Tu apoyo en Ko-fi lo hace posible.',
+      body: 'Seguimos creando más temas y gráficas explicativas. Tu apoyo en Ko-fi lo hace posible.',
       ctaLabel: '☕ Apoyar en Ko-fi'
     },
     {

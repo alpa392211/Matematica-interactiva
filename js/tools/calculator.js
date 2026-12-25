@@ -234,7 +234,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       <div class="subject-header-card v5-calc-header-card" ${isCompactModal ? 'hidden' : ''}>
         <div class="subject-header-top">
           <div class="subject-title-group">
-            <div class="subject-big-icon">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('calculadora', 48) : '🧮'}</div>
+            <div class="subject-big-icon has-artwork">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('calculadora', 48) : '🧮'}</div>
             <div class="subject-title-text">
               <h1>${isExamLockdown ? 'Calculadora de Examen Oficial' : 'Calculadora Científica'}</h1>
               <p>${isExamLockdown
@@ -780,9 +780,23 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     if (activeEscapeHandler) {
       document.removeEventListener('keydown', activeEscapeHandler, true);
+      activeEscapeHandler = null;
     }
     activeEscapeHandler = (ev) => {
-      if (ev.key === 'Escape' && calcState.fnPanelOpen && document.body.contains(container)) {
+      if (!document.body.contains(container)) {
+        document.removeEventListener('keydown', activeEscapeHandler, true);
+        activeEscapeHandler = null;
+        return;
+      }
+      if (isCompactModal) {
+        const modalBackdrop = container.closest('.quick-modal-backdrop');
+        if (modalBackdrop && (modalBackdrop.hidden || !modalBackdrop.classList.contains('open'))) {
+          document.removeEventListener('keydown', activeEscapeHandler, true);
+          activeEscapeHandler = null;
+          return;
+        }
+      }
+      if (ev.key === 'Escape' && calcState.fnPanelOpen) {
         ev.stopPropagation();
         closeFnPanel();
       }
@@ -792,11 +806,19 @@ window.MatInteractiva = window.MatInteractiva || {};
     bindHistoryClicks();
   }
 
+  function cleanup() {
+    if (activeEscapeHandler && typeof document !== 'undefined') {
+      document.removeEventListener('keydown', activeEscapeHandler, true);
+      activeEscapeHandler = null;
+    }
+  }
+
   ns.CalculatorTool = {
     renderCalculatorView,
     insertAtCursor,
     deleteTokenBeforeCursor,
     parseHistoryEntry,
+    cleanup,
     FUNCTION_CATEGORIES
   };
 })(window.MatInteractiva);

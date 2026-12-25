@@ -85,7 +85,21 @@ window.MatInteractiva = window.MatInteractiva || {};
     'ejercicios', 'ejercicio', 'problema', 'problemas', 'formula', 'formulas', 'identidades'
   ];
 
-  const FOLLOWUP_MATH_CUE_RE = /\b(?:paso|pasos|pista|explica|explicame|explicalo|por\s+que|como\s+se\s+despeja|metodo|resultado|respuesta|procedimiento|comprobacion|ejemplo|signo|formula|anterior|mensaje\s+anterior|ese\s+problema|no\s+entendi|otro\s+metodo|otro\s+ejemplo|simplifica|comprueba|verificalo|mas\s+detallado|resuelve\s+el|cual\s+es)\b/i;
+  const PHYSICS_MATH_TERMS = [
+    'fisica', 'cinematica', 'velocidad', 'aceleracion', 'distancia', 'desplazamiento',
+    'rapidez', 'fuerza', 'masa', 'gravedad', 'energia', 'cinetica', 'potencial',
+    'trabajo', 'potencia', 'movimiento', 'mru', 'mruv', 'caida', 'parabolico',
+    'trayectoria', 'inercia', 'friccion', 'torque', 'momento', 'presion', 'densidad',
+    'onda', 'frecuencia', 'periodo', 'voltaje', 'corriente', 'resistencia', 'ohm',
+    'termodinamica', 'kilometros', 'metros', 'segundos', 'newtons', 'joules', 'watts',
+    'mr', 'mrua', 'acelera', 'velocidades', 'fuerzas'
+  ];
+
+  const SHORT_GREETING_RE = /^(?:hola|buenos\s+dias|buenas\s+tardes|buenas\s+noches|hey|que\s+tal|saludos|buenas|gracias|muchas\s+gracias|ok|vale|entendido|perfecto|listo)(?:\s+(?:matetic|ia|ai|profe|tutor|amigo))?[!.?\s]*$/i;
+
+  const STUDY_HELP_PASS_RE = /\b(?:explicame\s+el\s+paso(?:\s+\d+)?|paso\s+\d+|dame\s+otro\s+ejemplo|otro\s+ejemplo|otro\s+metodo|no\s+entendi|no\s+lo\s+entendi|para\s+que\s+sirve|como\s+estudio\s+esto|explicamelo\s+mas\s+sencillo|mas\s+sencillo|otra\s+forma|paso\s+a\s+paso|que\s+significa\s+esto|puedes\s+repetir|ayudame\s+a\s+estudiar|resuelve\s+el\s+mensaje\s+anterior|mensaje\s+anterior|el\s+anterior|ese\s+problema|que\s+puedes\s+hacer|que\s+sabes\s+hacer|que\s+puedes\s+resolver|como\s+funcionas|explicame|explicalo|comprobacion|procedimiento|mas\s+detallado|comprueba|verificalo)\b/i;
+
+  const FOLLOWUP_MATH_CUE_RE = /\b(?:paso|pasos|pista|explica|explicame|explicalo|explicame\s+el\s+paso(?:\s+\d+)?|por\s+que|como\s+se\s+despeja|metodo|resultado|respuesta|procedimiento|comprobacion|ejemplo|dame\s+otro\s+ejemplo|signo|formula|anterior|mensaje\s+anterior|resuelve\s+el\s+mensaje\s+anterior|ese\s+problema|no\s+entendi|para\s+que\s+sirve|como\s+estudio\s+esto|explicamelo\s+mas\s+sencillo|otra\s+forma|paso\s+a\s+paso|que\s+significa\s+esto|puedes\s+repetir|ayudame\s+a\s+estudiar|que\s+puedes\s+hacer|otro\s+metodo|otro\s+ejemplo|simplifica|comprueba|verificalo|mas\s+detallado|resuelve\s+el|cual\s+es)\b/i;
 
   const MATH_SYMBOL_PATTERNS = [
     /\\(?:frac|sqrt|int|sum|lim|sin|cos|tan|ln|log|pi|infty|partial|nabla|cdot|times|leq|geq|neq|approx|equiv|forall|exists|in)\b/,
@@ -123,7 +137,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       return cachedVocabSet;
     }
 
-    const vocab = new Set(BASE_MATH_TERMS);
+    const vocab = new Set(BASE_MATH_TERMS.concat(PHYSICS_MATH_TERMS));
     for (const subj of curr) {
       const chunks = [subj.name, subj.shortDesc];
       if (Array.isArray(subj.topics)) {
@@ -140,7 +154,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         if (!ch) continue;
         const clean = normalizeText(ch).replace(/[^a-z0-9\s]/g, ' ');
         for (const tok of clean.split(/\s+/)) {
-          if (tok.length >= 4 && !/^(para|como|desde|hasta|entre|sobre|paso|tema|temas|forma|formas|metodo|todos|todas|este|esta|estos|estas|donde|cuando|cual|cuales)$/.test(tok)) {
+          if (tok.length >= 4 && !/^(para|como|desde|hasta|entre|sobre|paso|tema|temas|forma|formas|metodo|todos|todas|este|esta|estos|estas|donde|cuando|cual|cuales|hacer|estudio|estudiar)$/.test(tok)) {
             vocab.add(tok);
           }
         }
@@ -232,7 +246,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
 
     return {
-      refusalMessage: `Solo puedo ayudarte con dudas, ejercicios, fórmulas y conceptos matemáticos${topicHint}. Intenta formular una pregunta de matemáticas.`,
+      refusalMessage: `Soy MateTic AI y solo puedo ayudarte con matemáticas, física aplicada, fórmulas y ejercicios${topicHint}. Cuéntame qué tema o problema matemático quieres resolver.`,
       suggestions
     };
   }
@@ -261,12 +275,48 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
 
     const norm = normalizeText(raw);
+    const cleanForGreeting = norm.replace(/^[¡¿\s]+/, '');
+    const words = norm.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
     const { score, matchedTerms } = computeMathScore(raw, norm, context);
     const offTopic = detectOffTopicDomain(raw);
 
+    // Etapa 2 preventiva: bloquear fuera de dominio claro antes de pases suaves
     if (offTopic.matched && score < 3) {
       const ref = buildRefusalResponse('off_topic', context);
       return Object.assign({ allowed: false, reason: 'off-topic-domain', score, category: 'off_topic' }, ref);
+    }
+
+    // Etapa 1: pase directo para saludos breves
+    if (!offTopic.matched && SHORT_GREETING_RE.test(cleanForGreeting)) {
+      return {
+        allowed: true,
+        reason: 'greeting-pass',
+        score: Math.max(2, score),
+        matchedTerms,
+        category: 'math'
+      };
+    }
+
+    // Etapa 1: pase directo para notación/vocabulario matemático o física/cinemática
+    if (score >= 2 && (matchedTerms.length > 0 || !STUDY_HELP_PASS_RE.test(norm))) {
+      return {
+        allowed: true,
+        reason: 'math-domain-verified',
+        score,
+        matchedTerms,
+        category: 'math'
+      };
+    }
+
+    // Etapa 1: pase directo para dudas de seguimiento o ayuda de estudio (incluso sin historial)
+    if (!offTopic.matched && STUDY_HELP_PASS_RE.test(norm) && words.length <= 24) {
+      return {
+        allowed: true,
+        reason: 'followup-study-pass',
+        score: Math.max(2, score),
+        matchedTerms,
+        category: 'math'
+      };
     }
 
     if (score >= 2) {
@@ -279,6 +329,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       };
     }
 
+    // Etapa 2: sin señal matemática ni académica suficiente
     const ref = buildRefusalResponse('off_topic', context);
     return Object.assign({ allowed: false, reason: 'insufficient-math-signal', score, category: 'off_topic' }, ref);
   }
@@ -347,6 +398,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     detectJailbreak,
     detectOffTopicDomain,
     buildMathVocabulary,
-    buildRefusalResponse
+    buildRefusalResponse,
+    SHORT_GREETING_RE
   };
 })(window.MatInteractiva);

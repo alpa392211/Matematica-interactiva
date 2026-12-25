@@ -178,7 +178,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       }));
   }
 
-  const APP_CATALOG_BRIEF = 'Catálogo de MateTic: 13 materias (Aritmética, Álgebra, Geometría y Trigonometría, Geometría Analítica, Funciones, Límites, Derivadas, Integrales, Álgebra Lineal, Ecuaciones Diferenciales, Series, Multivariable, Probabilidad y Estadística) y herramientas (Graficador 2D, Solucionador Paso a Paso, Calculadora Científica, Formularios, Práctica Diaria, PrepMat, Ruta Diagnóstica, Escritor Matemático). Si la consulta coincide con un tema o herramienta de MateTic, respóndela con claridad y al final recomienda en 1 línea abrir esa sección en la app.';
+  const APP_CATALOG_BRIEF = 'Catálogo de MateTic: 13 materias y 54 temas (Expresiones y Notación Matemática, Aritmética, Álgebra, Geometría Euclidiana, Geometría Analítica y Cónicas, Trigonometría, Funciones, Límites, Derivadas, Integrales, Cálculo diferencial e integral, Álgebra Lineal y Vectores, Probabilidad y Estadística) y herramientas (Graficador 2D, Solucionador Paso a Paso, Calculadora Científica, Formularios, Práctica Diaria, PrepMat, Ruta Diagnóstica, Escritor Matemático). Si la consulta coincide con un tema o herramienta de MateTic, respóndela con claridad y al final recomienda en 1 línea abrir esa sección en la app.';
 
   function buildPromptPayload({ query, mode = 'structured', effort = 'equilibrado', responseLength = 'media', verifiedHint = '', freeMode = false, appState = null, extras = {}, history = [] } = {}) {
     const activeCtx = extractActiveContext(appState, extras);

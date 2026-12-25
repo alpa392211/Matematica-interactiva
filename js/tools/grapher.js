@@ -88,8 +88,8 @@ window.MatInteractiva = window.MatInteractiva || {};
   };
 
   let activeKeyHandler = null;
-  let activeThemeObserver = null;
   let activeResizeObserver = null;
+  let graphInputDebounceTimer = null;
 
   function applyPayloadToGrapherState(rawPreset) {
     if (!rawPreset) return;
@@ -175,7 +175,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       <div class="subject-header-card">
         <div class="subject-header-top">
           <div class="subject-title-group">
-            <div class="subject-big-icon">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('graficador', 48) : '📈'}</div>
+            <div class="subject-big-icon has-artwork">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('graficador', 48) : '📈'}</div>
             <div class="subject-title-text">
               <h1>Graficador Interactivo de Funciones</h1>
               <p>Visualiza múltiples curvas, rectas tangentes, derivadas, áreas de integrales definidas y raíces reales en tiempo real.</p>
@@ -451,8 +451,11 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (inpTanX) {
       inpTanX.addEventListener('input', () => {
         state.tangentX = parseFloat(inpTanX.value) || 0;
-        drawGraph();
-        updateAnalysisAndTable();
+        clearTimeout(graphInputDebounceTimer);
+        graphInputDebounceTimer = setTimeout(() => {
+          drawGraph();
+          updateAnalysisAndTable();
+        }, 150);
       });
     }
     if (chkInt) {
@@ -467,8 +470,11 @@ window.MatInteractiva = window.MatInteractiva || {};
       el.addEventListener('input', () => {
         state.integralA = parseFloat(inpIntA.value) || 0;
         state.integralB = parseFloat(inpIntB.value) || 0;
-        drawGraph();
-        updateAnalysisAndTable();
+        clearTimeout(graphInputDebounceTimer);
+        graphInputDebounceTimer = setTimeout(() => {
+          drawGraph();
+          updateAnalysisAndTable();
+        }, 150);
       });
     });
 
@@ -607,20 +613,6 @@ window.MatInteractiva = window.MatInteractiva || {};
         drawGraph();
       });
       activeResizeObserver.observe(canvasWrap);
-    }
-
-    if (activeThemeObserver) {
-      activeThemeObserver.disconnect();
-      activeThemeObserver = null;
-    }
-    if (typeof MutationObserver === 'function') {
-      activeThemeObserver = new MutationObserver(() => {
-        if (document.body.contains(canvas)) drawGraph();
-      });
-      activeThemeObserver.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['data-theme']
-      });
     }
 
     canvas.addEventListener('mousedown', (e) => {
@@ -780,8 +772,11 @@ window.MatInteractiva = window.MatInteractiva || {};
 
   function drawGraph() {
     const canvas = document.getElementById('math-graph-canvas');
-    if (!canvas) return;
+    if (!canvas || !canvas.isConnected || !canvas.parentElement) return;
+    if (canvas.offsetParent === null && !state.expanded) return;
     const rect = canvas.parentElement.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) return;
+    if (!state.expanded && typeof window !== 'undefined' && window.innerHeight > 0 && (rect.bottom <= 0 || rect.top >= window.innerHeight)) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const width = Math.max(120, rect.width || 680);
     const height = Math.max(120, rect.height || 480);

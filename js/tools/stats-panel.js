@@ -130,14 +130,14 @@ window.MatInteractiva = window.MatInteractiva || {};
           <div class="stats-card-head">
             <div>
               <h2>🗓️ Calendario de Actividad</h2>
-              <p class="theory-paragraph no-margin">${heatmap.activeDays} días activos · ${heatmap.totalXpWindow} XP en los últimos ${heatmap.totalDays} días</p>
+              <p class="theory-paragraph no-margin" id="stats-heatmap-summary">${heatmap.activeDays} días activos · ${heatmap.totalXpWindow} XP en los últimos ${heatmap.totalDays} días</p>
             </div>
             <div class="ws-density-pills">
-              <button type="button" class="ws-pill-btn ${statsUiState.daysWindow === 30 ? 'active' : ''}" data-stats-days="30">30 días</button>
-              <button type="button" class="ws-pill-btn ${statsUiState.daysWindow === 90 ? 'active' : ''}" data-stats-days="90">90 días</button>
+              <button type="button" class="ws-pill-btn ${statsUiState.daysWindow === 30 ? 'active is-active' : ''}" data-stats-days="30">30 días</button>
+              <button type="button" class="ws-pill-btn ${statsUiState.daysWindow === 90 ? 'active is-active' : ''}" data-stats-days="90">90 días</button>
             </div>
           </div>
-          <div class="stats-heatmap-grid">
+          <div class="stats-heatmap-grid" id="stats-heatmap-grid">
             ${heatmap.cells.map((c) => `
               <span class="stats-heat-cell is-l${c.level}" title="${escapeHtml(c.key)}: ${c.xp} XP" aria-label="${escapeHtml(c.key)}: ${c.xp} XP"></span>
             `).join('')}
@@ -218,8 +218,25 @@ window.MatInteractiva = window.MatInteractiva || {};
     container.querySelectorAll('[data-stats-days]').forEach((btn) => {
       btn.addEventListener('click', () => {
         ns.Haptics?.light?.();
-        statsUiState.daysWindow = Number(btn.getAttribute('data-stats-days')) || 30;
-        renderStatsView(container);
+        const nextDays = Number(btn.getAttribute('data-stats-days')) || 30;
+        if (statsUiState.daysWindow === nextDays) return;
+        statsUiState.daysWindow = nextDays;
+        container.querySelectorAll('[data-stats-days]').forEach((b) => {
+          const isMatch = (Number(b.getAttribute('data-stats-days')) || 30) === nextDays;
+          b.classList.toggle('active', isMatch);
+          b.classList.toggle('is-active', isMatch);
+        });
+        const nextHeatmap = buildHeatmapData((ns.Storage ? ns.Storage.getState().xpByDate : {}) || {}, nextDays);
+        const summaryEl = container.querySelector('#stats-heatmap-summary');
+        if (summaryEl) {
+          summaryEl.textContent = `${nextHeatmap.activeDays} días activos · ${nextHeatmap.totalXpWindow} XP en los últimos ${nextHeatmap.totalDays} días`;
+        }
+        const gridEl = container.querySelector('#stats-heatmap-grid');
+        if (gridEl) {
+          gridEl.innerHTML = nextHeatmap.cells.map((c) => `
+            <span class="stats-heat-cell is-l${c.level}" title="${escapeHtml(c.key)}: ${c.xp} XP" aria-label="${escapeHtml(c.key)}: ${c.xp} XP"></span>
+          `).join('');
+        }
       });
     });
 

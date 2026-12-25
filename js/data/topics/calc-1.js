@@ -378,7 +378,7 @@
         },
         {
           "title": "Paso 2: Integrar (x + 2 - x²) en [-1, 2]",
-          "math": "A = \\int_{-1}^2 (x + 2 - x^2)\\,dx = \\left[\\frac{x^2}{2} + 2x - \\frac{x^3}{3}\\right]_{-1}^2 = \\left(2 + 4 - \\frac{8}{3}\\right) - \\left(\\frac{1}{2} - 2 + \\frac{1}{3}\\right) = \\frac{10}{3} + \\frac{7}{6} = \\frac{9}{2} = 4.5\\text{ u}^2",
+          "math": "\\begin{aligned} A &= \\int_{-1}^2 (x + 2 - x^2)\\,dx = \\left[\\frac{x^2}{2} + 2x - \\frac{x^3}{3}\\right]_{-1}^2 \\\\ &= \\left(2 + 4 - \\frac{8}{3}\\right) - \\left(\\frac{1}{2} - 2 + \\frac{1}{3}\\right) \\\\ &= \\frac{10}{3} + \\frac{7}{6} = \\frac{9}{2} = 4.5\\text{ u}^2 \\end{aligned}",
           "reason": "Evaluamos primero en el límite superior b = 2 y restamos el inferior a = -1."
         }
       ],

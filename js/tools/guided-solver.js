@@ -189,7 +189,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       <div class="subject-header-card">
         <div class="subject-header-top">
           <div class="subject-title-group">
-            <div class="subject-big-icon">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('solucionador', 48) : '🧭'}</div>
+            <div class="subject-big-icon has-artwork">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('solucionador', 48) : '🧭'}</div>
             <div class="subject-title-text">
               <h1>Resolución Guiada por Métodos Paso a Paso</h1>
               <p>Elige el tipo de problema y el método simbólico o algebraico. Intenta tu respuesta y desbloquea cada paso con justificación en KaTeX.</p>
@@ -209,8 +209,8 @@ window.MatInteractiva = window.MatInteractiva || {};
         </div>
 
         <div class="topics-bar" id="solver-type-bar">
-          ${visibleEntries.map((entry) => `
-            <button type="button" class="topic-selector-btn ${solverState.mode === entry.id ? 'active' : ''}" data-solver-mode="${entry.id}">
+          ${allEntries.map((entry) => `
+            <button type="button" class="topic-selector-btn ${solverState.mode === entry.id ? 'active' : ''}" data-solver-mode="${entry.id}" data-solver-entry-cat="${entry.category}" ${solverState.category !== 'todos' && entry.category !== solverState.category ? 'hidden' : ''}>
               <span>${entry.label}</span>
               ${entry.badge ? `<span class="solver-mode-pill-tag">${entry.badge}</span>` : ''}
             </button>
@@ -553,12 +553,17 @@ window.MatInteractiva = window.MatInteractiva || {};
 
     const liveAttemptBox = out.querySelector('#solver-attempt-live-preview');
     const attemptMount = out.querySelector('#solver-attempt-mount');
+    let attemptPreviewTimer = null;
     const syncAttemptPreview = (casVal) => {
       solverState.studentAttempt = casVal;
       if (!liveAttemptBox) return;
-      liveAttemptBox.innerHTML = casVal.trim()
-        ? renderTex(casToTex(casVal), false)
-        : '<span class="preview-empty-hint">Tu respuesta se previsualizará en notación matemática aquí</span>';
+      clearTimeout(attemptPreviewTimer);
+      attemptPreviewTimer = setTimeout(() => {
+        if (!liveAttemptBox.isConnected) return;
+        liveAttemptBox.innerHTML = casVal.trim()
+          ? renderTex(casToTex(casVal), false)
+          : '<span class="preview-empty-hint">Tu respuesta se previsualizará en notación matemática aquí</span>';
+      }, 150);
     };
 
     const runAttemptCheck = () => {
@@ -640,8 +645,36 @@ window.MatInteractiva = window.MatInteractiva || {};
     container.querySelectorAll('[data-solver-cat]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (ns.Haptics) ns.Haptics.light();
-        solverState.category = btn.getAttribute('data-solver-cat') || 'todos';
-        renderGuidedSolverView(container);
+        const nextCat = btn.getAttribute('data-solver-cat') || 'todos';
+        solverState.category = nextCat;
+        container.querySelectorAll('[data-solver-cat]').forEach((b) => {
+          b.classList.toggle('is-active', b === btn);
+        });
+        const typeBar = container.querySelector('#solver-type-bar');
+        let currentVisible = false;
+        let firstVisibleBtn = null;
+        if (typeBar) {
+          typeBar.querySelectorAll('[data-solver-mode]').forEach((mBtn) => {
+            const matches = nextCat === 'todos' || mBtn.getAttribute('data-solver-entry-cat') === nextCat;
+            mBtn.hidden = !matches;
+            if (matches) {
+              if (!firstVisibleBtn) firstVisibleBtn = mBtn;
+              if (mBtn.getAttribute('data-solver-mode') === solverState.mode) currentVisible = true;
+            }
+          });
+        }
+        if (!currentVisible && firstVisibleBtn) {
+          solverState.mode = firstVisibleBtn.getAttribute('data-solver-mode');
+          solverState.studentAttempt = '';
+          container.querySelectorAll('[data-solver-mode]').forEach((b) => b.classList.toggle('active', b === firstVisibleBtn));
+          const entry = getActiveEntry();
+          if (entry) {
+            solverState.subMethod = entry.subMethods?.[0]?.id || '';
+            renderSubMethodSelector(container, entry);
+            renderFormForEntry(container, entry);
+            computeCurrentSolution(container);
+          }
+        }
       });
     });
 

@@ -29,7 +29,7 @@
   user-select: none;
   background: var(--bg-surface-alt);
   border-bottom: 1px solid transparent;
-  transition: background-color 0.18s ease;
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .study-prep-summary::-webkit-details-marker {
@@ -128,7 +128,7 @@ html[data-theme="dark"] .study-prep-toggle-label {
   background: var(--bg-surface-alt);
   color: var(--text-main);
   cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+  transition: transform 0.14s ease;
 }
 
 .prep-goal-btn:hover {
@@ -214,7 +214,7 @@ html[data-theme="dark"] .prep-goal-btn.is-active {
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .method-chip:hover {
@@ -352,7 +352,7 @@ html[data-theme="dark"] .hints-method-caption {
   padding: 0.95rem 1.2rem;
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.16s ease;
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .study-accordion-summary::-webkit-details-marker {
@@ -630,7 +630,7 @@ html[data-theme="dark"] .solver-mode-pill-tag {
   border: 1px solid transparent;
   overflow: hidden;
   cursor: zoom-in;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .theory-visual-svg-wrap:hover {
@@ -721,7 +721,7 @@ html[data-theme="dark"] .solver-mode-pill-tag {
   box-shadow: 0 1px 3px rgba(37, 99, 235, 0.12);
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.14s var(--ease-spring);
+  transition: transform 0.14s var(--ease-spring);
 }
 
 .theory-visual-zoom-btn,
@@ -795,8 +795,7 @@ body.tv-lightbox-open {
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: rgba(15, 23, 42, 0.72);
-  backdrop-filter: blur(4px);
+  background: rgba(10, 15, 30, 0.72);
   overscroll-behavior: contain;
 }
 
@@ -1358,5 +1357,21 @@ html.compact-buttons .lesson-toc-btn {
   white-space: normal;
   max-width: 100%;
   box-sizing: border-box;
+}
+
+.practice-filters-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.practice-filters-collapse {
+  display: block;
+}
+
+.practice-filters-collapse[hidden] {
+  display: none;
 }
 

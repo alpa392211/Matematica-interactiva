@@ -191,7 +191,7 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
                     lazyKey: `method-${ap.id}`,
                     icon: '🧭',
                     badge: ap.badge || `Forma ${aIdx + 1}`,
-                    title: Comp.rich(ap.title),
+                    title: ap.title,
                     subtitle: ap.when ? Comp.rich(ap.when) : '',
                     open: aIdx === 0 && !isCompactPhone,
                     extraClass: 'method-item-accordion'
@@ -465,7 +465,10 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
 
     const lazyMgr = Comp.bindLazyAccordions(box, lazyBuilders, {
       haptic,
-      onAfterRender: (bodyEl) => enhanceHorizontalScrollStrips(bodyEl)
+      onAfterRender: (bodyEl) => {
+        enhanceHorizontalScrollStrips(bodyEl);
+        ns.MathRenderer?.markScrollableMath?.(bodyEl);
+      }
     });
 
     Comp.bindSimpleExplainEvents(box, haptic);

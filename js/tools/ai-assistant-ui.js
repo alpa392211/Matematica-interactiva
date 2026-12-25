@@ -1162,6 +1162,8 @@ window.MatInteractiva = window.MatInteractiva || {};
     let chatsSearchQuery = '';
     let modelsSearchQuery = '';
     let modelsFilterMode = 'todos';
+    let chatsSearchTimer = null;
+    let modelsSearchTimer = null;
 
     async function renderChatsPanel() {
       if (!chatsListEl) return;
@@ -1272,8 +1274,12 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
 
     chatsSearchInput?.addEventListener('input', () => {
-      chatsSearchQuery = chatsSearchInput.value || '';
-      renderChatsPanel();
+      clearTimeout(chatsSearchTimer);
+      const nextVal = chatsSearchInput.value || '';
+      chatsSearchTimer = setTimeout(() => {
+        chatsSearchQuery = nextVal;
+        renderChatsPanel();
+      }, 150);
     });
 
     function requestFreshChat() {
@@ -1403,8 +1409,12 @@ window.MatInteractiva = window.MatInteractiva || {};
     const modelsFilterBtns = root.querySelectorAll('[data-ai-model-filter]');
 
     modelsSearchInput?.addEventListener('input', () => {
-      modelsSearchQuery = modelsSearchInput.value || '';
-      renderModelsPanel();
+      clearTimeout(modelsSearchTimer);
+      const nextVal = modelsSearchInput.value || '';
+      modelsSearchTimer = setTimeout(() => {
+        modelsSearchQuery = nextVal;
+        renderModelsPanel();
+      }, 150);
     });
     const syncAiFilterGlider = (animate) => {
       const grp = root.querySelector('#ai-models-filters.lg-liquid-group');
@@ -1935,7 +1945,9 @@ window.MatInteractiva = window.MatInteractiva || {};
             <button type="button" class="ai-msg-action-btn" data-ai-jump-tool="${escapeHtml(toolSug)}">${toolLabels[toolSug]}</button>
           ` : ''}
           ${entry.topicJump && entry.topicJump.subjectId && entry.topicJump.topicId && ns.App && typeof ns.App.openSubject === 'function' ? `
-            <button type="button" class="ai-msg-action-btn" data-ai-jump-topic="true">Ir a: ${escapeHtml(entry.topicJump.title || 'Tema')}</button>
+            <button type="button" class="ai-msg-action-btn ai-study-topic-cta" data-ai-jump-topic="true">
+              📚 Estudiar tema: ${escapeHtml(entry.topicJump.title || 'Tema')} →
+            </button>
           ` : ''}
         </div>
         <div class="ai-response-disclaimer" role="note">
@@ -2463,6 +2475,8 @@ window.MatInteractiva = window.MatInteractiva || {};
       hasOpenPopover,
       closeAllPopovers,
       cleanup: () => {
+        clearTimeout(chatsSearchTimer);
+        clearTimeout(modelsSearchTimer);
         if (mountedSurface && mountedSurface.threadEl === threadEl) {
           mountedSurface = null;
         }
@@ -2479,6 +2493,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       activeCleanup = null;
       fn();
     }
+    ns.App?.syncFloatingAiFab?.();
   }
 
   function open(contextOverrides = {}) {
@@ -2532,6 +2547,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     `;
 
     document.body.appendChild(modal);
+    ns.App?.syncFloatingAiFab?.();
     document.documentElement?.classList?.add('has-open-overlay');
     document.body.classList?.add('tv-lightbox-open');
     if (document.body.style) document.body.style.top = `-${savedScrollY}px`;
@@ -2564,6 +2580,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       document.removeEventListener('keydown', onKeyDown);
       try { ns.MathInput?.hideVirtualKeyboard?.(); } catch (_) {}
       modal.remove();
+      ns.App?.syncFloatingAiFab?.();
       document.documentElement?.classList?.remove('has-open-overlay');
       document.body.classList?.remove('tv-lightbox-open');
       if (document.body.style) document.body.style.top = prevBodyTop || '';
@@ -2628,7 +2645,19 @@ window.MatInteractiva = window.MatInteractiva || {};
       </section>
     `;
 
-    const surface = mountAiChatSurface(container, { ctx });
+    let surface = null;
+    const studioCleanup = () => {
+      surface?.cleanup?.();
+    };
+    const handleStudioClose = () => {
+      if (surface && typeof surface.cleanup === 'function') {
+        surface.cleanup();
+      }
+      if (activeCleanup === studioCleanup) {
+        activeCleanup = null;
+      }
+    };
+    surface = mountAiChatSurface(container, { ctx, onClose: handleStudioClose });
     if (shouldResumeLive && activeGeneration) {
       loadFullChatAsync(activeGeneration.chatId).then((liveChat) => {
         if (liveChat && mountedSurface && mountedSurface.threadEl === container.querySelector('#ai-chat-thread')) {
@@ -2638,9 +2667,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         }
       });
     }
-    activeCleanup = () => {
-      surface.cleanup?.();
-    };
+    activeCleanup = studioCleanup;
   }
 
   function bindTriggers() {

@@ -282,18 +282,28 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
     if (!lastRenderTs || (ts - lastRenderTs) >= FRAME_INTERVAL_MS) {
       const overlayOpen = typeof document !== 'undefined' && document.documentElement && document.documentElement.classList.contains('has-open-overlay');
-      if (!overlayOpen && !isOverlayBlockingBackground()) {
-        const dtSec = lastTs ? (ts - lastTs) / 1000 : (FRAME_INTERVAL_MS / 1000);
-        lastTs = ts;
-        lastRenderTs = ts;
-        stepParticles(particles, viewportW, viewportH, dtSec);
-        drawFrame();
-      } else {
-        lastTs = ts;
-        lastRenderTs = ts;
+      if (overlayOpen || isOverlayBlockingBackground()) {
+        stopLoop();
+        return;
       }
+      const dtSec = lastTs ? (ts - lastTs) / 1000 : (FRAME_INTERVAL_MS / 1000);
+      lastTs = ts;
+      lastRenderTs = ts;
+      stepParticles(particles, viewportW, viewportH, dtSec);
+      drawFrame();
     }
     rafId = requestAnimationFrame(loop);
+  }
+
+  function resumeIfNeeded() {
+    if (!canvas || !enabled || isTabHidden || prefersReducedMotion()) return;
+    if (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList.contains('has-open-overlay')) return;
+    if (isOverlayBlockingBackground()) return;
+    if (rafId === null && typeof requestAnimationFrame === 'function') {
+      lastTs = 0;
+      lastRenderTs = 0;
+      rafId = requestAnimationFrame(loop);
+    }
   }
 
   function syncLoopState() {
@@ -380,6 +390,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     init,
     setEnabled,
     refreshTheme,
+    resumeIfNeeded,
     isRunning: () => rafId !== null,
     isPaused: () => isTabHidden || !enabled || prefersReducedMotion()
   };

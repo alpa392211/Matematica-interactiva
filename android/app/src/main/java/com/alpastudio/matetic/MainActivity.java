@@ -2,10 +2,14 @@ package com.alpastudio.matetic;
 
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.view.Window;
 import androidx.activity.EdgeToEdge;
 import androidx.core.graphics.Insets;
+import androidx.core.splashscreen.SplashScreen;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -14,18 +18,25 @@ import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
 
+    private volatile boolean keepSplashOnScreen = true;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
+        splashScreen.setKeepOnScreenCondition(() -> keepSplashOnScreen);
+
         registerPlugin(MateTicLLMPlugin.class);
         registerPlugin(MateTicUpdaterPlugin.class);
         registerPlugin(MateTicPrintPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 
+        final int splashBgColor = Color.parseColor("#15284E");
+
         Window window = getWindow();
         if (window != null) {
-            window.setStatusBarColor(Color.parseColor("#0B1C4F"));
-            window.setNavigationBarColor(Color.parseColor("#0B1C4F"));
+            window.setStatusBarColor(splashBgColor);
+            window.setNavigationBarColor(splashBgColor);
             WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
             if (controller != null) {
                 controller.setAppearanceLightStatusBars(false);
@@ -37,7 +48,7 @@ public class MainActivity extends BridgeActivity {
 
         View rootView = findViewById(android.R.id.content);
         if (rootView != null) {
-            rootView.setBackgroundResource(R.drawable.bg_splash_gradient);
+            rootView.setBackgroundColor(splashBgColor);
             ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, windowInsets) -> {
                 Insets sysBars = windowInsets.getInsets(
                         WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
@@ -58,6 +69,25 @@ public class MainActivity extends BridgeActivity {
                 return WindowInsetsCompat.CONSUMED;
             });
             ViewCompat.requestApplyInsets(rootView);
+        }
+
+        final Handler splashHandler = new Handler(Looper.getMainLooper());
+        final Runnable releaseSplash = () -> keepSplashOnScreen = false;
+        splashHandler.postDelayed(releaseSplash, 120);
+        if (window != null && window.getDecorView() != null) {
+            final View decorView = window.getDecorView();
+            decorView.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+                @Override
+                public boolean onPreDraw() {
+                    ViewTreeObserver vto = decorView.getViewTreeObserver();
+                    if (vto.isAlive()) {
+                        vto.removeOnPreDrawListener(this);
+                    }
+                    keepSplashOnScreen = false;
+                    splashHandler.removeCallbacks(releaseSplash);
+                    return true;
+                }
+            });
         }
     }
 }

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MATETIC - Controlador del Splash Screen Animado (∫π)
+   MATETIC - Controlador del Splash Screen Animado (∫π✦)
    Archivo: js/splash.js
    ========================================================================== */
 
@@ -16,11 +16,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     // Oculta el splash nativo (si existe) en el doble rAF posterior al render de #app-splash
     const hideNativeSplash = () => {
       try {
-        const cap = typeof window !== 'undefined' ? window.Capacitor : null;
-        const plugin = cap && cap.Plugins && cap.Plugins.SplashScreen;
-        if (plugin && typeof plugin.hide === 'function') {
-          plugin.hide();
-        }
+        window.Capacitor?.Plugins?.SplashScreen?.hide?.();
       } catch (_) {}
     };
     if (typeof requestAnimationFrame === 'function') {
@@ -39,6 +35,11 @@ window.MatInteractiva = window.MatInteractiva || {};
       } else if (splash.parentNode) {
         splash.parentNode.removeChild(splash);
       }
+      try {
+        if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+          window.dispatchEvent(new CustomEvent('matetic:splash-done'));
+        }
+      } catch (_) {}
     };
 
     splash.addEventListener('animationend', (event) => {
@@ -52,7 +53,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         if (document.body && document.body.contains(splash)) {
           cleanup();
         }
-      }, 1800);
+      }, 1550);
     }
   }
 

@@ -47,7 +47,7 @@
   color: var(--text-secondary);
   text-align: left;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .fs-modality-btn:hover {
@@ -126,7 +126,7 @@
   background: var(--bg-surface-solid);
   cursor: pointer;
   text-align: left;
-  transition: all var(--transition-fast);
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .fs-subject-pill:hover {
@@ -335,7 +335,7 @@
   padding: 0.65rem 0.8rem;
   text-decoration: none;
   color: var(--text-main);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .fs-toc-module-card:hover {
@@ -400,7 +400,7 @@
   border: 1px solid var(--border-light);
   color: var(--primary-700);
   text-decoration: none;
-  transition: all var(--transition-fast);
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .fs-module-toc-chip:hover {
@@ -739,7 +739,6 @@
   .header-back-btn,
   .quick-modal-backdrop,
   .sheet-modal-backdrop,
-  #numerus-cas-modal,
   #settings-install-row,
   #btn-install-pwa,
   .precision-notice,
@@ -1094,7 +1093,7 @@
   text-align: left;
   cursor: pointer;
   min-width: 0;
-  transition: all var(--transition-fast);
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .ws-tab-btn:hover {
@@ -1220,7 +1219,7 @@
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .ws-pill-btn:hover {
@@ -1328,6 +1327,10 @@
   padding-right: 0.25rem;
 }
 
+.ws-manual-item[hidden] {
+  display: none !important;
+}
+
 .ws-manual-item {
   display: flex;
   align-items: flex-start;
@@ -1337,7 +1340,7 @@
   border: 1.5px solid var(--border-light);
   background: var(--bg-surface-solid);
   cursor: pointer;
-  transition: border-color var(--transition-fast), background var(--transition-fast);
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .ws-manual-item.is-checked {
@@ -3088,6 +3091,7 @@
   .prepmat-topic-card,
   .prepmat-review-item {
     content-visibility: visible !important;
+    contain: none !important;
     contain-intrinsic-size: auto !important;
   }
 
@@ -3136,6 +3140,67 @@
   .tv-fo-node-badge {
     color: #0F172A !important;
   }
+}
+
+/* Clases coordinadas: pestañas compactas en 1 fila, cuadrícula esencial y acordeón avanzado */
+.ws-tabs-bar.ws-tabs-compact {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  gap: 0.4rem;
+  padding: 0.35rem;
+  grid-template-columns: none;
+}
+
+.ws-tabs-bar.ws-tabs-compact > .ws-tab-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-height: 38px;
+  padding: 0.45rem 0.85rem;
+  grid-column: auto !important;
+}
+
+.ws-essentials-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 767px) {
+  .ws-essentials-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+}
+
+.ws-advanced-accordion {
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  padding: 0.6rem 0.85rem;
+}
+
+.ws-advanced-accordion > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--text-main);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ws-advanced-accordion > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ws-advanced-accordion[open] > summary {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-light);
 }
 
 

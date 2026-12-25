@@ -961,28 +961,37 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
       </details>
     `;
 
-    function bindMapEvents() {
+    function bindMapEventsDelegated() {
       const mapGrid = main.querySelector('#dash-modules-map-grid');
-      if (!mapGrid) return;
-      mapGrid.querySelectorAll('[data-map-open-subj]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+      if (!mapGrid || mapGrid.dataset.delegated === '1') return;
+      mapGrid.dataset.delegated = '1';
+      mapGrid.addEventListener('click', (ev) => {
+        const target = ev.target && typeof ev.target.closest === 'function' ? ev.target : null;
+        if (!target) return;
+
+        const openBtn = target.closest('[data-map-open-subj]');
+        if (openBtn && mapGrid.contains(openBtn)) {
           haptic('light');
-          const sId = btn.getAttribute('data-map-open-subj');
-          const tId = btn.getAttribute('data-map-open-topic') || null;
-          const tTab = btn.getAttribute('data-map-open-tab') || 'teoria';
+          const sId = openBtn.getAttribute('data-map-open-subj');
+          const tId = openBtn.getAttribute('data-map-open-topic') || null;
+          const tTab = openBtn.getAttribute('data-map-open-tab') || 'teoria';
           openSubject(sId, tId, tTab);
-        });
-      });
-      mapGrid.querySelectorAll('[data-jump-subject]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+          return;
+        }
+
+        const jumpBtn = target.closest('[data-jump-subject]');
+        if (jumpBtn && mapGrid.contains(jumpBtn)) {
           haptic('light');
-          const sId = btn.getAttribute('data-jump-subject');
-          const tId = btn.getAttribute('data-jump-topic') || null;
+          const sId = jumpBtn.getAttribute('data-jump-subject');
+          const tId = jumpBtn.getAttribute('data-jump-topic') || null;
           openSubject(sId, tId, 'teoria');
-        });
-      });
-      mapGrid.querySelectorAll('details.module-map-card > summary').forEach((sum) => {
-        sum.addEventListener('click', () => haptic('confirm'));
+          return;
+        }
+
+        const summaryEl = target.closest('details.module-map-card > summary');
+        if (summaryEl && mapGrid.contains(summaryEl)) {
+          haptic('confirm');
+        }
       });
     }
 
@@ -1110,7 +1119,6 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         if (mapFilterTimer) clearTimeout(mapFilterTimer);
         mapFilterTimer = setTimeout(() => {
           mapGridEl.innerHTML = renderMapCardsHtml();
-          bindMapEvents();
         }, 140);
       });
     }
@@ -1132,7 +1140,6 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         if (mapGridEl) {
           mapGridEl.className = 'modules-map-alt-wrap';
           mapGridEl.innerHTML = renderMapCardsHtml();
-          bindMapEvents();
         }
       });
     });
@@ -1145,12 +1152,11 @@ window.MatInteractiva.Views = window.MatInteractiva.Views || {};
         btn.classList.add('active');
         if (mapGridEl) {
           mapGridEl.innerHTML = renderMapCardsHtml();
-          bindMapEvents();
         }
       });
     });
 
-    bindMapEvents();
+    bindMapEventsDelegated();
 
     main.querySelectorAll('[data-open-pending-subj]').forEach((btn) => {
       btn.addEventListener('click', () => {

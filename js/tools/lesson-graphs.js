@@ -1766,10 +1766,17 @@ window.MatInteractiva = window.MatInteractiva || {};
   }
 
   function redrawAllVisible() {
+    const vh = typeof window !== 'undefined' ? (window.innerHeight || document.documentElement?.clientHeight || 800) : 800;
     for (const entry of mountedWidgets) {
-      if (!document.body.contains(entry.root)) {
+      if (!entry.root || entry.root.isConnected === false || !document.body.contains(entry.root)) {
         mountedWidgets.delete(entry);
         continue;
+      }
+      if (typeof entry.root.getBoundingClientRect === 'function') {
+        const rect = entry.root.getBoundingClientRect();
+        if (rect.height <= 0 || rect.bottom <= 0 || rect.top >= vh) {
+          continue;
+        }
       }
       entry.redraw();
     }

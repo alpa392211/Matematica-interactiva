@@ -262,8 +262,11 @@ test('Regresión v4.1: mapas de métodos sin LaTeX roto, Lightbox conserva HTML 
 
   const stylesXml = fs.readFileSync(path.join(ROOT_DIR, 'android', 'app', 'src', 'main', 'res', 'values', 'styles.xml'), 'utf8');
   const colorsXml = fs.readFileSync(path.join(ROOT_DIR, 'android', 'app', 'src', 'main', 'res', 'values', 'colors.xml'), 'utf8');
-  assert.match(colorsXml, /#0B1C4F/i, 'colors.xml debe definir el fondo #0B1C4F');
+  assert.match(colorsXml, /#15284E/i, 'colors.xml debe definir el fondo #15284E');
   assert.match(stylesXml, /windowSplashScreenBackground/, 'styles.xml debe configurar windowSplashScreenBackground');
+  assert.match(html, /splash-logo-integral/, 'index.html debe incluir la integral del nuevo splash');
+  assert.match(html, /splash-logo-pi/, 'index.html debe incluir pi del nuevo splash');
+  assert.match(html, /splash-logo-sparkle/, 'index.html debe incluir el destello del nuevo splash');
 });
 
 

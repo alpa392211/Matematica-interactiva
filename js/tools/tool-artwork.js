@@ -31,8 +31,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     milimetrica:       { c1: '#0369a1', c2: '#0284c7', c3: '#38bdf8', label: 'Hojas Milimétricas' },
     procedimiento:     { c1: '#0f766e', c2: '#0d9488', c3: '#2dd4bf', label: 'Hoja de Procedimiento' },
     hojas:             { c1: '#1d4ed8', c2: '#4f46e5', c3: '#818cf8', label: 'Hojas Raya / Cuadrícula' },
-    legal:             { c1: '#334155', c2: '#1e293b', c3: '#0f172a', label: 'Legal y Privacidad' },
-    'numerus-cas':     { c1: '#312e81', c2: '#4f46e5', c3: '#eab308', label: 'NUMERUS CAS' }
+    legal:             { c1: '#334155', c2: '#1e293b', c3: '#0f172a', label: 'Legal y Privacidad' }
   };
 
   const SUBJECT_PALETTES = {
@@ -135,12 +134,6 @@ window.MatInteractiva = window.MatInteractiva || {};
         return `
           <path d="M24 14V33M17 33H31M16 19H32" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
           <path d="M16 19L13.5 25H18.5L16 19ZM32 19L29.5 25H34.5L32 19Z" stroke="#cbd5e1" stroke-width="1.7" stroke-linejoin="round"/>
-        `;
-      case 'numerus-cas':
-        return `
-          <ellipse cx="24" cy="24" rx="11.5" ry="4.5" transform="rotate(-30 24 24)" stroke="rgba(255,255,255,0.75)" stroke-width="1.7"/>
-          <ellipse cx="24" cy="24" rx="11.5" ry="4.5" transform="rotate(30 24 24)" stroke="rgba(255,255,255,0.75)" stroke-width="1.7"/>
-          <circle cx="24" cy="24" r="2.8" fill="#fde047"/>
         `;
       default:
         return `

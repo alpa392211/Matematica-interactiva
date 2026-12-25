@@ -129,6 +129,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     if (!hasKatex()) return esc(latexToReadableUnicode(raw));
 
     const katexOpts = { displayMode: false, output: 'html', throwOnError: true, strict: false, trust: true };
+    const useCachedRender = Boolean(ns.MathRenderer && typeof ns.MathRenderer.renderMath === 'function');
     const toLatex = (ns.MathRenderer && typeof ns.MathRenderer.unicodeMathToLatex === 'function')
       ? ns.MathRenderer.unicodeMathToLatex
       : null;
@@ -139,7 +140,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       if (idx % 2 === 1) {
         const inner = part.replace(/^\$\$?|\$\$?$/g, '').trim();
         try {
-          return window.katex.renderToString(inner, katexOpts);
+          return useCachedRender ? ns.MathRenderer.renderMath(inner, false) : window.katex.renderToString(inner, katexOpts);
         } catch (_) {
           return esc(latexToReadableUnicode(inner));
         }
@@ -164,7 +165,7 @@ window.MatInteractiva = window.MatInteractiva || {};
           let rendered = '';
           if (ltx) {
             try {
-              rendered = window.katex.renderToString(ltx, katexOpts);
+              rendered = useCachedRender ? ns.MathRenderer.renderMath(ltx, false) : window.katex.renderToString(ltx, katexOpts);
             } catch (_) {
               rendered = '';
             }
@@ -231,8 +232,9 @@ window.MatInteractiva = window.MatInteractiva || {};
     const rawStr = String(text || '');
 
     if (hasKatex() && (o.math || hasMathForSvg(rawStr))) {
+      const hasInt = rawStr.includes('∫');
       const boxW = Math.min(activeSvgWidth - 12, Math.max(110, rawStr.length * (size * 0.62) + 42));
-      const boxH = Math.max(30, size * 2.35);
+      const boxH = Math.max(hasInt ? 34 : 30, size * (hasInt ? 2.7 : 2.35));
       let fx = x - boxW / 2;
       if (anchor === 'start') fx = x - 4;
       if (anchor === 'end') fx = x - boxW + 4;
@@ -275,8 +277,9 @@ window.MatInteractiva = window.MatInteractiva || {};
     const rawStr = String(text == null ? '' : text);
 
     if (hasKatex() && (hasMathForSvg(rawStr) || (o.math && rawStr.trim().length > 2))) {
+      const hasInt = rawStr.includes('∫');
       const boxW = Math.min(activeSvgWidth - 12, Math.max(96, rawStr.length * (size * 0.62) + 34));
-      const boxH = Math.max(24, size * 2.15);
+      const boxH = Math.max(hasInt ? 34 : 24, size * (hasInt ? 2.7 : 2.15));
       let fx = x - boxW / 2;
       if (anchor === 'start') fx = x - 2;
       if (anchor === 'end') fx = x - boxW + 2;
@@ -3904,23 +3907,23 @@ window.MatInteractiva = window.MatInteractiva || {};
           xRange: [-1.5, 4.5], yRange: [-1, 5.2],
           xStep: 1, yStep: 1,
           areas: [
-            { type: 'integral', fnTop: (x) => 4 - (x - 1.5) * (x - 1.5), fnBottom: (x) => 0.5 * x + 1.25, a: 0, b: 2.5, color: PAL.primary, opacity: 0.24 }
+            { type: 'integral', fnTop: (x) => 4 - (x - 1.5) * (x - 1.5), fnBottom: (x) => 0.5 * x + 1.75, a: 0, b: 2.5, color: PAL.primary, opacity: 0.24 }
           ],
           curves: [
             { fn: (x) => 4 - (x - 1.5) * (x - 1.5), color: PAL.primary, width: 2.7 },
-            { fn: (x) => 0.5 * x + 1.25, color: PAL.teal, width: 2.5 }
+            { fn: (x) => 0.5 * x + 1.75, color: PAL.teal, width: 2.5 }
           ],
           segments: [
-            { x1: 1.4, y1: 1.95, x2: 1.4, y2: 3.99, color: PAL.warning, width: 3.5 }
+            { x1: 1.4, y1: 2.45, x2: 1.4, y2: 3.99, color: PAL.warning, width: 3.5 }
           ],
           points: [
-            { x: 0, y: 1.75, color: PAL.danger, label: 'a', dx: -16, dy: -6 },
-            { x: 2.5, y: 3.0, color: PAL.danger, label: 'b', dx: 16, dy: -8 }
+            { x: 0, y: 1.75, color: PAL.danger, label: 'a', dx: -30, dy: -16 },
+            { x: 2.5, y: 3.0, color: PAL.danger, label: 'b', dx: 18, dy: -22 }
           ],
           annotations: [
-            { x: 1.4, y: 4.5, text: 'f(x) superior', color: PAL.primary },
-            { x: 3.4, y: 2.5, text: 'g(x) inferior', color: PAL.teal },
-            { x: 3.1, y: 0.6, text: 'A = ∫ₐᵇ [f(x) − g(x)] dx', color: PAL.warning }
+            { x: 1.4, y: 4.65, text: 'f(x) superior', color: PAL.primary },
+            { x: 4.42, y: 2.35, text: 'g(x) inferior', color: PAL.teal, anchor: 'end' },
+            { x: 1.5, y: 0.9, text: 'A = ∫ₐᵇ [f(x) − g(x)] dx', color: PAL.warning }
           ]
         }),
         caption: 'Halla primero las intersecciones igualando f(x) = g(x) para obtener los límites a y b; luego integra siempre (curva superior − curva inferior).'

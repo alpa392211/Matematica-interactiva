@@ -400,17 +400,17 @@
         "steps": [
           {
             "title": "Paso 1: Elegir x = 2 tan θ para la estructura x² + a² (a = 2)",
-            "math": "x = 2\\tan\\theta, \\quad dx = 2\\sec^2\\theta\\,d\\theta, \\quad \\sqrt{x^2 + 4} = 2\\sec\\theta \\implies (x^2 + 4)^{3/2} = 8\\sec^3\\theta",
+            "math": "\\begin{aligned} x &= 2\\tan\\theta, \\quad dx = 2\\sec^2\\theta\\,d\\theta \\\\ \\sqrt{x^2 + 4} &= 2\\sec\\theta \\implies (x^2 + 4)^{3/2} = 8\\sec^3\\theta \\end{aligned}",
             "reason": "Usamos la identidad $4\\tan^2\\theta + 4 = 4\\sec^2\\theta$ con $\\theta \\in (-\\frac{\\pi}{2}, \\frac{\\pi}{2})$."
           },
           {
             "title": "Paso 2: Sustituir en la integral y simplificar en θ",
-            "math": "\\int \\frac{2\\sec^2\\theta\\,d\\theta}{8\\sec^3\\theta} = \\frac{1}{4}\\int \\frac{1}{\\sec\\theta}\\,d\\theta = \\frac{1}{4}\\int \\cos\\theta\\,d\\theta = \\frac{1}{4}\\operatorname{sen}\\theta + C",
+            "math": "\\begin{aligned} \\int \\frac{2\\sec^2\\theta\\,d\\theta}{8\\sec^3\\theta} &= \\frac{1}{4}\\int \\frac{1}{\\sec\\theta}\\,d\\theta \\\\ &= \\frac{1}{4}\\int \\cos\\theta\\,d\\theta = \\frac{1}{4}\\operatorname{sen}\\theta + C \\end{aligned}",
             "reason": "Al simplificar las secantes la integral se vuelve completamente inmediata."
           },
           {
             "title": "Paso 3: Volver a la variable x mediante el triángulo rectángulo",
-            "math": "\\tan\\theta = \\frac{x}{2} \\implies \\text{opuesto} = x, \\; \\text{adyacente} = 2, \\; \\text{hipotenusa} = \\sqrt{x^2 + 4} \\implies \\operatorname{sen}\\theta = \\frac{x}{\\sqrt{x^2 + 4}}",
+            "math": "\\begin{aligned} \\tan\\theta &= \\frac{x}{2} \\implies \\text{opuesto} = x, \\; \\text{adyacente} = 2 \\\\ \\text{hipotenusa} &= \\sqrt{x^2 + 4} \\implies \\operatorname{sen}\\theta = \\frac{x}{\\sqrt{x^2 + 4}} \\end{aligned}",
             "reason": "Sustituyendo $\\operatorname{sen}\\theta$ obtenemos el resultado final: $\\frac{x}{4\\sqrt{x^2 + 4}} + C$."
           }
         ],

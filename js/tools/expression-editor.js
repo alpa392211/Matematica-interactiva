@@ -675,7 +675,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       <div class="subject-header-card">
         <div class="subject-header-top">
           <div class="subject-title-group">
-            <div class="subject-big-icon">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('editor', 48) : '∑'}</div>
+            <div class="subject-big-icon has-artwork">${ns.ToolArtwork ? ns.ToolArtwork.getEmblem('editor', 48) : '∑'}</div>
             <div class="subject-title-text">
               <h1>Editor Interactivo de Expresiones Matemáticas</h1>
               <p>Construye operaciones, expresiones algebraicas, fracciones, raíces, funciones y ecuaciones paso a paso con botones visuales y vista previa instantánea.</p>
@@ -955,6 +955,16 @@ window.MatInteractiva = window.MatInteractiva || {};
     updateAnalysisPanel(container);
   }
 
+  let analysisDebounceTimer = null;
+
+  function scheduleAnalysisUpdate(container) {
+    if (analysisDebounceTimer) clearTimeout(analysisDebounceTimer);
+    analysisDebounceTimer = setTimeout(() => {
+      analysisDebounceTimer = null;
+      updateAnalysisPanel(container);
+    }, 150);
+  }
+
   /**
    * Actualiza en tiempo real la vista previa, el indicador de expresión incompleta,
    * la insignia de categoría y el panel de resultados del laboratorio.
@@ -1002,7 +1012,7 @@ window.MatInteractiva = window.MatInteractiva || {};
       container.querySelectorAll('.editor-example-chip.active').forEach(btn => btn.classList.remove('active'));
     }
 
-    updateAnalysisPanel(container);
+    scheduleAnalysisUpdate(container);
   }
 
   /**
@@ -1163,7 +1173,7 @@ window.MatInteractiva = window.MatInteractiva || {};
         if (isNaN(editorState.evalX)) editorState.evalX = 0;
         editorState.evalY = parseFloat(evalYInp.value);
         if (isNaN(editorState.evalY)) editorState.evalY = 0;
-        updateAnalysisPanel(container);
+        scheduleAnalysisUpdate(container);
       });
     });
 

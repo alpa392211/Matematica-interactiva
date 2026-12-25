@@ -112,14 +112,15 @@ window.MatInteractiva = window.MatInteractiva || {};
       .replace(/\\text\s*\{([^{}]+)\}/g, '$1');
 
     // Desenvolver bases simples entre llaves antes de exponente: {x}^{4} -> x^{4} y x{}^{4} -> x^{4}
+    // sin quitar llaves de límites como \int_{0}^{\pi} o \sum_{i=1}^{n}.
     s = s.replace(/([a-zA-Z0-9)])\s*\{\s*\}\s*\^/g, '$1^');
     s = s.replace(/(^|[+\-*/=(,{]\s*)\{\s*\}\s*\^/g, '$1x^');
-    s = s.replace(/\{\s*([a-zA-Z0-9.]+)\s*\}\s*\^/g, '$1^');
+    s = s.replace(/(^|[^_])\{\s*([a-zA-Z0-9.]+)\s*\}\s*\^/g, '$1$2^');
 
     // 3. Traducir estructuras de Cálculo de LaTeX a la sintaxis funcional del motor:
     // 3a. Límite con extracción balanceada de subíndice y argumento: \lim_{x \to a} (expr) -> lim(expr, x -> a)
     for (let limPass = 0; limPass < 3; limPass++) {
-      const limMatch = s.match(/\\lim\b/);
+      const limMatch = s.match(/\\lim(?![a-zA-Z])/);
       if (!limMatch) break;
       const limIdx = limMatch.index;
       let cursor = limIdx + limMatch[0].length;
@@ -318,7 +319,7 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
 
     // 5. Potencias con llaves: {x}^{4} -> x^4, x^{a+b} -> x^(a+b) o x^{2} -> x^2
-    s = s.replace(/\{\s*([a-zA-Z0-9.]+)\s*\}\s*\^/g, '$1^');
+    s = s.replace(/(^|[^_])\{\s*([a-zA-Z0-9.]+)\s*\}\s*\^/g, '$1$2^');
     for (let pass = 0; pass < 4; pass++) {
       s = s.replace(/\^\s*\{([^{}]*)\}/g, (_m, exp) => {
         const cleanExp = latexToCasString(exp.trim());
@@ -329,24 +330,44 @@ window.MatInteractiva = window.MatInteractiva || {};
     }
 
     // 6. Funciones trigonométricas inversas y directas, símbolos y operadores
+    //    En una sola pasada para símbolos/funciones y preservando espacio separador
+    //    si siguen pegados a otro comando o letra (ej. \pi\sin -> pi sen).
+    const sepToken = (rep) => (match, offset, whole) => {
+      const nextCh = whole[offset + match.length] || '';
+      return (nextCh === '\\' || nextCh === '{' || /[a-zA-Z]/.test(nextCh)) ? `${rep} ` : rep;
+    };
+    const CMD_CAS_MAP = {
+      arcsin: 'arcsen',
+      arcsen: 'arcsen',
+      arccos: 'arccos',
+      arctan: 'arctan',
+      arctg: 'arctan',
+      sin: 'sen',
+      sen: 'sen',
+      cos: 'cos',
+      tan: 'tan',
+      tg: 'tan',
+      cot: 'cot',
+      sec: 'sec',
+      csc: 'csc',
+      ln: 'ln',
+      log: 'log',
+      pi: 'pi',
+      infty: 'inf',
+      Delta: 'Delta',
+      theta: 'theta',
+      alpha: 'alpha',
+      beta: 'beta'
+    };
     s = s
-      .replace(/\\arcsin\b|\\arcsen\b|\\sin\s*\^\s*(?:\{\s*-1\s*\}|\(\s*-1\s*\))/g, 'arcsen')
-      .replace(/\\arccos\b|\\cos\s*\^\s*(?:\{\s*-1\s*\}|\(\s*-1\s*\))/g, 'arccos')
-      .replace(/\\arctan\b|\\arctg\b|\\tan\s*\^\s*(?:\{\s*-1\s*\}|\(\s*-1\s*\))/g, 'arctan')
-      .replace(/\\sin\b|\\sen\b/g, 'sen')
-      .replace(/\\cos\b/g, 'cos')
-      .replace(/\\tan\b|\\tg\b/g, 'tan')
-      .replace(/\\cot\b/g, 'cot')
-      .replace(/\\sec\b/g, 'sec')
-      .replace(/\\csc\b/g, 'csc')
-      .replace(/\\ln\b/g, 'ln')
-      .replace(/\\log\b/g, 'log')
-      .replace(/\\pi(?![a-zA-Z])/g, 'pi')
-      .replace(/\\infty(?![a-zA-Z])/g, 'inf')
-      .replace(/\\Delta(?![a-zA-Z])/g, 'Delta')
-      .replace(/\\theta(?![a-zA-Z])/g, 'theta')
-      .replace(/\\alpha(?![a-zA-Z])/g, 'alpha')
-      .replace(/\\beta(?![a-zA-Z])/g, 'beta')
+      .replace(/\\sin\s*\^\s*(?:\{\s*-1\s*\}|\(\s*-1\s*\))/g, sepToken('arcsen'))
+      .replace(/\\cos\s*\^\s*(?:\{\s*-1\s*\}|\(\s*-1\s*\))/g, sepToken('arccos'))
+      .replace(/\\tan\s*\^\s*(?:\{\s*-1\s*\}|\(\s*-1\s*\))/g, sepToken('arctan'))
+      .replace(/\\(arcsin|arcsen|arccos|arctan|arctg|sin|sen|cos|tan|tg|cot|sec|csc|ln|log|pi|infty|Delta|theta|alpha|beta)(?![a-zA-Z])/g, (match, cmd, offset, whole) => {
+        const rep = CMD_CAS_MAP[cmd] || cmd;
+        const nextCh = whole[offset + match.length] || '';
+        return (nextCh === '\\' || nextCh === '{' || /[a-zA-Z]/.test(nextCh)) ? `${rep} ` : rep;
+      })
       .replace(/\\cdot(?![a-zA-Z])|\\times(?![a-zA-Z])/g, '*')
       .replace(/\\div(?![a-zA-Z])/g, '/')
       .replace(/\\pm(?![a-zA-Z])/g, '+-')

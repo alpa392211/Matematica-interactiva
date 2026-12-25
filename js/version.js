@@ -10,12 +10,25 @@
 
   const APP_NAME = 'MateTic';
   const APP_TAGLINE = 'Matemáticas Interactivas';
-  const APP_VERSION = '4.2.3';
-  const APP_RELEASE_DATE = '2026-12-20';
+  const APP_VERSION = '4.2.4';
+  const APP_RELEASE_DATE = '2026-12-25';
   const STUDIO_NAME = 'ALPA Studio';
   const STUDIO_MEANING = '';
 
   const RELEASE_NOTES = [
+    {
+      version: '4.2.4',
+      date: '2026-12-25',
+      items: [
+        'Rendimiento optimizado a 60 fps: eliminados re-renders globales, blur costoso y lag al cambiar a modo oscuro',
+        'Eliminado el acceso promocional de Numerus CAS conservando la Calculadora Científica',
+        'Corregidos errores de KaTeX: chips sin LaTeX crudo, vista previa sin doble sen, ecuaciones largas y discontinuidades en integrales definidas',
+        'Corregida gráfica de Área Entre Dos Curvas, marcos de logotipos sin recorte y espacios en Inicio, Problemas, PrepMat y Calculadora rápida',
+        'Cuaderno Imprimible simplificado con barra de pestañas horizontal, 3 controles esenciales y acordeón de opciones avanzadas',
+        'Nuevo logotipo oficial aplicado a la APK y a los íconos de la app, con animación de apertura vectorial (∫π✦) fiel al diseño y optimizada para tablets y pantallas grandes',
+        'MateTic AI mejorada con botón directo Estudiar tema para los 54 temas y filtro inteligente en 2 etapas'
+      ]
+    },
     {
       version: '4.2.3',
       date: '2026-12-20',

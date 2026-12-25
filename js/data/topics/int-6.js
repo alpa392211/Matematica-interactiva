@@ -543,7 +543,7 @@
         "steps": [
           {
             "title": "Paso 1: Evaluar la integral Tipo I en [1, ∞) mediante un límite",
-            "math": "\\int_1^{\\infty} \\frac{1}{x^2}\\,dx = \\lim_{t \\to \\infty} \\int_1^t x^{-2}\\,dx = \\lim_{t \\to \\infty} \\left[-\\frac{1}{x}\\right]_1^t = \\lim_{t \\to \\infty} \\left(1 - \\frac{1}{t}\\right) = 1",
+            "math": "\\begin{aligned} \\int_1^{\\infty} \\frac{1}{x^2}\\,dx &= \\lim_{t \\to \\infty} \\int_1^t x^{-2}\\,dx \\\\ &= \\lim_{t \\to \\infty} \\left[-\\frac{1}{x}\\right]_1^t = \\lim_{t \\to \\infty} \\left(1 - \\frac{1}{t}\\right) = 1 \\end{aligned}",
             "reason": "El límite existe y es finito ($1$), por lo que la región infinitamente larga bajo $1/x^2$ tiene área exacta $1$."
           },
           {
@@ -553,7 +553,7 @@
           },
           {
             "title": "Paso 3: Conectar con la Trompeta de Gabriel (y = 1/x en [1, ∞))",
-            "math": "V = \\pi \\int_1^{\\infty} \\frac{1}{x^2}\\,dx = \\pi \\quad ; \\quad S = 2\\pi \\int_1^{\\infty} \\frac{1}{x}\\sqrt{1 + \\frac{1}{x^4}}\\,dx > 2\\pi \\int_1^{\\infty} \\frac{1}{x}\\,dx = +\\infty",
+            "math": "\\begin{aligned} V &= \\pi \\int_1^{\\infty} \\frac{1}{x^2}\\,dx = \\pi \\\\ S &= 2\\pi \\int_1^{\\infty} \\frac{1}{x}\\sqrt{1 + \\frac{1}{x^4}}\\,dx > 2\\pi \\int_1^{\\infty} \\frac{1}{x}\\,dx = +\\infty \\end{aligned}",
             "reason": "El volumen usa $p = 2 > 1$ (converge a $\\pi$), mientras la superficie queda acotada por debajo por $p = 1$ (diverge a $+\\infty$)."
           }
         ],
